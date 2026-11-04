@@ -218,6 +218,7 @@
         [T.ev_yield_l, yieldTxt],
         [T.ev_roof_l, r.orientation && r.orientation.given ? T.ev_roof_given : T.ev_roof_assumed],
         [T.ev_use_l, useTxt],
+        ev.selfUse ? [T.ev_self_l, fill(T.ev_self_v, { pct: num(ev.selfUse.pct) })] : null,
         ev.sizing && ev.sizing.capped ? [T.ev_size_l, fill(T.ev_size_capped, { kw: num(ev.sizing.uncappedKw, ev.sizing.uncappedKw % 1 ? 1 : 0) })] : null,
         [T.ev_range_l, fill(T.ev_range_v, { p: pc(b.pess.yield), e: pc(b.expc.yield), o: pc(b.opti.yield), dp: num(b.pess.degradationPct, 1), de: num(b.expc.degradationPct, 1), "do": num(b.opti.degradationPct, 1), gp: num(b.pess.tariffGrowthPct), ge: num(b.expc.tariffGrowthPct), go: num(b.opti.tariffGrowthPct) })],
         [T.ev_tariff_l, fill(T.ev_tariff_v, { scheme: r.market === "RO" ? T.scheme_ro : T.scheme_md, retail: num(ev.tariff.retail, 2), "export": num(ev.tariff.export, 2), cur: cur })],
@@ -498,7 +499,12 @@
       // 3 financial
       var c3 = card(T.dm3, d.financial.verdict);
       var pbp = fin.paybackAtPrice || {};
-      var finVals = { saving: N(fin.claimedSavings), cur: cur, per: N(fin.impliedPerKwh, 2), retail: N(fin.retailPerKwh, 2), claimed: N(fin.claimedPaybackYears, 1), p: N(pbp.pess, 1), e: N(pbp.expc, 1), o: N(pbp.opti, 1) };
+      var band = fin.scenarioSharePct || [];
+      var finVals = {
+        saving: N(fin.claimedSavings), cur: cur, per: N(fin.impliedPerKwh, 2), retail: N(fin.retailPerKwh, 2), claimed: N(fin.claimedPaybackYears, 1), p: N(pbp.pess, 1), e: N(pbp.expc, 1), o: N(pbp.opti, 1),
+        // the share of the production the claimed saving says is used at home, our scenarios' range for it, and what the use allows (a claim under the value of selling everything back shows 0)
+        share: N(Math.max(0, fin.impliedSharePct || 0)), lo: N(band[0]), hi: N(band[1]), phys: N(fin.physicalSharePct)
+      };
       if (!fin.checks || !fin.checks.length) el("p", "", c3, T.fin_no_claim);
       else fin.checks.forEach(function(ck){ el("p", "", c3, fill(T[ck.code], finVals)); });
       var sub = el("div", "vc-sub", c3);

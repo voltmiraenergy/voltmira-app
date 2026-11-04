@@ -62,6 +62,13 @@ The wordmark is Inter Tight 800, as before. All three are SIL OFL 1.1; their not
 - Nothing is shown as working that does not. What is live, in development and planned is stated on the page ("Built step by step"),
   and the paid reports say "Opens soon" until `CHECKOUT_OPEN` in `lib/reportPricing.js` is true and a provider is integrated.
 - The price is never judged without a sourced price list. The quote check says so in its result.
+- A promised saving is not compared per kWh with the tariff (that passed any claim near the retail price, although the kWh sent back earn
+  less). It is taken apart: the share of the production it says is used at home, against what the household's use allows and against
+  our three scenarios (25 to 50 % of each month's use). The same flows and cut-offs as the independent check on `/verify`
+  (`lib/quoteCheck.js`, `engine/flows.js`; a test feeds one offer to both). Moldova only: another market answers "covers Moldova only so
+  far". Without the year's use it says to add it, except for a saving worth more than the retail tariff per kWh produced.
+- The estimate's evidence block states the share of the solar energy it assumes is used at home ("Use at home") and that its three
+  scenarios do not vary it. Its payback is not yet a range from the flow model (`docs/engineering/methods.md`).
 - Technical compatibility is never claimed: it is gray ("not assessed") until datasheets are in the system.
 - The estimate's cost per kW is labelled an assumption, not a quote.
 - The tools store nothing about a visitor, apart from solar data cached for a location rounded to about a kilometre (the cache key never
@@ -114,9 +121,11 @@ calling a model, and the review, the warnings and the recalculation are the real
 
 The two example results in `#sampleData` come from the real endpoints, not from typing. With the dev server running:
 
-1. Call `GET /api/estimate?address=Bulevardul Ștefan cel Mare 1, Chișinău&bill=1400&country=MD`.
-2. Call `POST /api/quote-check` with `{country:"MD", address, kw:6, price:95000, claimedKwh:8300, claimedSavings:30000, kwhYear:7000,
-   stated:{panel:true, inverter:true}}`.
+1. Call `GET /api/estimate?address=<the sample's own location string>&bill=1400&country=MD`.
+2. Call `POST /api/quote-check` with `{country:"MD", address: <the same string>, kw:6, price:95000, claimedKwh:8300, claimedSavings:30000,
+   kwhYear:7000, stated:{panel:true, inverter:true}}`.
+   Use the sample's own location string as the address: a short street address can be geocoded to a neighbouring house, and the yield
+   then moves by a fraction of a percent, which would no longer match the static production range in the hero offer and the receipt.
 3. Put both responses into `#sampleData` as `{ estimate, quote }` (the estimate keeps `currency, location, precision, market,
    yieldPerKwp, recommendedKw, annualConsKwh, prodKwh, cost, annualSavings, payback, orientation, options, baseline, evidence (with
    `sizing`), confidence (with `basis` and `billMonths`)`; drop `lat` and `lon` from both). Patch the JSON in place rather than rebuilding

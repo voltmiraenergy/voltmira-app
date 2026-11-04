@@ -89,6 +89,17 @@ with the physical ceiling (min(P_m, C_m) / P) and the scenario range, using the 
 (cautious), *above* it (needs a clarification), *impossible* (more than the home uses) or *exceeds retail* (s above 1: each produced kWh valued above the retail price).
 The proposal's own stated tariff (flagged when more than 10 % above the register's retail price) and self-consumption are checked the same way.
 
+**The homepage quick check uses the same rule** (`lib/quoteCheck.js`, Moldova only; other markets answer "covers Moldova only so far"). It has no supplier field, so it values a kWh used at
+home at the engine's day rate (3.75 lei) and a kWh sent back at the engine's flat buy-back price (about 2.51 lei, 0.127 EUR), where `/verify` uses the supplier's register entry and its
+monthly table; and it takes the year's use as one figure spread by days. The flows, the decomposition, the scenario shares and the payback range are the same code (`engine/flows.js`), and
+a test feeds one offer to both and requires the same class, shares and payback range when they are given the same prices. A claim worth more than the retail tariff per kWh produced is
+reported without needing the use. Cut-offs for a payback shorter than the best case are the same as above (below the best case: needs a clarification; more than 30 % below: potential issue).
+This replaces the earlier per-kWh comparison, which passed any claim up to 15 % over the retail tariff although the kWh sent back earn the lower buy-back price.
+
+**Discover's estimate is not on this model yet.** `engine/engine.js` `simulate` sets the share of solar energy used at home from a propensity (0.55 x use / production, between 20 and 85 %,
+capped at what the home uses) and its three scenarios vary production, ageing and price growth but not that share. The estimate's evidence block now states the figure it used ("Use at
+home") and that the scenarios do not vary it; moving its payback to a range from `engine/flows.js` is still to do.
+
 **Battery.** Added value per year = value with the battery less value without it, same sun, use and prices; simple payback = the battery's price / the added value in
 the first year, against its stated warranty (the only reference for its life: how long it lasts is not verified).
 
@@ -131,6 +142,6 @@ sunlight and cold); array power against the maximum DC power. Layout modules aga
 
 ## 9. Limitations that remain
 
-Self-consumption without hourly data is scenario-based and payback is a range. No price is judged. Compatibility stays `estimated` or `incomplete` until the datasheet reader and a
+Self-consumption without hourly data is scenario-based and payback is a range. The homepage quick estimate (Discover) still uses the engine's older propensity model: it states the share it assumed but its payback is not yet a range from the flow model. No price is judged. Compatibility stays `estimated` or `incomplete` until the datasheet reader and a
 verified equipment library exist. Scans, photos and 12-month bill grids are not read yet. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
 that produces the offer is unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.
