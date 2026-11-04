@@ -1,0 +1,16 @@
+OFERTA COMERCIALA Nr. 117/2026
+Furnizor: SolarTech Exemplu SRL
+Sistem fotovoltaic on-grid cu stocare, 6,6 kWp
+Nr. | Denumire | UM | Cant. | Pret unitar (lei) | Valoare (lei)
+1 | Panou fotovoltaic monocristalin 550 W | buc | 12 | 1.150,50 | 13.806,00
+2 | Invertor hibrid 6 kW | buc | 1 | 14.200,00 | 14.200,00
+3 | Baterie litiu LFP 10,24 kWh | buc | 1 | 21.500,00 | 21.500,00
+4 | Structura de montaj, cabluri DC si AC, protectii | set | 1 | 6.300,00 | 6.300,00
+5 | Montaj si punere in functiune | set | 1 | 5.000,00 | 5.000,00
+Total fara TVA: 60.806,00 lei
+TVA 20%: 12.161,20 lei
+Total cu TVA: 72.967,20 lei
+Productie estimata: 8.300 kWh/an. Economie estimata: 24.900 lei/an. Recuperare investitie: 4,9 ani.
+Garantie panouri: 12 ani produs, 30 ani performanta (87,4% la 30 ani). Garantie invertor 10 ani. Garantie baterie 10 ani.
+Plata: 50% la semnare, 40% la livrare, 10% la punerea in functiune. Termen de executie: 6 saptamani. Oferta valabila 30 zile.
+Include: montaj structura, cabluri si protectii DC si AC, legare la pamant, monitorizare online, punere in functiune. Nu include: aviz de racordare.
