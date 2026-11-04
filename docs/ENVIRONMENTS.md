@@ -18,6 +18,7 @@ isolates anything.
 |---|---|
 | `GET /api/estimate`, `POST /api/quote-check` | `pvgis_cache` only: the sun yield for a place (coordinates rounded to two decimals) and its tilt. No address, no bill, no person. |
 | `POST /api/bill-read` | nothing. The file is read in memory and discarded. Off unless `BILL_READ=on` and `ANTHROPIC_API_KEY` are set (the flag is independent of `NEXT_PUBLIC_VOLTMIRA_AI`, which governs the installer assistants). |
+| `POST /api/offer-assess` | nothing: no AI and no database. The confirmed offer and the answers are used in memory and dropped; the address text goes to Nominatim, the coordinates to PVGIS and NASA POWER; PVGIS answers are kept in this process's memory by rounded coordinates. On unless `OFFER_ASSESS=off`. |
 | `POST /api/offer-read` | nothing. The text a person approved in the preview is read in memory and discarded; no row, no log line, no cache. Off unless `OFFER_READ=on`, `ANTHROPIC_API_KEY` and (in production) Upstash are set. |
 | `POST /api/waitlist` | `waitlist` (email, IP) and Formspree. **The homepage no longer calls it**; the endpoint is untouched for the record. |
 

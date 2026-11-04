@@ -1,11 +1,12 @@
-# The proposal check (`/verify`) - Session 2A: document understanding
+# The proposal check (`/verify`) - Sessions 2A and 2B: document understanding and the independent check
 
 A consumer adds an installer's proposal, sees exactly what would be sent, lets an AI model read it, and then reviews and corrects every
 value before anything counts. The page is `/verify` (Romanian), `/en/verify`, `/ru/verify`. It is **out of search** (`noindex`) and linked once
 from the homepage's Verify section. It stores nothing.
 
-The independent assessment (Session 2B) and scanned documents and bills (Session 2C) are not built. What exists is the first half of the
-product: turning a document into a structured, source-backed, confirmed offer. Everything below describes what the code does today.
+Scanned documents and 12-month bills (Session 2C) are not built. What exists is the document side (turning a file into a structured, source-backed,
+confirmed offer) and the independent check of that offer (step 5). The methods behind the check, with every formula, source and limit, are in
+`docs/engineering/methods.md`. Everything below describes what the code does today.
 
 ## The flow
 
@@ -28,6 +29,15 @@ product: turning a document into a structured, source-backed, confirmed offer. E
 
 Manual entry gives the same structure; every typed value is marked as the person's own (`kind: "user"`), never as read from a document.
 
+6. **Check** (step 5, `app/_verify/check.js`, `results.js`, `facts.js`). The person gives the roof's address, direction and tilt, their supplier, their yearly use
+   (or a month's bill), optionally their own price per kWh, how the home is used by day, and optionally datasheet values. `POST /api/offer-assess`
+   (`lib/assessRoute.js`) fetches the sun for the roof (an address to coordinates, then PVGIS; the recorded temperatures from NASA POWER only if technical values were typed;
+   PVGIS's clipping curve when the offer states both sizes), then `lib/assessOffer.js` returns **evidence records** (`engine/evidence.js`): five questions kept apart
+   (does the proposal agree with itself, energy, money, technical fit, what the proposal states), never one score. Each finding has a status in words (stated, re-calculated,
+   estimated, incomplete, contradiction), its inputs with where each came from, its rule, assumptions, limits and what is missing; then what the check does not cover and
+   the questions to ask the installer (copy, print, download as JSON). When the sun cannot be had (address not found, PVGIS down) the assessment still comes back with what
+   depends on it incomplete and a notice saying why.
+
 ## What leaves the device
 
 | Step | Data | Leaves the device? | Goes to | Kept? |
@@ -35,6 +45,7 @@ Manual entry gives the same structure; every typed value is marked as the person
 | Choose a file | the file | no, read in the browser | none | no |
 | Read | the masked text of the pages shown in the preview, after the person's edits | **yes** | VoltMira's server, then Anthropic with VoltMira's instructions | VoltMira stores and logs nothing. Anthropic's own terms set its retention. |
 | Review | the structured offer | no | none | no, unless the person exports it |
+| Check | the confirmed values, the address text, roof direction and tilt, the use and any datasheet values; not the text or the file | **yes** | VoltMira's server; the address text to OpenStreetMap Nominatim, the coordinates to PVGIS (and NASA POWER if technical values were typed) | nothing is stored or logged; PVGIS answers are kept in memory by rounded coordinates |
 
 Masking finds emails, phone numbers, IBANs (checksum-validated), identifiers after their labels (IDNO, IDNP, CUI, CNP, ...), and names and
 addresses **only after a label** or a street word. Anything else is for the person to remove in the preview, and the page says so. **The page
@@ -60,6 +71,7 @@ reader returns stored cell values), macros and links are never run or followed.
 | `OFFER_READ=on` | with `ANTHROPIC_API_KEY` (and, in production, the Upstash variables) turns automatic reading on. Off: `/verify` offers manual entry only. |
 | `OFFER_READ=mock` | development only: answers every request with one invented proposal (with one value misread on purpose) and no model call. Ignored when `NODE_ENV` is production. |
 | `OFFER_EXTRACT_MODEL` | the model (default `claude-opus-5`) |
+| `OFFER_ASSESS=off` | switches the independent check off (it uses no AI and no key, so it is on otherwise) |
 
 **Keep `OFFER_READ=on` out of production until `docs/features/offer-reading-eval.md` says `Gate: PASSED`** (`eval/README.md`).
 While it is not validated, the review screen always says "Automatic reading has not been tested on real proposals. Check every value against
@@ -74,13 +86,17 @@ script, so its policy (`lib/csp.js`, the tool policy) allows scripts and workers
 Reading: `lib/readerWorker.js`, `lib/docLimits.js`, `lib/pdfRows.js`, `lib/sheetRows.js`, `lib/csvRead.js`, `lib/docPages.js`.
 Model and route: `lib/offerModel.js`, `lib/offerReader.js`, `lib/offerRoute.js`, `lib/offerMock.js`, `lib/readerStatus.js`, `app/api/offer-read/route.js`.
 Privacy and safety: `lib/redact.js`, `lib/consumerLimit.js`, `lib/sentryScrub.js`.
+The check: `engine/evidence.js` (statuses, grades, the ceiling rules), `engine/flows.js` (monthly flows, value, payback ranges, claim decomposition), `engine/electrical.js`
+(string screening), `lib/tariffRegister.js`, `lib/assess{Common,Arith,Scope,Energy,Financial,Technical,Questions,Codes,Offer}.js`, `lib/assessRoute.js`, `app/api/offer-assess/route.js`,
+and the page side `app/_verify/{check,results,facts}.js`.
 Evaluation: `scripts/eval-offers.mjs`, `lib/evalOffers.js`, `eval/`.
 Libraries: `unpdf` 2.1.0 (PDF.js 6.4.299, which closes the advisory GHSA-hq66-cqwq-w95j that affected 6.1.200), `read-excel-file` (maintained,
 MIT, no formula engine) and `fflate` (an explicit dependency, used only to check declared archive sizes before parsing).
 
 ## Tests
 
-`npm test` covers every module above with invented fixtures (`lib/fixtures/`, hostile workbooks built from raw OOXML in
+`npm test` covers every module above, the check included (hand-computed examples for each check, conservation identities over random years, a 400-case fuzz of random offers and
+answers that must give valid, finite, serialisable records, and a render of 70 fuzzed assessments in each of three languages that must not throw, leave a hole or show a key), with invented fixtures (`lib/fixtures/`, hostile workbooks built from raw OOXML in
 `lib/xlsxFixtures.testutil.js`). `lib/verifyPage.test.js` covers the page's copy in three languages (every string worded, none left in English,
 every string the scripts ask for present, the design rules, no claim of certification or anonymity, the privacy statements, the policy).
 The browser flow (PDF, workbook, refusals, manual entry, Russian, 320 to 1440 px) is exercised against a running server in `OFFER_READ=mock`
@@ -88,6 +104,6 @@ mode; it proves the page and the plumbing, **not** the model's reading.
 
 ## Not yet
 
-Scanned PDFs and photos, electricity bills of 12 or more months, the independent assessment and the datasheet reader (Sessions 2B, 2C, 3).
-The model's reading has not been measured on real proposals (the gate above). The Moldovan compensation rule for the financial assessment is
-unverified and is the owner's to confirm (plan, section B4).
+Scanned PDFs and photos and electricity bills of 12 or more months (Session 2C); the datasheet reader and a verified equipment library (Session 3); independent alternative
+configurations. The model's reading has not been measured on real proposals (the gate above). **The Moldovan crediting mechanism behind every money result is unverified**
+and is the owner's or counsel's to confirm (`docs/engineering/methods.md`, section 6). No price is judged: there are no sourced market prices.

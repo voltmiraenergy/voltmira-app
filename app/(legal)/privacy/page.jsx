@@ -26,7 +26,7 @@ const PROVIDERS = [
   ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer and the portfolio maps (map requests only)"],
   ["OpenStreetMap Nominatim", "Turning an address or a place name into map coordinates, and a point into a village name (the text or the coordinates only)"],
   ["OpenStreetMap Overpass API", "Where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent"],
-  ["NASA POWER", "Wind data for a plant's site, for the wind screening (coordinates only)"],
+  ["NASA POWER", "Wind data for a plant's site, for the wind screening, and recorded temperatures for the proposal check when technical details are entered (coordinates only)"],
   ["European Commission JRC (PVGIS)", "Solar irradiance data for a location (coordinates only)"],
 ];
 
@@ -110,6 +110,14 @@ export default function Privacy() {
           the address or tie the answer to you; the solar data is kept only for a location rounded to
           about a kilometre, so the same place is not looked up twice. The same holds for the figures
           typed into the offer check.
+        </li>
+        <li>
+          <b>The independent check on the proposal page</b>: the offer you confirmed, the address and your
+          answers go to our server, which calculates the assessment without any AI and without a database.
+          The address text goes to OpenStreetMap Nominatim, the coordinates to PVGIS and, if you entered
+          technical details, to NASA POWER for recorded temperatures. We store none of it, keep none of it
+          in our logs, and keep a sun-data answer in memory only under coordinates rounded to about a
+          kilometre. The assessment is a preliminary screening from public data and the values you gave.
         </li>
       </ul>
 
