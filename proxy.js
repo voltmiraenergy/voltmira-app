@@ -13,11 +13,11 @@ import { AUTH_COOKIE_MAX_AGE } from "./lib/authCookie.js";
 // Next app (it is where email links point), so without this its copies of the
 // marketing and legal pages compete with the real ones in Google's index.
 const SITE = "https://voltmira.com";
-const PUBLIC_PAGES = new Set(["/", "/ro", "/ru", "/uk", "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
-const LANG_PATH = { en: "/", ro: "/ro", ru: "/ru", uk: "/uk" };
+const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
+const LANG_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
 // The homepage is built once and served from the CDN, so it carries its own
 // policy, by hash (lib/landing.js); a nonce here would not match its scripts.
-const LANDING = new Set(["/", "/ro", "/ru", "/uk"]);
+const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk"]);
 const DEV = process.env.NODE_ENV !== "production";
 
 // The hashes of the app's own inline scripts, worked out once per server.

@@ -132,7 +132,6 @@ const nextConfig = {
       // URLs Google still requests from older versions of the site. Each one
       // used to answer 404 or bounce through /login; now each lands on the page
       // that replaced it.
-      { source: "/en", destination: "/", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/pricing", destination: "/#pricing", permanent: true },
       // The referral programme was retired; its page now only bounced to /login.

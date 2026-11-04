@@ -5,6 +5,9 @@
   These used to be ?lang= query params that all served identical English HTML,
   so the annotation was describing identical copies of the same page.
 
+  Romanian is the page at the root (the primary language) and the x-default; /en and /ru are the others.
+  /ro redirects to / and /uk is kept for old links only (noindex), so neither is listed.
+
   /demo is deliberately absent: it is served noindex (every visit provisions
   a real workspace), and a sitemap should only list pages meant to be indexed.
 -->
@@ -12,46 +15,32 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://voltmira.com/</loc>
-    <lastmod>2026-09-26</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/ro"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/en"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://voltmira.com/ru"/>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://voltmira.com/uk"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://voltmira.com/"/>
   </url>
   <url>
-    <loc>https://voltmira.com/ro</loc>
-    <lastmod>2026-09-26</lastmod>
+    <loc>https://voltmira.com/en</loc>
+    <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/ro"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/en"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://voltmira.com/ru"/>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://voltmira.com/uk"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://voltmira.com/"/>
   </url>
   <url>
     <loc>https://voltmira.com/ru</loc>
-    <lastmod>2026-09-26</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/ro"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/en"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://voltmira.com/ru"/>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://voltmira.com/uk"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://voltmira.com/"/>
-  </url>
-  <url>
-    <loc>https://voltmira.com/uk</loc>
-    <lastmod>2026-09-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://voltmira.com/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://voltmira.com/ro"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://voltmira.com/ru"/>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://voltmira.com/uk"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://voltmira.com/"/>
   </url>
   <url>

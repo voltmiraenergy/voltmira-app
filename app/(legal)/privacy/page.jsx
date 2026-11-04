@@ -38,7 +38,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="24 October 2026">
+    <LegalShell title="Privacy Policy" updated="3 November 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -47,7 +47,7 @@ export default function Privacy() {
 
       <h2>1. Who we are</h2>
       <p>
-        VoltMira is quoting and sales software for solar installers in Moldova and Romania. It is
+        VoltMira is quoting and sales software for solar installers in Moldova and Romania, and a free energy estimate and electricity-bill reading tool for homeowners and businesses on voltmira.com. It is
         operated by its founder, Bogdan Toctarov, pending formal incorporation. The registered company
         name and address will be published here once incorporation completes. For any privacy question
         or request, write to <a href="mailto:voltmiraenergy@gmail.com">voltmiraenergy@gmail.com</a>.
@@ -99,14 +99,17 @@ export default function Privacy() {
           only to fetch production readings for that installer&rsquo;s systems.
         </li>
         <li>
-          <b>Technical data</b>: request logs, IP addresses (held briefly for rate limiting and abuse
+          <b>Technical data</b>: request logs, which record each web address requested (for the homepage estimate that includes the address and figures typed into it), IP addresses (held briefly for rate limiting and abuse
           prevention) and a shortened browser user-agent string, used for security and for the
           &ldquo;proposal opened&rdquo; alert.
         </li>
         <li>
           <b>Visitors to voltmira.com</b>: aggregate page statistics collected without cookies. An
-          address typed into the homepage roof check is used only to answer that check and is not
-          saved.
+          address typed into the homepage estimate is turned into map coordinates by OpenStreetMap
+          Nominatim, and the coordinates are sent to PVGIS for solar data (section 5). We do not save
+          the address or tie the answer to you; the solar data is kept only for a location rounded to
+          about a kilometre, so the same place is not looked up twice. The same holds for the figures
+          typed into the offer check.
         </li>
       </ul>
 
@@ -135,8 +138,14 @@ export default function Privacy() {
       <ul>
         <li>
           <b>Bill reading</b>: a photo or PDF of an electricity bill is sent to Anthropic to read the
-          consumption, meter number and supplier. VoltMira does not store the file, and the installer
-          reviews the result before it is applied.
+          consumption, billing period, tariff, amount due and supplier. On the homepage estimate this
+          happens only after you tick a box agreeing to it. For a PDF, its text is taken out on our
+          server and only that text is sent; a photo is shrunk and re-saved in your browser first,
+          which also drops the camera&rsquo;s location and device details. VoltMira does not store the
+          file or what was read from it. You see every value, with the words printed on the bill it came
+          from, and correct it before anything is used; an installer does the same in their workspace.
+          The reader has no tools and is told to treat anything written in a bill as data, not as
+          instructions.
         </li>
         <li>
           <b>Energy yield studies</b>: when a user reads a wind or solar study from its PDF, the
@@ -161,7 +170,8 @@ export default function Privacy() {
       </ul>
       <p>
         Under Anthropic&rsquo;s commercial terms, data sent through its API is not used to train its
-        models. The assistants say they are AI, and none of them makes a decision with legal or
+        models; how long Anthropic keeps what it receives is set by its own terms, not ours. The
+        assistants say they are AI, and none of them makes a decision with legal or
         similarly significant effect on anyone: prices, contracts and site surveys are confirmed by the
         installer.
       </p>

@@ -5,7 +5,7 @@
 // else.
 
 export const LOGIN_LANGS = ["en", "ro", "ru", "uk"];
-export const SITE_PATH = { en: "/", ro: "/ro", ru: "/ru", uk: "/uk" };
+export const SITE_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
 
 /** ?lang=, then the saved choice, then the browser's languages, then English. */
 export function pickLoginLang(param, cookie, acceptLanguage) {

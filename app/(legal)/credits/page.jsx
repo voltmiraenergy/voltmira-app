@@ -1,10 +1,13 @@
 // app/(legal)/credits/page.jsx — the photographs on the homepage and sign-in page.
 //
-// All four come from Unsplash or Pexels, whose licences allow commercial use
+// All three come from Unsplash or Pexels, whose licences allow commercial use
 // without attribution; they are credited anyway. When a photo is swapped for
-// one of a real VoltMira installation, remove its entry here. The Wikimedia
-// photos this page used to credit are only in the retired landing versions
-// (landing-en-v2..v5.html), which are no longer served.
+// one of a real VoltMira installation, remove its entry here. The photos of
+// the retired landing versions (v2 to v7) are no longer shown and not credited.
+// (v7 stays on disk, unserved; if it ever returns, its roof-designer screens show Esri World Imagery
+// and need that credit back: "Esri, Maxar, Earthstar Geographics, and the GIS User Community".)
+// The homepage is set in three typefaces served from this site (public/landing/v8/fonts), each under
+// the SIL Open Font License 1.1, which asks for the copyright notice: listed below.
 //
 // While CNED_DATA is on (a local preview, lib/cnedData.js) it also lists the
 // data behind the Green energy map: CNED, BNS and geoBoundaries.
@@ -28,37 +31,43 @@ const PHOTOS = [
     source: "Unsplash",
     href: "https://unsplash.com/photos/solar-panels-on-a-red-tile-roof-1UtCVFoZwn4",
     licence: UNSPLASH,
-    where: "Homepage header and sign-in page",
+    where: "Sign-in page",
   },
   {
-    title: "A man installing solar panels",
-    author: "Trinh Trần",
+    title: "Houses with Solar Panels on Roofs",
+    author: "Marianne Rixhon",
     source: "Pexels",
-    href: "https://www.pexels.com/photo/a-man-installing-solar-panels-14613939/",
+    href: "https://www.pexels.com/photo/houses-with-solar-panels-on-roofs-6233727/",
     licence: PEXELS,
-    where: "Homepage, how it works",
+    where: "Homepage, the band between the estimate and the offer check (shown mirrored)",
   },
   {
-    title: "An aerial view of a parking lot with lots of solar panels",
-    author: "Bernd Dittrich",
-    source: "Unsplash",
-    href: "https://unsplash.com/photos/an-aerial-view-of-a-parking-lot-with-lots-of-solar-panels-g-SFUAYL0MY",
-    licence: UNSPLASH,
-    where: "Homepage, commercial projects",
-  },
-  {
-    title: "Close-up photo of a solar panel",
-    author: "Los Muertos Crew",
+    title: "Solar Panels during Dusk",
+    author: "Magic K",
     source: "Pexels",
-    href: "https://www.pexels.com/photo/close-up-photo-of-a-solar-panel-8853509/",
+    href: "https://www.pexels.com/photo/solar-panels-during-dusk-6729427/",
     licence: PEXELS,
     where: "Homepage, closing section",
   },
+  {
+    title: "Aerial View of House with Solar Panels in Suburban Area",
+    author: "Kindel Media",
+    source: "Pexels",
+    href: "https://www.pexels.com/photo/9875680/",
+    licence: PEXELS,
+    where: "Homepage, first screen (cropped, with an example roof outline and panels drawn over it)",
+  },
+];
+
+const FONTS = [
+  { name: "Inter", notice: "Copyright 2020 The Inter Project Authors", href: "https://github.com/rsms/inter" },
+  { name: "Inter Tight", notice: "Copyright 2020 The Inter Tight Project Authors", href: "https://github.com/rsms/inter" },
+  { name: "JetBrains Mono", notice: "Copyright 2020 The JetBrains Mono Project Authors", href: "https://github.com/JetBrains/JetBrainsMono" },
 ];
 
 export default function Credits() {
   return (
-    <LegalShell title="Photo Credits" updated="26 September 2026">
+    <LegalShell title="Photo Credits" updated="2 November 2026">
       <p className="note">
         The photographs on our homepage and sign-in page come from Unsplash and Pexels. Their licences
         allow free commercial use without attribution, but the photographers deserve the credit, so
@@ -75,6 +84,32 @@ export default function Credits() {
             {" "}<span className="muted">Used on: {p.where}.</span>
           </li>
         ))}
+      </ul>
+
+      <h2>Typefaces</h2>
+      <ul>
+        {FONTS.map((f) => (
+          <li key={f.name}>
+            <b>{f.name}</b>, {f.notice} (<a href={f.href} target="_blank" rel="noopener noreferrer">source</a>), used under the{" "}
+            <a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.
+            {" "}<span className="muted">Used on: the homepage.</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Sun data</h2>
+      <ul>
+        <li>
+          The yearly and monthly solar yield of a roof comes from{" "}
+          <a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en" target="_blank" rel="noopener noreferrer">PVGIS</a>,
+          {" "}the European Commission&rsquo;s Joint Research Centre.
+          {" "}<span className="muted">Used on: the homepage estimate and offer check.</span>
+        </li>
+        <li>
+          Addresses are found with OpenStreetMap&rsquo;s Nominatim search, &copy; OpenStreetMap contributors, available under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database License</a>.
+          {" "}<span className="muted">Used on: the homepage estimate and offer check.</span>
+        </li>
       </ul>
 
       <h2>Map and grid data</h2>
