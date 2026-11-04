@@ -42,6 +42,10 @@ export async function GET(req) {
       lat: url.searchParams.get("lat"), lon: url.searchParams.get("lon"),
       bill: url.searchParams.get("bill") || "",
       kwh: url.searchParams.get("kwh") || "",
+      // the electricity bills the person confirmed after reading them (lib/billPeriods.js): "start:end:kWh;start:end:kWh"
+      periods: (url.searchParams.get("periods") || "").slice(0, 1200) || null,
+      // the roof's tilt and direction, when the visitor knows them (lib/estimateCore.js makes them safe)
+      angle: url.searchParams.get("angle"), aspect: url.searchParams.get("aspect"),
       monthlyPayment: offerFinancingOn(),
       country: url.searchParams.get("country") || "RO",
       admin,
