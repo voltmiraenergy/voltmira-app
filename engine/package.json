@@ -6,7 +6,10 @@
   "exports": {
     ".": "./engine.js",
     "./pvgis": "./pvgis.js",
-    "./siteClimate": "./siteClimate.js"
+    "./siteClimate": "./siteClimate.js",
+    "./evidence": "./evidence.js",
+    "./flows": "./flows.js",
+    "./electrical": "./electrical.js"
   },
   "scripts": {
     "test": "node --test *.test.js"
