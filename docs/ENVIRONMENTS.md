@@ -18,6 +18,7 @@ isolates anything.
 |---|---|
 | `GET /api/estimate`, `POST /api/quote-check` | `pvgis_cache` only: the sun yield for a place (coordinates rounded to two decimals) and its tilt. No address, no bill, no person. |
 | `POST /api/bill-read` | nothing. The file is read in memory and discarded. Off unless `BILL_READ=on` and `ANTHROPIC_API_KEY` are set (the flag is independent of `NEXT_PUBLIC_VOLTMIRA_AI`, which governs the installer assistants). |
+| `POST /api/offer-read` | nothing. The text a person approved in the preview is read in memory and discarded; no row, no log line, no cache. Off unless `OFFER_READ=on`, `ANTHROPIC_API_KEY` and (in production) Upstash are set. |
 | `POST /api/waitlist` | `waitlist` (email, IP) and Formspree. **The homepage no longer calls it**; the endpoint is untouched for the record. |
 
 Nothing consumer-specific is stored yet, and nothing should be until the staging project exists.
@@ -25,7 +26,12 @@ Nothing consumer-specific is stored yet, and nothing should be until the staging
 Two things are outside the database and worth knowing. The estimate is a `GET`, so the address and the typed or confirmed figures are in the
 hosting provider's request logs for as long as it keeps them; the privacy page says so. A bill upload is a `POST` body, which those logs do not
 hold, and the model call sends the file to Anthropic under its commercial terms (the privacy page names it, and the page asks for consent first).
-Uploads are capped at 4 MB each, below Vercel's 4.5 MB request body limit.
+Uploads are capped at 4 MB each, below Vercel's 4.5 MB request body limit. Proposal reading is also a `POST` body, but what it sends is
+text, not a file: the proposal is opened in the visitor's browser, personal details are masked there, and only the text the person
+approved (at most 84,000 characters) goes to the server and on to Anthropic. The visitor limits on both AI routes
+(`lib/consumerLimit.js`) count requests in Upstash, or in memory on a development machine, never in the live project's `rate_limits`
+table; in production they stay off without Upstash. Error reports (`lib/sentryScrub.js`) drop request bodies and query strings for
+these routes before anything leaves the server, so a configured Sentry could not carry a proposal either.
 
 ## The rules
 

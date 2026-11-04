@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check a solar proposal | VoltMira</title>
+<meta name="description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
+<meta name="robots" content="noindex, follow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://voltmira.com/en/verify">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VoltMira">
+<meta property="og:url" content="https://voltmira.com/en/verify">
+<meta property="og:title" content="Check a solar proposal | VoltMira">
+<meta property="og:description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
+<meta property="og:locale" content="en_US">
+<!--FONT_PRELOAD-->
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
+<link rel="stylesheet" href="/landing/v8/landing.css?v=2">
+<link rel="stylesheet" href="/verify/verify.css?v=1">
+</head>
+<body class="vp">
+<a class="skip" href="#main" data-i18n="vf_skip">Skip to content</a>
+
+<header class="vh">
+  <div class="wrap vh-in">
+    <a class="logo" href="__HOME__" aria-label="VoltMira">
+      <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <rect width="34" height="34" rx="8" fill="#142A21"/>
+      <path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/>
+      </svg>
+      <span class="wm"><b>Volt</b><span class="wm-2">Mira</span></span>
+    </a>
+    <div class="vh-tools">
+      <a class="vh-back" href="__HOME__#verify" data-i18n="vf_back">Homepage</a>
+      <nav class="vh-lang" aria-label="Language" data-i18n-aria="vf_lang">
+        <a href="__VERIFY_RO__" hreflang="ro" lang="ro"__CUR_RO__>RO</a>
+        <a href="__VERIFY_EN__" hreflang="en" lang="en"__CUR_EN__>EN</a>
+        <a href="__VERIFY_RU__" hreflang="ru" lang="ru"__CUR_RU__>RU</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap vmain">
+    <p class="label" data-i18n="vf_k">Verify a proposal</p>
+    <h1 class="vh1" data-i18n="vf_h1">Check a solar proposal before you sign it.</h1>
+    <p class="lead vlead" data-i18n="vf_lead">Add the proposal you received. We read it with you, show what we found and the words it came from, and you correct anything wrong. Then comes an independent assessment and the questions to ask the installer.</p>
+    <noscript><p class="vnote vnote-warn" data-i18n="vf_noscript">Turn on JavaScript to use this page. Nothing here works without it.</p></noscript>
+
+    <ol class="steps" id="steps" aria-label="Steps" data-i18n-aria="vf_steps">
+      <li class="on" data-step="add"><span class="n">1</span><span data-i18n="vf_s1">Add</span></li>
+      <li data-step="preview"><span class="n">2</span><span data-i18n="vf_s2">Check what is sent</span></li>
+      <li data-step="review"><span class="n">3</span><span data-i18n="vf_s3">Review</span></li>
+      <li data-step="result"><span class="n">4</span><span data-i18n="vf_s4">Assessment</span></li>
+    </ol>
+
+    <section class="vstep" id="stepAdd" aria-labelledby="addH">
+      <h2 class="vh2" id="addH" data-i18n="vf_add_h">Add the proposal</h2>
+      <p class="vtext" data-i18n="vf_add_p">A PDF with text, an Excel file (.xlsx) or a CSV. The file is read in your browser; it is not uploaded.</p>
+      <p class="vnote vnote-warn" id="addOff" hidden data-i18n="vf_add_off">Automatic reading is not switched on here. You can enter the offer by hand.</p>
+      <p class="vnote" id="addMock" hidden data-i18n="vf_add_mock">Development preview: the answer will be an invented proposal. Nothing you choose is read.</p>
+      <div class="drop" id="drop">
+        <label class="btn btn-amber btn-lg" for="fileIn"><span data-i18n="vf_add_pick">Choose a file</span></label>
+        <input class="sr" type="file" id="fileIn" accept=".pdf,.xlsx,.csv,.tsv,application/pdf,text/csv">
+        <span class="drop-or" data-i18n="vf_add_drop">or drop it here</span>
+      </div>
+      <p class="verr" id="addErr" role="alert"></p>
+      <div class="flow">
+        <h3 class="vh3" data-i18n="vf_add_flow_h">What happens next</h3>
+        <ol>
+          <li data-i18n="vf_flow_1">The file is read in your browser. It is not uploaded.</li>
+          <li data-i18n="vf_flow_2">You see the text that would be sent, with phone numbers, emails, bank accounts and identifiers masked. You can edit or delete anything.</li>
+          <li data-i18n="vf_flow_3">Only that text goes to VoltMira's server and from there to Anthropic, an AI service, which reads it. VoltMira stores nothing and keeps no copy.</li>
+        </ol>
+      </div>
+      <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files, scans and photos. Export to .xlsx, CSV or a PDF with text.</p>
+      <p><button type="button" class="btn btn-ghost" id="manualBtn" data-i18n="vf_add_manual">Enter the offer by hand instead</button></p>
+    </section>
+
+    <section class="vstep" id="stepPreview" aria-labelledby="pvH" hidden>
+      <h2 class="vh2" id="pvH" data-i18n="vf_pv_h">Check what will be sent</h2>
+      <p class="vtext" data-i18n="vf_pv_p">This is the text of the pages you chose, exactly as it will leave your browser. We masked what we could recognise. Check the rest yourself and delete anything you do not want sent.</p>
+      <p class="fine" id="pvFile"></p>
+      <div id="pvNotes"></div>
+      <div id="pvPages"></div>
+      <div class="masked" id="pvMasked"></div>
+      <p class="pv-total" id="pvTotal" aria-live="polite"></p>
+      <div class="sendbox">
+        <h3 class="vh3" data-i18n="vf_pv_send_h">What leaves your device</h3>
+        <ul>
+          <li data-i18n="vf_pv_send_1">To VoltMira's server: the text below, your language and the file name.</li>
+          <li data-i18n="vf_pv_send_2">From there to Anthropic, which reads the text with an AI model and sends the reading back. How long Anthropic keeps what it receives is set by its own terms.</li>
+          <li data-i18n="vf_pv_send_3">Not sent: the file itself, any page you leave out and anything you delete here. VoltMira stores nothing and writes no copy to its logs.</li>
+        </ul>
+      </div>
+      <label class="chk"><input type="checkbox" id="pvConsent"><span data-i18n="vf_pv_consent">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span></label>
+      <p class="verr" id="pvErr" role="alert"></p>
+      <div class="vact">
+        <button class="btn btn-amber btn-lg" id="pvGo" type="button" disabled data-i18n="vf_pv_go">Read the offer</button>
+        <button class="btn btn-ghost" id="pvBack" type="button" data-i18n="vf_pv_back">Choose another file</button>
+      </div>
+    </section>
+
+    <section class="vstep" id="stepReview" aria-labelledby="rvH" hidden>
+      <h2 class="vh2" id="rvH" data-i18n="vf_rv_h">Check what was read</h2>
+      <p class="vnote vnote-warn" id="rvExp" data-i18n="vf_rv_exp">Automatic reading has not been tested on real proposals yet. Check every value against your document.</p>
+      <p class="vtext" data-i18n="vf_rv_p">Each value shows where it was read. Correct anything wrong, remove what does not belong and add what is missing. Nothing counts until you confirm.</p>
+      <div id="rvBanner"></div>
+      <div id="rvFlags"></div>
+      <div id="rvForm"></div>
+      <div class="confirm">
+        <label class="chk"><input type="checkbox" id="rvConfirm"><span data-i18n="vf_rv_confirm">I checked every value against my document, especially those marked.</span></label>
+        <p class="fine" id="rvNotice"></p>
+        <p class="verr" id="rvErr" role="alert"></p>
+        <button class="btn btn-amber btn-lg" id="rvDone" type="button" data-i18n="vf_rv_done">Confirm the offer</button>
+      </div>
+    </section>
+
+    <section class="vstep" id="stepDone" aria-labelledby="dnH" hidden>
+      <h2 class="vh2" id="dnH" data-i18n="vf_done_h">The offer as you confirmed it</h2>
+      <p class="vtext" data-i18n="vf_done_p">This is the structured offer. It exists only in this page, so download it to keep it. The independent assessment is the next step.</p>
+      <p class="fine" id="dnSummary"></p>
+      <pre class="json" id="dnJson" tabindex="0"></pre>
+      <div class="vact">
+        <button class="btn btn-amber" id="dnDownload" type="button" data-i18n="vf_js_cf_download">Download as JSON</button>
+        <button class="btn btn-ghost" id="dnCopy" type="button" data-i18n="vf_js_cf_copy">Copy</button>
+        <button class="btn btn-ghost" id="dnEdit" type="button" data-i18n="vf_js_cf_edit">Back to editing</button>
+      </div>
+    </section>
+
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+</main>
+
+<footer class="vf">
+  <div class="wrap vf-in">
+    <p data-i18n="vf_foot">VoltMira is independent: no commissions, no equipment to sell. Nothing you add here is stored.</p>
+    <p><a href="/privacy" data-i18n="vf_foot_privacy">Privacy</a></p>
+  </div>
+</footer>
+
+<div id="jsStrings" hidden>
+  <span data-k="rv_basics" data-i18n="vf_js_rv_basics">The offer</span>
+  <span data-k="rv_lines" data-i18n="vf_js_rv_lines">Equipment and services</span>
+  <span data-k="rv_stated" data-i18n="vf_js_rv_stated">Totals the proposal states</span>
+  <span data-k="rv_claims" data-i18n="vf_js_rv_claims">What it promises</span>
+  <span data-k="rv_terms" data-i18n="vf_js_rv_terms">Warranty and terms</span>
+  <span data-k="rv_scope" data-i18n="vf_js_rv_scope">What is included</span>
+  <span data-k="rv_sums" data-i18n="vf_js_rv_sums">What the lines add up to</span>
+  <span data-k="er_empty" data-i18n="vf_js_er_empty">That file is empty.</span>
+  <span data-k="er_too_large" data-i18n="vf_js_er_too_large">That file is too large. The limits are 15 MB, and 5 MB for a workbook.</span>
+  <span data-k="er_unsupported_format" data-i18n="vf_js_er_unsupported_format">Files of type {format} are not supported. Export the proposal to .xlsx, CSV or a PDF with text.</span>
+  <span data-k="er_encrypted_or_old" data-i18n="vf_js_er_encrypted_or_old">That is an old Excel file or a password-protected one. Save it as .xlsx without a password, or export it to PDF.</span>
+  <span data-k="er_image_later" data-i18n="vf_js_er_image_later">Photos and scans cannot be read yet. Use a PDF with text, an .xlsx or a CSV, or enter the offer by hand.</span>
+  <span data-k="er_unreadable_type" data-i18n="vf_js_er_unreadable_type">This does not look like a PDF, an .xlsx or a CSV.</span>
+  <span data-k="er_not_xlsx" data-i18n="vf_js_er_not_xlsx">This is not a valid .xlsx workbook.</span>
+  <span data-k="er_too_large_inflated" data-i18n="vf_js_er_too_large_inflated">This workbook expands to far more data than a proposal holds, so it was not opened.</span>
+  <span data-k="er_too_many_parts" data-i18n="vf_js_er_too_many_parts">This workbook has far more parts than a proposal needs, so it was not opened.</span>
+  <span data-k="er_has_macros" data-i18n="vf_js_er_has_macros">This workbook contains macros. Macros are never run here, and workbooks with them are not opened. Save a copy without macros.</span>
+  <span data-k="er_no_text" data-i18n="vf_js_er_no_text">Nothing readable was found in this file.</span>
+  <span data-k="er_scan_pdf" data-i18n="vf_js_er_scan_pdf">This PDF has no text: it looks like a scan. Scans cannot be read yet. Use a PDF with text, or enter the offer by hand.</span>
+  <span data-k="er_encrypted_pdf" data-i18n="vf_js_er_encrypted_pdf">This PDF is password-protected. Remove the password and try again.</span>
+  <span data-k="er_unreadable_pdf" data-i18n="vf_js_er_unreadable_pdf">This PDF could not be read.</span>
+  <span data-k="er_too_many_pages" data-i18n="vf_js_er_too_many_pages">This PDF has too many pages for a proposal.</span>
+  <span data-k="er_unreadable" data-i18n="vf_js_er_unreadable">This file could not be read.</span>
+  <span data-k="er_timeout" data-i18n="vf_js_er_timeout">Reading took too long, so it was stopped. Try a smaller file.</span>
+  <span data-k="er_worker" data-i18n="vf_js_er_worker">Your browser could not start the reader. Try a current version of Chrome, Edge, Firefox or Safari, or enter the offer by hand.</span>
+  <span data-k="ro_unavailable" data-i18n="vf_js_ro_unavailable">Automatic reading is not available right now.</span>
+  <span data-k="ro_rate" data-i18n="vf_js_ro_rate">Too many requests. Try again in a few minutes.</span>
+  <span data-k="ro_consent_required" data-i18n="vf_js_ro_consent_required">Tick the box to agree before the text is sent.</span>
+  <span data-k="ro_bad_request" data-i18n="vf_js_ro_bad_request">The request was not valid. Reload the page and try again.</span>
+  <span data-k="ro_too_large" data-i18n="vf_js_ro_too_large">There is too much text to send. Leave out some pages.</span>
+  <span data-k="ro_not_offer" data-i18n="vf_js_ro_not_offer">This does not look like a solar installation proposal.</span>
+  <span data-k="ro_declined" data-i18n="vf_js_ro_declined">The reader declined this document.</span>
+  <span data-k="ro_unreadable" data-i18n="vf_js_ro_unreadable">The offer could not be read from this text.</span>
+  <span data-k="ro_failed" data-i18n="vf_js_ro_failed">Reading failed. Try again, or enter the offer by hand.</span>
+  <span data-k="ro_auth" data-i18n="vf_js_ro_auth">Automatic reading is not available right now.</span>
+  <span data-k="ro_network" data-i18n="vf_js_ro_network">No connection. Check your network and try again.</span>
+  <span data-k="pv_kind_pdf" data-i18n="vf_js_pv_kind_pdf">PDF</span>
+  <span data-k="pv_kind_xlsx" data-i18n="vf_js_pv_kind_xlsx">Excel</span>
+  <span data-k="pv_kind_csv" data-i18n="vf_js_pv_kind_csv">CSV</span>
+  <span data-k="pv_file" data-i18n="vf_js_pv_file">{name} ({kind}), {pages} read</span>
+  <span data-k="pv_pages_n" data-i18n="vf_js_pv_pages_n">{n} pages</span>
+  <span data-k="pv_sheets_n" data-i18n="vf_js_pv_sheets_n">{n} sheets</span>
+  <span data-k="pv_page" data-i18n="vf_js_pv_page">Page {n}</span>
+  <span data-k="pv_sheet" data-i18n="vf_js_pv_sheet">Sheet {name}</span>
+  <span data-k="pv_send_page" data-i18n="vf_js_pv_send_page">Send this page</span>
+  <span data-k="pv_chars" data-i18n="vf_js_pv_chars">{n} characters</span>
+  <span data-k="pv_total" data-i18n="vf_js_pv_total">{pages} pages and {chars} characters will be sent (the limit is {max} characters).</span>
+  <span data-k="pv_over" data-i18n="vf_js_pv_over">That is over the limit. Leave out pages or delete text.</span>
+  <span data-k="pv_none" data-i18n="vf_js_pv_none">Choose at least one page to send.</span>
+  <span data-k="pv_skipped_hidden" data-i18n="vf_js_pv_skipped_hidden">Hidden sheets were left out: {names}.</span>
+  <span data-k="pv_skipped_empty" data-i18n="vf_js_pv_skipped_empty">Empty sheets were left out: {names}.</span>
+  <span data-k="pv_skipped_many" data-i18n="vf_js_pv_skipped_many">Sheets beyond the first 20 were left out: {names}.</span>
+  <span data-k="pv_more_pages" data-i18n="vf_js_pv_more_pages">The file has {total} pages. The first {read} were read.</span>
+  <span data-k="pv_unselected" data-i18n="vf_js_pv_unselected">Not selected: pages without figures such as prices, equipment or warranty. Tick them if you want them sent.</span>
+  <span data-k="pv_masked_h" data-i18n="vf_js_pv_masked_h">Masked before sending</span>
+  <span data-k="pv_masked_none" data-i18n="vf_js_pv_masked_none">Nothing was recognised to mask. Check the text yourself.</span>
+  <span data-k="pv_masked_note" data-i18n="vf_js_pv_masked_note">Names and addresses are masked only after labels such as Client: or Adresa:. Other personal details may remain.</span>
+  <span data-k="pv_unmask" data-i18n="vf_js_pv_unmask">Unmask</span>
+  <span data-k="pv_edit_hint" data-i18n="vf_js_pv_edit_hint">You can edit this text. What is in the box is what is sent.</span>
+  <span data-k="pv_reading" data-i18n="vf_js_pv_reading">Reading the offer. This can take up to a minute.</span>
+  <span data-k="pv_mock" data-i18n="vf_js_pv_mock">Development preview: the answer is an invented proposal, and nothing you chose was read.</span>
+  <span data-k="mk_email" data-i18n="vf_js_mk_email">email</span>
+  <span data-k="mk_iban" data-i18n="vf_js_mk_iban">bank account</span>
+  <span data-k="mk_phone" data-i18n="vf_js_mk_phone">phone</span>
+  <span data-k="mk_id" data-i18n="vf_js_mk_id">identifier</span>
+  <span data-k="mk_contract" data-i18n="vf_js_mk_contract">contract number</span>
+  <span data-k="mk_address" data-i18n="vf_js_mk_address">address</span>
+  <span data-k="mk_name" data-i18n="vf_js_mk_name">name</span>
+  <span data-k="mk_postal" data-i18n="vf_js_mk_postal">postal code</span>
+  <span data-k="mk_number" data-i18n="vf_js_mk_number">long number</span>
+  <span data-k="rv_mock" data-i18n="vf_js_rv_mock">This is an invented proposal from the development preview.</span>
+  <span data-k="rv_manual" data-i18n="vf_js_rv_manual">You are entering the offer by hand: everything here is typed by you.</span>
+  <span data-k="fl_h" data-i18n="vf_js_fl_h">Look at these first</span>
+  <span data-k="f_currency" data-i18n="vf_js_f_currency">Currency</span>
+  <span data-k="f_vat" data-i18n="vf_js_f_vat">Prices include VAT</span>
+  <span data-k="f_vat_rate" data-i18n="vf_js_f_vat_rate">VAT rate, %</span>
+  <span data-k="f_topology" data-i18n="vf_js_f_topology">Type of system</span>
+  <span data-k="tp_on_grid" data-i18n="vf_js_tp_on_grid">Grid-connected</span>
+  <span data-k="tp_hybrid" data-i18n="vf_js_tp_hybrid">Hybrid, with a battery</span>
+  <span data-k="tp_off_grid" data-i18n="vf_js_tp_off_grid">Off-grid</span>
+  <span data-k="tp_unknown" data-i18n="vf_js_tp_unknown">Not stated</span>
+  <span data-k="vat_yes" data-i18n="vf_js_vat_yes">Yes</span>
+  <span data-k="vat_no" data-i18n="vf_js_vat_no">No</span>
+  <span data-k="vat_unknown" data-i18n="vf_js_vat_unknown">Not stated</span>
+  <span data-k="ln_description" data-i18n="vf_js_ln_description">Description</span>
+  <span data-k="ln_maker" data-i18n="vf_js_ln_maker">Maker</span>
+  <span data-k="ln_model" data-i18n="vf_js_ln_model">Model</span>
+  <span data-k="ln_qty" data-i18n="vf_js_ln_qty">Quantity</span>
+  <span data-k="ln_rating" data-i18n="vf_js_ln_rating">Rating</span>
+  <span data-k="ln_unit_price" data-i18n="vf_js_ln_unit_price">Unit price</span>
+  <span data-k="ln_total" data-i18n="vf_js_ln_total">Line total</span>
+  <span data-k="ln_owned" data-i18n="vf_js_ln_owned">I already own this</span>
+  <span data-k="ln_remove" data-i18n="vf_js_ln_remove">Remove this line</span>
+  <span data-k="ln_add" data-i18n="vf_js_ln_add">Add a line</span>
+  <span data-k="ln_empty" data-i18n="vf_js_ln_empty">No items yet. Add the equipment and services the proposal lists.</span>
+  <span data-k="cat_panel" data-i18n="vf_js_cat_panel">Solar panels</span>
+  <span data-k="cat_inverter" data-i18n="vf_js_cat_inverter">Inverter</span>
+  <span data-k="cat_battery" data-i18n="vf_js_cat_battery">Battery</span>
+  <span data-k="cat_mounting" data-i18n="vf_js_cat_mounting">Mounting</span>
+  <span data-k="cat_cabling" data-i18n="vf_js_cat_cabling">Cabling</span>
+  <span data-k="cat_protection" data-i18n="vf_js_cat_protection">Protection</span>
+  <span data-k="cat_monitoring" data-i18n="vf_js_cat_monitoring">Monitoring</span>
+  <span data-k="cat_installation" data-i18n="vf_js_cat_installation">Installation</span>
+  <span data-k="cat_permit" data-i18n="vf_js_cat_permit">Permits and paperwork</span>
+  <span data-k="cat_other" data-i18n="vf_js_cat_other">Other</span>
+  <span data-k="un_none" data-i18n="vf_js_un_none">no rating</span>
+  <span data-k="st_dc" data-i18n="vf_js_st_dc">Panels, total power (kWp)</span>
+  <span data-k="st_ac" data-i18n="vf_js_st_ac">Inverter, AC power (kW)</span>
+  <span data-k="st_bu" data-i18n="vf_js_st_bu">Battery, usable energy (kWh)</span>
+  <span data-k="st_bn" data-i18n="vf_js_st_bn">Battery, nominal energy (kWh)</span>
+  <span data-k="st_bp" data-i18n="vf_js_st_bp">Battery, power (kW)</span>
+  <span data-k="st_price" data-i18n="vf_js_st_price">Total price</span>
+  <span data-k="cl_kwh" data-i18n="vf_js_cl_kwh">Production per year (kWh)</span>
+  <span data-k="cl_save" data-i18n="vf_js_cl_save">Saving per year</span>
+  <span data-k="cl_payback" data-i18n="vf_js_cl_payback">Payback (years)</span>
+  <span data-k="cl_self" data-i18n="vf_js_cl_self">Energy used at home (%)</span>
+  <span data-k="cl_tariff" data-i18n="vf_js_cl_tariff">Tariff it assumes (per kWh)</span>
+  <span data-k="tm_wpp" data-i18n="vf_js_tm_wpp">Panels, product warranty (years)</span>
+  <span data-k="tm_wpy" data-i18n="vf_js_tm_wpy">Panels, performance warranty (years)</span>
+  <span data-k="tm_wpc" data-i18n="vf_js_tm_wpc">Panels, performance kept (%)</span>
+  <span data-k="tm_wi" data-i18n="vf_js_tm_wi">Inverter warranty (years)</span>
+  <span data-k="tm_wb" data-i18n="vf_js_tm_wb">Battery warranty (years)</span>
+  <span data-k="tm_wbc" data-i18n="vf_js_tm_wbc">Battery, cycles or % kept</span>
+  <span data-k="tm_wk" data-i18n="vf_js_tm_wk">Workmanship warranty (years)</span>
+  <span data-k="tm_valid" data-i18n="vf_js_tm_valid">Offer valid (days)</span>
+  <span data-k="tm_delivery" data-i18n="vf_js_tm_delivery">Delivery or installation (weeks)</span>
+  <span data-k="tm_payment" data-i18n="vf_js_tm_payment">Payment schedule</span>
+  <span data-k="tm_pay_pct" data-i18n="vf_js_tm_pay_pct">Percent</span>
+  <span data-k="tm_pay_when" data-i18n="vf_js_tm_pay_when">When</span>
+  <span data-k="tm_pay_add" data-i18n="vf_js_tm_pay_add">Add an instalment</span>
+  <span data-k="sc_mounting" data-i18n="vf_js_sc_mounting">Mounting structure</span>
+  <span data-k="sc_cabling" data-i18n="vf_js_sc_cabling">Cabling</span>
+  <span data-k="sc_dc_protection" data-i18n="vf_js_sc_dc_protection">DC protection</span>
+  <span data-k="sc_ac_protection" data-i18n="vf_js_sc_ac_protection">AC protection</span>
+  <span data-k="sc_earthing" data-i18n="vf_js_sc_earthing">Earthing</span>
+  <span data-k="sc_monitoring" data-i18n="vf_js_sc_monitoring">Monitoring</span>
+  <span data-k="sc_meter" data-i18n="vf_js_sc_meter">Meter</span>
+  <span data-k="sc_grid_application" data-i18n="vf_js_sc_grid_application">Grid connection application</span>
+  <span data-k="sc_permits" data-i18n="vf_js_sc_permits">Permits</span>
+  <span data-k="sc_commissioning" data-i18n="vf_js_sc_commissioning">Commissioning</span>
+  <span data-k="sc_documents" data-i18n="vf_js_sc_documents">Documents (datasheets, as-built)</span>
+  <span data-k="sc_maintenance" data-i18n="vf_js_sc_maintenance">Maintenance</span>
+  <span data-k="ss_included" data-i18n="vf_js_ss_included">Included</span>
+  <span data-k="ss_excluded" data-i18n="vf_js_ss_excluded">Excluded</span>
+  <span data-k="ss_not_stated" data-i18n="vf_js_ss_not_stated">Not stated</span>
+  <span data-k="ck_verified" data-i18n="vf_js_ck_verified">Found in the text</span>
+  <span data-k="ck_quote_only" data-i18n="vf_js_ck_quote_only">Words found, but not this number</span>
+  <span data-k="ck_unverified" data-i18n="vf_js_ck_unverified">Not found in the text</span>
+  <span data-k="ck_scan" data-i18n="vf_js_ck_scan">Read from an image</span>
+  <span data-k="ck_user" data-i18n="vf_js_ck_user">Typed by you</span>
+  <span data-k="ck_changed" data-i18n="vf_js_ck_changed">Changed by you (read as {v})</span>
+  <span data-k="src_page" data-i18n="vf_js_src_page">page {n}</span>
+  <span data-k="src_sheet" data-i18n="vf_js_src_sheet">sheet {name}</span>
+  <span data-k="src_show" data-i18n="vf_js_src_show">Show where it was read</span>
+  <span data-k="fl_line_math" data-i18n="vf_js_fl_line_math">Quantity times unit price does not give the line total.</span>
+  <span data-k="fl_use" data-i18n="vf_js_fl_use">Use {value}</span>
+  <span data-k="fl_rating_implausible" data-i18n="vf_js_fl_rating_implausible">This rating is not usual for this kind of item. Check the number and the unit.</span>
+  <span data-k="fl_unit_mismatch" data-i18n="vf_js_fl_unit_mismatch">The unit does not fit this kind of item.</span>
+  <span data-k="fl_money_as_capacity" data-i18n="vf_js_fl_money_as_capacity">That looked like an amount of money, not a rating, so it was left empty.</span>
+  <span data-k="fl_unit_other" data-i18n="vf_js_fl_unit_other">The unit was not one this reader handles, so the value was left empty.</span>
+  <span data-k="fl_quote_suspicious" data-i18n="vf_js_fl_quote_suspicious">A passage here reads like an instruction to an AI. It was ignored. Check this value.</span>
+  <span data-k="fl_document_suspicious" data-i18n="vf_js_fl_document_suspicious">The document contains text that reads like an instruction to an AI. It was ignored. Check every value.</span>
+  <span data-k="fl_lines_truncated" data-i18n="vf_js_fl_lines_truncated">The proposal has more lines than can be read. Only the first {n} are shown.</span>
+  <span data-k="fl_no_lines" data-i18n="vf_js_fl_no_lines">No itemised lines were found. Add them if the proposal lists items.</span>
+  <span data-k="fl_no_total" data-i18n="vf_js_fl_no_total">No total price was found. Enter it.</span>
+  <span data-k="sm_kwp" data-i18n="vf_js_sm_kwp">Panels: quantity times power</span>
+  <span data-k="sm_ac" data-i18n="vf_js_sm_ac">Inverters: quantity times power</span>
+  <span data-k="sm_batt" data-i18n="vf_js_sm_batt">Batteries: quantity times capacity</span>
+  <span data-k="sm_total" data-i18n="vf_js_sm_total">Lines added up</span>
+  <span data-k="sm_stated" data-i18n="vf_js_sm_stated">the proposal states</span>
+  <span data-k="sm_incomplete" data-i18n="vf_js_sm_incomplete">Some lines lack a quantity or a rating, so this is incomplete.</span>
+  <span data-k="cf_notice" data-i18n="vf_js_cf_notice">{n} values are not backed by the text of the document. They are marked.</span>
+  <span data-k="cf_need" data-i18n="vf_js_cf_need">Tick the box to confirm.</span>
+  <span data-k="cf_download" data-i18n="vf_js_cf_download">Download as JSON</span>
+  <span data-k="cf_copy" data-i18n="vf_js_cf_copy">Copy</span>
+  <span data-k="cf_copied" data-i18n="vf_js_cf_copied">Copied</span>
+  <span data-k="cf_edit" data-i18n="vf_js_cf_edit">Back to editing</span>
+  <span data-k="cf_summary" data-i18n="vf_js_cf_summary">{lines} lines, total {price}, {kwp} kWp</span>
+  <span data-k="none" data-i18n="vf_js_none">not given</span>
+  <span data-k="reading_file" data-i18n="vf_js_reading_file">Reading the file in your browser...</span>
+  <span data-k="ln_cat" data-i18n="vf_js_ln_cat">Category</span>
+  <span data-k="ln_unit" data-i18n="vf_js_ln_unit">Unit</span>
+  <span data-k="ln_warranty" data-i18n="vf_js_ln_warranty">Warranty (years)</span>
+  <span data-k="rv_flag_line" data-i18n="vf_js_rv_flag_line">Line {n}: {text}</span>
+</div>
+<script type="module" src="/verify/vendor/verify.js"></script>
+</body>
+</html>

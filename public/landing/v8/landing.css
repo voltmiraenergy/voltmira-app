@@ -422,6 +422,9 @@ html[lang="ru"] .h-door,html[lang="uk"] .h-door{letter-spacing:-.016em}
 #vfRun[aria-busy="true"] .spin{display:block}
 #vfRun[disabled]{opacity:.75;cursor:progress}
 .vf-fine{font-size:.86rem;color:var(--muted);margin-top:-8px}
+.vf-file{margin-top:-4px}
+.vf-file a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.vf-file a:hover{color:var(--ink)}
 .vf-result{margin-top:clamp(28px,4vw,48px);background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card);overflow:hidden}
 .vr-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:24px 28px 20px;border-bottom:1px solid var(--line)}
 .vf-result.loading .sheet-status{display:flex}

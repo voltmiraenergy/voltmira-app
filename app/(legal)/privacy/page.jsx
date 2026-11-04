@@ -148,6 +148,21 @@ export default function Privacy() {
           instructions.
         </li>
         <li>
+          <b>Proposal reading</b>: on the proposal check page, a solar proposal as a PDF, an Excel
+          workbook or a CSV file is opened in your browser, and the file itself never leaves your
+          device. Email addresses, phone numbers, IBANs, identifiers that follow a label such as
+          &ldquo;IDNO&rdquo;, and the name or address that follows a label such as &ldquo;Client&rdquo;
+          or &ldquo;Address&rdquo; are replaced with placeholders where we can find them, and you see
+          the exact text that would be sent, in a box you can edit. Names and addresses that carry no
+          label cannot be found reliably, so personal details can remain: check the text before you tick
+          the box that sends it. Only that text goes to our server and on to Anthropic, which reads it
+          with an AI model and sends the reading back. VoltMira does not store the text or the reading
+          and keeps no part of it in its logs; our hosting provider&rsquo;s request log records that a
+          request was made, not what it contained. How long Anthropic keeps what it receives is set by
+          its own terms. You see every value beside the words it was read from and correct it before
+          anything is used. This reader is experimental: it has not yet been tested on real proposals.
+        </li>
+        <li>
           <b>Energy yield studies</b>: when a user reads a wind or solar study from its PDF, the
           browser picks the pages with the energy results and only their text is sent to Anthropic to
           read the figures (for a scanned study, only the pages the user chose). VoltMira does not

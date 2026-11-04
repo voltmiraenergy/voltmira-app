@@ -1,0 +1,315 @@
+// app/_verify/review.js: step 3, "check what was read". The offer as a form: every value next to where it was read and how well that
+// checked out, every value editable, lines addable and removable. A value the person changes becomes theirs (kind "user") and keeps the
+// original reading beside it ("changed by you, read as 12"). Nothing counts until they confirm; the reader's flags are shown first.
+import { emptyLine, offerTotals, checkLineMath, parseNumberLoose, CATEGORIES, RATING_UNITS, CURRENCIES, TOPOLOGIES, SCOPE_ITEMS, SCOPE_STATUS } from "../../lib/offerModel.js";
+import { el, clear, uid, formatter } from "./dom.js";
+
+const NO_SRC = () => ({ kind: null, page: null, label: "", quote: "", check: null });
+const USER_SRC = () => ({ kind: "user", page: null, label: "", quote: "", check: null });
+const UNCHECKED = ["unverified", "quote_only", "scan"];
+
+// [label key, field name, decimal]: decimal fields read a lone "6.600" as 6.6, the others as 6600
+const STATED = [["st_dc", "dcKwp", true], ["st_ac", "acKw", true], ["st_bu", "batteryKwhUsable", true], ["st_bn", "batteryKwhNominal", true], ["st_bp", "batteryPowerKw", true], ["st_price", "priceTotal", false]];
+const CLAIMS = [["cl_kwh", "annualKwh", false], ["cl_save", "annualSavings", false], ["cl_payback", "paybackYears", true], ["cl_self", "selfConsumptionPct", true], ["cl_tariff", "tariffPerKwh", true]];
+const TERMS = [["tm_wpp", "warrantyPanelProductYears", true], ["tm_wpy", "warrantyPanelPerformanceYears", true], ["tm_wpc", "warrantyPanelPerformancePct", true], ["tm_wi", "warrantyInverterYears", true], ["tm_wb", "warrantyBatteryYears", true], ["tm_wbc", "warrantyBatteryCyclesOrPct", false], ["tm_wk", "workmanshipYears", true], ["tm_valid", "validityDays", false], ["tm_delivery", "deliveryWeeks", false]];
+
+/** Every Field of an offer (a value with its source), for confirming and for counting what the text did not back. */
+function* fieldsOf(o) {
+  yield o.currency; yield o.vatIncluded; yield o.vatRatePct;
+  for (const k of Object.keys(o.stated)) yield o.stated[k];
+  for (const k of Object.keys(o.claims)) yield o.claims[k];
+  for (const k of Object.keys(o.terms)) if (k !== "payment") yield o.terms[k];
+  for (const l of o.lines) { yield l.quantity; yield l.unitRating; yield l.unitPrice; yield l.lineTotal; yield l.warrantyYears; }
+}
+
+/** The person changes a value: it becomes theirs, and the reading it replaces is kept (and restored if they change it back). */
+function userEdit(f, value) {
+  if (!f._orig && f.source && f.source.kind && f.source.kind !== "user") f._orig = { value: f.value, source: f.source };
+  f.value = value;
+  if (f._orig && value === f._orig.value) { f.source = f._orig.source; delete f._orig; }
+  else f.source = value == null && !f._orig ? NO_SRC() : USER_SRC();
+  f.confirmed = false;
+}
+
+export function createReview(ui, t, lang, hooks = {}) {
+  const fmt = formatter(lang);
+  let offer = null, flags = [], addCategory = "panel";
+  const changed = () => { renderSums(); renderNotice(); if (hooks.onChange) hooks.onChange(); };
+
+  // ---------- where a value came from
+  function renderChip(box, f) {
+    clear(box);
+    if (f.value == null && !f._orig) return;
+    let cls, label;
+    if (f._orig) { cls = "ck-user"; label = t("ck_changed", { v: typeof f._orig.value === "number" ? fmt(f._orig.value) : String(f._orig.value) }); }
+    else if (f.source.kind === "user") { cls = "ck-user"; label = t("ck_user"); }
+    else { const c = f.source.check || "unverified"; cls = "ck-" + c; label = t("ck_" + c); }
+    el("b", "ck " + cls, box, label);
+    const s = f._orig ? f._orig.source : f.source;
+    if (s && s.quote) {
+      el("span", "", box, s.label ? t("src_sheet", { name: s.label }) : s.page ? t("src_page", { n: s.page }) : "");
+      const btn = el("button", "blink", box, t("src_show"));
+      btn.type = "button";
+      const q = el("div", "srcq", box, s.quote);
+      q.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      btn.addEventListener("click", () => { q.hidden = !q.hidden; btn.setAttribute("aria-expanded", String(!q.hidden)); });
+    }
+  }
+
+  // ---------- inputs
+  function numField(parent, label, f, { dec = false, onEdit } = {}) {
+    const box = el("div", "fld", parent), id = uid();
+    el("label", "", box, label).htmlFor = id;
+    const inp = el("input", "inp", box);
+    inp.id = id; inp.type = "text"; inp.inputMode = "decimal"; inp.autocomplete = "off";
+    inp.value = f.value == null ? "" : String(f.value);
+    const chip = el("div", "src", box);
+    inp.addEventListener("input", () => {
+      const raw = inp.value.trim();
+      const n = raw === "" ? null : parseNumberLoose(raw, { lone: dec ? "decimal" : "thousands" });
+      inp.setAttribute("aria-invalid", raw !== "" && !Number.isFinite(n) ? "true" : "false");
+      userEdit(f, Number.isFinite(n) ? n : null);
+      renderChip(chip, f);
+      if (onEdit) onEdit();
+      changed();
+    });
+    renderChip(chip, f);
+    return inp;
+  }
+  function textField(parent, label, obj, key, { max = 160 } = {}) {
+    const box = el("div", "fld", parent), id = uid();
+    el("label", "", box, label).htmlFor = id;
+    const inp = el("input", "inp", box);
+    inp.id = id; inp.type = "text"; inp.maxLength = max; inp.value = obj[key] || "";
+    inp.addEventListener("input", () => { obj[key] = inp.value; changed(); });
+    return box;
+  }
+  function selectField(parent, label, options, value, onPick) {
+    const box = el("div", "fld", parent), id = uid();
+    el("label", "", box, label).htmlFor = id;
+    const sel = el("select", "inp sel", box);
+    sel.id = id;
+    for (const [v, text] of options) { const o = el("option", "", sel, text); o.value = v; }
+    sel.value = value;
+    sel.addEventListener("change", () => { onPick(sel.value); changed(); });
+    return box;
+  }
+
+  // ---------- the reader's flags, and the hints that follow a line as it is edited
+  const flagText = (fl) => {
+    const text = t("fl_" + fl.code, { n: fl.n });
+    if (fl.line) { const idx = offer.lines.findIndex((l) => l._flags && l._flags.includes(fl)); return idx >= 0 ? t("rv_flag_line", { n: idx + 1, text }) : text; }
+    return text;
+  };
+  function hint(box, cls, text, btn) {
+    const p = el("p", "hint " + cls, box);
+    el("i", "vm", p);
+    el("span", "", p, text);
+    if (btn) p.appendChild(btn);
+    return p;
+  }
+  function renderFlags() {
+    clear(ui.flags);
+    const list = flags.filter((f) => t("fl_" + f.code, {}) !== "fl_" + f.code && f.code !== "line_math");
+    if (!list.length) return;
+    const box = el("div", "rbox", ui.flags);
+    el("p", "rbox-h", box, t("fl_h"));
+    const ul = el("ul", "rflags", box);
+    for (const fl of list) {
+      const li = el("li", /suspicious/.test(fl.code) ? "v-red" : "v-orange", ul);
+      el("i", "vm", li);
+      el("span", "", li, flagText(fl));
+    }
+  }
+  function renderHints(l, box) {
+    clear(box);
+    const m = checkLineMath(l);
+    if (m.status === "inconsistent") {
+      let btn = null;
+      if (m.suggestion) {
+        const s = m.suggestion;
+        const val = s.unitPrice !== l.unitPrice.value ? s.unitPrice : s.lineTotal !== l.lineTotal.value ? s.lineTotal : s.quantity;
+        btn = el("button", "blink", null, t("fl_use", { value: fmt(val) }));
+        btn.type = "button";
+        btn.addEventListener("click", () => {
+          if (s.quantity !== l.quantity.value) userEdit(l.quantity, s.quantity);
+          if (s.unitPrice !== l.unitPrice.value) userEdit(l.unitPrice, s.unitPrice);
+          if (s.lineTotal !== l.lineTotal.value) userEdit(l.lineTotal, s.lineTotal);
+          renderLines(); changed();
+        });
+      }
+      hint(box, "v-orange", t("fl_line_math"), btn);
+    }
+    for (const fl of l._flags || []) if (fl.code !== "line_math") hint(box, /suspicious/.test(fl.code) ? "v-red" : "v-orange", t("fl_" + fl.code, {}));
+  }
+
+  // ---------- lines
+  function lineCard(l) {
+    const card = el("div", "ln");
+    const head = el("div", "ln-head", card);
+    selectField(head, t("ln_cat"), CATEGORIES.map((c) => [c, t("cat_" + c)]), l.category, (v) => { l.category = v; });
+    textField(head, t("ln_description"), l, "description");
+    const side = el("div", "", head);
+    const own = el("label", "ln-owned", side);
+    const cb = el("input", "", own); cb.type = "checkbox"; cb.checked = !!l.owned;
+    el("span", "", own, t("ln_owned"));
+    cb.addEventListener("change", () => { l.owned = cb.checked; changed(); });
+    const rm = el("button", "btn btn-ghost btn-sm", side, t("ln_remove"));
+    rm.type = "button";
+    rm.addEventListener("click", () => { offer.lines = offer.lines.filter((x) => x !== l); renderLines(); changed(); });
+
+    const hintsBox = el("div", "ln-hints", card);
+    const refresh = () => renderHints(l, hintsBox);
+    const grid = el("div", "fgrid", card);
+    textField(grid, t("ln_maker"), l, "maker", { max: 60 });
+    textField(grid, t("ln_model"), l, "model", { max: 80 });
+    numField(grid, t("ln_qty"), l.quantity, { onEdit: refresh });
+    const ratingBox = el("div", "fld", grid);
+    const rid = uid();
+    el("label", "", ratingBox, t("ln_rating")).htmlFor = rid;
+    const rate = el("div", "rate", ratingBox);
+    const rin = el("input", "inp", rate);
+    rin.id = rid; rin.type = "text"; rin.inputMode = "decimal"; rin.value = l.unitRating.value == null ? "" : String(l.unitRating.value);
+    const rsel = el("select", "inp sel", rate);
+    rsel.setAttribute("aria-label", t("ln_unit"));
+    for (const u of RATING_UNITS) { const o = el("option", "", rsel, u === "none" ? t("un_none") : u); o.value = u; }
+    rsel.value = l.ratingUnit;
+    const rchip = el("div", "src", ratingBox);
+    rin.addEventListener("input", () => {
+      const raw = rin.value.trim(), n = raw === "" ? null : parseNumberLoose(raw, { lone: "decimal" });
+      rin.setAttribute("aria-invalid", raw !== "" && !Number.isFinite(n) ? "true" : "false");
+      userEdit(l.unitRating, Number.isFinite(n) ? n : null); renderChip(rchip, l.unitRating); changed();
+    });
+    rsel.addEventListener("change", () => { l.ratingUnit = rsel.value; changed(); });
+    renderChip(rchip, l.unitRating);
+    numField(grid, t("ln_unit_price"), l.unitPrice, { onEdit: refresh });
+    numField(grid, t("ln_total"), l.lineTotal, { onEdit: refresh });
+    numField(grid, t("ln_warranty"), l.warrantyYears, { dec: true });
+    refresh();
+    return card;
+  }
+  function renderLines() {
+    clear(ui.lines);
+    if (!offer.lines.length) el("p", "fine", ui.lines, t("ln_empty"));
+    for (const l of offer.lines) ui.lines.appendChild(lineCard(l));
+    const add = el("div", "ln-add", ui.lines);
+    const box = selectField(add, t("ln_cat"), CATEGORIES.map((c) => [c, t("cat_" + c)]), addCategory, (v) => { addCategory = v; });
+    box.style.minWidth = "200px";
+    const b = el("button", "btn btn-ghost", add, t("ln_add"));
+    b.type = "button";
+    b.addEventListener("click", () => { offer.lines.push({ ...emptyLine(addCategory), id: "L" + (offer.lines.length + 1) }); renderLines(); changed(); });
+  }
+
+  // ---------- the rest of the form
+  function section(parent, titleKey) {
+    const s = el("section", "rsec", parent);
+    el("h3", "vh3", s, t(titleKey));
+    return s;
+  }
+  function grid(parent, rows, group) {
+    const g = el("div", "fgrid", parent);
+    for (const [label, key, dec] of rows) numField(g, t(label), group[key], { dec });
+    return g;
+  }
+  function renderPayment(box) {
+    clear(box);
+    el("span", "lbl", box, t("tm_payment"));
+    offer.terms.payment.forEach((p, i) => {
+      const row = el("div", "pay", box);
+      const a = el("div", "fld", row), aid = uid();
+      el("label", "", a, t("tm_pay_pct")).htmlFor = aid;
+      const pi = el("input", "inp", a); pi.id = aid; pi.type = "text"; pi.inputMode = "decimal"; pi.value = p.pct == null ? "" : String(p.pct);
+      pi.addEventListener("input", () => { const n = parseNumberLoose(pi.value, { lone: "decimal" }); p.pct = Number.isFinite(n) ? n : null; changed(); });
+      const w = el("div", "fld", row), wid = uid();
+      el("label", "", w, t("tm_pay_when")).htmlFor = wid;
+      const wi = el("input", "inp", w); wi.id = wid; wi.type = "text"; wi.maxLength = 80; wi.value = p.when || "";
+      wi.addEventListener("input", () => { p.when = wi.value; changed(); });
+      const rm = el("button", "btn btn-ghost btn-sm", row, t("ln_remove")); rm.type = "button";
+      rm.addEventListener("click", () => { offer.terms.payment.splice(i, 1); renderPayment(box); changed(); });
+    });
+    const add = el("button", "btn btn-ghost btn-sm", box, t("tm_pay_add")); add.type = "button";
+    add.addEventListener("click", () => { offer.terms.payment.push({ pct: null, when: "", source: USER_SRC() }); renderPayment(box); });
+  }
+  function renderScope(parent) {
+    const g = el("div", "fgrid", parent);
+    for (const k of SCOPE_ITEMS) {
+      const sc = offer.scope[k];
+      const box = selectField(g, t("sc_" + k), SCOPE_STATUS.map((s) => [s, t("ss_" + s)]), sc.status, (v) => {
+        if (!sc._orig && sc.source && sc.source.kind && sc.source.kind !== "user") sc._orig = { status: sc.status, source: sc.source };
+        sc.status = v;
+        if (sc._orig && v === sc._orig.status) { sc.source = sc._orig.source; delete sc._orig; } else sc.source = v === "not_stated" ? null : USER_SRC();
+        drawChip();
+      });
+      const chip = el("div", "src", box);
+      const drawChip = () => renderChip(chip, { value: sc.status === "not_stated" && !sc._orig ? null : sc.status, source: sc.source || NO_SRC(), _orig: sc._orig ? { value: t("ss_" + sc._orig.status), source: sc._orig.source } : undefined });
+      drawChip();
+    }
+  }
+
+  // ---------- what the lines add up to, and what is still unconfirmed
+  function renderSums() {
+    if (!offer) return;
+    clear(ui.sums);
+    const tt = offerTotals(offer), cur = offer.currency.value || "";
+    const row = (label, value, unit, stated, incomplete) => {
+      const d = el("div", "", ui.sums);
+      el("dt", "", d, label);
+      const dd = el("dd", "", d, value == null ? t("none") : `${fmt(value)} ${unit}`.trim());
+      if (stated != null) el("small", "", dd, `${t("sm_stated")}: ${fmt(stated)} ${unit}`.trim());
+      if (incomplete) el("small", "", dd, t("sm_incomplete"));
+    };
+    row(t("sm_kwp"), tt.dcKwp.value, "kWp", offer.stated.dcKwp.value, tt.dcKwp.incomplete.length > 0);
+    row(t("sm_ac"), tt.acKw.value, "kW", offer.stated.acKw.value, tt.acKw.incomplete.length > 0);
+    row(t("sm_batt"), tt.batteryKwh.value, "kWh", offer.stated.batteryKwhUsable.value ?? offer.stated.batteryKwhNominal.value, tt.batteryKwh.incomplete.length > 0);
+    row(t("sm_total"), tt.linesTotal, cur, offer.stated.priceTotal.value);
+  }
+  const unconfirmedCount = () => { let n = 0; for (const f of fieldsOf(offer)) if (f.value != null && !f._orig && f.source.kind !== "user" && UNCHECKED.includes(f.source.check)) n++; return n; };
+  function renderNotice() {
+    if (!offer) return;
+    const n = unconfirmedCount();
+    ui.notice.textContent = n ? t("cf_notice", { n }) : "";
+  }
+
+  function build() {
+    clear(ui.form);
+    const basics = section(ui.form, "rv_basics");
+    const g = el("div", "fgrid", basics);
+    const cur = selectField(g, t("f_currency"), [["", t("none")], ...CURRENCIES.map((c) => [c, c])], offer.currency.value || "", (v) => { userEdit(offer.currency, v || null); renderChip(curChip, offer.currency); });
+    const curChip = el("div", "src", cur); renderChip(curChip, offer.currency);
+    const vat = selectField(g, t("f_vat"), [["", t("vat_unknown")], ["true", t("vat_yes")], ["false", t("vat_no")]], offer.vatIncluded.value == null ? "" : String(offer.vatIncluded.value), (v) => { userEdit(offer.vatIncluded, v === "" ? null : v === "true"); renderChip(vatChip, offer.vatIncluded); });
+    const vatChip = el("div", "src", vat); renderChip(vatChip, offer.vatIncluded);
+    numField(g, t("f_vat_rate"), offer.vatRatePct, { dec: true });
+    selectField(g, t("f_topology"), TOPOLOGIES.map((x) => [x, t("tp_" + x)]), offer.topology, (v) => { offer.topology = v; });
+
+    const lines = section(ui.form, "rv_lines");
+    ui.lines = el("div", "", lines);
+    renderLines();
+    grid(section(ui.form, "rv_stated"), STATED, offer.stated);
+    grid(section(ui.form, "rv_claims"), CLAIMS, offer.claims);
+    const terms = section(ui.form, "rv_terms");
+    grid(terms, TERMS, offer.terms);
+    renderPayment(el("div", "rsec", terms));
+    renderScope(section(ui.form, "rv_scope"));
+    const sums = section(ui.form, "rv_sums");
+    ui.sums = el("dl", "sums", sums);
+    renderSums();
+  }
+
+  /** @param {object} o a clean offer  @param {object[]} fl the reader's flags */
+  function show(o, fl, ctx = {}) {
+    offer = o; flags = Array.isArray(fl) ? fl : [];
+    // each line keeps the flags that named it, so they stay with it when lines are removed or added
+    for (const l of offer.lines) l._flags = flags.filter((x) => x.line === l.id);
+    clear(ui.banner);
+    if (ctx.mock) el("p", "vnote", ui.banner, t("rv_mock"));
+    if (ctx.manual) el("p", "vnote", ui.banner, t("rv_manual"));
+    renderFlags();
+    build();
+    ui.confirm.checked = false;
+    ui.err.textContent = "";
+    renderNotice();
+  }
+  function confirmAll() { for (const f of fieldsOf(offer)) if (f.value != null) f.confirmed = true; }
+  return { show, getOffer: () => offer, confirmAll };
+}

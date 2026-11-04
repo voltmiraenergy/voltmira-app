@@ -1,0 +1,93 @@
+# The proposal check (`/verify`) - Session 2A: document understanding
+
+A consumer adds an installer's proposal, sees exactly what would be sent, lets an AI model read it, and then reviews and corrects every
+value before anything counts. The page is `/verify` (Romanian), `/en/verify`, `/ru/verify`. It is **out of search** (`noindex`) and linked once
+from the homepage's Verify section. It stores nothing.
+
+The independent assessment (Session 2B) and scanned documents and bills (Session 2C) are not built. What exists is the first half of the
+product: turning a document into a structured, source-backed, confirmed offer. Everything below describes what the code does today.
+
+## The flow
+
+1. **Add.** A PDF with text, an `.xlsx` workbook or a CSV, or "enter it by hand". The file is read **in the browser**, in a Worker
+   (`lib/readerWorker.js`), which has no page, no cookies and no storage and is stopped after 20 seconds. A PDF's rows are rebuilt from the
+   positions of its text (`lib/pdfRows.js`), a workbook's visible sheets become `R<row>: a | b` lines (`lib/sheetRows.js`; hidden sheets are
+   skipped and named), a CSV's delimiter is detected (`lib/csvRead.js`).
+2. **Preview.** The text of the pages the reader chose (`lib/docPages.js`), **masked** as far as it can be (`lib/redact.js`), in a box per page
+   the person can edit. What is in the box is exactly what is sent. Masked pieces are listed with a button to put each back. The send button
+   needs the consent box.
+3. **Read.** `POST /api/offer-read` with `{ consent, source, lang, fileName, pages }`. The server asks the model for the structured offer with
+   the proposal as untrusted data and a strict schema (`lib/offerReader.js`), then **checks** what came back: each value must have a quote that
+   is on its page and contains the value, units are forced, money is never accepted as a capacity, quantities times prices are re-computed.
+4. **Review.** The offer as a form (`app/_verify/review.js`): every value beside the words it was read from ("Found in the text", "Words found,
+   but not this number", "Not found in the text"), every value editable, lines addable and removable. A value the person changes becomes
+   theirs and keeps the original reading beside it. Problems are listed first, with the fix that would make the arithmetic work when there
+   is exactly one.
+5. **Confirm.** Nothing counts until the person ticks the box and confirms. The confirmed offer (`voltmira-offer`, version 1) can be downloaded
+   or copied as JSON. It exists only in the page.
+
+Manual entry gives the same structure; every typed value is marked as the person's own (`kind: "user"`), never as read from a document.
+
+## What leaves the device
+
+| Step | Data | Leaves the device? | Goes to | Kept? |
+|---|---|---|---|---|
+| Choose a file | the file | no, read in the browser | none | no |
+| Read | the masked text of the pages shown in the preview, after the person's edits | **yes** | VoltMira's server, then Anthropic with VoltMira's instructions | VoltMira stores and logs nothing. Anthropic's own terms set its retention. |
+| Review | the structured offer | no | none | no, unless the person exports it |
+
+Masking finds emails, phone numbers, IBANs (checksum-validated), identifiers after their labels (IDNO, IDNP, CUI, CNP, ...), and names and
+addresses **only after a label** or a street word. Anything else is for the person to remove in the preview, and the page says so. **The page
+never claims a document is anonymous.**
+
+No content in logs: the routes return codes only, a test spies on `console` with sentinel strings, and Sentry events for these paths are
+stripped of bodies and query strings (`lib/sentryScrub.js`). The visitor rate limit counts in Upstash or in memory, **never in the live
+database** (`lib/consumerLimit.js`); in production the AI routes stay off without Upstash. The new routes import nothing from Supabase
+(an import-graph test).
+
+## Limits and refusals (`lib/docLimits.js`)
+
+15 MB per file (CSV 2 MB, `.xlsx` 5 MB compressed and 40 MB declared uncompressed, 400 parts, 25 MB per part), 20 sheets, 5,000 rows and 60
+columns per sheet, the first 60 PDF pages read, at most 12 pages and 84,000 characters sent. Checked before parsing: a decompression bomb
+and a workbook with macros are refused, an `.xls`, `.xlsm`, `.docx` or protected file is not supported and the message names the alternative
+(export to `.xlsx`, CSV or a PDF with text), a scanned PDF is said to be a scan (scans are Session 2C). Formulas are never evaluated (the
+reader returns stored cell values), macros and links are never run or followed.
+
+## Switches
+
+| Variable | Effect |
+|---|---|
+| `OFFER_READ=on` | with `ANTHROPIC_API_KEY` (and, in production, the Upstash variables) turns automatic reading on. Off: `/verify` offers manual entry only. |
+| `OFFER_READ=mock` | development only: answers every request with one invented proposal (with one value misread on purpose) and no model call. Ignored when `NODE_ENV` is production. |
+| `OFFER_EXTRACT_MODEL` | the model (default `claude-opus-5`) |
+
+**Keep `OFFER_READ=on` out of production until `docs/features/offer-reading-eval.md` says `Gate: PASSED`** (`eval/README.md`).
+While it is not validated, the review screen always says "Automatic reading has not been tested on real proposals. Check every value against
+your document."
+
+## Files
+
+Page: `lib/toolPage.js`, `app/_landing/verify.html`, `app/_landing/i18n-verify{,-ro,-ru}.mjs`, `app/{,en/,ru/}verify/route.js`,
+`app/_verify/{dom,read,preview,review,main}.js`, `public/verify/verify.css`; the browser bundles are built by `scripts/vendor-verify.mjs`
+into `public/verify/vendor/` (git-ignored; `predev` and `prebuild` run it, `npm run vendor:verify` runs it by hand). The page has no inline
+script, so its policy (`lib/csp.js`, the tool policy) allows scripts and workers from this site only and `connect-src 'self'`.
+Reading: `lib/readerWorker.js`, `lib/docLimits.js`, `lib/pdfRows.js`, `lib/sheetRows.js`, `lib/csvRead.js`, `lib/docPages.js`.
+Model and route: `lib/offerModel.js`, `lib/offerReader.js`, `lib/offerRoute.js`, `lib/offerMock.js`, `lib/readerStatus.js`, `app/api/offer-read/route.js`.
+Privacy and safety: `lib/redact.js`, `lib/consumerLimit.js`, `lib/sentryScrub.js`.
+Evaluation: `scripts/eval-offers.mjs`, `lib/evalOffers.js`, `eval/`.
+Libraries: `unpdf` 2.1.0 (PDF.js 6.4.299, which closes the advisory GHSA-hq66-cqwq-w95j that affected 6.1.200), `read-excel-file` (maintained,
+MIT, no formula engine) and `fflate` (an explicit dependency, used only to check declared archive sizes before parsing).
+
+## Tests
+
+`npm test` covers every module above with invented fixtures (`lib/fixtures/`, hostile workbooks built from raw OOXML in
+`lib/xlsxFixtures.testutil.js`). `lib/verifyPage.test.js` covers the page's copy in three languages (every string worded, none left in English,
+every string the scripts ask for present, the design rules, no claim of certification or anonymity, the privacy statements, the policy).
+The browser flow (PDF, workbook, refusals, manual entry, Russian, 320 to 1440 px) is exercised against a running server in `OFFER_READ=mock`
+mode; it proves the page and the plumbing, **not** the model's reading.
+
+## Not yet
+
+Scanned PDFs and photos, electricity bills of 12 or more months, the independent assessment and the datasheet reader (Sessions 2B, 2C, 3).
+The model's reading has not been measured on real proposals (the gate above). The Moldovan compensation rule for the financial assessment is
+unverified and is the owner's to confirm (plan, section B4).
