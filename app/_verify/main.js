@@ -2,7 +2,8 @@
 //   1 add      the person chooses a file (or enters the offer by hand)
 //   2 preview  the text that would be sent, masked and editable; the person consents
 //   3 review   the offer as read, every value with its source, every value editable
-//   4 result   the confirmed offer (the independent assessment is added here)
+//   4 result   the confirmed offer, to keep
+//   5 check    the independent assessment of the confirmed offer (roof, use, optional datasheet values; results.js)
 // Nothing is stored: the offer lives in this page and goes nowhere unless the person downloads or copies it.
 import { $, el, strings, formatter } from "./dom.js";
 import { classifyFile } from "../../lib/docLimits.js";
@@ -10,6 +11,7 @@ import { emptyOffer, normalizeOffer, offerTotals } from "../../lib/offerModel.js
 import { readFile } from "./read.js";
 import { createPreview } from "./preview.js";
 import { createReview } from "./review.js";
+import { createCheck } from "./check.js";
 
 const lang = document.documentElement.lang || "ro";
 const { t, T } = strings();
@@ -20,16 +22,15 @@ const ui = {
   fileIn: $("#fileIn"), drop: $("#drop"), addErr: $("#addErr"), addOff: $("#addOff"), addMock: $("#addMock"), manual: $("#manualBtn"),
   pv: { file: $("#pvFile"), notes: $("#pvNotes"), pages: $("#pvPages"), masked: $("#pvMasked"), total: $("#pvTotal"), consent: $("#pvConsent"), go: $("#pvGo"), back: $("#pvBack"), err: $("#pvErr") },
   rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp") },
-  dn: { summary: $("#dnSummary"), json: $("#dnJson"), download: $("#dnDownload"), copy: $("#dnCopy"), edit: $("#dnEdit") },
+  dn: { summary: $("#dnSummary"), json: $("#dnJson"), download: $("#dnDownload"), copy: $("#dnCopy"), edit: $("#dnEdit"), check: $("#dnCheck") },
   live: $("#live"),
 };
 
 let status = { enabled: false, mock: false, validated: false };
-let confirmedPayload = null;
 
 // ---------- steps
-const ORDER = ["add", "preview", "review", "result"];
-const SECTION = { add: "#stepAdd", preview: "#stepPreview", review: "#stepReview", result: "#stepDone" };
+const ORDER = ["add", "preview", "review", "result", "check"];
+const SECTION = { add: "#stepAdd", preview: "#stepPreview", review: "#stepReview", result: "#stepDone", check: "#stepCheck" };
 function go(step) {
   for (const [k, sel] of Object.entries(SECTION)) $(sel).hidden = k !== step;
   const idx = ORDER.indexOf(step);
@@ -49,6 +50,8 @@ function applyStatus() {
 // ---------- parts
 const preview = createPreview(ui.pv, t, lang);
 const review = createReview({ ...ui.rv }, t, lang, {});
+let confirmedPayload = null;
+const check = createCheck({ t, T, lang, getOffer: () => (confirmedPayload ? confirmedPayload.offer : null), back: () => go("result"), announce: (m) => { ui.live.textContent = m; } });
 
 // ---------- step 1: a file
 const say = (key, params) => { ui.live.textContent = t(key, params); };
@@ -119,6 +122,7 @@ ui.rv.done.addEventListener("click", () => {
   review.confirmAll();
   const offer = normalizeOffer(review.getOffer());
   confirmedPayload = { format: "voltmira-offer", version: 1, exportedAt: new Date().toISOString(), offer };
+  check.reset();
   const tt = offerTotals(offer), price = offer.stated.priceTotal.value;
   ui.dn.summary.textContent = t("cf_summary", { lines: offer.lines.length, price: price == null ? t("none") : `${fmt(price)} ${offer.currency.value || ""}`.trim(), kwp: tt.dcKwp.value == null ? t("none") : fmt(tt.dcKwp.value) });
   ui.dn.json.textContent = JSON.stringify(confirmedPayload, null, 2);
@@ -127,6 +131,7 @@ ui.rv.done.addEventListener("click", () => {
 
 // ---------- step 4: keep it
 ui.dn.edit.addEventListener("click", () => go("review"));
+ui.dn.check.addEventListener("click", () => { check.open(); go("check"); });
 ui.dn.download.addEventListener("click", () => {
   if (!confirmedPayload) return;
   const blob = new Blob([JSON.stringify(confirmedPayload, null, 2)], { type: "application/json" });
