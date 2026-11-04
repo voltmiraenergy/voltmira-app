@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "vendor:verify": "node scripts/vendor-verify.mjs",
+    "predev": "node scripts/vendor-verify.mjs",
+    "prebuild": "node scripts/vendor-verify.mjs",
     "build": "next build",
     "start": "next start",
     "test": "node --test lib/*.test.js engine/*.test.js",

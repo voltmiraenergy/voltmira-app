@@ -42,3 +42,10 @@ _probe_user_id.txt
 # not part of the app, and large enough it has no business in git history
 voltmira-full-source.txt
 voltmira-source-download.html
+
+# the /verify page's browser files, built by scripts/vendor-verify.mjs
+public/verify/vendor/
+
+# real proposals and results for the reader's evaluation: never committed (eval/README.md)
+eval/samples/
+eval/results/
