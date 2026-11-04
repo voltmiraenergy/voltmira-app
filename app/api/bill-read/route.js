@@ -7,7 +7,8 @@
 // BILL_READ=mock (development only) answers with invented bills and calls no model.
 import Anthropic from "@anthropic-ai/sdk";
 import { handleBillRead, billReadEnabled, billReadMock } from "../../../lib/billRoute.js";
-import { isRateLimited, clientIp } from "../../../lib/ratelimit.js";
+import { clientIp } from "../../../lib/ratelimit.js";
+import { consumerLimited } from "../../../lib/consumerLimit.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export const maxDuration = 60;
 
 const run = (req) => handleBillRead(req, {
   ip: clientIp(req),
-  limited: isRateLimited,
+  limited: consumerLimited,
   client: !billReadMock() && billReadEnabled() ? new Anthropic({ timeout: 55_000, maxRetries: 1 }) : null,
 });
 
