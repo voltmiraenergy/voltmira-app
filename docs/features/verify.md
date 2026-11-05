@@ -10,7 +10,7 @@ confirmed offer) and the independent check of that offer (step 5). The methods b
 
 ## The flow
 
-1. **Add.** A PDF with text, an `.xlsx` workbook or a CSV, or "enter it by hand". The file is read **in the browser**, in a Worker
+1. **Add.** A PDF with text, an `.xlsx` workbook or a CSV, or "enter it by hand", or one of three **invented demonstration proposals** (below). The file is read **in the browser**, in a Worker
    (`lib/readerWorker.js`), which has no page, no cookies and no storage and is stopped after 20 seconds. A PDF's rows are rebuilt from the
    positions of its text (`lib/pdfRows.js`), a workbook's visible sheets become `R<row>: a | b` lines (`lib/sheetRows.js`; hidden sheets are
    skipped and named), a CSV's delimiter is detected (`lib/csvRead.js`).
@@ -29,8 +29,15 @@ confirmed offer) and the independent check of that offer (step 5). The methods b
 
 Manual entry gives the same structure; every typed value is marked as the person's own (`kind: "user"`), never as read from a document.
 
+**The demonstration proposals** (`lib/offerDemos.js`, written to `app/_verify/demoData.json` by `scripts/build-demos.mjs`, which the page imports; `lib/offerDemos.test.js` fails while the two
+disagree) are for seeing how a check looks without a file: *a home with a battery* (Romanian; one value is misread on purpose, so the review has a flag to show), *a workshop that works in
+daylight* (Romanian; a complete, consistent proposal: nothing red) and *a proposal with gaps* (Russian; the line totals do not add up and the payment plan is 110 %, the production is far
+above the sun data, and the equipment, warranty and scope are not stated). They are invented, from made-up companies, and say so on the first step, on the review, on the result and in the
+exported JSON (`origin: "demo"`). Each is passed through the same checks as a real reading, so its values, quotes and flags are real; each suggests the answers of the last step (a public
+street, the supplier, the kind of property, the year's use), which the person can change. Nothing is read from a file and no model is called, so they work in production with reading off.
+
 6. **Check** (step 5, `app/_verify/check.js`, `results.js`, `facts.js`). The person gives the roof's address, direction and tilt, their supplier, their yearly use
-   (or a month's bill), optionally their own price per kWh, how the home is used by day, and optionally datasheet values. `POST /api/offer-assess`
+   (or a month's bill), optionally their own price per kWh, **the kind of property** (home, business, farm, commercial: it sets the illustrative direct-use scenarios), for a home how it is used by day, and optionally datasheet values. `POST /api/offer-assess`
    (`lib/assessRoute.js`) fetches the sun for the roof (an address to coordinates, then PVGIS; the recorded temperatures from NASA POWER only if technical values were typed;
    PVGIS's clipping curve when the offer states both sizes), then `lib/assessOffer.js` returns **evidence records** (`engine/evidence.js`): five questions kept apart
    (does the proposal agree with itself, energy, money, technical fit, what the proposal states), never one score. Each finding has a status in words (stated, re-calculated,
@@ -80,14 +87,15 @@ your document."
 ## Files
 
 Page: `lib/toolPage.js`, `app/_landing/verify.html`, `app/_landing/i18n-verify{,-ro,-ru}.mjs`, `app/{,en/,ru/}verify/route.js`,
-`app/_verify/{dom,read,preview,review,main}.js`, `public/verify/verify.css`; the browser bundles are built by `scripts/vendor-verify.mjs`
+`app/_verify/{dom,read,preview,review,main}.js`, `app/_verify/demoData.json`, `public/verify/verify.css`; the browser bundles are built by `scripts/vendor-verify.mjs`
 into `public/verify/vendor/` (git-ignored; `predev` and `prebuild` run it, `npm run vendor:verify` runs it by hand). The page has no inline
 script, so its policy (`lib/csp.js`, the tool policy) allows scripts and workers from this site only and `connect-src 'self'`.
 Reading: `lib/readerWorker.js`, `lib/docLimits.js`, `lib/pdfRows.js`, `lib/sheetRows.js`, `lib/csvRead.js`, `lib/docPages.js`.
 Model and route: `lib/offerModel.js`, `lib/offerReader.js`, `lib/offerRoute.js`, `lib/offerMock.js`, `lib/readerStatus.js`, `app/api/offer-read/route.js`.
 Privacy and safety: `lib/redact.js`, `lib/consumerLimit.js`, `lib/sentryScrub.js`.
-The check: `engine/evidence.js` (statuses, grades, the ceiling rules), `engine/flows.js` (monthly flows, value, payback ranges, claim decomposition), `engine/electrical.js`
-(string screening), `lib/tariffRegister.js`, `lib/assess{Common,Arith,Scope,Energy,Financial,Technical,Questions,Codes,Offer}.js`, `lib/assessRoute.js`, `app/api/offer-assess/route.js`,
+The check: `engine/evidence.js` (statuses, grades, the ceiling rules, the rule for a red outcome), `engine/flows.js` (monthly and hourly flows, value, payback), `engine/economics.js` (the one
+financial calculation shared with Discover and the quick check: scenarios by kind of property, ranges, comparison of a claim, sensitivities), `engine/electrical.js`
+(string screening), `lib/tariffRegister.js`, `lib/economicsPrices.js`, `lib/assess{Common,Arith,Scope,Energy,Financial,Technical,Questions,Codes,Offer}.js`, `lib/assessRoute.js`, `app/api/offer-assess/route.js`,
 and the page side `app/_verify/{check,results,facts}.js`.
 Evaluation: `scripts/eval-offers.mjs`, `lib/evalOffers.js`, `eval/`.
 Libraries: `unpdf` 2.1.0 (PDF.js 6.4.299, which closes the advisory GHSA-hq66-cqwq-w95j that affected 6.1.200), `read-excel-file` (maintained,
@@ -104,6 +112,6 @@ mode; it proves the page and the plumbing, **not** the model's reading.
 
 ## Not yet
 
-Scanned PDFs and photos and electricity bills of 12 or more months (Session 2C); the datasheet reader and a verified equipment library (Session 3); independent alternative
+Scanned PDFs and photos and electricity bills of 12 or more months, and a way to give hourly consumption (Session 2C: the model already measures direct use from hourly data); the datasheet reader and a verified equipment library (Session 3); independent alternative
 configurations. The model's reading has not been measured on real proposals (the gate above). **The Moldovan crediting mechanism behind every money result is unverified**
 and is the owner's or counsel's to confirm (`docs/engineering/methods.md`, section 6). No price is judged: there are no sourced market prices.
