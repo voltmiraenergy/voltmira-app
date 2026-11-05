@@ -63,9 +63,23 @@ function figures(parent, rec, ctx) {
     case "fin.value":
       table(parent, head, [[t("fg_dir_value"), ...per((s) => n0(s.direct))], [t("fg_batt_value"), ...per((s) => n0(s.battery))], [t("fg_export_value"), ...per((s) => n0(s.export))], [t("fg_total"), ...per((s) => n0(s.total))]], `${cur} ${t("as_unit_year")}`);
       break;
-    case "fin.payback":
+    case "fin.payback": {
       table(parent, head, [[t("fg_payback"), ...sc.map((k) => yrs(r.years[k]))]]);
-      if (r.exportSensitivity) dl(parent, [[t("fg_sens_register"), yrs(r.exportSensitivity.register)], [t("fg_sens_half"), yrs(r.exportSensitivity.half)], [t("fg_sens_retail"), yrs(r.exportSensitivity.atRetail)]]);
+      // the parts of the payback, apart: the investment, what the first year earns and costs, and how the central case moves with each assumption
+      const rows = [];
+      if (r.price != null) rows.push([t("fg_invest"), `${n0(r.price)} ${cur}`]);
+      if (r.firstYear) rows.push([t("fg_y1_avoided"), n0(r.firstYear.avoidedPurchases)], [t("fg_y1_surplus"), n0(r.firstYear.surplusMoney)], [t("fg_y1_upkeep"), n0(r.firstYear.upkeep)], [t("fg_y1_net"), n0(r.firstYear.net)]);
+      if (r.exportSensitivity) rows.push([t("fg_sens_register"), yrs(r.exportSensitivity.register)], [t("fg_sens_half"), yrs(r.exportSensitivity.half)], [t("fg_sens_retail"), yrs(r.exportSensitivity.atRetail)]);
+      if (r.noUpkeep !== undefined) rows.push([t("fg_sens_noupkeep"), yrs(r.noUpkeep)]);
+      if (r.batteryReplacement) rows.push([t("fg_sens_replace", { year: n0(r.batteryReplacement.year), cost: n0(r.batteryReplacement.cost), cur }), yrs(r.batteryReplacement.payback)]);
+      if (rows.length) dl(parent, rows);
+      break;
+    }
+    case "fin.claim":
+      if (r.valueRange) dl(parent, [[t("fg_claim_range"), `${to(n0(r.valueRange[0]), n0(r.valueRange[1]))} ${cur}`], [t("fg_claim_perkwh"), `${n2(r.perKwhProduced)} ${cur}`]]);
+      break;
+    case "fin.ceiling":
+      dl(parent, [[t("fg_claim_ceiling"), `${n0(r.ceilingValue)} ${cur}`], [t("fg_claim_perkwh"), `${n2(r.perKwhProduced)} ${cur}`]]);
       break;
     case "fin.battery": {
       const a = r.addedValuePerYear || {}, sp = r.simplePaybackYears;
@@ -176,6 +190,7 @@ export function renderAssessment(root, a, notices, o) {
   el("h3", "vh2", top, t("as_h"));
   el("p", "fine", top, t("as_asof", { date: a.asOf }));
   el("p", "vtext", top, t("as_note"));
+  if (a.origin === "demo") el("p", "vnote", top, t("as_demo"));
   const sunNotice = { no_address: "as_notice_no_address", not_found: "as_notice_not_found", upstream: "as_notice_upstream" }[notices && notices.sun];
   if (sunNotice) el("p", "vnote vnote-warn", top, t(sunNotice));
   const conf = a.confidence && a.confidence.level;

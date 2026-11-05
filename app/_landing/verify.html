@@ -83,6 +83,15 @@
       </div>
       <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files, scans and photos. Export to .xlsx, CSV or a PDF with text.</p>
       <p><button type="button" class="btn btn-ghost" id="manualBtn" data-i18n="vf_add_manual">Enter the offer by hand instead</button></p>
+      <div class="demo" id="demoBox">
+        <h3 class="vh3" data-i18n="vf_demo_h">No proposal at hand? See how a check looks</h3>
+        <p class="fine" data-i18n="vf_demo_p">These are invented proposals, made for this demonstration. Nothing is read from a file and nothing is sent anywhere. Open one to go through the review and the independent check.</p>
+        <ul class="demo-list">
+          <li><button type="button" class="demo-card" data-demo="home"><b data-i18n="vf_demo_home_t">A home with a battery</b><span data-i18n="vf_demo_home_d">A 6.6 kWp hybrid system in Chișinău, offer in Romanian. One value is misread on purpose, so you can see how the review catches it.</span></button></li>
+          <li><button type="button" class="demo-card" data-demo="business"><b data-i18n="vf_demo_business_t">A workshop that works in daylight</b><span data-i18n="vf_demo_business_d">A 29.7 kWp rooftop system for a business that works in daylight hours, offer in Romanian. A complete, consistent proposal.</span></button></li>
+          <li><button type="button" class="demo-card" data-demo="gaps"><b data-i18n="vf_demo_gaps_t">A proposal with gaps</b><span data-i18n="vf_demo_gaps_d">A 10 kWp system, offer in Russian. The prices do not add up, the payment plan is over 100 %, the production is far above the sun data, and nothing is said about the equipment or the warranty.</span></button></li>
+        </ul>
+      </div>
     </section>
 
     <section class="vstep" id="stepPreview" aria-labelledby="pvH" hidden>
@@ -167,7 +176,10 @@
               <span class="rate"><input class="inp" id="ckBill" name="bill" type="text" inputmode="decimal" autocomplete="off"><span class="fine" id="ckCur"></span></span></div>
             <div class="fld"><label for="ckPrice" data-i18n="vf_ck_price">Price you pay per kWh (optional)</label>
               <input class="inp" id="ckPrice" name="price" type="text" inputmode="decimal" autocomplete="off"><span class="fine" data-i18n="vf_ck_price_h">From your bill. Left empty, the supplier's published rate is used.</span></div>
-            <div class="fld"><label for="ckProfile" data-i18n="vf_ck_profile">Your home in the daytime (optional)</label>
+            <div class="fld"><label for="ckKind" data-i18n="vf_ck_kind">Kind of property</label>
+              <select class="inp" id="ckKind" name="kind"><option value="residential" data-i18n="vf_js_kind_residential">Home</option><option value="business" data-i18n="vf_js_kind_business">Business</option><option value="farm" data-i18n="vf_js_kind_farm">Farm</option><option value="commercial" data-i18n="vf_js_kind_commercial">Commercial property</option></select>
+              <span class="fine" data-i18n="vf_ck_kind_h">Sets the illustrative scenarios for how much of the energy is used on site.</span></div>
+            <div class="fld" id="ckProfileFld"><label for="ckProfile" data-i18n="vf_ck_profile">Your home in the daytime (optional)</label>
               <select class="inp" id="ckProfile" name="profile"><option value="" data-i18n="vf_ck_unknown">I do not know</option><option value="away" data-i18n="vf_ck_pf_away">Nobody is home on weekdays</option><option value="mixed" data-i18n="vf_ck_pf_mixed">Sometimes someone is home</option><option value="home" data-i18n="vf_ck_pf_home">Someone is home most of the day</option></select></div>
           </div>
         </fieldset>
@@ -561,7 +573,7 @@
   <span data-k="rc_clip_small" data-i18n="vf_js_rc_clip_small">About {lossPct} % of the year's energy would be cut off above the inverter's rating.</span>
   <span data-k="rc_clip_notable" data-i18n="vf_js_rc_clip_notable">About {lossPct} % of the year's energy would be cut off above the inverter's rating, a notable share.</span>
   <span data-k="rc_reg_verified" data-i18n="vf_js_rc_reg_verified">The tariff rule used is {operator}, version {version}, verified.</span>
-  <span data-k="rc_reg_unverified" data-i18n="vf_js_rc_reg_unverified">The tariff rule used is {operator}, version {version}. Its prices come from the operator's published tables, but how a surplus is credited has not been verified.</span>
+  <span data-k="rc_reg_unverified" data-i18n="vf_js_rc_reg_unverified">The tariff rule used is {operator}, version {version}. Its prices come from the operator's published tables, but how a surplus is credited and what the retail rates include (VAT, fixed charges) have not been verified: the money results show what the offer would be worth under that assumption, not a verdict on it.</span>
   <span data-k="rc_reg_market_unsupported" data-i18n="vf_js_rc_reg_market_unsupported">Money checks are available for Moldova only so far.</span>
   <span data-k="rc_reg_operator_unknown" data-i18n="vf_js_rc_reg_operator_unknown">Tell us your electricity supplier to value the energy.</span>
   <span data-k="rc_flows_ok" data-i18n="vf_js_rc_flows_ok">In a central year about {directKwh} of {productionKwh} kWh is used at home directly and {batteryKwh} kWh through the battery; {exportKwh} kWh is exported and {importKwh} kWh is still bought.</span>
@@ -571,23 +583,17 @@
   <span data-k="rc_payback_range" data-i18n="vf_js_rc_payback_range">Payback: between {best} and {worst} years across our scenarios, {central} in the central case.</span>
   <span data-k="rc_payback_in_range" data-i18n="vf_js_rc_payback_in_range">The claimed payback ({claimed} years) is inside our range of {best} to {worst} years.</span>
   <span data-k="rc_payback_faster" data-i18n="vf_js_rc_payback_faster">The claimed payback ({claimed} years) is faster than our most optimistic case ({best} years).</span>
-  <span data-k="rc_payback_far_faster" data-i18n="vf_js_rc_payback_far_faster">The claimed payback ({claimed} years) is much faster than our most optimistic case ({best} years).</span>
   <span data-k="rc_payback_slower" data-i18n="vf_js_rc_payback_slower">The claimed payback ({claimed} years) is slower than our slowest case ({worst} years): cautious.</span>
   <span data-k="rc_payback_incomplete" data-i18n="vf_js_rc_payback_incomplete">The payback needs the price, your supplier and your yearly use.</span>
-  <span data-k="rc_claim_within" data-i18n="vf_js_rc_claim_within">The claimed saving ({savings} {cur} a year) implies that {impliedSharePct} % of the production is used at home, inside our scenarios ({lowPct} to {highPct} %).</span>
-  <span data-k="rc_claim_below_scenarios" data-i18n="vf_js_rc_claim_below_scenarios">The claimed saving ({savings} {cur} a year) implies that {impliedSharePct} % of the production is used at home, below our scenarios ({lowPct} to {highPct} %): cautious.</span>
-  <span data-k="rc_claim_below_value" data-i18n="vf_js_rc_claim_below_value">The claimed saving is below what selling everything at the operator's buy-back price would give.</span>
-  <span data-k="rc_claim_above_scenarios" data-i18n="vf_js_rc_claim_above_scenarios">The claimed saving ({savings} {cur} a year) implies that {impliedSharePct} % of the production is used at home, above every scenario ({lowPct} to {highPct} %), though not impossible.</span>
-  <span data-k="rc_claim_impossible" data-i18n="vf_js_rc_claim_impossible">The claimed saving ({savings} {cur} a year) implies that {impliedSharePct} % of the production is used at home, but your use allows at most {physicalSharePct} %.</span>
-  <span data-k="rc_claim_exceeds_retail" data-i18n="vf_js_rc_claim_exceeds_retail">The claimed saving values every kWh produced above the retail price of {retail} {cur}, which cannot be.</span>
-  <span data-k="rc_claim_undefined" data-i18n="vf_js_rc_claim_undefined">The claimed saving cannot be compared with these prices.</span>
+  <span data-k="rc_claim_within" data-i18n="vf_js_rc_claim_within">The promised saving ({savings} {cur} a year) is inside what our scenarios give for the promised production: {low} to {high} {cur}.</span>
+  <span data-k="rc_claim_below_scenarios" data-i18n="vf_js_rc_claim_below_scenarios">The promised saving ({savings} {cur} a year) is below what our scenarios give for the promised production ({low} to {high} {cur}): cautious.</span>
+  <span data-k="rc_claim_above_scenarios" data-i18n="vf_js_rc_claim_above_scenarios">The promised saving ({savings} {cur} a year, {perKwh} {cur} per kWh produced) is above what our scenarios give for the promised production ({low} to {high} {cur}). That can be right with a higher tariff or VAT, more daytime use than our illustrative scenarios, or a surplus credited near the retail price: ask which.</span>
   <span data-k="rc_claim_incomplete" data-i18n="vf_js_rc_claim_incomplete">The claimed saving can be checked once the supplier, the use and the sun are known.</span>
-  <span data-k="rc_tariff_ok" data-i18n="vf_js_rc_tariff_ok">The tariff the proposal states ({statedPerKwh} {cur} per kWh) fits the register ({referencePerKwh}).</span>
-  <span data-k="rc_tariff_high" data-i18n="vf_js_rc_tariff_high">The tariff the proposal states ({statedPerKwh} {cur} per kWh) is above the register's ({referencePerKwh}).</span>
+  <span data-k="rc_tariff_ok" data-i18n="vf_js_rc_tariff_ok">The tariff the proposal states ({statedPerKwh} {cur} per kWh) is not above the highest retail price we considered ({ceilingPerKwh}; the supplier's rate is {referencePerKwh}, and VAT is added for a home).</span>
+  <span data-k="rc_tariff_high" data-i18n="vf_js_rc_tariff_high">The tariff the proposal states ({statedPerKwh} {cur} per kWh) is above the highest retail price we considered ({ceilingPerKwh}; the supplier's rate is {referencePerKwh}, and VAT is added for a home).</span>
   <span data-k="rc_selfshare_within" data-i18n="vf_js_rc_selfshare_within">The self-consumption the proposal states ({statedPct} %) is inside our scenarios ({lowPct} to {highPct} %).</span>
   <span data-k="rc_selfshare_below_scenarios" data-i18n="vf_js_rc_selfshare_below_scenarios">The self-consumption the proposal states ({statedPct} %) is below our scenarios ({lowPct} to {highPct} %): cautious.</span>
   <span data-k="rc_selfshare_above_scenarios" data-i18n="vf_js_rc_selfshare_above_scenarios">The self-consumption the proposal states ({statedPct} %) is above our scenarios ({lowPct} to {highPct} %); the most your use allows is {physicalPct} %.</span>
-  <span data-k="rc_selfshare_impossible" data-i18n="vf_js_rc_selfshare_impossible">The self-consumption the proposal states ({statedPct} %) is more than your use allows: at most {physicalPct} %.</span>
   <span data-k="rc_battery_added" data-i18n="vf_js_rc_battery_added">The battery would add about {addedLow} to {addedHigh} {cur} a year ({kwh} kWh more used at home, {loss} kWh lost in the round trip). Its price is {price} {cur}.</span>
   <span data-k="rc_battery_within_warranty" data-i18n="vf_js_rc_battery_within_warranty">The battery would pay back in about {payback} years, within its {warranty}-year warranty.</span>
   <span data-k="rc_battery_beyond_warranty" data-i18n="vf_js_rc_battery_beyond_warranty">The battery would take about {payback} years to pay back, longer than its {warranty}-year warranty.</span>
@@ -612,7 +618,7 @@
   <span data-k="nt_as_orientation_default" data-i18n="vf_js_nt_as_orientation_default">The roof is taken as tilted {angle} degrees and {aspect} degrees from south, because you did not give them.</span>
   <span data-k="nt_as_flat_use" data-i18n="vf_js_nt_as_flat_use">Your yearly use is spread evenly over the days of the year.</span>
   <span data-k="nt_as_use_from_bill" data-i18n="vf_js_nt_as_use_from_bill">Your yearly use is worked out from one month's bill at the price avoided.</span>
-  <span data-k="nt_as_direct_share" data-i18n="vf_js_nt_as_direct_share">VoltMira assumption, not measured: {low} %, {mid} % and {high} % of your use is met directly from the panels in the pessimistic, central and optimistic scenarios.</span>
+  <span data-k="nt_as_direct_share" data-i18n="vf_js_nt_as_direct_share">Direct use is not measured: the scenarios assume that {low} %, {mid} % and {high} % of each month's use falls while the panels produce. They are illustrative scenarios for the kind of property you chose ({kind}), not measurements, not the same for every property and not a limit.</span>
   <span data-k="nt_as_round_trip" data-i18n="vf_js_nt_as_round_trip">The battery returns {pct} % of the energy put into it (a VoltMira assumption unless the datasheet says otherwise).</span>
   <span data-k="nt_as_battery_usable" data-i18n="vf_js_nt_as_battery_usable">Only a nominal capacity is stated, so {pct} % of it is taken as usable.</span>
   <span data-k="nt_as_battery_night_rate" data-i18n="vf_js_nt_as_battery_night_rate">Battery energy is valued at the night rate (a two-rate meter), the lower basis; the single-rate case is shown beside it.</span>
@@ -673,7 +679,7 @@
   <span data-k="qs_q_size_over" data-i18n="vf_js_qs_q_size_over">The system produces about {coveragePct} % of my use. How is the surplus valued, and would a smaller system suit me better?</span>
   <span data-k="qs_q_dcac" data-i18n="vf_js_qs_q_dcac">The panels are {ratio} times the inverter's rating. How much energy is cut off, and is the inverter designed for it?</span>
   <span data-k="qs_q_payback_basis" data-i18n="vf_js_qs_q_payback_basis">You state a payback of {claimed} years; our fastest case is {best} years. What price, use and self-consumption does it assume?</span>
-  <span data-k="qs_q_fin_basis" data-i18n="vf_js_qs_q_fin_basis">The saving of {savings} a year implies {sharePct} % of the production used at home. Which consumption profile and tariff is that based on?</span>
+  <span data-k="qs_q_fin_basis" data-i18n="vf_js_qs_q_fin_basis">How was the promised saving of {savings} a year calculated: which tariff (with or without VAT), how the surplus is credited, and how much of the energy is assumed to be used at home? Please show the calculation.</span>
   <span data-k="qs_q_fin_tariff" data-i18n="vf_js_qs_q_fin_tariff">You state a tariff of {stated} per kWh; the published rate is {reference}. Where does your figure come from?</span>
   <span data-k="qs_q_selfshare_basis" data-i18n="vf_js_qs_q_selfshare_basis">You state {stated} % self-consumption. On what consumption profile is it based?</span>
   <span data-k="qs_q_tech_params" data-i18n="vf_js_qs_q_tech_params">Please send the module and inverter datasheets, so the voltages and currents can be checked.</span>
@@ -801,12 +807,12 @@
   <span data-k="fm_energy_dcac" data-i18n="vf_js_fm_energy_dcac">DC/AC = DC kWp / inverter AC kW; the usual range read without a question: 1.0 to 1.6</span>
   <span data-k="fm_energy_clipping" data-i18n="vf_js_fm_energy_clipping">energy lost = share of the year's hourly production above the inverter's AC rating, read on PVGIS's hourly curve</span>
   <span data-k="fm_fin_register" data-i18n="vf_js_fm_fin_register">the tariff rule in force for this market and operator on the date of the check</span>
-  <span data-k="fm_fin_flows" data-i18n="vf_js_fm_fin_flows">production = direct use + export + charged; use = direct use + import + delivered; direct use = the smaller of production and use x direct share; the battery charges from the surplus and serves the load left, with round-trip losses reported</span>
-  <span data-k="fm_fin_value" data-i18n="vf_js_fm_fin_value">value = direct use x retail + battery delivered x retail (night rate where the supplier has one) + export x monthly buy-back price</span>
-  <span data-k="fm_fin_payback" data-i18n="vf_js_fm_fin_payback">cumulative value of the year's flows less upkeep over 25 years; production ages, the retail price grows with the scenario, the surplus price stays at the register's; payback found by interpolation within the year it is reached</span>
-  <span data-k="fm_fin_claim" data-i18n="vf_js_fm_fin_claim">claimed saving = production x (share used at home x retail + the rest x buy-back price), solved for the share; compared with the physical ceiling and with the scenario range</span>
-  <span data-k="fm_fin_stated_tariff" data-i18n="vf_js_fm_fin_stated_tariff">stated tariff / register retail price; more than 10 % over is flagged</span>
-  <span data-k="fm_fin_stated_selfshare" data-i18n="vf_js_fm_fin_stated_selfshare">stated self-consumption against the physical ceiling and the scenario range</span>
+  <span data-k="fm_fin_flows" data-i18n="vf_js_fm_fin_flows">production = direct use + export + charged; use = direct use + import + delivered; direct use = the smaller of production and use x direct share by month, or of production and use hour by hour when the use is measured hourly; the battery charges from the surplus and serves the load left, with round-trip losses reported</span>
+  <span data-k="fm_fin_value" data-i18n="vf_js_fm_fin_value">value = direct use x retail + battery delivered x retail (night rate where the supplier has one) + export x monthly buy-back price; the purchases avoided and the money for the surplus are kept apart</span>
+  <span data-k="fm_fin_payback" data-i18n="vf_js_fm_fin_payback">cumulative value of the year's flows less upkeep over 25 years; production ages, the retail price grows with the scenario, the surplus price stays at the register's; payback found by interpolation within the year it is reached, shown to the nearest half year</span>
+  <span data-k="fm_fin_claim" data-i18n="vf_js_fm_fin_claim">the promised yearly saving is placed against the value of the promised production under the cautious and the generous direct-use scenario (purchases avoided plus money for the surplus); it is not turned into a share of energy used at home</span>
+  <span data-k="fm_fin_stated_tariff" data-i18n="vf_js_fm_fin_stated_tariff">stated tariff against the highest retail price in play (the supplier's rate, plus VAT for a home); only a tariff above that is flagged</span>
+  <span data-k="fm_fin_stated_selfshare" data-i18n="vf_js_fm_fin_stated_selfshare">stated self-consumption against the scenario range of the share of production used at home, and against min(production, use) / production, what the use allows as direct use</span>
   <span data-k="fm_fin_battery" data-i18n="vf_js_fm_fin_battery">added value = value with the battery less value without it, same sun, use and prices; simple payback = battery price / added value in a year</span>
   <span data-k="fm_string_voc_cold" data-i18n="vf_js_fm_string_voc_cold">N x Voc(T) = limit, with Voc(T) = Voc x (1 + tcVoc/100 x (T - 25)); the margin temperature is T = 25 + (limit / (N x Voc) - 1) / (tcVoc/100); the limit is the lower of the inverter's and the module's maximum voltage</span>
   <span data-k="fm_string_vmp_hot" data-i18n="vf_js_fm_string_vmp_hot">N x Vmp(T) = bottom of the MPPT range; the margin is the cell temperature at which the string reaches it</span>
@@ -835,6 +841,32 @@
   <span data-k="un_w" data-i18n="vf_js_un_w">W</span>
   <span data-k="rc_clip_none" data-i18n="vf_js_rc_clip_none">Essentially none of the year's energy would be cut off above the inverter's rating.</span>
 
+  <span data-k="rc_flows_measured" data-i18n="vf_js_rc_flows_measured">From your measured hourly use, about {directKwh} of {productionKwh} kWh is used at home directly and {batteryKwh} kWh through the battery in a central year; {exportKwh} kWh is exported and {importKwh} kWh is still bought.</span>
+  <span data-k="rc_ceiling_exceeded" data-i18n="vf_js_rc_ceiling_exceeded">The promised saving ({savings} {cur} a year) is more than the whole production could be worth at the highest retail price we considered: {ceilingValue} {cur} for {productionKwh} kWh, at {ceilingPerKwh} {cur} per kWh. Ask how it was calculated.</span>
+  <span data-k="rc_selfshare_above_use" data-i18n="vf_js_rc_selfshare_above_use">The self-consumption the proposal states ({statedPct} %) is more than your yearly use would allow as direct use (at most {physicalPct} %). Ask how it defines it: a surplus credited against your bill may be counted as used.</span>
+  <span data-k="nt_as_hourly_measured" data-i18n="vf_js_nt_as_hourly_measured">Direct use is measured from your hourly consumption against PVGIS's typical year, not assumed.</span>
+  <span data-k="nt_conditions_unverified" data-i18n="vf_js_nt_conditions_unverified">Contract conditions that can change these figures have not been verified: the billing period and whether credits carry over, capacity limits, the contract term, fixed charges and VAT.</span>
+  <span data-k="nt_export_dependent" data-i18n="vf_js_nt_export_dependent">Most of this value ({pct} %) is money for the surplus, so it leans on how a surplus is credited, which has not been verified.</span>
+  <span data-k="nt_capped_incompatible_unconfirmed" data-i18n="vf_js_nt_capped_incompatible_unconfirmed">Based on values that have not been confirmed: confirm or correct them before relying on this.</span>
+  <span data-k="qs_q_fin_surplus" data-i18n="vf_js_qs_q_fin_surplus">How is a surplus credited under the contract: at what price, paid out or deducted from the bill, carried over, and does it expire?</span>
+  <span data-k="in_ceiling_price" data-i18n="vf_js_in_ceiling_price">Highest retail price considered</span>
+  <span data-k="fm_fin_ceiling" data-i18n="vf_js_fm_fin_ceiling">ceiling = promised production x the highest retail price in play (the dearest supplier's rate when the supplier is not known, plus VAT for a home); no crediting rule that pays at most the retail price for a kWh can give more</span>
+  <span data-k="fg_invest" data-i18n="vf_js_fg_invest">Investment (the offer's price)</span>
+  <span data-k="fg_y1_avoided" data-i18n="vf_js_fg_y1_avoided">Year 1, central case: purchases avoided</span>
+  <span data-k="fg_y1_surplus" data-i18n="vf_js_fg_y1_surplus">Year 1: money for the surplus</span>
+  <span data-k="fg_y1_upkeep" data-i18n="vf_js_fg_y1_upkeep">Year 1: upkeep</span>
+  <span data-k="fg_y1_net" data-i18n="vf_js_fg_y1_net">Year 1: net</span>
+  <span data-k="fg_sens_noupkeep" data-i18n="vf_js_fg_sens_noupkeep">If there were no upkeep</span>
+  <span data-k="fg_sens_replace" data-i18n="vf_js_fg_sens_replace">If the battery were replaced in year {year} for {cost} {cur}</span>
+  <span data-k="fg_claim_range" data-i18n="vf_js_fg_claim_range">Our scenarios for the promised production</span>
+  <span data-k="fg_claim_perkwh" data-i18n="vf_js_fg_claim_perkwh">Promised saving per kWh produced</span>
+  <span data-k="fg_claim_ceiling" data-i18n="vf_js_fg_claim_ceiling">Most the whole production could be worth</span>
+  <span data-k="kind_residential" data-i18n="vf_js_kind_residential">Home</span>
+  <span data-k="kind_business" data-i18n="vf_js_kind_business">Business</span>
+  <span data-k="kind_farm" data-i18n="vf_js_kind_farm">Farm</span>
+  <span data-k="kind_commercial" data-i18n="vf_js_kind_commercial">Commercial property</span>
+  <span data-k="rv_demo" data-i18n="vf_js_rv_demo">This is an invented demonstration proposal, not a real offer. It was not read from a file.</span>
+  <span data-k="as_demo" data-i18n="vf_js_as_demo">This assessment is of an invented demonstration proposal, not of a real offer.</span>
 </div>
 <script type="module" src="/verify/vendor/verify.js"></script>
 </body>

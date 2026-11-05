@@ -8,7 +8,7 @@ import { renderAssessment } from "./results.js";
 export function createCheck({ t, T, lang, getOffer, back, announce }) {
   const f = {
     form: $("#ckForm"), addr: $("#ckAddr"), country: $("#ckCountry"), dir: $("#ckDir"), tilt: $("#ckTilt"), op: $("#ckOp"), use: $("#ckUse"), bill: $("#ckBill"),
-    price: $("#ckPrice"), profile: $("#ckProfile"), cur: $("#ckCur"), tech: $("#ckTech"), err: $("#ckErr"), go: $("#ckGo"), back: $("#ckBack"), busy: $("#ckBusy"), result: $("#ckResult"),
+    price: $("#ckPrice"), profile: $("#ckProfile"), kind: $("#ckKind"), profileFld: $("#ckProfileFld"), cur: $("#ckCur"), tech: $("#ckTech"), err: $("#ckErr"), go: $("#ckGo"), back: $("#ckBack"), busy: $("#ckBusy"), result: $("#ckResult"),
   };
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -36,7 +36,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
     const dir = f.dir.value, tilt = f.tilt.value;
     return {
       offer,
-      site: { market: f.country.value, operator: f.op.value || null, profile: f.profile.value || null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt) },
+      site: { market: f.country.value, operator: f.op.value || null, kind: f.kind.value || "residential", profile: f.kind.value === "residential" && f.profile.value ? f.profile.value : null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt) },
       use: { kwhYear: number(f.use), billMonth: number(f.bill), retailPerKwh: number(f.price, { decimal: true }) },
       tech: any ? tech : null,
       lang,
@@ -52,6 +52,11 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
     announce(t("as_h"));
     f.result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
+
+  // a home's description of its day sets its central scenario; the other kinds of property have their own scenarios and ask nothing more
+  const syncKind = () => { f.profileFld.hidden = f.kind.value !== "residential"; };
+  f.kind.addEventListener("change", syncKind);
+  syncKind();
 
   f.back.addEventListener("click", back);
   f.form.addEventListener("submit", async (e) => {
@@ -83,7 +88,17 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
     show(json.assessment, json.notices || {});
   });
 
+  /** The answers a demonstration suggests (or, with null, an empty form): the person can change any of them. */
+  function prefill(c) {
+    const set = (box, v) => { box.value = v == null ? "" : String(v); };
+    set(f.addr, c && c.address); set(f.dir, c && c.dir); set(f.tilt, c && c.tilt); set(f.op, c && c.operator);
+    f.kind.value = (c && c.kind) || "residential"; set(f.profile, c && c.profile); set(f.use, c && c.use);
+    if (!c) { set(f.bill, ""); set(f.price, ""); }
+    syncKind();
+  }
+
   return {
+    prefill,
     /** The offer was changed and confirmed again: an assessment of the old one is not shown. */
     reset() { f.result.hidden = true; f.form.hidden = false; },
     /** Entering the step: the bill's currency is the offer's. */

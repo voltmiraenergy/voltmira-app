@@ -21,7 +21,8 @@
  *   derived       computed from other inputs: it takes the weakest of them
  *
  * The colour of a result (outcome: ok, attention, problem) is separate from its status: a sound estimate and an unsound one are both
- * "estimated". Records carry CODES and numbers, never prose, so every language words one finding the same way and a test can pin it.
+ * "estimated". A RED outcome ("problem") says something is demonstrably wrong, so it may not rest on an assumption or on data nobody has
+ * verified: validateRecord refuses it, and a finding that depends on one can at most ask for clarification ("attention"). Records carry CODES and numbers, never prose, so every language words one finding the same way and a test can pin it.
  *
  * Pure; no I/O. Runs in Node and in the browser.
  */
@@ -73,13 +74,14 @@ export function capStatus(requested, inputs = []) {
   const s = w == null ? 0 : STRENGTH[w];
   if (requested === "stated" && s > STRENGTH.public_data) return { status: "estimated", capped: true, code: "capped_typed_input" };
   if (requested === "validated" && s > STRENGTH.proposal) return { status: "estimated", capped: true, code: "capped_typed_input" };
-  if (requested === "incompatible" && s > STRENGTH.proposal) return { status: "estimated", capped: true, code: "capped_incompatible_typed" };
+  if (requested === "incompatible" && s > STRENGTH.proposal) return { status: "estimated", capped: true, code: w === "assumption" ? "capped_incompatible_unconfirmed" : "capped_incompatible_typed" };
   return { status: requested, capped: false, code: null };
 }
 
 /**
  * A complete evidence record. The status is capped by the inputs; an incompatibility shown only by typed values becomes an estimate
- * with outcome "problem" and the limitation `capped_incompatible_typed` ("based on values you typed: check them against the datasheet").
+ * with outcome "problem" and the limitation `capped_incompatible_typed` ("based on values you typed: check them against the datasheet");
+ * one shown by values nobody confirmed becomes an estimate with outcome "attention" and `capped_incompatible_unconfirmed`.
  * @param {object} s
  * @param {string} s.id           stable id of the check, e.g. "doc.arith.total"
  * @param {string} s.dimension    "document" | "energy" | "financial" | "technical" | "evidence" | "price" | "register"
@@ -106,7 +108,9 @@ export function record(s) {
     limitations.push(note(cap.code));
     // a conclusion lowered to an estimate rests on values nobody checked against a document: say so
     if (!assumptions.some((a) => a.code === "as_unchecked_values")) assumptions.push(note("as_unchecked_values"));
-    if (s.status === "incompatible") outcome = "problem";
+    // a contradiction shown by values the person typed is reported as a problem to check against the datasheet; one shown by values nobody
+    // confirmed is only a request to confirm them
+    if (s.status === "incompatible") outcome = cap.code === "capped_incompatible_unconfirmed" ? "attention" : "problem";
   }
   return {
     id: s.id, dimension: s.dimension, code: s.code,
@@ -149,6 +153,14 @@ export function validateRecord(r) {
   if (Array.isArray(r.inputs) && STATUSES.includes(r.status)) {
     const cap = capStatus(r.status, r.inputs);
     if (cap.capped) p.push(`status ${r.status} is stronger than its inputs allow (${weakest(r.inputs)})`);
+  }
+  // a red verdict says something is demonstrably wrong: it may not rest on an assumption, or on data nobody has verified
+  if (r.outcome === "problem" && Array.isArray(r.inputs)) {
+    const unverified = (i) => !!i && (i.verification === "unverified" || (Array.isArray(i.from) && i.from.some(unverified)));
+    for (const i of r.inputs) {
+      if (i && effectiveGrade(i) === "assumption") p.push(`outcome problem rests on an assumption (${i.name})`);
+      else if (unverified(i)) p.push(`outcome problem rests on unverified data (${i.name})`);
+    }
   }
   if (r.status === "incomplete" && !(Array.isArray(r.missing) && r.missing.length)) p.push("an incomplete record must list what is missing");
   if (r.status === "incompatible" && !(Array.isArray(r.result && r.result.values) && r.result.values.length >= 2)) p.push("an incompatible record must show both numbers (result.values)");

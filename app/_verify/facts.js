@@ -40,8 +40,9 @@ export function factsOf(rec, ctx) {
     case "fin.flows": { const s = (r.scenarios && r.scenarios.central) || {}; Object.assign(f, { productionKwh: n0(s.productionKwh), directKwh: n0(s.directKwh), batteryKwh: n0(s.batteryKwh), exportKwh: n0(s.exportKwh), importKwh: n0(s.importKwh) }); break; }
     case "fin.value": { const s = r.scenarios || {}; Object.assign(f, { low: n0(s.worst && s.worst.total), high: n0(s.best && s.best.total), central: n0(s.central && s.central.total) }); break; }
     case "fin.payback": Object.assign(f, { best: years(r.years && r.years.best), worst: years(r.years && r.years.worst), central: years(r.years && r.years.central), claimed: n1(r.claimedYears) }); break;
-    case "fin.claim": Object.assign(f, { savings: n0(r.claimedSavings), impliedSharePct: n0(r.impliedSharePct), lowPct: n0(r.scenarioSharePct && r.scenarioSharePct[0]), highPct: n0(r.scenarioSharePct && r.scenarioSharePct[1]), physicalSharePct: n0(r.physicalSharePct), retail: n2(r.retailPerKwh) }); break;
-    case "fin.stated_tariff": Object.assign(f, { statedPerKwh: n2(r.statedPerKwh), referencePerKwh: n2(r.referencePerKwh) }); break;
+    case "fin.claim": Object.assign(f, { savings: n0(r.claimedSavings), perKwh: n2(r.perKwhProduced), low: n0(r.valueRange && r.valueRange[0]), high: n0(r.valueRange && r.valueRange[1]), retail: n2(r.retailPerKwh) }); break;
+    case "fin.ceiling": Object.assign(f, { savings: n0(r.claimedSavings), productionKwh: n0(r.productionKwh), ceilingPerKwh: n2(r.ceilingPerKwh), ceilingValue: n0(r.ceilingValue) }); break;
+    case "fin.stated_tariff": Object.assign(f, { statedPerKwh: n2(r.statedPerKwh), referencePerKwh: n2(r.referencePerKwh), ceilingPerKwh: n2(r.ceilingPerKwh) }); break;
     case "fin.stated_selfshare": Object.assign(f, { statedPct: n0(r.statedPct), lowPct: n0(r.scenarioPct && r.scenarioPct[0]), highPct: n0(r.scenarioPct && r.scenarioPct[1]), physicalPct: n0(r.physicalPct) }); break;
     case "fin.battery": {
       const e = (r.energy && r.energy.central) || {}, a = r.addedValuePerYear || {}, sp = r.simplePaybackYears || null, one = r.singleRate && r.singleRate.simplePaybackYears;
@@ -70,6 +71,7 @@ export function noteText(n, ctx) {
   const share = n.code === "as_direct_share", band = n.code === "as_planning_band";
   return ctx.t("nt_" + n.code, {
     low: share ? n0(PCT(p.low)) : band ? n1(p.low) : p.low, mid: share ? n0(PCT(p.mid)) : p.mid, high: share ? n0(PCT(p.high)) : band ? n1(p.high) : p.high,
+    kind: p.kind ? ctx.t("kind_" + p.kind) : undefined,
     angle: p.angle, aspect: p.aspect, pct: p.pct != null ? n0(p.pct) : undefined, lossPct: p.lossPct != null ? n0(p.lossPct) : undefined, currency: p.currency,
   });
 }

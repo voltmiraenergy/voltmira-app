@@ -302,6 +302,7 @@ export function createReview(ui, t, lang, hooks = {}) {
     // each line keeps the flags that named it, so they stay with it when lines are removed or added
     for (const l of offer.lines) l._flags = flags.filter((x) => x.line === l.id);
     clear(ui.banner);
+    if (ctx.demo) el("p", "vnote", ui.banner, t("rv_demo"));
     if (ctx.mock) el("p", "vnote", ui.banner, t("rv_mock"));
     if (ctx.manual) el("p", "vnote", ui.banner, t("rv_manual"));
     renderFlags();

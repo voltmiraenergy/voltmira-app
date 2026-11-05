@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DAYS, PROFILES, DIRECT_SHARE, ROUND_TRIP, monthlyProduction, monthlyConsumption, monthFlows, flows, checkIdentities, valueOf, scenarioSet, projectPayback, impliedSelfShare, classifyClaim } from "./flows.js";
+import { DAYS, HOURS, ROUND_TRIP, monthlyProduction, monthlyConsumption, monthFlows, flows, hourlyFlows, checkIdentities, valueOf, projectPayback } from "./flows.js";
 import { SOLAR_SEASON } from "./engine.js";
 
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -98,6 +98,58 @@ test("the checker catches a broken year", () => {
   assert.match(checkIdentities(f).join(" | "), /i is negative/);
 });
 
+// ---- the hourly path: use known hour by hour, direct use measured instead of assumed
+
+/** A year of hours from a function of (hour of the day, day of the year). */
+const hours = (f) => Array.from({ length: HOURS }, (_, h) => f(h % 24, Math.floor(h / 24)));
+
+test("hourly, worked by hand: a flat load and eight bright hours a day", () => {
+  // the sun gives 1 kWh in each of the hours 8 to 15 (8 kWh a day); the home uses 0.5 kWh in every hour (12 kWh a day)
+  const pv = hours((hr) => (hr >= 8 && hr < 16 ? 1 : 0)), use = hours(() => 0.5);
+  const a = hourlyFlows({ pv, use });
+  assert.ok(near(a.totals.s, 4 * 365) && near(a.totals.x, 4 * 365) && near(a.totals.i, 8 * 365), "4 kWh a day used at once, 4 sent back, 8 still bought");
+  assert.equal(a.measured, true);
+  assert.deepEqual(checkIdentities(a), []);
+  // a 4 kWh battery that loses nothing stores the afternoon's 4 kWh surplus and serves 8 evening hours of 0.5 kWh
+  const b = hourlyFlows({ pv, use, battery: { usableKwh: 4, roundTrip: 1 } });
+  assert.ok(near(b.totals.charged, 4 * 365) && near(b.totals.delivered, 4 * 365) && near(b.totals.x, 0) && near(b.totals.i, 4 * 365) && b.totals.loss < 1e-6);
+  // with a round trip of 0.81 a day's 4 kWh comes back as 3.24 kWh, and the 0.76 kWh is reported as a loss
+  const c = hourlyFlows({ pv, use, battery: { usableKwh: 4, roundTrip: 0.81 } });
+  assert.ok(near(c.totals.charged, 4 * 365) && near(c.totals.delivered, 3.24 * 365, 1e-9) && near(c.totals.loss, 0.76 * 365, 1e-9), `loss ${c.totals.loss}`);
+  assert.deepEqual(checkIdentities(c), []);
+  // a battery that can move only 0.25 kWh an hour takes 2 kWh of the afternoon's surplus, and sends the other 2 back to the grid
+  const d = hourlyFlows({ pv, use, battery: { usableKwh: 4, roundTrip: 1, powerKw: 0.25 } });
+  assert.ok(near(d.totals.charged, 2 * 365) && near(d.totals.x, 2 * 365) && near(d.totals.delivered, 2 * 365));
+});
+
+test("hourly: a day-time load uses its own sun, which a home-sized scenario would not credit", () => {
+  // a workshop that uses 1 kWh in each of the hours 8 to 15, under a sun that gives 1.5 kWh in those hours
+  const pv = hours((hr) => (hr >= 8 && hr < 16 ? 1.5 : 0)), use = hours((hr) => (hr >= 8 && hr < 16 ? 1 : 0));
+  const measured = hourlyFlows({ pv, use });
+  assert.ok(near(measured.totals.s, measured.totals.c), "all of its use falls under the sun: 100 % of the use is direct");
+  const scenario = flows({ pv: monthlyProduction({ kwp: 1, yieldPerKwp: measured.totals.p }), use: monthlyConsumption({ kwhYear: measured.totals.c }), directShare: 0.35 });
+  assert.ok(measured.totals.s > scenario.totals.s * 2.5, "a 35 % scenario would credit less than half of it");
+});
+
+test("property: the identities and the bounds hold hour by hour, with and without a battery", () => {
+  const r = rng(99);
+  for (let n = 0; n < 12; n++) {
+    const pv = hours((hr) => (hr >= 6 && hr < 19 ? r() * 2 : 0)), use = hours(() => r() * 1.2);
+    const battery = n % 3 ? { usableKwh: r() * 20, roundTrip: 0.5 + r() * 0.5, powerKw: r() < 0.5 ? 0.5 + r() * 4 : undefined } : null;
+    const f = hourlyFlows({ pv, use, battery });
+    assert.deepEqual(checkIdentities(f), [], "case " + n);
+    assert.ok(f.totals.s <= f.totals.bound + 1e-6 && f.selfShare <= f.physicalShare + 1e-9);
+    assert.ok(f.totals.loss >= -1e-9, "losses are never negative");
+  }
+});
+
+test("hourly: it needs a whole year of hours, and nothing is NaN", () => {
+  assert.throws(() => hourlyFlows({ pv: [1, 2, 3], use: [1, 2, 3] }), /8,760/);
+  assert.throws(() => hourlyFlows({ pv: Array(HOURS).fill(1), use: null }), /8,760/);
+  const f = hourlyFlows({ pv: Array(HOURS).fill(NaN), use: Array(HOURS).fill("x") });
+  assert.ok(Number.isFinite(f.totals.s) && Number.isFinite(f.totals.i));
+});
+
 test("value: purchases avoided, what the battery delivered, and the export, each priced on its own", () => {
   const f = flows({ pv: DAYS.map(() => 500), use: DAYS.map(() => 300), directShare: 0.35, battery: { usableKwh: 10, roundTrip: 0.81 } });
   const v = valueOf(f, { retailDirect: 3.75, retailBattery: 2.94, exportPerKwh: 2.5 });
@@ -130,37 +182,30 @@ test("payback, worked by hand, and what moves it", () => {
   assert.ok(base.paybackYears > 0 && base.paybackYears < 25);
 });
 
-test("the scenario set is a range: pessimistic, central, optimistic, in that order of payback", () => {
-  const s = scenarioSet();
-  assert.deepEqual([s.worst.ym, s.central.ym, s.best.ym], [0.92, 1, 1.08], "the engine's planning band");
-  assert.deepEqual([s.worst.directShare, s.central.directShare, s.best.directShare], [0.25, 0.35, 0.5]);
-  assert.equal(scenarioSet("home").central.directShare, PROFILES.home, "the household's own description sets the central case");
-  assert.equal(scenarioSet("nobody knows").central.directShare, DIRECT_SHARE.mid);
-  const pv0 = monthlyProduction({ kwp: 6.6, yieldPerKwp: 1300 }), use = monthlyConsumption({ kwhYear: 7000 });
-  const run = (sc) => projectPayback({ capex: 70000, pv: pv0.map((v) => v * sc.ym), use, scenario: sc, prices: { retailDirect: 3.75, exportPerKwh: 2.5 } }).paybackYears;
-  const [w, c, b] = [run(s.worst), run(s.central), run(s.best)];
-  assert.ok(w > c && c > b, `worst ${w}, central ${c}, best ${b}`);
-});
-
-test("a claimed saving implies a self-consumed share, and the share is classed", () => {
-  // 8,000 kWh, retail 3.75, buy-back 2.5: a 40 % share saves 8,000 x (0.4 x 3.75 + 0.6 x 2.5) = 24,000
-  assert.ok(near(impliedSelfShare({ savingPerYear: 24000, productionKwh: 8000, retail: 3.75, exportPerKwh: 2.5 }), 0.4));
-  assert.ok(near(impliedSelfShare({ savingPerYear: 8000 * 2.5, productionKwh: 8000, retail: 3.75, exportPerKwh: 2.5 }), 0), "everything sold: no self-use");
-  assert.ok(near(impliedSelfShare({ savingPerYear: 8000 * 3.75, productionKwh: 8000, retail: 3.75, exportPerKwh: 2.5 }), 1), "everything used at retail");
-  assert.equal(impliedSelfShare({ savingPerYear: 1, productionKwh: 0, retail: 3.75, exportPerKwh: 2.5 }), null);
-  assert.equal(impliedSelfShare({ savingPerYear: 1, productionKwh: 8000, retail: 2, exportPerKwh: 2.5 }), null, "a buy-back above retail has no implied share");
-  const b = { physical: 0.7, low: 0.25, high: 0.5 };
-  assert.equal(classifyClaim(1.2, b), "exceeds_retail");
-  assert.equal(classifyClaim(0.9, b), "impossible");
-  assert.equal(classifyClaim(0.6, b), "above_scenarios");
-  assert.equal(classifyClaim(0.52, b), "within", "a little over the range is inside the tolerance");
-  assert.equal(classifyClaim(0.4, b), "within");
-  assert.equal(classifyClaim(0.1, b), "below_scenarios");
-  assert.equal(classifyClaim(-0.1, b), "below_value");
-  assert.equal(classifyClaim(null, b), null);
+test("payback keeps its parts apart: the first year's value, the upkeep, and a battery replaced on the way", () => {
+  const pv = Array(12).fill(10000 / 12), use = Array(12).fill(5000);
+  const flat = { degr: 0, infl: 0, directShare: 1 };
+  const prices = { retailDirect: 2, exportPerKwh: 0 };
+  // 100,000 paid, 20,000 a year of value, no upkeep: exactly five years
+  const five = projectPayback({ capex: 100000, pv, use, scenario: flat, prices, opexPct: 0 });
+  assert.ok(near(five.paybackYears, 5), "got " + five.paybackYears);
+  assert.ok(near(five.year1.value.direct, 20000) && five.year1.upkeep === 0, "the first year's value and upkeep are reported on their own");
+  const withUpkeep = projectPayback({ capex: 100000, pv, use, scenario: flat, prices, opexPct: 1 });
+  assert.ok(near(withUpkeep.year1.upkeep, 1000) && near(withUpkeep.year1Net, 19000), "1 % of the price a year");
+  assert.ok(withUpkeep.paybackYears > five.paybackYears);
+  // a 30,000 battery replaced at the end of year 3 pushes the payback from 5 to 6.5 years, and takes 30,000 off the lifetime gain
+  const swapped = projectPayback({ capex: 100000, pv, use, scenario: flat, prices, opexPct: 0, replacement: { year: 3, cost: 30000 } });
+  assert.ok(near(swapped.paybackYears, 6.5), "got " + swapped.paybackYears);
+  assert.ok(near(five.lifetimeNet - swapped.lifetimeNet, 30000));
+  // one made before the system has paid back changes nothing about when it first does
+  const early = projectPayback({ capex: 10000, pv, use, scenario: flat, prices, opexPct: 0, replacement: { year: 5, cost: 30000 } });
+  assert.ok(near(early.paybackYears, 0.5));
+  // the year can be given by a function (the hourly path uses this) and gives the same answer as the arrays
+  const viaRun = projectPayback({ capex: 100000, scenario: flat, prices, opexPct: 0, run: (k) => flows({ pv: pv.map((v) => v * k), use, directShare: 1 }) });
+  assert.ok(near(viaRun.paybackYears, five.paybackYears));
 });
 
 test("the model's own assumptions are the ones the docs name", () => {
-  assert.deepEqual(PROFILES, { away: 0.25, mixed: 0.35, home: 0.5 });
   assert.equal(ROUND_TRIP, 0.9);
+  assert.equal(HOURS, 8760);
 });

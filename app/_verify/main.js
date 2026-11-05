@@ -1,5 +1,5 @@
 // app/_verify/main.js: the /verify page. Four steps on one page, each its own section:
-//   1 add      the person chooses a file (or enters the offer by hand)
+//   1 add      the person chooses a file (or enters the offer by hand, or opens an invented demonstration proposal to see how a check looks)
 //   2 preview  the text that would be sent, masked and editable; the person consents
 //   3 review   the offer as read, every value with its source, every value editable
 //   4 result   the confirmed offer, to keep
@@ -12,6 +12,7 @@ import { readFile } from "./read.js";
 import { createPreview } from "./preview.js";
 import { createReview } from "./review.js";
 import { createCheck } from "./check.js";
+import DEMOS from "./demoData.json";
 
 const lang = document.documentElement.lang || "ro";
 const { t, T } = strings();
@@ -62,6 +63,7 @@ function failRead(r) {
 async function pick(file) {
   ui.addErr.textContent = "";
   if (!file) return;
+  check.prefill(null);
   const pre = classifyFile({ name: file.name, size: file.size });
   if (!pre.ok) return failRead(pre);
   say("reading_file");
@@ -77,7 +79,17 @@ ui.fileIn.addEventListener("change", () => { const f = ui.fileIn.files && ui.fil
 for (const ev of ["dragenter", "dragover"]) ui.drop.addEventListener(ev, (e) => { e.preventDefault(); ui.drop.classList.add("over"); });
 for (const ev of ["dragleave", "drop"]) ui.drop.addEventListener(ev, () => ui.drop.classList.remove("over"));
 ui.drop.addEventListener("drop", (e) => { e.preventDefault(); pick(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
-ui.manual.addEventListener("click", () => { review.show(emptyOffer(), [], { manual: true }); go("review"); });
+ui.manual.addEventListener("click", () => { check.prefill(null); review.show(emptyOffer(), [], { manual: true }); go("review"); });
+// an invented demonstration proposal: the same review, the same check, nothing read from a file. It suggests the answers of the last step
+// (a public street, the supplier, the kind of property, the year's use), which the person can change
+document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => {
+  const d = DEMOS.find((x) => x.id === b.dataset.demo);
+  if (!d) return;
+  const copy = (x) => JSON.parse(JSON.stringify(x));
+  check.prefill(d.check);
+  review.show(normalizeOffer(copy(d.offer)), copy(d.flags), { demo: true });
+  go("review");
+}));
 
 // ---------- step 2: send what was approved
 const busy = el("p", "vnote", null);

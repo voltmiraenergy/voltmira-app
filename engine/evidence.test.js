@@ -80,6 +80,40 @@ test("an incompatibility shown only by typed values is an estimate with outcome 
   assert.deepEqual(validateRecord(stated), []);
 });
 
+test("a contradiction shown only by values nobody confirmed is a request to confirm them, not a problem", () => {
+  const unconfirmed = record({
+    id: "doc.arith.lines", dimension: "document", code: "arith_lines_off", status: "incompatible", outcome: "problem",
+    inputs: [input("quantity (L4)", 10, "", "assumption"), input("unit price (L4)", 100, "", "proposal")],
+    rule: { id: "arith.line", formula: "quantity x unit price = line total" }, result: { values: [1000, 900], unit: "MDL" },
+  });
+  assert.equal(unconfirmed.status, "estimated");
+  assert.equal(unconfirmed.outcome, "attention", "an unconfirmed number cannot carry a red verdict");
+  assert.ok(unconfirmed.limitations.some((l) => l.code === "capped_incompatible_unconfirmed"));
+  assert.ok(!unconfirmed.limitations.some((l) => l.code === "capped_incompatible_typed"), "and it is not described as typed");
+  assert.deepEqual(validateRecord(unconfirmed), []);
+  assert.equal(capStatus("incompatible", [input("v", 1, "", "assumption")]).code, "capped_incompatible_unconfirmed");
+  assert.equal(capStatus("incompatible", [input("v", 1, "", "user_entered")]).code, "capped_incompatible_typed");
+});
+
+test("a red outcome may not rest on an assumption or on data nobody verified", () => {
+  const base = { id: "fin.ceiling", dimension: "financial", code: "ceiling_exceeded", status: "estimated", outcome: "problem", rule: { id: "fin.ceiling", formula: "ceiling = production x price" }, result: { value: 1 }, assumptions: [note("as_x")] };
+  const firm = record({ ...base, inputs: [input("claimed saving", 50000, "MDL", "proposal"), input("highest retail price", 4.5, "MDL/kWh", "public_data", { verification: "verified" })] });
+  assert.equal(firm.outcome, "problem");
+  assert.deepEqual(validateRecord(firm), [], "firm inputs, verified data: it may be red");
+  const assumed = record({ ...base, inputs: [input("claimed saving", 50000, "MDL", "proposal"), input("direct share", 0.35, "", "assumption")] });
+  assert.match(validateRecord(assumed).join(" | "), /outcome problem rests on an assumption \(direct share\)/);
+  const unverified = record({ ...base, inputs: [input("claimed saving", 50000, "MDL", "proposal"), input("highest retail price", 4.5, "MDL/kWh", "public_data", { verification: "unverified" })] });
+  assert.match(validateRecord(unverified).join(" | "), /outcome problem rests on unverified data \(highest retail price\)/);
+  const inherited = record({ ...base, inputs: [derived("value", 1, "", [input("price", 1, "", "public_data", { verification: "unverified" })])] });
+  assert.match(validateRecord(inherited).join(" | "), /unverified data/, "a derived input inherits what it came from");
+  const derivedAssumed = record({ ...base, inputs: [derived("value", 1, "", [input("share", 1, "", "assumption")])] });
+  assert.match(validateRecord(derivedAssumed).join(" | "), /rests on an assumption/);
+  // lowered to a request, the same record is sound
+  assert.deepEqual(validateRecord(record({ ...base, outcome: "attention", inputs: [input("direct share", 0.35, "", "assumption")] })), []);
+  // typed values may carry it (the electrical screening says so beside it)
+  assert.deepEqual(validateRecord(record({ ...base, inputs: [input("Voc", 49.5, "V", "user_entered")] })), []);
+});
+
 test("a sound record validates; each defect is named", () => {
   assert.deepEqual(validateRecord(good()), []);
   const p = (mutate) => { const r = good(); mutate(r); return validateRecord(r).join(" | "); };

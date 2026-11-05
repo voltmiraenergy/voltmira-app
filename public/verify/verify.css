@@ -209,3 +209,11 @@ html[lang="ru"] .vh1{letter-spacing:-.02em}
   .rec,.rgrp-h{break-inside:avoid}
   .rs-panel{background:none;border:1px solid var(--line)}
 }
+/* the demonstration proposals on the first step: invented offers to open, so the review and the check can be seen without a file */
+.demo{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.demo-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.demo-card{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:14px 16px;text-align:left;font:inherit;color:var(--ink);background:var(--bg-2);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.demo-card b{font:600 .98rem/1.3 var(--fd);letter-spacing:-.01em}
+.demo-card span{color:var(--ink-2);font-size:.86rem;line-height:1.5}
+.demo-card:hover{border-color:var(--line-2);background:#fff}
+.demo-card:focus-visible{outline:2px solid var(--green);outline-offset:3px}
