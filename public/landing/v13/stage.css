@@ -1,0 +1,35 @@
+/* VoltMira v13: stage.css. The picture of the first screen: a real dawn photograph, the real sun on its real path, set behind the photograph's own treeline.
+   Shared by the homepage and the sign-in page; public/landing/v12/stage.js moves it. These rules are v11's, unchanged, with a quieter arc. */
+/* The picture box is anchored at the top and placed by transform: a transform is not a layout shift, a moved edge is (the page scored 0.4 to 0.7 when the box was
+   re-anchored after the script measured the content). It fades in once the geometry and the fonts have settled, and by itself after 1.8 s if the script never runs. */
+.stage-bg{position:absolute;left:0;right:0;top:0;height:var(--bgh,100%);transform:translate3d(0,var(--bgy,0px),0);z-index:-1;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .8s var(--ease);animation:stageShow .8s var(--ease) 1.8s forwards}
+.stage.ready .stage-bg{opacity:1;animation:none}
+@keyframes stageShow{to{opacity:1}}
+/* The copy and the form stay hidden until the fonts they are set in have loaded (the system font is wider: the lines wrap differently, and the swap would move a visible white card). */
+.stage-in{visibility:hidden;animation:stageIn 0s linear 1.8s forwards}
+.stage.ready .stage-in{visibility:visible;animation:none}
+@keyframes stageIn{to{visibility:visible}}
+.stage-bg.drag{cursor:grabbing}
+.stage-pic{position:absolute;inset:0;display:block}
+.stage-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--px,50%) var(--py,55%);user-select:none;-webkit-user-drag:none}
+.stage-fgp{pointer-events:none}
+.stage-bleach{position:absolute;inset:0;pointer-events:none;background:#FFF4D6;opacity:var(--bleach,0);mix-blend-mode:soft-light}
+.stage-bleach::after{content:"";position:absolute;inset:0;background:#0A140F;opacity:var(--dusk,0)}
+.stage-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--glow,1);background:radial-gradient(circle at var(--sx,50%) var(--sy,40%),rgba(255,246,220,.95) 0,rgba(255,216,146,.7) calc(var(--r,24px)*1.4),rgba(255,172,84,.34) calc(var(--r,24px)*4.5),rgba(255,140,64,.12) calc(var(--r,24px)*12),transparent calc(var(--r,24px)*22))}
+.stage-refl{position:absolute;left:0;top:0;width:calc(var(--r,24px)*3);height:var(--rh,150px);opacity:var(--ro,0);pointer-events:none;mix-blend-mode:screen;transform:translate3d(var(--rx,0px),var(--ry,0px),0) translateX(-50%);background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(255,238,196,.95),rgba(255,196,110,.5) 42%,transparent 100%);filter:blur(1px);-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 5px);mask-image:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 5px)}
+.stage-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.arc-all{fill:none;stroke:rgba(255,248,230,.5);stroke-width:1.25;stroke-linecap:round}
+.arc-done{fill:none;stroke:rgba(255,252,240,.96);stroke-width:2;stroke-linecap:round}
+.arc-tick{stroke:rgba(255,248,230,.8);stroke-width:1}
+.arc-lbl{font:600 12px var(--f);font-variant-numeric:tabular-nums;fill:#fff;letter-spacing:.02em;paint-order:stroke;stroke:rgba(110,45,0,.5);stroke-width:3px;stroke-linejoin:round}
+.stage-sun{position:absolute;left:0;top:0;width:calc(var(--r,24px)*2);height:calc(var(--r,24px)*2);margin:calc(var(--r,24px)*-1) 0 0 calc(var(--r,24px)*-1);border-radius:50%;cursor:grab;touch-action:none;will-change:transform;outline-offset:8px}
+.stage-sun::after{content:"";position:absolute;inset:-18px;border-radius:50%}
+.sun-core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 42% 40%,#FFFEF6 0,var(--sun-c1,#FFF0C2) 46%,var(--sun-c2,#FFC766) 100%);box-shadow:0 0 calc(var(--r,24px)*1.3) calc(var(--r,24px)*.4) rgba(255,214,130,.7)}
+.sun-halo{position:absolute;inset:-9px;border-radius:50%;border:1.5px solid rgba(255,250,236,.55);transition:inset .25s var(--ease-out),border-color .25s}
+.stage-sun:hover .sun-halo,.stage-bg.drag .sun-halo{inset:-15px;border-color:rgba(255,250,236,.95)}
+.stage-sun:focus-visible{outline:2px solid #fff}
+.stage-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,11,0) 0,rgba(8,14,11,0) var(--st,40%),rgba(8,14,11,.4) calc(var(--st,40%) + 15%),rgba(8,14,11,.8) calc(var(--st,40%) + 33%),#08130E 100%)}
+@media (min-width:1000px){.stage-scrim{background:linear-gradient(90deg,rgba(8,14,11,.5),rgba(8,14,11,0) 60%),linear-gradient(180deg,rgba(8,14,11,0) 0,rgba(8,14,11,0) var(--st,40%),rgba(8,14,11,.4) calc(var(--st,40%) + 15%),rgba(8,14,11,.8) calc(var(--st,40%) + 33%),#08130E 100%)}}
+.arc-all{stroke:rgba(255,248,230,.34);stroke-width:1}
+.arc-done{stroke:rgba(255,252,240,.82);stroke-width:1.6}
+@media (prefers-reduced-motion:reduce){.stage-bg{transition:none}}
