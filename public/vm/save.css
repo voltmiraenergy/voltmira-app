@@ -1,0 +1,32 @@
+/* public/vm/save.css: the "Save this analysis" panel on the public pages (loaded by public/vm/save.js only when saving is available).
+   It borrows the host page's colour tokens when they exist and carries its own fallbacks, so it looks right on the homepage and on /verify. */
+.vms{margin-top:clamp(20px,3vw,32px)}
+.vms-box{display:grid;gap:14px;padding:clamp(18px,3vw,26px);border:1px solid var(--line,#E3E5DD);border-radius:16px;background:var(--bg,#fff);color:var(--ink,#0F241B);font-family:var(--f,'Inter',system-ui,sans-serif);text-align:left}
+.vms-h{margin:0;font:600 1.2rem/1.2 var(--fd,'Inter Tight','Inter',system-ui,sans-serif);letter-spacing:-.015em}
+.vms-lead{margin:0;font-size:.98rem;line-height:1.55;color:var(--ink-2,#33463C);max-width:56ch}
+.vms-what{font-size:.9rem;color:var(--ink-2,#33463C)}
+.vms-what summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.vms-what ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;line-height:1.5}
+.vms-fine{margin:6px 0 0;font-size:.84rem;color:var(--muted,#5E6C63);line-height:1.5}
+.vms-fine a,.vms-what a{color:var(--green,#1E6B4E);font-weight:600}
+.vms-body{display:grid;gap:12px;justify-items:start}
+.vms-form{display:grid;gap:12px;width:min(420px,100%)}
+.vms-field{display:grid;gap:7px;font-size:.86rem;font-weight:600;color:var(--ink-2,#33463C);width:min(420px,100%)}
+.vms-inp{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line-2,#CED3C9);border-radius:12px;background:#fff;font:400 1rem/1.2 var(--f,'Inter',system-ui,sans-serif);color:var(--ink,#0F241B)}
+.vms-inp:focus{outline:none;border-color:var(--green,#1E6B4E);box-shadow:0 0 0 4px rgba(30,107,78,.14)}
+.vms-code{font:500 1.5rem/1 var(--fm,ui-monospace,Menlo,Consolas,monospace);letter-spacing:.3em;text-align:center}
+select.vms-inp{padding-right:12px}
+.vms-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid transparent;border-radius:10px;font:600 .95rem/1.2 var(--f,'Inter',system-ui,sans-serif);text-decoration:none;cursor:pointer;text-align:center;transition:background .2s,transform .2s}
+.vms-btn[disabled]{opacity:.6;cursor:default}
+.vms-amber{background:var(--amber,#E89B2D);color:var(--amber-ink,#1B1305)}
+.vms-amber:hover:not([disabled]){background:var(--amber-2,#F0A945);transform:translateY(-1px)}
+.vms-green{background:var(--green,#1E6B4E);color:#fff}
+.vms-green:hover:not([disabled]){background:#185940}
+.vms-msg{margin:0;min-height:0;font-size:.92rem;font-weight:500}
+.vms-msg:empty{display:none}
+.vms-err{color:var(--pess-ink,#A8432E)}
+.vms-ok{margin:0;font-size:1rem;font-weight:600;color:var(--green,#1E6B4E)}
+.vms-done{display:grid;gap:12px;justify-items:start}
+.vms-sent{margin:0;font-size:.92rem;line-height:1.5;color:var(--ink-2,#33463C);max-width:52ch}
+@media (max-width:520px){.vms-btn{width:100%}}
+@media print{.vms{display:none!important}}

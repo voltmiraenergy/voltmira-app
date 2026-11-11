@@ -9,7 +9,7 @@
     "prebuild": "node scripts/vendor-verify.mjs",
     "build": "next build",
     "start": "next start",
-    "test": "node --test lib/*.test.js engine/*.test.js",
+    "test": "node --test lib/*.test.js lib/my/*.test.js engine/*.test.js",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -37,6 +37,7 @@
     "unpdf": "^2.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
     "@tailwindcss/postcss": "^4.3.3",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.6",

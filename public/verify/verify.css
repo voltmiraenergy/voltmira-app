@@ -11,11 +11,14 @@
 .vh-lang a:hover{color:var(--ink);background:var(--bg-2)}
 .vh-lang a[aria-current="page"]{color:var(--ink);background:var(--bg-3)}
 
-.vmain{padding-block:clamp(28px,5vw,60px) 96px}
-.vmain>*{max-width:1040px;margin-inline:auto}
+.vmain{padding-block:clamp(28px,5vw,60px) 96px;max-width:calc(1040px + 2 * var(--pad))}
+/* one left edge for the eyebrow, the headline, the intro, the steps and the panels (the headline's own margin used to cancel the centring the others had) */
+.vmain>*{max-width:none;margin-inline:0}
 .vh1{font:600 clamp(1.9rem,3.8vw,3.1rem)/1.08 var(--fd);letter-spacing:-.026em;margin:10px 0 14px;text-wrap:balance}
 html[lang="ru"] .vh1{letter-spacing:-.02em}
 .vlead{max-width:46rem}
+/* the step's heading takes focus when the step changes (so a screen reader starts there); it is not in the tab order, so it gets no ring: a box around a title looks like a selected field */
+.vstep [tabindex="-1"]:focus,.vstep [tabindex="-1"]:focus-visible{outline:none}
 .vh2{font:600 clamp(1.35rem,2vw,1.7rem)/1.18 var(--fd);letter-spacing:-.02em;margin:0 0 8px}
 .vh3{font:600 1.02rem/1.3 var(--fd);letter-spacing:-.01em;margin:0 0 8px}
 .vtext{max-width:60ch;color:var(--ink-2);line-height:1.6;margin:0 0 16px}
@@ -48,8 +51,12 @@ html[lang="ru"] .vh1{letter-spacing:-.02em}
 .drop:focus-within .btn{outline:2px solid var(--green);outline-offset:3px}
 .drop-or{color:var(--muted);font-size:.95rem}
 .flow{margin-top:22px}
-.flow ol{margin:0;padding-left:1.3em;color:var(--ink-2);display:grid;gap:6px;max-width:62ch;line-height:1.5}
-.flow ol li{padding-left:.3em}
+/* what happens next is a real sequence, so it is numbered (the page's list reset had removed the numbers) */
+.flow ol{margin:0;padding:0;color:var(--ink-2);display:grid;gap:12px;max-width:62ch;line-height:1.5;counter-reset:fl;font-size:.98rem}
+.flow ol li{counter-increment:fl;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start}
+.flow ol li::before{content:counter(fl);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:-1px;border-radius:50%;border:1.5px solid var(--line-2);font:600 .74rem/1 var(--f);color:var(--muted);font-variant-numeric:tabular-nums}
+.flow+.fine{margin-top:18px}
+.vstep>p:has(#manualBtn){margin-top:14px}
 
 /* step 2 */
 .pvp{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -83,7 +90,8 @@ html[lang="ru"] .vh1{letter-spacing:-.02em}
 .fld{display:grid;gap:6px;align-content:start;min-width:0}
 .fld>label,.fld>span.lbl{font-size:.82rem;font-weight:600;color:var(--ink-2)}
 .fld .inp{min-height:46px;padding:0 12px;font-size:.95rem}
-.fld select.inp{padding-right:34px}
+/* the same drop-down as on the homepage: one chevron of the site's own, not each browser's */
+.fld select.inp,select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6A61' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center / 15px;cursor:pointer;text-overflow:ellipsis}
 .src{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:.74rem;line-height:1.4;color:var(--muted)}
 .src .ck{font-weight:600}
 .ck-verified{color:var(--v-green-ink)}

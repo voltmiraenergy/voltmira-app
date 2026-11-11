@@ -242,8 +242,12 @@ export function renderAssessment(root, a, notices, o) {
     const link = el("a", "", document.body); link.href = url; link.download = "voltmira-assessment.json"; link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   });
-  const again = el("button", "btn btn-ghost", act, t("as_again")); again.type = "button";
-  again.addEventListener("click", () => { if (o.onAgain) o.onAgain(); });
+  // a saved analysis (app/_verify/viewer.js) has nothing to "check again": the person starts a new one from the page's own buttons
+  if (!o.noAgain) {
+    const again = el("button", "btn btn-ghost", act, t("as_again")); again.type = "button";
+    again.addEventListener("click", () => { if (o.onAgain) o.onAgain(); });
+  }
+  if (o.after) o.after(wrap, a);   // a place for the page to add something after the result (the "Save this analysis" panel)
 
   printRoot = wrap;
   return wrap;

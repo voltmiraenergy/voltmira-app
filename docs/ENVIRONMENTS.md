@@ -21,8 +21,10 @@ isolates anything.
 | `POST /api/offer-assess` | nothing: no AI and no database. The confirmed offer and the answers are used in memory and dropped; the address text goes to Nominatim, the coordinates to PVGIS and NASA POWER; PVGIS answers are kept in this process's memory by rounded coordinates. On unless `OFFER_ASSESS=off`. |
 | `POST /api/offer-read` | nothing. The text a person approved in the preview is read in memory and discarded; no row, no log line, no cache. Off unless `OFFER_READ=on`, `ANTHROPIC_API_KEY` and (in production) Upstash are set. |
 | `POST /api/waitlist` | `waitlist` (email, IP) and Formspree. **The homepage no longer calls it**; the endpoint is untouched for the record. |
+| My VoltMira: `/my`, `/api/my/*` | nothing to the live project. It talks only to the consumer project, as the signed-in person (their own token, never a service key), through `lib/consumerDb.js`. With no staging project configured it is switched off: sign-in and saving answer "unavailable", `/my` shows that, and the homepage hides its My VoltMira section. See `docs/features/my-voltmira.md`. |
 
-Nothing consumer-specific is stored yet, and nothing should be until the staging project exists.
+My VoltMira stores a person's e-mail address (in Supabase Auth), language, properties and the analyses they press Save on, in the consumer
+project only. Nothing is stored there until the staging project exists and `supabase/consumer/001_my_voltmira.sql` has been run in it.
 
 Two things are outside the database and worth knowing. The estimate is a `GET`, so the address and the typed or confirmed figures are in the
 hosting provider's request logs for as long as it keeps them; the privacy page says so. A bill upload is a `POST` body, which those logs do not
@@ -42,21 +44,25 @@ these routes before anything leaves the server, so a configured Sentry could not
    `PRODUCTION_SUPABASE_REF`, the one `NEXT_PUBLIC_SUPABASE_URL` points at, and any project it cannot recognise. When it refuses it
    throws `consumer_db_unavailable`. It never falls back to the live project. `lib/consumerDb.test.js` pins every case.
 3. Test data is synthetic. No real bill, offer or address is ever a fixture (`lib/fixtures/` holds invented ones).
-4. Consumer migrations live in `supabase/consumer/` (none yet) and run on staging only. They reach production, if ever, by hand,
-   after review, and never as part of a deploy.
-5. Row level security is on every consumer table by `auth.uid()`, and the private bucket has owner-only policies. Both are tested
-   on staging before any real person uses it.
+4. Consumer migrations live in `supabase/consumer/` (`001_my_voltmira.sql`, with `README.md`) and run on staging only. They reach
+   production, if ever, by hand, after review, and never as part of a deploy. None has been run anywhere yet.
+5. Row level security is on every consumer table by `auth.uid()`. `lib/my/rls.test.js` proves it on a real Postgres (PGlite) with two
+   people, but that is not Supabase: the same checks must be repeated on the staging project (`supabase/consumer/README.md`, "Verify
+   on staging") before any real person uses it. There is no storage bucket yet because My VoltMira saves no files.
+6. My VoltMira never holds the service role key. It acts as the signed-in person, so the policies are the authorization.
 
 ## Creating the staging project (yours to do: it needs your Supabase account)
 
 1. Supabase, New project. Same region as the live one (EU, Stockholm). Name it `voltmira-consumer-staging`.
-2. Authentication settings, as `docs/SECURITY.md` already lists: leaked-password protection on, minimum password length 8.
-3. Copy the project URL, the anon key and the service role key into `.env.local` as `CONSUMER_SUPABASE_URL`,
-   `CONSUMER_SUPABASE_ANON_KEY`, `CONSUMER_SUPABASE_SERVICE_ROLE_KEY`. Add the live reference as `PRODUCTION_SUPABASE_REF`.
-   Never paste a key into a chat or commit it.
+2. Authentication settings for My VoltMira (passwordless: e-mail code or link, no password, no phone): see
+   `supabase/consumer/README.md` (providers, the two e-mail templates, the redirect-URL allow-list, rate limits, optional CAPTCHA).
+3. Copy the project URL and the anon key into `.env.local` as `CONSUMER_SUPABASE_URL` and `CONSUMER_SUPABASE_ANON_KEY`, add
+   `ANALYSIS_SIGNING_SECRET` (a random 32-byte hex string) and the live reference as `PRODUCTION_SUPABASE_REF`. My VoltMira does not
+   need the service role key: leave it out of the app's environment. Never paste a key into a chat or commit it.
 4. Check the lock: `node --test lib/consumerDb.test.js`, then start the app and call `consumerDbStatus()`; it must answer `ok`
    with the staging reference. Pointing `CONSUMER_SUPABASE_URL` at the live project must answer `is_production`.
-5. Session 2 adds `supabase/consumer/*.sql`. Run them in the staging SQL editor only.
+5. Run `supabase/consumer/001_my_voltmira.sql` in the staging SQL editor only, then follow "Verify on staging" in
+   `supabase/consumer/README.md`.
 
 ## Vercel
 

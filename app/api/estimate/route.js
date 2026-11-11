@@ -16,6 +16,7 @@ import { estimateSavings, EstimateError } from "../../../lib/estimateCore.js";
 import { offerFinancingOn, offerNearbyOn } from "../../../lib/offerSwitches.js";
 import { nearbyFor } from "../../../lib/nearbyServer.js";
 import { RAION } from "../../../lib/mdRaions.js";
+import { attestDiscover } from "../../../lib/my/attestRoutes.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -56,7 +57,10 @@ export async function GET(req) {
       const proof = await nearbyFor(admin, { lat: est.lat, lon: est.lon });
       if (proof) est.nearby = { ...proof, name: RAION[proof.district]?.name || null };
     }
-    return J(est);
+    // where My VoltMira can save in this environment, the answer also carries a signature over what it was computed from and what it says, so a
+    // result the person saves is exactly this one (lib/my/attestRoutes.js). The estimate itself is untouched; elsewhere the answer is as it was.
+    const attest = attestDiscover({ query: Object.fromEntries(url.searchParams), result: est });
+    return J(attest ? { ...est, attest } : est);
   } catch (e) {
     if (e instanceof EstimateError) return J({ error: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) }, e.status);
     return J({ error: "upstream", message: "The sun-data service is busy, try again in a moment." }, 502);

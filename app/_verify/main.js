@@ -159,6 +159,11 @@ ui.dn.copy.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(JSON.stringify(confirmedPayload, null, 2)); ui.live.textContent = t("cf_copied"); } catch { /* the box above can be selected by hand */ }
 });
 
+// ---------- a property picked in My VoltMira (?property=<id>): its details are the starting answers of step 5. The module that fetches them
+// (public/vm/save.js) loads after this one, so ask once the page has finished loading.
+const askProperty = () => { if (window.VoltMiraSave) window.VoltMiraSave.prefill((p) => check.prefillProperty(p)); };
+if (document.readyState === "complete") askProperty(); else window.addEventListener("load", askProperty, { once: true });
+
 // ---------- is reading switched on here?
 fetch("/api/offer-read", { headers: { Accept: "application/json" } })
   .then((r) => (r.ok ? r.json() : null))

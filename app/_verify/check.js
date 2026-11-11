@@ -43,10 +43,18 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
     };
   }
 
-  function show(a, notices) {
+  // "Save this analysis" (public/vm/save.js), offered only when the engine signed the answer and saving works here; never for an invented demonstration
+  function offerSave(wrap, a, notices, attest) {
+    if (!attest || a.origin === "demo" || !window.VoltMiraSave) return;
+    const box = document.createElement("div");
+    wrap.appendChild(box);
+    window.VoltMiraSave.mount(box, { kind: "verify", attest, result: { assessment: a, notices } });
+  }
+
+  function show(a, notices, attest) {
     f.form.hidden = true;
     renderAssessment(f.result, a, notices, {
-      t, lang, onCopied: (msg) => announce(msg),
+      t, lang, onCopied: (msg) => announce(msg), after: (wrap) => offerSave(wrap, a, notices, attest),
       onAgain: () => { f.result.hidden = true; f.form.hidden = false; f.addr.focus(); f.form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); },
     });
     announce(t("as_h"));
@@ -85,7 +93,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
       f.err.textContent = T[key] != null ? t(key) : t("as_er_internal");
       return;
     }
-    show(json.assessment, json.notices || {});
+    show(json.assessment, json.notices || {}, json.attest || null);
   });
 
   /** The answers a demonstration suggests (or, with null, an empty form): the person can change any of them. */
@@ -97,8 +105,14 @@ export function createCheck({ t, T, lang, getOffer, back, announce }) {
     syncKind();
   }
 
+  /** A property picked in My VoltMira (?property=): its details become the starting answers of this step. The person can change any of them. */
+  function prefillProperty(p) {
+    const ch = p.characteristics || {};
+    prefill({ address: p.location || "", dir: ch.roofAspect == null ? "" : String(ch.roofAspect), tilt: ch.roofAngle == null ? "" : String(ch.roofAngle), operator: ch.operator === "premier" || ch.operator === "rednord" ? ch.operator : "", kind: p.category || "residential", profile: ch.daytimeUse || "", use: p.annualKwh == null ? "" : p.annualKwh });
+  }
+
   return {
-    prefill,
+    prefill, prefillProperty,
     /** The offer was changed and confirmed again: an assessment of the old one is not shown. */
     reset() { f.result.hidden = true; f.form.hidden = false; },
     /** Entering the step: the bill's currency is the offer's. */

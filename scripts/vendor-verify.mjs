@@ -30,6 +30,12 @@ if (fs.existsSync(ui)) {
   await build({ ...common, entryPoints: { verify: "app/_verify/main.js" }, outdir: out });
 }
 
+// the viewer of a SAVED analysis in My VoltMira (app/_verify/viewer.js): the same results code, on its own page
+const viewer = path.join(root, "app", "_verify", "viewer.js");
+if (fs.existsSync(viewer)) {
+  await build({ ...common, entryPoints: { viewer: "app/_verify/viewer.js" }, outdir: out });
+}
+
 const pdfjs = path.join(root, "node_modules", "unpdf", "dist", "pdfjs.mjs");
 fs.copyFileSync(pdfjs, path.join(out, "pdfjs.mjs"));
 

@@ -14,7 +14,7 @@ export const metadata = {
 };
 
 const PROVIDERS = [
-  ["Supabase", "Database, sign-in and file storage for all app data"],
+  ["Supabase", "Database, sign-in and file storage for all app data. My VoltMira uses its own separate project, and Supabase Auth sends its sign-in codes and links by email"],
   ["Vercel", "Hosting, application servers and cookieless website statistics"],
   ["Anthropic", "The AI features described in section 4"],
   ["Paddle", "Payments, invoicing and sales tax for developers' bank packs, as our merchant of record"],
@@ -38,7 +38,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="3 November 2026">
+    <LegalShell title="Privacy Policy" updated="6 November 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -47,14 +47,15 @@ export default function Privacy() {
 
       <h2>1. Who we are</h2>
       <p>
-        VoltMira is quoting and sales software for solar installers in Moldova and Romania, and a free energy estimate and electricity-bill reading tool for homeowners and businesses on voltmira.com. It is
+        VoltMira is quoting and sales software for solar installers in Moldova and Romania, and a free energy estimate and electricity-bill reading tool for homeowners and businesses on voltmira.com, with My VoltMira, an optional free account for keeping the
+        properties and analyses a person chooses to save. It is
         operated by its founder, Bogdan Toctarov, pending formal incorporation. The registered company
         name and address will be published here once incorporation completes. For any privacy question
         or request, write to <a href="mailto:voltmiraenergy@gmail.com">voltmiraenergy@gmail.com</a>.
       </p>
       <p>
-        We act in two roles. For installers&rsquo; own accounts and for visitors to voltmira.com,
-        VoltMira is the <b>controller</b>. For the information installers enter about their clients
+        We act in two roles. For installers&rsquo; own accounts, for visitors to voltmira.com and for
+        people with a My VoltMira account, VoltMira is the <b>controller</b>. For the information installers enter about their clients
         and leads, <b>the installer is the controller</b> and VoltMira is their <b>processor</b>,
         acting only on their instructions.
       </p>
@@ -107,7 +108,7 @@ export default function Privacy() {
           <b>Visitors to voltmira.com</b>: aggregate page statistics collected without cookies. An
           address typed into the homepage estimate is turned into map coordinates by OpenStreetMap
           Nominatim, and the coordinates are sent to PVGIS for solar data (section 5). We do not save
-          the address or tie the answer to you; the solar data is kept only for a location rounded to
+          the address or tie the answer to you, unless you press Save in My VoltMira (below); the solar data is kept only for a location rounded to
           about a kilometre, so the same place is not looked up twice. The same holds for the figures
           typed into the offer check.
         </li>
@@ -115,9 +116,21 @@ export default function Privacy() {
           <b>The independent check on the proposal page</b>: the offer you confirmed, the address and your
           answers go to our server, which calculates the assessment without any AI and without a database.
           The address text goes to OpenStreetMap Nominatim, the coordinates to PVGIS and, if you entered
-          technical details, to NASA POWER for recorded temperatures. We store none of it, keep none of it
+          technical details, to NASA POWER for recorded temperatures. We store none of it unless you press Save in My VoltMira (below), and keep none of it
           in our logs, and keep a sun-data answer in memory only under coordinates rounded to about a
           kilometre. The assessment is a preliminary screening from public data and the values you gave.
+        </li>
+        <li>
+          <b>My VoltMira accounts</b> (optional, for homeowners, businesses and farms): your email address,
+          which we use to send you a sign-in code and link (there is no password and no phone number), and
+          your language. Only what you choose to save is kept: the properties you add (a name, a type, the
+          address or place, yearly electricity use, roof tilt and direction, electricity supplier, how much
+          power you use in the daytime, existing solar capacity, and whether you have a car charger;
+          whatever you leave empty stays empty), and the analyses you press Save on (the values you
+          confirmed, the results, findings, assumptions and sources as VoltMira calculated them, short
+          excerpts of an offer beside each value it was read from, and the version of the method). Nothing
+          is saved until you press Save, and the original offer or bill file is never saved. This data lives in a database project separate from the installer app, and
+          each person can read only their own records.
         </li>
       </ul>
 
@@ -127,6 +140,9 @@ export default function Privacy() {
         on personal data protection.
       </p>
       <ul>
+        <li><b>Running your My VoltMira account</b> (sign-in, language, and the properties and analyses you
+          choose to save): performance of our contract with you. You can delete all of it at any time in
+          Settings.</li>
         <li><b>Providing the service you signed up for</b> (accounts, quotes, proposals, alerts and
           support): performance of our contract with you.</li>
         <li><b>Processing your clients&rsquo; and leads&rsquo; data on your instructions</b>: our
@@ -233,6 +249,11 @@ export default function Privacy() {
       <ul>
         <li>Account and workspace data, including clients, leads and proposals: while the account is
           open, then deleted within 30 days of closing it.</li>
+        <li>My VoltMira: your email, language, properties and saved analyses are kept while you keep the
+          account; there is no automatic expiry in this version. In Settings you can delete your saved
+          data, or the whole account, at any time. Deletion is immediate in the live database; the
+          database provider&rsquo;s own backups age out on its schedule, and we cannot restore one
+          person&rsquo;s data. Sign-in codes and links are short-lived.</li>
         <li>Proposal activity: up to 24 months, then deleted.</li>
         <li>Leads from the chat assistant, with the summary it prepared: in the installer&rsquo;s
           workspace until the installer deletes them or closes the account.</li>
@@ -246,7 +267,10 @@ export default function Privacy() {
       <h2>8. Cookies and local storage</h2>
       <p>
         We use no advertising or tracking cookies. The only cookies set are strictly necessary: keeping
-        you signed in, completing a purchase with Paddle, and bot protection at sign-in. Your theme and
+        you signed in, completing a purchase with Paddle, and bot protection at sign-in. If you use My VoltMira, a sign-in
+        cookie that scripts cannot read is kept for up to 30 days, together with a small marker cookie that
+        lets the public pages show &ldquo;My VoltMira&rdquo; instead of &ldquo;Sign in&rdquo; and holds no
+        identity. Your theme and
         language choices are remembered in your browser&rsquo;s local storage and never leave your
         device. See the <a href="/cookies">Cookie Policy</a> for the full list.
       </p>
@@ -255,7 +279,8 @@ export default function Privacy() {
       <p>
         You can ask to access, correct, delete or export your personal data, to restrict or object to
         its processing, and to withdraw any consent you gave. Account owners can delete their account
-        and all its data at any time from Settings. For anything else, write to{" "}
+        and all its data at any time from Settings, and so can people with a My VoltMira account (their saved
+        data, or the whole account). To get a copy of your saved data, or for anything else, write to{" "}
         <a href="mailto:voltmiraenergy@gmail.com">voltmiraenergy@gmail.com</a>; we reply within one
         month.
       </p>
@@ -272,7 +297,8 @@ export default function Privacy() {
       <h2>10. Security</h2>
       <p>
         Data is encrypted in transit (TLS) and at rest. Each company&rsquo;s data is isolated with
-        row-level security, service keys follow least privilege, credentials for connected accounts are
+        row-level security (in My VoltMira each person can read only their own records, and the workspace
+        never uses an administrative key), service keys follow least privilege, credentials for connected accounts are
         encrypted with AES-256-GCM, and backups run daily. No system is perfectly secure; if a breach
         puts your data at risk we will tell affected account owners and the competent authority as the
         law requires.
