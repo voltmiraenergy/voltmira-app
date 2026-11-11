@@ -1,0 +1,46 @@
+/* VoltMira homepage v15, "photographic". Loaded after brand.css and day.css. The page is led by large photographs: a full-width solar field under a blue sky in the first
+   screen with the words set on it, the two ways in as two photo cards, a wide solar field above the independence statement, and a closing photograph.
+   Everything else (offer check, steps, prices, questions) keeps v14's flat brand system. */
+.ph-bg{position:absolute;inset:0;display:block;z-index:-2}
+.ph-bg img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ---------- 1. first screen */
+.hero.ph-hero{position:relative;isolation:isolate;display:grid;align-content:end;min-height:clamp(560px,calc(100svh - 0px),820px);padding:calc(68px + 40px) 0 clamp(40px,6vw,84px);background:#10281D;color:#fff}
+.ph-hero .ph-bg img{object-position:50% 42%}
+/* the shade sits behind the words (left and bottom) and leaves the panels, the hills and the sky in daylight; on a phone the words span the width, so it runs top to bottom */
+.ph-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,20,13,.1) 0,rgba(8,20,13,.3) 46%,rgba(8,20,13,.82) 100%)}
+@media (min-width:900px){.ph-hero::after{background:linear-gradient(90deg,rgba(6,18,20,.56) 0,rgba(6,18,20,.38) 40%,rgba(6,18,20,0) 74%),linear-gradient(180deg,rgba(6,18,20,0) 60%,rgba(6,18,20,.4) 100%)}}
+.hero-in{display:grid;gap:clamp(16px,2vw,24px);justify-items:start}
+.ph-hero h1{margin:0;font:600 clamp(2.6rem,6vw,5.4rem)/1 var(--fd);letter-spacing:-.022em;color:#fff;text-wrap:balance;max-width:12em}
+html[lang="ru"] .ph-hero h1,html[lang="uk"] .ph-hero h1{font-size:clamp(2.1rem,4.6vw,4.2rem);letter-spacing:-.014em}
+.ph-hero .hero-sub{color:rgba(255,255,255,.94);font-size:clamp(1.1rem,1.6vw,1.4rem);max-width:34rem}
+.ph-hero .hero-meta{color:rgba(255,255,255,.86)}
+.hero-cta .btn{min-height:60px;padding:0 26px;font-size:1.05rem}
+.btn-white{background:#fff;color:var(--ink);border:1.5px solid #fff}
+.btn-white:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- 2. the two ways in, as two photographs */
+.doors{background:#fff;padding-block:clamp(48px,6vw,96px)}
+.doors-grid{display:grid;gap:clamp(28px,3vw,40px)}
+@media (min-width:860px){.doors-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.door{display:grid;gap:10px;align-content:start;color:var(--ink);text-decoration:none}
+.door picture{display:block;overflow:hidden;border-radius:10px;background:var(--sand);margin-bottom:8px}
+.door img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .5s var(--ease-out)}
+.door:hover img{transform:scale(1.03)}
+.door-t{font:600 clamp(1.5rem,2.4vw,2rem)/1.15 var(--fd);letter-spacing:-.015em;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .2s}
+.door:hover .door-t,.door:focus-visible .door-t{text-decoration-color:var(--amber)}
+.door-p{font-size:1.05rem;line-height:1.55;color:var(--ink-2);max-width:46ch}
+
+/* ---------- 5. the band above the independence statement */
+.tr-band img{height:clamp(220px,30vw,480px);object-position:50% 50%}
+
+/* ---------- closing photograph */
+.fin{position:relative;isolation:isolate;padding-block:clamp(88px,13vw,200px);color:#fff;background:#20231C}
+.fin .ph-bg img{object-position:50% 60%}
+.fin::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(12,18,14,.5)}
+.fin-in{display:grid;gap:clamp(20px,2.6vw,32px);justify-items:start}
+.fin h2{margin:0;font:600 clamp(2.2rem,5vw,4.4rem)/1.03 var(--fd);letter-spacing:-.02em;text-wrap:balance;max-width:13em}
+html[lang="ru"] .fin h2,html[lang="uk"] .fin h2{font-size:clamp(1.9rem,4vw,3.4rem)}
+.tr-qa{padding-bottom:clamp(48px,6vw,88px)}
+@media (max-width:599px){.fin .hero-cta .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.door img{transition:none}}

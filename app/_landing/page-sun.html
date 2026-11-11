@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The sun over Moldova | VoltMira</title>
+<!--SEO-->
+<!--INCLUDE:head-->
+<link rel="stylesheet" href="/landing/v12/site.css?v=1">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=1">
+<link rel="stylesheet" href="/landing/v12/sun.css?v=1">
+</head>
+<body class="page-sun">
+<a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
+
+<!--INCLUDE:nav-->
+
+<main id="main">
+
+<!-- ============================ THE INSTRUMENT: a day and a year of real PVGIS output ============================ -->
+<section class="sec sun" id="sun" aria-labelledby="sunH">
+  <div class="wrap">
+    <header class="sun-in">
+      <p class="kicker on-dark" data-i18n="v12_sun_k">The sun</p>
+      <h1 class="ph-h" id="sunH" data-i18n="v12_sun_h1">The sun over Moldova, hour by hour.</h1>
+      <p class="lead" data-i18n="v11_sun_lead">Move the sun and watch the day, the month and the output change. The numbers are real: hourly averages from PVGIS, the European Commission's solar database, 2005 to 2020, for 1 kWp.</p>
+    </header>
+    <div class="dial rv" id="dial">
+      <div class="dial-top">
+        <div class="dial-chips" id="dialChips" role="radiogroup" aria-label="Date" data-i18n-aria="v11_dl_date"></div>
+        <p class="dial-per" data-i18n="v11_dl_per">for 1 kWp</p>
+      </div>
+      <div class="dial-main">
+        <div class="dial-fig"><svg id="dialSvg" viewBox="0 0 1000 520" aria-hidden="true" focusable="false"></svg></div>
+        <div class="dial-side">
+          <p class="dial-clock"><b id="dlTime">12:00</b><span id="dlEl"></span></p>
+          <dl class="dial-facts">
+            <div><dt data-i18n="v11_dl_rise">Sunrise</dt><dd id="dlRise">--:--</dd></div>
+            <div><dt data-i18n="v11_dl_set">Sunset</dt><dd id="dlSet">--:--</dd></div>
+            <div><dt data-i18n="v11_dl_len">Daylight</dt><dd id="dlLen">--</dd></div>
+          </dl>
+          <div class="dial-pw">
+            <div><span class="label" data-i18n="v11_dl_now">Making now</span><b id="dlNow">0</b></div>
+            <div><span class="label" data-i18n="v11_dl_sofar">Made so far</span><b id="dlSo">0</b></div>
+            <div><span class="label" data-i18n="v11_dl_day">The whole day</span><b id="dlDay">0</b></div>
+          </div>
+          <svg id="dialCurve" viewBox="0 0 520 170" aria-hidden="true" focusable="false"></svg>
+        </div>
+      </div>
+      <div class="dial-time">
+        <label for="dialT" data-i18n="v11_dl_time">Time of day</label>
+        <input type="range" id="dialT" min="0" max="1439" step="1" value="720">
+      </div>
+      <div class="dial-months">
+        <p class="label" data-i18n="v11_dl_months">Month by month: kWh from 1 kWp</p>
+        <div class="mbars" id="dialMonths" aria-hidden="true"></div>
+      </div>
+      <p class="dial-note" id="dialNote" data-i18n="v11_sun_note">An average over 16 years. A cloudy day makes less, a clear one more. Winter is real: December gives less than a third of June.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ WHERE THE NUMBERS COME FROM ============================ -->
+<section class="sm" id="numbers" aria-labelledby="smH">
+  <div class="wrap">
+    <h2 class="d3 rv" id="smH" data-i18n="v12_sm_h">Where the numbers come from</h2>
+    <div class="sm-grid">
+      <article class="rv"><h3 data-i18n="v12_sm1_h">The sun's position</h3><p data-i18n="v12_sm1_p">Computed, not drawn. The position of the sun for Chișinău comes from standard astronomical formulas (the NOAA solar calculator's), checked against independent calculations, and the clock is Moldova's whatever time zone you are in.</p></article>
+      <article class="rv d1s"><h3 data-i18n="v12_sm2_h">The output</h3><p data-i18n="v12_sm2_p">Hourly averages for 2005 to 2020 from PVGIS 5.2, the European Commission's solar database, for 1 kWp tilted 35 degrees and facing south, with 14% system losses. Each month is scaled to PVGIS's own monthly total.</p></article>
+      <article class="rv d2s"><h3 data-i18n="v12_sm3_h">What it is not</h3><p data-i18n="v12_sm3_p">A historical average, not a forecast and not a live measurement of any installation. A cloudy day makes less and a clear day more. For your own roof, with your tilt and direction, use the estimate.</p></article>
+    </div>
+    <div class="sm-cta rv">
+      <a class="btn btn-amber btn-lg" id="goDiscoverSun" href="__P_discover__" data-i18n="v12_sm_cta">See what this means for your roof</a>
+      <a class="l" href="__P_insights__" data-i18n="v12_sm_more">Compare with the rest of Europe</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!--INCLUDE:footer-->
+
+<!-- Strings the instrument needs, translated server-side like every other string. -->
+<div id="sunStrings" hidden>
+  <span data-s="rd_below" data-i18n="v11_rd_below">Below the horizon</span>
+  <span data-s="rd_edge" data-i18n="v11_rd_edge">On the horizon</span>
+  <span data-s="today" data-i18n="v11_dl_today">Today</span>
+  <span data-s="high" data-i18n="v11_dl_high">{el}° high</span>
+  <span data-s="bearing" data-i18n="v11_dl_bearing">bearing {az}°</span>
+  <span data-s="kw" data-i18n="v11_u_kw">kW</span>
+  <span data-s="kwh" data-i18n="v8_js_kwh">kWh</span>
+  <span data-s="h" data-i18n="v11_u_h">h</span>
+  <span data-s="e" data-i18n="v11_e">E</span>
+  <span data-s="s" data-i18n="v11_s">S</span>
+  <span data-s="w" data-i18n="v11_w">W</span>
+<script type="application/json" id="sunData">__SUNDATA__</script>
+
+<script src="/landing/v12/site.js?v=1" defer></script>
+<script type="module" src="/landing/v12/dial.js?v=1"></script>
+</body>
+</html>

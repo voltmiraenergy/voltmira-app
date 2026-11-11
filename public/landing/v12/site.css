@@ -1,0 +1,251 @@
+/* VoltMira v12: site.css. Assembled from the v11 stylesheet's own rules (unchanged) plus the v12 rules at the end of the file. */
+/* VoltMira landing v11. The first part is v10's stylesheet unchanged (it styles the two tools); the v11 layer below it is new. */
+/* ==========================================================================
+   VoltMira landing, v10: the independent energy advisor, calmly.
+   One coherent system. Cream ground, white working surfaces, forest ink; amber is for the one primary action of a screen and nothing else; green is for
+   what is good and for focus; the verdict colours (green, amber, red, gray) appear only on verdicts. Type is the product's own: Inter Tight for display (the face of
+   the logo), Inter for text, JetBrains Mono for small labels and sources, all served from this site (public/landing/v8/fonts). The logo's three strokes are the
+   three payback scenarios and the verdict scale; a verdict is marked by one leaning stroke, never a dot.
+   Radius rule: controls 12px, cards 18px, large surfaces 22px, chips full. Light page; the closing block is the one deliberate dark moment.
+   ========================================================================== */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/landing/v8/fonts/inter-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/landing/v8/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(/landing/v8/fonts/inter-tight-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(/landing/v8/fonts/inter-tight-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/landing/v8/fonts/jetbrains-mono-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/landing/v8/fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/landing/v8/fonts/inter-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(/landing/v8/fonts/inter-tight-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/landing/v8/fonts/jetbrains-mono-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+:root{
+  --paper:#F7F4ED; --paper-2:#EEEADF; --bg:#FFFFFF; --bg-2:#F7F4ED; --bg-3:#EEEADF;
+  --ink:#0F241B; --ink-2:#33463C; --muted:#5C6A61; --faint:#8B968E;
+  --line:#E4E0D4; --line-2:#D2CDBE;
+  --forest:#0D2118; --forest-2:#143124; --on-forest:#EDF2EC; --on-forest-2:#A9BAAE;
+  --green:#1E6B4E; --green-2:#2E9A5E; --green-tint:#E4EEE6;
+  --amber:#E89B2D; --amber-2:#F0A945; --amber-ink:#1B1305; --amber-tint:#FBF0DD;
+  --pess:#C4543B; --expc:#E89B2D; --opti:#2E9A5E;
+  --pess-ink:#A8432E; --expc-ink:#8F5609; --opti-ink:#1E6B4E;
+  --v-green-ink:#1E6B4E; --v-green-bg:#E4EEE6;
+  --v-orange-ink:#8F5609; --v-orange-bg:#FBF0DD;
+  --v-red-ink:#A8432E; --v-red-bg:#F7E6E1;
+  --v-gray-ink:#4B5A51; --v-gray-bg:#EEEADF;
+  --r-ctl:12px; --r-card:18px; --r-big:22px;
+  --max:1200px; --pad:clamp(20px,4vw,48px); --sec:clamp(64px,7.4vw,108px);
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --fd:'Inter Tight','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,.9,.28,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  --shadow-card:0 44px 80px -52px rgba(15,36,27,.5),0 10px 24px -16px rgba(15,36,27,.14);
+  --shadow-soft:0 28px 56px -38px rgba(15,36,27,.4);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:92px;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.62 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+b,strong{font-weight:600}
+button,input,select{font-family:inherit}
+::selection{background:var(--amber);color:var(--amber-ink)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-64px;z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r-ctl);text-decoration:none;font-weight:600;transition:top .2s}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.sec{padding-block:var(--sec)}
+.num,.kpi b,.pay-big b,.opt-r,.rc-big b,.price-n{font-variant-numeric:tabular-nums}
+#top{height:12px;margin-bottom:-12px;pointer-events:none}
+
+/* ---------- type */
+.h-xxl{font:600 clamp(2.4rem,5.3vw,4.6rem)/1.02 var(--fd);letter-spacing:-.034em;text-wrap:balance}
+.d2{font:600 clamp(1.95rem,3.6vw,3.05rem)/1.06 var(--fd);letter-spacing:-.03em;text-wrap:balance}
+.h-md{font:600 clamp(1.25rem,1.8vw,1.55rem)/1.2 var(--fd);letter-spacing:-.02em;text-wrap:balance}
+html[lang="ro"] .h-xxl{font-size:clamp(2.25rem,4.8vw,4.15rem)}
+html[lang="ru"] .h-xxl,html[lang="uk"] .h-xxl{font-size:clamp(2.1rem,4.4vw,3.85rem);letter-spacing:-.028em}
+html[lang="ru"] .d2,html[lang="uk"] .d2{letter-spacing:-.024em}
+.lead{font-size:clamp(1.06rem,1.45vw,1.24rem);line-height:1.56;color:var(--ink-2);text-wrap:pretty}
+.label{font:500 .72rem/1.3 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:.95rem;font-weight:500;color:var(--green);text-wrap:balance}
+.eyebrow::before{content:"";flex:none;width:22px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2.5 12.5 6.5 2' stroke='%23C4543B' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M9 12.5 13 2' stroke='%23E89B2D' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15.5 12.5 19.5 2' stroke='%233FAE6A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain}
+.ul{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:.06em;text-underline-offset:.15em;text-decoration-skip-ink:none}
+
+/* ---------- verdict marker: one leaning stroke, the logo's own shape, never a dot */
+.v-green{--vink:var(--v-green-ink);--vbg:var(--v-green-bg)}
+.v-orange{--vink:var(--v-orange-ink);--vbg:var(--v-orange-bg)}
+.v-red{--vink:var(--v-red-ink);--vbg:var(--v-red-bg)}
+.v-gray{--vink:var(--v-gray-ink);--vbg:var(--v-gray-bg)}
+.vm{display:inline-block;flex:none;width:.5em;height:.9em;border-radius:2px;background:currentColor;transform:skewX(-18deg)}
+.pill{display:inline-flex;align-items:center;gap:.6em;padding:.4em .85em .4em .72em;border-radius:999px;background:var(--vbg);color:var(--vink);font:600 .78rem/1.2 var(--f);white-space:nowrap}
+.st{display:inline-block;padding:5px 10px;border-radius:999px;font:600 .72rem/1.1 var(--f);letter-spacing:.02em}
+.st-ok{background:var(--green-tint);color:var(--opti-ink)}
+.st-dev{background:var(--amber-tint);color:var(--expc-ink)}
+.st-plan{background:var(--paper-2);color:var(--ink-2)}
+
+/* ---------- reveal on view (content is visible without script) */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .75s var(--ease),transform .85s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv.d1s{transition-delay:.07s}.js .rv.d2s{transition-delay:.14s}.js .rv.d3s{transition-delay:.21s}.js .rv.d4s{transition-delay:.28s}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;max-width:100%;padding:0 22px;border-radius:var(--r-ctl);border:1px solid transparent;font:600 .97rem/1 var(--f);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),border-color .2s,transform .2s var(--ease),box-shadow .2s,color .2s}
+.btn-lg{min-height:56px;padding:0 28px;font-size:1.04rem}
+.btn-sm{min-height:40px;padding:0 16px;font-size:.9rem}
+.btn-amber{background:var(--amber);color:var(--amber-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 28px -16px rgba(232,155,45,.95)}
+.btn-amber:hover{background:var(--amber-2);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#1B3B2D}
+.btn-light{background:#fff;color:var(--ink)}
+.btn-light:hover{background:#F2F0E8}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn[disabled]{cursor:progress}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s,color .2s}
+.link:hover{text-decoration-color:var(--amber);color:var(--ink)}
+
+
+/* ---------- nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;transition:background .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(247,244,237,.96);box-shadow:0 1px 0 var(--line)}
+.nav-in{display:flex;align-items:center;gap:20px;height:72px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1;flex:none}
+.logo b{font-weight:800;color:#142A21}
+.logo .wm-2{color:#1E6B4E}
+.nav-links{display:none;gap:clamp(18px,2.2vw,34px);margin-left:clamp(12px,3vw,44px)}
+.nav-links a{position:relative;text-decoration:none;font-size:.95rem;font-weight:500;color:var(--ink-2);padding:6px 0;white-space:nowrap;transition:color .2s}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after,.nav-links a[aria-current="true"]::after{transform:scaleX(1)}
+.only-m{display:none}
+.nav-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.cta-short{display:none}
+.nav-signin{display:none;text-decoration:none;font-size:.95rem;font-weight:600;color:var(--ink-2);margin-right:8px}
+.nav-signin:hover{color:var(--ink)}
+.nav-account{font-weight:600}
+.burger{flex:none;width:40px;height:40px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:#fff;display:inline-grid;place-content:center;gap:6px;cursor:pointer;padding:0}
+.burger i{display:block;width:18px;height:1.8px;background:var(--ink);border-radius:2px;transition:transform .25s var(--ease)}
+.nav.open .burger i:first-of-type{transform:translateY(3.9px) rotate(45deg)}
+.nav.open .burger i:last-of-type{transform:translateY(-3.9px) rotate(-45deg)}
+@media (min-width:1020px){.nav-links{display:flex}.nav-signin{display:inline}.burger{display:none}}
+@media (max-width:1019px){
+  .nav.open{background:var(--paper);box-shadow:0 1px 0 var(--line)}
+  .nav.open .nav-links{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;gap:0;margin:0;padding:6px var(--pad) 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 34px 44px -34px rgba(15,36,27,.35)}
+  .nav.open .nav-links a{padding:15px 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
+  .nav.open .nav-links a::after{display:none}
+  .nav.open .only-m{display:block}
+}
+.lang{position:relative;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:#fff;cursor:pointer;font:600 .84rem/1 var(--f);color:var(--ink-2);transition:border-color .2s}
+.lang-btn:hover{border-color:var(--ink)}
+.lang-flag{display:inline-flex}
+.lf{width:19px;height:14px;border-radius:2.5px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lf-none{box-shadow:none;flex:none}
+.lang-btn.no-flag .lang-flag{display:none}
+.lang-chev{width:14px;height:14px;opacity:.55;transition:transform .25s var(--ease)}
+.lang.open .lang-chev{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;padding:6px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 26px 50px -22px rgba(15,36,27,.4);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}
+.lang.open .lang-menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.lang-opt{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:transparent;cursor:pointer;font:500 .95rem/1.2 var(--f);color:var(--ink);text-align:left}
+.lang-opt:hover{background:var(--paper)}
+.lang-opt span{flex:1}
+.lang-tick{width:16px;height:16px;color:var(--green);opacity:0;flex:none}
+.lang-opt[aria-selected="true"] .lang-tick{opacity:1}
+@media (max-width:520px){.cta-long{display:none}.cta-short{display:inline}}
+@media (max-width:340px){.nav-in{gap:6px}.nav-tools{gap:4px}.btn-sm.nav-cta{padding:0 9px;font-size:.8rem}.lang-btn{padding:0 6px;gap:4px}.lang-btn:not(.no-flag) .lang-code{display:none}.burger{width:36px}}
+@media (max-width:360px){.lang-chev{display:none}.logo{font-size:18px;gap:8px}.logo svg{width:28px;height:28px}}
+@media (max-width:420px){.nav-in{gap:8px}.nav-tools{gap:6px}.btn-sm.nav-cta{padding:0 12px}.lang-btn{padding:0 8px;gap:5px}}
+
+/* ---------- section heads */
+.sec-head{display:grid;gap:16px;max-width:46rem;margin-bottom:clamp(30px,4vw,52px)}
+.sec-head .lead{max-width:40rem}
+
+
+.cta-row{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:8px}
+footer{background:var(--forest);color:var(--on-forest);padding:0 0 28px}
+footer .wrap{border-top:1px solid rgba(255,255,255,.14);padding-top:clamp(40px,5vw,64px)}
+.ft-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media (min-width:860px){.ft-grid{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}}
+footer .logo b{color:#fff}
+footer .logo .wm-2{color:#5FCB8B}
+.ft-brand p{margin-top:14px;max-width:34ch;font-size:.94rem;color:var(--on-forest-2)}
+.ft-col h4{font:500 .7rem/1.3 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--on-forest-2);margin-bottom:14px}
+.ft-col ul{display:grid;gap:10px}
+.ft-col a{text-decoration:none;font-size:.95rem;color:var(--on-forest);transition:color .2s}
+.ft-col a:hover{color:var(--amber)}
+.ft-bottom{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:clamp(36px,5vw,56px);padding-top:22px;border-top:1px solid rgba(255,255,255,.14);font-size:.84rem;color:var(--on-forest-2)}
+.ft-bottom .sp{flex:1}
+.ft-bottom a{color:var(--on-forest-2);text-decoration:none}
+.ft-bottom a:hover{color:#fff}
+.founder a{color:var(--on-forest)}
+.ft-trust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px;font-size:.8rem;color:var(--on-forest-2)}
+.ft-trust svg{width:15px;height:15px}
+
+/* ==========================================================================
+   v11 layer: the sun itself.
+   Everything above is v10's, which styles the two working tools (the estimate report, the offer check). Everything below is new: a hero in which the real sun moves
+   along its real path over a Moldovan dawn, a night-coloured instrument that shows a day and a year of real output, the same panel compared across Europe, the offer
+   check shown as an X-ray, photographic bands. Forest and night, one sun colour for light and data, paper for reading. Amber is still only for the one action of a view.
+   ========================================================================== */
+:root{
+  --night:#07120D; --night-2:#0B1B14; --night-3:#10261C;
+  --sun:#F5A83A; --sun-hi:#FFD58A; --sun-pale:#FFF1D2;
+  --on-night:#F3F0E6; --on-night-2:#AEBBB1; --line-night:rgba(255,255,255,.14);
+  --sec:clamp(76px,8.6vw,132px);
+  --strokes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2.5 12.5 6.5 2' stroke='%23C4543B' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M9 12.5 13 2' stroke='%23E89B2D' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15.5 12.5 19.5 2' stroke='%233FAE6A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html{scroll-padding-top:88px}
+.d2{font:600 clamp(2.1rem,4.3vw,3.75rem)/1.02 var(--fd);letter-spacing:-.038em;text-wrap:balance}
+html[lang="ru"] .d2,html[lang="uk"] .d2{font-size:clamp(1.95rem,3.9vw,3.3rem);letter-spacing:-.03em}
+.d3{font:600 clamp(1.55rem,2.7vw,2.3rem)/1.08 var(--fd);letter-spacing:-.03em;text-wrap:balance}
+.kicker{display:inline-flex;align-items:center;gap:10px;font:500 .74rem/1.2 var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+.kicker::before{content:"";flex:none;width:22px;height:14px;background:var(--strokes) no-repeat center/contain}
+.kicker.on-dark{color:var(--sun-hi)}
+.credit{font:500 .7rem/1.3 var(--fm);letter-spacing:.03em;color:rgba(255,255,255,.9)}
+.credit a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.55)}
+
+/* ---------- navigation: a paper pill that floats over the photograph (the logo is always on paper) */
+.nav{top:12px;pointer-events:none;background:transparent !important;box-shadow:none !important}
+.nav>.wrap{padding-inline:clamp(10px,2vw,24px)}
+.nav-in{pointer-events:auto;height:60px;padding:0 10px 0 18px;border-radius:18px;background:rgba(247,244,237,.97);box-shadow:0 22px 44px -22px rgba(8,14,11,.6),0 0 0 1px rgba(255,255,255,.45) inset}
+@media (max-width:1019px){
+  .nav.open .nav-links{top:calc(100% + 8px);left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);padding:6px 18px 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 34px 50px -30px rgba(8,14,11,.55);pointer-events:auto}
+}
+
+
+
+/* ==========================================================================
+   v12: shared rules for every page. One system: cream paper, white working surfaces, deep green, a single amber for the one action of a view.
+   Fonts are the product's own (Inter Tight, Inter, JetBrains Mono), served from this site. No dots, check marks or em dashes anywhere.
+   ========================================================================== */
+.nav-links a[aria-current="page"]{color:var(--ink)}
+.nav-links a[aria-current="page"]::after{transform:scaleX(1)}
+.nav-cta{white-space:nowrap}
+
+/* a page that is not the homepage opens with its own header, clear of the floating navigation */
+.ph{padding:calc(12px + 60px + clamp(40px,5.4vw,88px)) 0 clamp(28px,3.6vw,56px)}
+.ph-in{display:grid;gap:clamp(14px,1.8vw,22px);max-width:52rem}
+.ph .kicker{justify-self:start}
+.ph-h{font:600 clamp(2.2rem,4.8vw,3.9rem)/1.02 var(--fd);letter-spacing:-.034em;text-wrap:balance}
+html[lang="ru"] .ph-h,html[lang="uk"] .ph-h{font-size:clamp(2rem,4.2vw,3.4rem);letter-spacing:-.026em}
+.ph .lead{max-width:40rem}
+.ph-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
+.ph-links a{font-weight:600;color:var(--green);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ph-links a:hover{color:var(--ink)}
+
+/* the way on, at the foot of a page: one action, then one quieter one */
+.next{background:var(--paper-2);padding-block:clamp(48px,6vw,84px)}
+.next-in{display:grid;gap:18px;justify-items:start}
+.next h2{font:600 clamp(1.7rem,3vw,2.5rem)/1.08 var(--fd);letter-spacing:-.03em;text-wrap:balance;max-width:20em}
+.next p{max-width:40rem;color:var(--ink-2)}
+
+/* small print that sits on a photograph */
+.credit-on-photo{position:absolute;z-index:3;margin:0;padding:5px 9px;border-radius:7px;background:rgba(8,14,11,.5)}
+
+/* the language menu and the account link read well on the paper pill at every width; the narrowest phones keep one row */
+@media (max-width:1019px){.nav-in{gap:10px}}
+
+/* a long button label (Russian and Romanian run long) wraps inside the button on a phone instead of pushing the page wider */
+@media (max-width:640px){.btn-lg{white-space:normal;text-align:center;line-height:1.2;padding-block:10px;max-width:100%}.cta-row .btn-lg,.sm-cta .btn-lg{width:100%}}

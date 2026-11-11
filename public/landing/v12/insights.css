@@ -1,0 +1,43 @@
+/* VoltMira v12: insights.css. Assembled from the v11 stylesheet's own rules (unchanged) plus the v12 rules at the end of the file. */
+/* ---------- Europe, and the market */
+.europe{background:var(--paper);padding-top:0;padding-bottom:clamp(56px,6.4vw,100px)}
+.eu-photo{position:relative;margin:0 0 clamp(48px,6.4vw,92px);height:clamp(260px,40vw,580px);overflow:hidden;background:#B9C7D4}
+.eu-photo picture,.eu-photo img{display:block;width:100%;height:100%}
+.eu-photo img{object-fit:cover;object-position:50% 36%}
+.eu-photo .credit{position:absolute;left:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)));bottom:14px;padding:5px 9px;border-radius:7px;background:rgba(8,14,11,.5)}
+.eu{display:grid;gap:14px;max-width:1040px}
+.eu-axis{margin:0}
+.eu-list{display:grid;gap:9px}
+.eu-row{display:grid;grid-template-columns:clamp(84px,17vw,156px) minmax(0,1fr) 3.9em;align-items:center;gap:12px;font-size:.98rem}
+.eu-n{font-weight:500;color:var(--ink-2)}
+.eu-b{position:relative;height:20px;border-radius:10px;background:var(--paper-2);overflow:hidden}
+.eu-b i{position:absolute;inset:0 auto 0 0;width:calc(var(--v) / 1700 * 100%);border-radius:10px;background:#B4BDB4;transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease-out) calc(var(--i,0) * 70ms)}
+.eu.in .eu-b i,.no-js .eu-b i{transform:scaleX(1)}
+.eu-row.md .eu-b i{background:var(--sun)}
+.eu-row.md .eu-n{font-weight:700;color:var(--ink)}
+.eu-v{font:600 .98rem/1 var(--fd);font-variant-numeric:tabular-nums;text-align:right}
+.eu-src{margin:6px 0 0;font-size:.84rem;color:var(--muted);max-width:64ch}
+.market{margin-top:clamp(60px,7.6vw,112px);padding-top:clamp(34px,4.4vw,60px);border-top:1px solid var(--line-2);display:grid;gap:clamp(16px,2vw,26px)}
+.market .d3{max-width:22em}
+.mstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,40px) clamp(16px,2.4vw,32px);margin-top:6px}
+@media (min-width:860px){.mstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mstats li{display:grid;gap:8px;align-content:start}
+.mstats b{font:600 clamp(2.3rem,5.2vw,4.3rem)/.95 var(--fd);letter-spacing:-.046em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mstats b i{font:600 .34em/1 var(--fd);font-style:normal;letter-spacing:0;color:var(--muted);margin-left:.3em}
+.mstats li.big b{color:var(--green)}
+.mstats li>span{font-size:.96rem;line-height:1.4;color:var(--ink-2);max-width:19ch}
+.market-p{margin:0;max-width:44rem;font-size:1.06rem;color:var(--ink-2)}
+.market-src{margin:0;font-size:.84rem;color:var(--muted)}
+.market-src a{color:var(--green);font-weight:600;text-underline-offset:3px}
+
+
+
+/* ==========================================================================
+   v12 insights page: the Moldovan landscape under the navigation, then the sun compared across Europe, then the market, each with its source and date.
+   ========================================================================== */
+.page-insights .eu-photo{margin:0;height:clamp(240px,34vw,500px)}
+.page-insights .ph{padding-top:clamp(36px,4.6vw,72px)}
+.page-insights .europe{padding-top:clamp(8px,2vw,24px)}
+.dates{display:grid;gap:8px;margin:clamp(18px,2.4vw,28px) 0 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);max-width:56rem}
+.dates b{font:500 .7rem/1.3 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
+.dates p{margin:0;font-size:.95rem;line-height:1.55;color:var(--ink-2)}

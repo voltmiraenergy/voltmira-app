@@ -8,16 +8,23 @@ import { aiOn, isAiPath } from "./lib/featureFlags.js";
 import { buildCsp, makeNonce, scriptHash } from "./lib/csp.js";
 import { APP_INLINE_SCRIPTS } from "./lib/inlineScripts.js";
 import { AUTH_COOKIE_MAX_AGE } from "./lib/authCookie.js";
+import { gateMy } from "./lib/my/gate.js";
+import { isMyPath, isMyApi } from "./lib/my/paths.js";
+import { allPagePaths } from "./lib/sitePaths.js";
 
 // The public site lives on voltmira.com only. app.voltmira.com serves the same
 // Next app (it is where email links point), so without this its copies of the
 // marketing and legal pages compete with the real ones in Google's index.
 const SITE = "https://voltmira.com";
-const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
+// every public page of the marketing site, in its languages (lib/sitePaths.js): the homepage, /discover, /verify, /sun, /insights, /faq, /methodology
+const SITE_PAGES = allPagePaths();
+const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
 const LANG_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
-// The homepage and the /verify tool are built once and served from the CDN, so each carries its own
-// policy (lib/landing.js by hash, lib/toolPage.js the tool policy); a nonce here would not match their scripts.
-const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify"]);
+// An old link to Discover with a property chosen in My VoltMira pointed at the homepage, where the tool used to be: it opens the tool where it is now.
+const DISCOVER_FROM_HOME = { "/": "/discover", "/ro": "/discover", "/en": "/en/discover", "/ru": "/ru/discover", "/uk": "/en/discover" };
+// The homepage, /discover, /sun, /insights, /faq, /methodology and the /verify tool are built once and served from the CDN, so each carries its own
+// policy (lib/landing.js and lib/sitePages.js by hash, lib/toolPage.js the tool policy); a nonce here would not match their scripts.
+const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES]);
 const DEV = process.env.NODE_ENV !== "production";
 
 // The hashes of the app's own inline scripts, worked out once per server.
@@ -64,10 +71,36 @@ export async function proxy(req) {
       url.search = "";
       return NextResponse.redirect(url, 301);
     }
+    const property = req.nextUrl.searchParams.get("property");
+    if (property && DISCOVER_FROM_HOME[path]) {
+      const url = req.nextUrl.clone();
+      url.pathname = DISCOVER_FROM_HOME[path];
+      return NextResponse.redirect(url, 307);       // temporary: the address carries one person's property id
+    }
     if (host === "app.voltmira.com") {
       return NextResponse.redirect(SITE + path, 301);
     }
     return res;
+  }
+
+  // My VoltMira (lib/my): the consumer workspace, with its own sign-in on its own database. The installer app's gate below never sees these
+  // paths. The pages need a session (lib/my/gate.js); the API routes authorize themselves. Nothing here is ever cached or indexed.
+  if (isMyPath(path) || isMyApi(path)) {
+    const private_ = (r) => { r.headers.set("Cache-Control", "private, no-store, max-age=0"); r.headers.set("X-Robots-Tag", "noindex, nofollow"); return r; };
+    const g = await gateMy({ path, cookieHeader: req.headers.get("cookie") });
+    if (g.action === "redirect") {
+      const r = private_(NextResponse.redirect(new URL(g.location, req.url)));
+      for (const c of g.cookies || []) r.cookies.set(c.name, c.value, c.options);
+      return r;
+    }
+    let out = res;
+    if (g.forwardCookie != null) {
+      // the session was renewed in this request: the page rendered next must see the new cookies, not the old ones
+      reqHeaders.set("cookie", g.forwardCookie);
+      out = withCsp(NextResponse.next({ request: { headers: reqHeaders } }));
+    }
+    for (const c of g.cookies || []) out.cookies.set(c.name, c.value, c.options);
+    return private_(out);
   }
 
   // Only the signed-in app surfaces require a session. Everything else — public

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Discover | VoltMira</title>
+<!--SEO-->
+<!--INCLUDE:head-->
+<link rel="stylesheet" href="/landing/v12/site.css?v=1">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=1">
+<link rel="stylesheet" href="/landing/v12/tools.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
+
+<!--INCLUDE:nav-->
+
+<main id="main">
+
+<!-- ============================ THE QUESTION: an address, a bill, one button, beside a real Moldovan rooftop ============================ -->
+<section class="dc" id="discover" aria-labelledby="dcH">
+  <div class="wrap dc-grid">
+    <div class="dc-copy">
+      <p class="kicker" data-i18n="v8_nav_discover">Discover</p>
+      <h1 class="dc-h" id="dcH" data-i18n="v10_es_h">See what solar would do for your roof.</h1>
+      <p class="lead" data-i18n="v10_es_lead">Real sun data for your exact address, and every figure shows how it was calculated.</p>
+      <form class="est dc-form" id="ckForm" novalidate>
+        <div class="field">
+          <div class="field-top">
+            <label for="ckAddr" data-i18n="v6_ck_addr">Address</label>
+            <div class="seg" role="radiogroup" id="ckSeg" aria-label="Country" data-i18n-aria="v6_ck_country">
+              <button type="button" role="radio" aria-checked="true" data-country="MD"><span data-i18n="v6_ck_md">Moldova</span></button>
+              <button type="button" role="radio" aria-checked="false" data-country="RO"><span data-i18n="v6_ck_ro">Romania</span></button>
+            </div>
+          </div>
+          <input class="inp" id="ckAddr" name="address" type="text" autocomplete="street-address" maxlength="200" value="Bulevardul Ștefan cel Mare 1, Chișinău" placeholder="Street, number, city" data-i18n-ph="v6_ck_addr_ph">
+        </div>
+        <div class="est-row">
+          <label class="field" for="ckBill">
+            <span data-i18n="v6_ck_bill">Monthly electricity bill</span>
+            <span class="inp-suffix"><input class="inp num" id="ckBill" name="bill" type="number" inputmode="decimal" min="1" max="100000" step="1" value="1400"><span class="sfx" id="ckCur">MDL</span></span>
+          </label>
+          <button class="btn btn-amber btn-lg" type="submit" id="ckRun"><svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span data-i18n="v10_h_run">Show my estimate</span></button>
+        </div>
+        <details class="more" id="ckMore">
+          <summary data-i18n="v10_h_more">Roof details and bills (optional)</summary>
+          <div class="more-in">
+            <div class="two">
+              <label class="field" for="ckDir">
+                <span data-i18n="v8_dir_l">Roof direction</span>
+                <select class="inp sel" id="ckDir" name="dir">
+                  <option value="" data-i18n="v8_unknown">I don't know</option>
+                  <option value="0" data-i18n="v8_dir_s">South</option>
+                  <option value="-45" data-i18n="v8_dir_se">South-east</option>
+                  <option value="45" data-i18n="v8_dir_sw">South-west</option>
+                  <option value="-90" data-i18n="v8_dir_e">East</option>
+                  <option value="90" data-i18n="v8_dir_w">West</option>
+                  <option value="180" data-i18n="v8_dir_n">North</option>
+                </select>
+              </label>
+              <label class="field" for="ckTilt">
+                <span data-i18n="v8_tilt_l">Roof tilt</span>
+                <select class="inp sel" id="ckTilt" name="tilt">
+                  <option value="" data-i18n="v8_unknown">I don't know</option>
+                  <option value="10" data-i18n="v8_tilt_10">Flat, about 10°</option>
+                  <option value="20" data-i18n="v8_tilt_20">Low, about 20°</option>
+                  <option value="35" data-i18n="v8_tilt_35">Typical, about 35°</option>
+                  <option value="45" data-i18n="v8_tilt_45">Steep, about 45°</option>
+                </select>
+              </label>
+            </div>
+            <div class="bills" id="billBox" hidden>
+              <div class="bills-h"><b data-i18n="v8_bl_h">Or let us read your electricity bills</b><span class="bills-opt" data-i18n="v8_bl_opt">optional</span></div>
+              <p class="bills-p" data-i18n="v8_bl_p">Upload a bill and we read the consumption and the billing period. You check every value before it is used, and you can correct it.</p>
+              <label class="chk"><input type="checkbox" id="billConsent"><span data-i18n="v8_bl_consent">I agree that the file is sent to Anthropic, an AI service, only to be read. VoltMira does not store it.</span></label>
+              <label class="file-btn" for="billFiles"><input class="sr" type="file" id="billFiles" accept="application/pdf,image/jpeg,image/png,image/webp" multiple disabled><span class="btn btn-ghost" data-i18n="v8_bl_pick">Choose bills</span></label>
+              <p class="bills-fine" data-i18n="v8_bl_fine">PDF with text, JPG, PNG or WebP. Up to 3 files of 4 MB each. A scanned PDF cannot be read: photograph the bill instead.</p>
+              <ul class="bills-list" id="billList" aria-live="polite"></ul>
+              <div class="bills-review" id="billReview" hidden>
+                <p class="label" data-i18n="v8_bl_rev_h">Check what we read</p>
+                <div id="billCards"></div>
+                <label class="chk"><input type="checkbox" id="billChecked"><span data-i18n="v8_bl_checked">I checked these values against my bills.</span></label>
+                <p class="ck-err" id="billErr" role="alert"></p>
+                <div class="bills-act">
+                  <button type="button" class="btn btn-amber" id="billUse" disabled data-i18n="v8_bl_use">Use these bills</button>
+                  <button type="button" class="btn btn-ghost" id="billClear" data-i18n="v8_bl_clear">Remove the bills</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <p class="ck-fine" id="propNote" hidden></p>
+        <p class="ck-err" id="ckErr" role="alert" aria-live="assertive"></p>
+      </form>
+      <p class="dc-have"><span data-i18n="v10_h_have">Already have an offer?</span><a href="__P_verify__" data-i18n="v10_h_have_cta">Check it before you sign</a></p>
+    </div>
+    <figure class="hero-vis dc-fig">
+      <div class="hero-photo">
+        <div class="roof">
+          <picture>
+            <source type="image/avif" srcset="/landing/v15/photo/array-700.avif 700w, /landing/v15/photo/array-1200.avif 1200w, /landing/v15/photo/array-1800.avif 1800w" sizes="(min-width:1000px) 560px, 92vw">
+            <source type="image/webp" srcset="/landing/v15/photo/array-700.webp 700w, /landing/v15/photo/array-1200.webp 1200w, /landing/v15/photo/array-1800.webp 1800w" sizes="(min-width:1000px) 560px, 92vw">
+            <img src="/landing/v15/photo/array-1200.webp" class="roof-pv" width="1400" height="1120" alt="Solar panels covering a tiled house roof" data-i18n-alt="v15_alt_array" decoding="async">
+          </picture>
+        </div>
+        <div class="peek" aria-hidden="true">
+          <span class="peek-tag" id="pkTag" data-i18n="v6_js_example">Example roof</span>
+          <div class="peek-row">
+            <div><span class="label" data-i18n="v6_sh_kw">Recommended system</span><b><span id="pkKw">4</span><i data-i18n="v8_js_kw">kWp</i></b></div>
+            <div><span class="label" data-i18n="v8_op_c2">Produces</span><b><span id="pkProd">4,888</span><i data-i18n="v8_js_kwh">kWh</i></b></div>
+            <div><span class="label" data-i18n="v8_op_c4">Payback</span><b><span id="pkPay">6.0</span><i data-i18n="v6_u_yrs">yrs</i></b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="hero-cap" data-i18n="v10_h_cap">An example roof. Your estimate uses the roof at your own address.</figcaption>
+          </figure>
+  </div>
+</section>
+
+<!-- ============================ THE ESTIMATE: an example before anything is typed, then the person's own roof ============================ -->
+<section class="sec estimate" id="estimate" aria-label="Estimate" data-i18n-aria="v8_nav_discover">
+  <div class="wrap">
+    <p class="es-note rv" id="esNote" data-i18n="v10_es_note">This is an example for a roof in Chișinău. Enter your address above to see your own.</p>
+    <div class="sheet rv" id="sheet" aria-live="polite">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-brand">
+            <svg width="22" height="22" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#142A21"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.8" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.8" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.8" stroke-linecap="round"/></svg>
+            <span data-i18n="v6_sh_brand">VoltMira estimate</span>
+          </div>
+          <div class="sheet-loc"><span id="shLoc" class="sk">Bulevardul Ștefan cel Mare și Sfânt, Chișinău</span></div>
+        </div>
+        <span class="sheet-tag" id="shTag" data-i18n="v6_js_example">Example roof</span>
+        <span class="sheet-status" id="shStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span data-i18n="v6_js_loading">Reading satellite data for this roof…</span></span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span class="label" data-i18n="v6_sh_kw">Recommended system</span><b><span id="shKw" class="sk">4</span><span class="unit" data-i18n="v8_js_kw">kWp</span></b><small><span data-i18n="v10_kpi_for">Sized for a yearly use of</span> <span id="shUse" class="sk">4,714</span> <span data-i18n="v8_js_kwh">kWh</span></small></div>
+        <div class="kpi"><span class="label" data-i18n="v8_op_c2">Produces</span><b><span id="shProd" class="sk">4,888</span><span class="unit" data-i18n="v10_per_year">kWh a year</span></b><small><span id="shYield" class="sk">1,222</span> <span data-i18n="v8_sh_yield_u">kWh / kWp / year</span></small></div>
+        <div class="kpi"><span class="label" data-i18n="v8_sh_cost">Assumed cost</span><b id="shCost" class="sk">MDL 83,160</b><small><span id="shCostEur">about €4,200</span>. <span data-i18n="v8_sh_cost_n">A planning figure, not a quote.</span></small></div>
+        <div class="kpi"><span class="label" data-i18n="v6_sh_save">Savings in year one</span><b id="shSave" class="sk">MDL 14,200</b><small id="shSaveEur">about €717</small></div>
+      </div>
+      <div class="sheet-cols">
+        <div class="pay">
+          <div class="pay-head">
+            <span class="label" data-i18n="v6_sh_pay">Payback, three scenarios</span>
+            <div class="pay-big"><b id="shExp" class="sk">6.0</b><span><span data-i18n="v6_u_yrs">yrs</span> <span data-i18n="v6_sh_expected">expected</span></span></div>
+          </div>
+          <div class="scale" id="shScale" aria-hidden="true"></div>
+          <div class="legend3">
+            <div class="lg p"><i class="sw"></i><span class="n" data-i18n="v6_b_pess">Pessimistic</span><b id="shP" class="sk">7.0</b></div>
+            <div class="lg e"><i class="sw"></i><span class="n" data-i18n="v6_b_expc">Expected</span><b id="shE" class="sk">6.0</b></div>
+            <div class="lg o"><i class="sw"></i><span class="n" data-i18n="v6_b_opti">Optimistic</span><b id="shO" class="sk">5.0</b></div>
+          </div>
+        </div>
+        <div class="opts">
+          <p class="label" data-i18n="v8_op_h">Compare your options</p>
+          <div class="opt-t" id="shOpts" role="table" data-i18n-aria="v8_op_h" aria-label="Compare your options">
+            <div class="opt-r opt-head" role="row"><span role="columnheader" data-i18n="v8_op_c1">System</span><span role="columnheader" data-i18n="v8_op_c2">Produces</span><span role="columnheader" data-i18n="v8_op_c3">Cost</span><span role="columnheader" data-i18n="v8_op_c4">Payback</span></div>
+            <div class="opt-r" role="row"><span role="cell"><b>2.5</b> kWp <em data-i18n="v8_op_smaller">Smaller</em></span><span role="cell"><b>3,055</b> kWh</span><span role="cell">MDL 51,975</span><span role="cell"><b>5.5</b> <span data-i18n="v6_u_yrs">yrs</span></span></div>
+            <div class="opt-r is-rec" role="row"><span role="cell"><b>4</b> kWp <em data-i18n="v8_op_recommended">Recommended</em></span><span role="cell"><b>4,888</b> kWh</span><span role="cell">MDL 83,160</span><span role="cell"><b>6.0</b> <span data-i18n="v6_u_yrs">yrs</span></span></div>
+            <div class="opt-r" role="row"><span role="cell"><b>5.5</b> kWp <em data-i18n="v8_op_larger">Larger</em></span><span role="cell"><b>6,721</b> kWh</span><span role="cell">MDL 114,345</span><span role="cell"><b>6.0</b> <span data-i18n="v6_u_yrs">yrs</span></span></div>
+            <div class="opt-r opt-none" role="row"><span role="cell" data-i18n="v8_op_none">No system</span><span role="cell" class="opt-none-t"></span></div>
+          </div>
+          <p class="opt-note" id="shOptNote" data-i18n="v8_op_note">A bigger system mostly adds surplus sent to the grid, and surplus is paid less than the electricity you save.</p>
+        </div>
+      </div>
+      <details class="how" id="shHow">
+        <summary data-i18n="v8_ev_h">How this was calculated</summary>
+        <dl class="ev" id="shEv"></dl>
+      </details>
+      <div class="conf" id="shConf"></div>
+      <div class="save-box" id="saveBox" hidden></div>
+      <div class="sheet-foot">
+        <p data-i18n="v8_sh_foot">Already have an offer? Check it against these numbers.</p>
+        <a class="btn btn-ink btn-sm" href="#verify" data-i18n="v8_sh_cta">Check an offer</a>
+      </div>
+    </div>
+    <p class="ck-fine rv" data-i18n="v8_ds_fine">Today's estimate assumes the use pattern of a home and no battery. For a business or a farm, read it as a first idea, not a design.</p>
+  </div>
+</section>
+
+</main>
+
+<!--INCLUDE:footer-->
+
+<!-- Strings the script needs, translated server-side like every other string. -->
+<div id="jsStrings" hidden>
+  <span data-k="about" data-i18n="v8_js_about">about</span>
+  <span data-k="kwh" data-i18n="v8_js_kwh">kWh</span>
+  <span data-k="kw" data-i18n="v8_js_kw">kWp</span>
+  <span data-k="example" data-i18n="v6_js_example">Example roof</span>
+  <span data-k="live" data-i18n="v6_js_live">Your roof</span>
+  <span data-k="empty" data-i18n="v6_js_err_empty">Enter an address to check.</span>
+  <span data-k="bill" data-i18n="v6_js_err_bill">Enter your monthly bill as a number.</span>
+  <span data-k="notfound" data-i18n="v6_js_err_nf">We couldn't find that address. Try adding the city.</span>
+  <span data-k="rate" data-i18n="v6_js_err_rate">That's a lot of roofs for one minute. Try again shortly.</span>
+  <span data-k="upstream" data-i18n="v6_js_err_up">The satellite data service is busy. Try again in a moment.</span>
+  <span data-k="network" data-i18n="v6_js_err_net">No connection. Check your internet and try again.</span>
+  <span data-k="nopay" data-i18n="v6_js_nopay">over 25</span>
+  <span data-k="yrs" data-i18n="v6_u_yrs">yrs</span>
+  <span data-k="op_smaller" data-i18n="v8_op_smaller">Smaller</span>
+  <span data-k="op_recommended" data-i18n="v8_op_recommended">Recommended</span>
+  <span data-k="op_larger" data-i18n="v8_op_larger">Larger</span>
+  <span data-k="op_grid" data-i18n="v8_js_op_grid">{n} kWh to the grid</span>
+  <span data-k="op_none" data-i18n="v8_op_none">No system</span>
+  <span data-k="op_none_t" data-i18n="v8_js_op_none_t">You keep paying the grid, about {amount} a year at today's tariff.</span>
+  <span data-k="ev_sun_l" data-i18n="v8_js_ev_sun_l">Sun data</span>
+  <span data-k="ev_sun_v" data-i18n="v8_js_ev_sun_v">PVGIS {api}, European Commission. Radiation data {db}, {years}.</span>
+  <span data-k="ev_sun_v2" data-i18n="v8_js_ev_sun_v2">PVGIS {api}, European Commission.</span>
+  <span data-k="ev_yield_l" data-i18n="v8_js_ev_yield_l">Yield</span>
+  <span data-k="ev_yield_v" data-i18n="v8_js_ev_yield_v">{yield} kWh per kWp a year (tilt {angle}°, direction: {dir}), with {loss}% system losses.</span>
+  <span data-k="ev_sd" data-i18n="v8_js_ev_sd">Year to year the site varies about {sd}%.</span>
+  <span data-k="ev_roof_l" data-i18n="v8_js_ev_roof_l">Roof</span>
+  <span data-k="ev_roof_given" data-i18n="v8_js_ev_roof_given">Direction and tilt as you chose them.</span>
+  <span data-k="ev_roof_assumed" data-i18n="v8_js_ev_roof_assumed">Direction and tilt assumed: south, 35°. Tell us yours for a closer figure.</span>
+  <span data-k="ev_use_l" data-i18n="v8_js_ev_use_l">Your use</span>
+  <span data-k="ev_size_l" data-i18n="v8_js_ev_size_l">Size</span>
+  <span data-k="ev_use_bill" data-i18n="v8_js_ev_use_bill">{kwh} kWh a year, worked out from your bill at {price} {cur} per kWh.</span>
+  <span data-k="ev_use_kwh" data-i18n="v8_js_ev_use_kwh">{kwh} kWh a year, as you gave it.</span>
+  <span data-k="ev_use_default" data-i18n="v8_js_ev_use_default">No bill given: a typical home, {kwh} kWh a year.</span>
+  <span data-k="ev_range_l" data-i18n="v8_js_ev_range_l">Planning range</span>
+  <span data-k="ev_range_v" data-i18n="v8_js_ev_range_v">Pessimistic {p}%, expected {e}%, optimistic {o}% of the PVGIS yield. Panels lose {dp}%, {de}% and {do}% a year. Electricity prices rise {gp}%, {ge}% and {go}% a year.</span>
+  <span data-k="ev_tariff_l" data-i18n="v8_js_ev_tariff_l">Tariff</span>
+  <span data-k="ev_tariff_v" data-i18n="v8_js_ev_tariff_v">{scheme}: savings are worth {retail} {cur} per kWh, and surplus sent to the grid is bought at {export} {cur} per kWh.</span>
+  <span data-k="scheme_md" data-i18n="v8_js_scheme_md">Net billing</span>
+  <span data-k="scheme_ro" data-i18n="v8_js_scheme_ro">Net metering 1:1</span>
+  <span data-k="ev_cost_l" data-i18n="v8_js_ev_cost_l">Cost</span>
+  <span data-k="ev_cost_v" data-i18n="v8_js_ev_cost_v">{eur} EUR per kW installed. A planning assumption, not a market quote. Check a real offer below.</span>
+  <span data-k="ev_self_l" data-i18n="v8_js_ev_self_l">Use at home</span>
+  <span data-k="ev_self_v" data-i18n="v8_js_ev_self_v">The estimate assumes {pct} % of the solar energy is used at home and the rest sent to the grid. The three scenarios do not change this share, and your daily pattern may differ, so the payback can too.</span>
+  <span data-k="ev_date_l" data-i18n="v8_rc_date">Calculated</span>
+  <span data-k="dirn_s" data-i18n="v8_js_dirn_s">south</span>
+  <span data-k="dirn_se" data-i18n="v8_js_dirn_se">south-east</span>
+  <span data-k="dirn_sw" data-i18n="v8_js_dirn_sw">south-west</span>
+  <span data-k="dirn_e" data-i18n="v8_js_dirn_e">east</span>
+  <span data-k="dirn_w" data-i18n="v8_js_dirn_w">west</span>
+  <span data-k="dirn_n" data-i18n="v8_js_dirn_n">north</span>
+  <span data-k="conf_head" data-i18n="v8_js_conf_head">How sure are we?</span>
+  <span data-k="conf_insufficient" data-i18n="v8_js_conf_insufficient">Insufficient information</span>
+  <span data-k="conf_low" data-i18n="v8_js_conf_low">Low confidence</span>
+  <span data-k="conf_moderate" data-i18n="v8_js_conf_moderate">Moderate confidence</span>
+  <span data-k="conf_high" data-i18n="v8_js_conf_high">High confidence</span>
+  <span data-k="conf_raise" data-i18n="v8_js_conf_raise">To raise it: {items}.</span>
+  <span data-k="conf_note" data-i18n="v8_js_conf_note">Confidence counts the evidence we have. It is not a probability.</span>
+  <span data-k="ci_bills_12" data-i18n="v8_js_ci_bills_12">twelve months of bills</span>
+  <span data-k="ci_hourly" data-i18n="v8_js_ci_hourly">hourly data from a smart meter</span>
+  <span data-k="ci_orientation" data-i18n="v8_js_ci_orientation">your roof direction and tilt</span>
+  <span data-k="ci_equipment" data-i18n="v8_js_ci_equipment">verified equipment datasheets</span>
+  <span data-k="ci_tariff" data-i18n="v8_js_ci_tariff">your supplier's own tariff</span>
+  <span data-k="ci_offer_complete" data-i18n="v8_js_ci_offer_complete">a complete offer</span>
+  <span data-k="ci_place" data-i18n="v8_js_ci_place">a precise address</span>
+  <span data-k="ev_self_flows_v" data-i18n="v8_js_ev_self_flows_v">The estimate puts {pct} % of the solar energy to use at home in its central case ({lo} to {hi} % across its three scenarios). That rests on an illustrative assumption that {s1} %, {s2} % and {s3} % of a home's use falls while the panels produce: not measured, and not the same for every home. Your own daily pattern may differ, and the payback with it.</span>
+  <span data-k="bl_reading" data-i18n="v8_js_bl_reading">Reading {name}…</span>
+  <span data-k="bl_done" data-i18n="v8_js_bl_done">{name}: read. Check it below.</span>
+  <span data-k="bl_bill" data-i18n="v8_js_bl_bill">Bill {n}</span>
+  <span data-k="bl_src_text" data-i18n="v8_js_bl_src_text">Read from the text of the PDF</span>
+  <span data-k="bl_src_image" data-i18n="v8_js_bl_src_image">Read from a photo</span>
+  <span data-k="bl_from" data-i18n="v8_js_bl_from">From</span>
+  <span data-k="bl_to" data-i18n="v8_js_bl_to">To</span>
+  <span data-k="bl_kwh" data-i18n="v8_js_bl_kwh">Consumption in the period (kWh)</span>
+  <span data-k="bl_remove" data-i18n="v8_js_bl_remove">Remove</span>
+  <span data-k="bl_tariff" data-i18n="v8_js_bl_tariff">Tariff on the bill</span>
+  <span data-k="bl_amount" data-i18n="v8_js_bl_amount">Total on the bill</span>
+  <span data-k="bl_quote" data-i18n="v8_js_bl_quote">Printed on the bill</span>
+  <span data-k="bl_suggest" data-i18n="v8_js_bl_suggest">The meter readings on the bill give {kwh} kWh.</span>
+  <span data-k="bl_suggest_btn" data-i18n="v8_js_bl_suggest_btn">Use it</span>
+  <span data-k="bl_using" data-i18n="v8_js_bl_using">Using your confirmed bills for the estimate.</span>
+  <span data-k="bc_verified" data-i18n="v8_js_bc_verified">Found in the text of the document</span>
+  <span data-k="bc_quote_only" data-i18n="v8_js_bc_quote_only">The words are in the document but this value is not in them. Check it.</span>
+  <span data-k="bc_unverified" data-i18n="v8_js_bc_unverified">Not found in the text of the document. Check it carefully.</span>
+  <span data-k="bc_image" data-i18n="v8_js_bc_image">Read from a photo. Compare it with your bill.</span>
+  <span data-k="bf_unit_other" data-i18n="v8_js_bf_unit_other">The consumption was not in kWh, so it was left empty. Type it in kWh.</span>
+  <span data-k="bf_money_as_consumption" data-i18n="v8_js_bf_money">That looked like an amount of money, not energy, so it was left empty. Type the kWh.</span>
+  <span data-k="bf_consumption_is_meter_reading" data-i18n="v8_js_bf_meter_reading">That looked like a meter reading, not consumption, so it was left empty. Type the kWh.</span>
+  <span data-k="bf_unit_not_in_quote" data-i18n="v8_js_bf_unit_missing">The unit (kWh) is not next to this number. Check it.</span>
+  <span data-k="bf_consumption_high" data-i18n="v8_js_bf_high">That is a lot of energy for one bill. Check it.</span>
+  <span data-k="bf_consumption_implausible" data-i18n="v8_js_bf_implausible">That is far more energy than a bill like this can hold. Check the number and the dates.</span>
+  <span data-k="bf_meter_mismatch" data-i18n="v8_js_bf_meter_mismatch">The meter readings give {kwh} kWh, which differs from this figure. Check which one is for the billing period.</span>
+  <span data-k="bf_day_night_mismatch" data-i18n="v8_js_bf_day_night">The day and night figures do not add up to the total. Check them.</span>
+  <span data-k="bf_tariff_implausible" data-i18n="v8_js_bf_tariff">The tariff read from the bill was not believable and was left out.</span>
+  <span data-k="bf_amount_mismatch" data-i18n="v8_js_bf_amount">The total to pay does not fit the tariff and the consumption. Check the figures.</span>
+  <span data-k="bf_period_missing" data-i18n="v8_js_bf_period_missing">The billing period was not found. Enter the dates.</span>
+  <span data-k="bf_period_invalid" data-i18n="v8_js_bf_period_invalid">The end date is before the start date. Check the dates.</span>
+  <span data-k="bf_period_length" data-i18n="v8_js_bf_period_length">The period is not a normal billing period ({days} days). Check the dates.</span>
+  <span data-k="bf_no_consumption" data-i18n="v8_js_bf_no_consumption">No consumption was found. Type it in.</span>
+  <span data-k="bf_quote_suspicious" data-i18n="v8_js_bf_quote_suspicious">A passage in this file reads like an instruction to an AI. It was ignored. Check every value.</span>
+  <span data-k="bf_document_suspicious" data-i18n="v8_js_bf_document_suspicious">This file contains text that reads like an instruction to an AI. It was ignored. Check every value.</span>
+  <span data-k="be_too_large" data-i18n="v8_js_be_too_large">That file is over 4 MB.</span>
+  <span data-k="be_bad_type" data-i18n="v8_js_be_bad_type">Only PDF, JPG, PNG or WebP files can be read.</span>
+  <span data-k="be_failed" data-i18n="v8_js_be_failed">We could not read this file. Try a clearer photo.</span>
+  <span data-k="be_max_files" data-i18n="v8_js_be_max_files">Up to 3 bills.</span>
+  <span data-k="be_fill" data-i18n="v8_js_be_fill">Fill in the dates and the consumption of every bill, or remove it.</span>
+  <span data-k="be_overlap" data-i18n="v8_js_be_overlap">Two of these bills overlap in time. Fix the dates or remove one.</span>
+  <span data-k="be_periods" data-i18n="v8_js_be_periods">These bills cannot be used together. Check the dates and the kWh.</span>
+  <span data-k="conf_based" data-i18n="v8_js_conf_based">Based on {basis}.</span>
+  <span data-k="cb_join" data-i18n="v8_js_cb_join">{a} and {b}</span>
+  <span data-k="cb_bills_none" data-i18n="v8_js_cb_bills_none">no electricity bill</span>
+  <span data-k="cb_bills_one" data-i18n="v8_js_cb_bills_one">one electricity bill</span>
+  <span data-k="cb_bills_some" data-i18n="v8_js_cb_bills_some">electricity bills covering {n} of 12 months</span>
+  <span data-k="cb_bills_year" data-i18n="v8_js_cb_bills_year">a full year of electricity bills</span>
+  <span data-k="cb_profile_estimated" data-i18n="v8_js_cb_profile_estimated">an estimated consumption profile</span>
+  <span data-k="cb_profile_measured" data-i18n="v8_js_cb_profile_measured">the monthly profile from your bills</span>
+  <span data-k="ev_use_bills_year" data-i18n="v8_js_ev_use_bills_year">{kwh} kWh a year, month by month, from your confirmed bills, which cover a full year.</span>
+  <span data-k="ev_use_bills_est" data-i18n="v8_js_ev_use_bills_est">{kwh} kWh a year, estimated from your confirmed bills. They cover {months} of the 12 months; the rest of the year is assumed to look the same.</span>
+  <span data-k="ev_size_capped" data-i18n="v8_js_ev_size_capped">The quick estimate sizes up to 15 kW. Your use would call for about {kw} kW, so read the size as a lower bound.</span>
+</div>
+
+<script type="application/json" id="sampleData">
+{"estimate":{"location":"134/1, Bulevardul Ștefan cel Mare și Sfânt, Chișinău, sectorul Centru, Municipiul Chișinău, MD-2012, Moldova","precision":"house","market":"MD","marketName":"Moldova","scheme":"Net billing","currency":"MDL","yieldPerKwp":1222,"recommendedKw":4,"annualConsKwh":4714,"prodKwh":4888,"monthlyKwh":[175,230,423,505,552,565,601,594,494,378,209,164],"cost":{"eur":4200,"local":83160},"annualSavings":{"eur":717,"local":14200},"payback":{"pess":7,"expc":6,"opti":5},"orientation":{"angle":35,"aspect":0,"given":false},"options":[{"kw":2.5,"role":"smaller","prodKwh":3055,"coversPct":33,"exportKwh":1479,"cost":{"eur":2625,"local":51975},"year1":{"eur":480,"local":9500},"payback":{"pess":6.5,"expc":5.5,"opti":4.5}},{"kw":4,"role":"recommended","prodKwh":4888,"coversPct":35,"exportKwh":3238,"cost":{"eur":4200,"local":83160},"year1":{"eur":717,"local":14200},"payback":{"pess":7,"expc":6,"opti":5}},{"kw":5.5,"role":"larger","prodKwh":6721,"coversPct":35,"exportKwh":5071,"cost":{"eur":5775,"local":114345},"year1":{"eur":949,"local":18800},"payback":{"pess":7,"expc":6,"opti":5.5}}],"baseline":{"annualLocal":16800,"annualEur":848},"evidence":{"asOf":"2026-11-05","sun":{"source":"PVGIS","api":"5.2","yieldPerKwp":1222,"angle":35,"aspect":0,"systemLossPct":14,"db":"PVGIS-SARAH2","years":"2005-2020","sdPct":4.4},"bands":{"pess":{"yield":0.92,"degradationPct":0.8,"tariffGrowthPct":0},"expc":{"yield":1,"degradationPct":0.5,"tariffGrowthPct":3},"opti":{"yield":1.08,"degradationPct":0.3,"tariffGrowthPct":5}},"tariff":{"scheme":"Net billing","retail":3.75,"export":2.57,"currency":"MDL"},"cost":{"eurPerKw":1050,"kind":"assumption"},"consumption":{"annualKwh":4714,"basis":"bill"},"selfUse":{"pct":34,"range":[26,44],"useShares":[25,35,50],"kind":"assumption","model":"flows"},"model":{"name":"flows","calc":"2026-11-05.1","property":"residential"},"sizing":{"recommendedKw":4,"uncappedKw":4,"capped":false}},"confidence":{"level":"low","points":2,"have":["bills_1","place"],"improve":["bills_12","hourly","orientation","equipment","tariff"],"basis":["bills_one","profile_estimated"],"billMonths":1},"savingsMonthly":{"eur":60,"local":1183}}}
+</script>
+
+<script src="/landing/v12/site.js?v=1" defer></script>
+<script src="/landing/v12/discover.js?v=1" defer></script>
+<script type="module" src="/vm/save.js"></script>
+</body>
+</html>
