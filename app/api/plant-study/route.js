@@ -41,7 +41,7 @@ export async function POST(req) {
   if (!kind) return bad("bad_request");
   const fileName = String(b.fileName || "").slice(0, 160);
   const plant = { mw: Number(b.plant?.mw) > 0 ? Number(b.plant.mw) : null };
-  const lang = ["en", "ro", "ru", "uk"].includes(b.lang) ? b.lang : "en";
+  const lang = ["en", "ro", "ru"].includes(b.lang) ? b.lang : "en";
 
   let pages = null, pdf = null, pageMap = null;
   if (Array.isArray(b.pages)) {

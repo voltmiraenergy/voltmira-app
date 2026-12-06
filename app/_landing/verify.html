@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Check a solar proposal | VoltMira</title>
-<meta name="description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
-<meta name="robots" content="noindex, follow">
+<title>Check a solar panel offer before you sign | VoltMira</title>
+<meta name="description" content="Enter the figures of the solar offer you received and see whether the price, production and payback make sense for your roof. Independent and free. Nothing is stored.">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
@@ -13,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VoltMira">
 <meta property="og:url" content="https://voltmira.com/en/verify">
-<meta property="og:title" content="Check a solar proposal | VoltMira">
-<meta property="og:description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
+<meta property="og:title" content="Check a solar panel offer before you sign | VoltMira">
+<meta property="og:description" content="Enter the figures of the solar offer you received and see whether the price, production and payback make sense for your roof. Independent and free. Nothing is stored.">
 <meta property="og:locale" content="en_US">
 <!--FONT_PRELOAD-->
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
@@ -346,7 +345,7 @@
   <span data-k="lb_rel_slower" data-i18n="vf_js_lb_rel_slower">slower than our scenarios</span>
   <span data-k="sh_label_note" data-i18n="vf_js_sh_label_note">The same label, with the same rows, for every offer you check: put two side by side and you see where they differ.</span>
   <span data-k="sh_scope_h" data-i18n="vf_js_sh_scope_h">What the offer says it includes</span>
-  <span data-k="sh_findings" data-i18n="vf_js_sh_findings">{n} findings</span>
+  <span data-k="sh_findings" data-i18n="vf_js_sh_findings">{n#finding|findings}</span>
   <span data-k="sh_nav" data-i18n="vf_js_sh_nav">The six parts of the check</span>
   <span data-k="lb_foot_example" data-i18n="vf_js_lb_foot_example">An invented demonstration offer, checked by the real engine.</span>
   <span data-k="lb_foot" data-i18n="vf_js_lb_foot">Facts from the offer and VoltMira's checks. The ranges are estimates from public data, not promises.</span>
@@ -515,8 +514,8 @@
   <span data-k="nt_caution_rule" data-i18n="vf_js_nt_caution_rule">VoltMira's rule of caution, not a legal limit.</span>
   <span data-k="nt_outage_general_rule" data-i18n="vf_js_nt_outage_general_rule">This is how such systems usually behave; the datasheet of the inverter offered says what yours does.</span>
   <span data-k="rc_installer_register" data-i18n="vf_js_rc_installer_register">Look the installer ({name}) up in CNED's public register of solar installers before you sign. We cannot confirm the list is up to date.</span>
-  <span data-k="rc_validity_short" data-i18n="vf_js_rc_validity_short">The offer is valid for only {days} days. A short deadline leaves little time to compare: ask for longer.</span>
-  <span data-k="rc_validity_ok" data-i18n="vf_js_rc_validity_ok">The offer is valid for {days} days, enough time to compare.</span>
+  <span data-k="rc_validity_short" data-i18n="vf_js_rc_validity_short">The offer is valid for only {days#day|days}. A short deadline leaves little time to compare: ask for longer.</span>
+  <span data-k="rc_validity_ok" data-i18n="vf_js_rc_validity_ok">The offer is valid for {days#day|days}, enough time to compare.</span>
   <span data-k="rc_advance_high" data-i18n="vf_js_rc_advance_high">The first instalment is {pct} % of the price, more than {threshold} %. Ask what protects you if the equipment arrives late.</span>
   <span data-k="rc_advance_ok" data-i18n="vf_js_rc_advance_ok">The first instalment is {pct} % of the price.</span>
   <span data-k="rc_outage_unknown" data-i18n="vf_js_rc_outage_unknown">The offer does not say whether the system is grid-connected, hybrid or off-grid, so we cannot tell what happens in a power cut.</span>
@@ -563,19 +562,19 @@
   <span data-k="pv_kind_xlsx" data-i18n="vf_js_pv_kind_xlsx">Excel</span>
   <span data-k="pv_kind_csv" data-i18n="vf_js_pv_kind_csv">CSV</span>
   <span data-k="pv_file" data-i18n="vf_js_pv_file">{name} ({kind}), {pages} read</span>
-  <span data-k="pv_pages_n" data-i18n="vf_js_pv_pages_n">{n} pages</span>
-  <span data-k="pv_sheets_n" data-i18n="vf_js_pv_sheets_n">{n} sheets</span>
+  <span data-k="pv_pages_n" data-i18n="vf_js_pv_pages_n">{n#page|pages}</span>
+  <span data-k="pv_sheets_n" data-i18n="vf_js_pv_sheets_n">{n#sheet|sheets}</span>
   <span data-k="pv_page" data-i18n="vf_js_pv_page">Page {n}</span>
   <span data-k="pv_sheet" data-i18n="vf_js_pv_sheet">Sheet {name}</span>
   <span data-k="pv_send_page" data-i18n="vf_js_pv_send_page">Send this page</span>
-  <span data-k="pv_chars" data-i18n="vf_js_pv_chars">{n} characters</span>
-  <span data-k="pv_total" data-i18n="vf_js_pv_total">{pages} pages and {chars} characters will be sent (the limit is {max} characters).</span>
+  <span data-k="pv_chars" data-i18n="vf_js_pv_chars">{n#character|characters}</span>
+  <span data-k="pv_total" data-i18n="vf_js_pv_total">{pages#page|pages} and {chars#character|characters} will be sent (the limit is {max} characters).</span>
   <span data-k="pv_over" data-i18n="vf_js_pv_over">That is over the limit. Leave out pages or delete text.</span>
   <span data-k="pv_none" data-i18n="vf_js_pv_none">Choose at least one page to send.</span>
   <span data-k="pv_skipped_hidden" data-i18n="vf_js_pv_skipped_hidden">Hidden sheets were left out: {names}.</span>
   <span data-k="pv_skipped_empty" data-i18n="vf_js_pv_skipped_empty">Empty sheets were left out: {names}.</span>
   <span data-k="pv_skipped_many" data-i18n="vf_js_pv_skipped_many">Sheets beyond the first 20 were left out: {names}.</span>
-  <span data-k="pv_more_pages" data-i18n="vf_js_pv_more_pages">The file has {total} pages. The first {read} were read.</span>
+  <span data-k="pv_more_pages" data-i18n="vf_js_pv_more_pages">The file has {total#page|pages}. The first {read} were read.</span>
   <span data-k="pv_unselected" data-i18n="vf_js_pv_unselected">Not selected: pages without figures such as prices, equipment or warranty. Tick them if you want them sent.</span>
   <span data-k="pv_masked_h" data-i18n="vf_js_pv_masked_h">Masked before sending</span>
   <span data-k="pv_masked_none" data-i18n="vf_js_pv_masked_none">Nothing was recognised to mask. Check the text yourself.</span>
@@ -694,13 +693,13 @@
   <span data-k="sm_total" data-i18n="vf_js_sm_total">Lines added up</span>
   <span data-k="sm_stated" data-i18n="vf_js_sm_stated">the proposal states</span>
   <span data-k="sm_incomplete" data-i18n="vf_js_sm_incomplete">Some lines lack a quantity or a rating, so this is incomplete.</span>
-  <span data-k="cf_notice" data-i18n="vf_js_cf_notice">{n} values are not backed by the text of the document. They are marked.</span>
+  <span data-k="cf_notice" data-i18n="vf_js_cf_notice">{n#value is not backed by the text of the document. It is marked|values are not backed by the text of the document. They are marked}.</span>
   <span data-k="cf_need" data-i18n="vf_js_cf_need">Tick the box to confirm.</span>
   <span data-k="cf_download" data-i18n="vf_js_cf_download">Download as JSON</span>
   <span data-k="cf_copy" data-i18n="vf_js_cf_copy">Copy</span>
   <span data-k="cf_copied" data-i18n="vf_js_cf_copied">Copied</span>
   <span data-k="cf_edit" data-i18n="vf_js_cf_edit">Back to editing</span>
-  <span data-k="cf_summary" data-i18n="vf_js_cf_summary">{lines} lines, total {price}, {kwp} kWp</span>
+  <span data-k="cf_summary" data-i18n="vf_js_cf_summary">{lines#line|lines}, total {price}, {kwp} kWp</span>
   <span data-k="none" data-i18n="vf_js_none">not given</span>
   <span data-k="reading_file" data-i18n="vf_js_reading_file">Reading the file in your browser...</span>
   <span data-k="ln_cat" data-i18n="vf_js_ln_cat">Category</span>
@@ -715,7 +714,7 @@
   <span data-k="as_conf_low" data-i18n="vf_js_as_conf_low">Limited</span>
   <span data-k="as_conf_moderate" data-i18n="vf_js_as_conf_moderate">Moderate</span>
   <span data-k="as_conf_high" data-i18n="vf_js_as_conf_high">Good</span>
-  <span data-k="as_tally" data-i18n="vf_js_as_tally">{ok} supported, {attention} need clarification, {problem} potential issues, {incomplete} without enough data</span>
+  <span data-k="as_tally" data-i18n="vf_js_as_tally">{ok} supported, {attention#needs clarification|need clarification}, {problem#potential issue|potential issues}, {incomplete} without enough data</span>
   <span data-k="as_notice_not_found" data-i18n="vf_js_as_notice_not_found">We could not find that address, so the checks that need the roof's sun are incomplete.</span>
   <span data-k="as_notice_upstream" data-i18n="vf_js_as_notice_upstream">The sun data service did not answer, so the checks that need it are incomplete. Try again in a minute.</span>
   <span data-k="as_notice_no_address" data-i18n="vf_js_as_notice_no_address">No address was given, so the checks that need the roof's sun are incomplete.</span>
@@ -814,8 +813,8 @@
   <span data-k="na_design_verification" data-i18n="vf_js_na_design_verification">A detailed engineering check of the design: string sizing with the maker's tool, cables, protection, shading and the site's design temperatures.</span>
   <span data-k="na_price_market" data-i18n="vf_js_na_price_market">Whether the price is fair for the market: there are no sourced market prices to compare with.</span>
   <span data-k="na_compatibility" data-i18n="vf_js_na_compatibility">Whether the panels, inverter and battery work together: that needs the datasheets and the makers' statements.</span>
-  <span data-k="rc_arith_lines_ok" data-i18n="vf_js_rc_arith_lines_ok">Quantity times unit price gives the line total on all {checked} priced lines.</span>
-  <span data-k="rc_arith_lines_off" data-i18n="vf_js_rc_arith_lines_off">On {off} of {checked} priced lines, quantity times unit price does not give the line total (for example {expected} {cur} against {stated} {cur} stated).</span>
+  <span data-k="rc_arith_lines_ok" data-i18n="vf_js_rc_arith_lines_ok">Quantity times unit price gives the line total on {checked#the one priced line|all # priced lines}.</span>
+  <span data-k="rc_arith_lines_off" data-i18n="vf_js_rc_arith_lines_off">On {off} of {checked#priced line|priced lines}, quantity times unit price does not give the line total (for example {expected} {cur} against {stated} {cur} stated).</span>
   <span data-k="rc_arith_lines_incomplete" data-i18n="vf_js_rc_arith_lines_incomplete">The lines do not carry quantity, unit price and total together, so their arithmetic cannot be checked.</span>
   <span data-k="rc_arith_total_ok" data-i18n="vf_js_rc_arith_total_ok">The line totals ({linesTotal} {cur}) add up to the stated total price.</span>
   <span data-k="rc_arith_total_ok_vat" data-i18n="vf_js_rc_arith_total_ok_vat">The line totals ({linesTotal} {cur}) add up to the stated total once the VAT is added.</span>
@@ -831,7 +830,7 @@
   <span data-k="rc_arith_battery_off" data-i18n="vf_js_rc_arith_battery_off">The batteries listed come to {linesKwh} kWh, which does not fit the capacity the proposal states ({stated} kWh).</span>
   <span data-k="rc_arith_battery_incomplete" data-i18n="vf_js_rc_arith_battery_incomplete">The battery lines carry no capacity, so the stated capacity cannot be checked.</span>
   <span data-k="rc_scope_ok" data-i18n="vf_js_rc_scope_ok">The proposal states that the usual items of the work are included.</span>
-  <span data-k="rc_scope_gaps" data-i18n="vf_js_rc_scope_gaps">The proposal leaves out or excludes {n} items that matter: {items}.</span>
+  <span data-k="rc_scope_gaps" data-i18n="vf_js_rc_scope_gaps">The proposal leaves out or excludes {n#item that matters|items that matter}: {items}.</span>
   <span data-k="rc_equipment_named" data-i18n="vf_js_rc_equipment_named">The panels, inverters and batteries are named by make and model.</span>
   <span data-k="rc_equipment_unnamed" data-i18n="vf_js_rc_equipment_unnamed">Some of the equipment is not named by make and model, so it cannot be looked up.</span>
   <span data-k="rc_equipment_no_lines" data-i18n="vf_js_rc_equipment_no_lines">No equipment lines were entered, so what is offered cannot be said.</span>
@@ -861,10 +860,10 @@
   <span data-k="rc_flows_incomplete" data-i18n="vf_js_rc_flows_incomplete">The energy flows need the roof's location, the system size and your yearly use.</span>
   <span data-k="rc_value_ok" data-i18n="vf_js_rc_value_ok">In its first year the system would be worth about {low} to {high} {cur} (central case {central} {cur}).</span>
   <span data-k="rc_value_incomplete" data-i18n="vf_js_rc_value_incomplete">The value needs your supplier, your yearly use and the price.</span>
-  <span data-k="rc_payback_range" data-i18n="vf_js_rc_payback_range">Payback: between {best} and {worst} years across our scenarios, {central} in the central case.</span>
-  <span data-k="rc_payback_in_range" data-i18n="vf_js_rc_payback_in_range">The claimed payback ({claimed} years) is inside our range of {best} to {worst} years.</span>
-  <span data-k="rc_payback_faster" data-i18n="vf_js_rc_payback_faster">The claimed payback ({claimed} years) is faster than our most optimistic case ({best} years).</span>
-  <span data-k="rc_payback_slower" data-i18n="vf_js_rc_payback_slower">The claimed payback ({claimed} years) is slower than our slowest case ({worst} years): cautious.</span>
+  <span data-k="rc_payback_range" data-i18n="vf_js_rc_payback_range">Payback: between {best} and {worst#year|years} across our scenarios, {central} in the central case.</span>
+  <span data-k="rc_payback_in_range" data-i18n="vf_js_rc_payback_in_range">The claimed payback ({claimed#year|years}) is inside our range of {best} to {worst#year|years}.</span>
+  <span data-k="rc_payback_faster" data-i18n="vf_js_rc_payback_faster">The claimed payback ({claimed#year|years}) is faster than our most optimistic case ({best#year|years}).</span>
+  <span data-k="rc_payback_slower" data-i18n="vf_js_rc_payback_slower">The claimed payback ({claimed#year|years}) is slower than our slowest case ({worst#year|years}): cautious.</span>
   <span data-k="rc_payback_incomplete" data-i18n="vf_js_rc_payback_incomplete">The payback needs the price, your supplier and your yearly use.</span>
   <span data-k="rc_claim_within" data-i18n="vf_js_rc_claim_within">The promised saving ({savings} {cur} a year) is inside what our scenarios give for the promised production: {low} to {high} {cur}.</span>
   <span data-k="rc_claim_below_scenarios" data-i18n="vf_js_rc_claim_below_scenarios">The promised saving ({savings} {cur} a year) is below what our scenarios give for the promised production ({low} to {high} {cur}): cautious.</span>
@@ -876,15 +875,15 @@
   <span data-k="rc_selfshare_below_scenarios" data-i18n="vf_js_rc_selfshare_below_scenarios">The self-consumption the proposal states ({statedPct} %) is below our scenarios ({lowPct} to {highPct} %): cautious.</span>
   <span data-k="rc_selfshare_above_scenarios" data-i18n="vf_js_rc_selfshare_above_scenarios">The self-consumption the proposal states ({statedPct} %) is above our scenarios ({lowPct} to {highPct} %); the most your use allows is {physicalPct} %.</span>
   <span data-k="rc_battery_added" data-i18n="vf_js_rc_battery_added">The battery would add about {addedLow} to {addedHigh} {cur} a year ({kwh} kWh more used at home, {loss} kWh lost in the round trip). Its price is {price} {cur}.</span>
-  <span data-k="rc_battery_within_warranty" data-i18n="vf_js_rc_battery_within_warranty">The battery would pay back in about {payback} years, within its {warranty}-year warranty.</span>
-  <span data-k="rc_battery_beyond_warranty" data-i18n="vf_js_rc_battery_beyond_warranty">The battery would take about {payback} years to pay back, longer than its {warranty}-year warranty.</span>
-  <span data-k="rc_battery_depends_on_tariff" data-i18n="vf_js_rc_battery_depends_on_tariff">The battery would pay back in about {single} years on a single-rate tariff but {payback} years on a two-rate one, so it depends on your tariff.</span>
+  <span data-k="rc_battery_within_warranty" data-i18n="vf_js_rc_battery_within_warranty">The battery would pay back in about {payback#year|years}, within its {warranty}-year warranty.</span>
+  <span data-k="rc_battery_beyond_warranty" data-i18n="vf_js_rc_battery_beyond_warranty">The battery would take about {payback#year|years} to pay back, longer than its {warranty}-year warranty.</span>
+  <span data-k="rc_battery_depends_on_tariff" data-i18n="vf_js_rc_battery_depends_on_tariff">The battery would pay back in about {single#year|years} on a single-rate tariff but {payback#year|years} on a two-rate one, so it depends on your tariff.</span>
   <span data-k="rc_battery_no_gain" data-i18n="vf_js_rc_battery_no_gain">At these prices the battery adds no yearly value.</span>
   <span data-k="rc_battery_incomplete" data-i18n="vf_js_rc_battery_incomplete">What the battery adds needs your supplier, your use and the sun.</span>
   <span data-k="rc_battery_link_unknown" data-i18n="vf_js_rc_battery_link_unknown">Whether the battery works with the inverter cannot be computed: ask for the makers' compatibility statement.</span>
   <span data-k="rc_string_not_checked" data-i18n="vf_js_rc_string_not_checked">The string layout was not checked: no module or inverter values were entered.</span>
-  <span data-k="rc_layout_count_ok" data-i18n="vf_js_rc_layout_count_ok">The layout holds {layoutModules} modules, the same as the panels the offer lists.</span>
-  <span data-k="rc_layout_count_off" data-i18n="vf_js_rc_layout_count_off">The layout holds {layoutModules} modules, but the offer lists {offeredPanels} panels.</span>
+  <span data-k="rc_layout_count_ok" data-i18n="vf_js_rc_layout_count_ok">The layout holds {layoutModules#module|modules}, the same as the panels the offer lists.</span>
+  <span data-k="rc_layout_count_off" data-i18n="vf_js_rc_layout_count_off">The layout holds {layoutModules#module|modules}, but the offer lists {offeredPanels#panel|panels}.</span>
   <span data-k="rt_voc_cold" data-i18n="vf_js_rt_voc_cold">Highest voltage when cold, against the voltage limits</span>
   <span data-k="rt_vmp_hot" data-i18n="vf_js_rt_vmp_hot">Operating voltage when hot, against the bottom of the MPPT range</span>
   <span data-k="rt_vmp_cold" data-i18n="vf_js_rt_vmp_cold">Operating voltage when cold, against the top of the MPPT range</span>
@@ -959,7 +958,7 @@
   <span data-k="qs_q_prod_basis" data-i18n="vf_js_qs_q_prod_basis">You state {claimed} kWh a year; our band for this roof is {low} to {high} kWh. On what tilt, direction, shading and losses is your figure based?</span>
   <span data-k="qs_q_size_over" data-i18n="vf_js_qs_q_size_over">The system produces about {coveragePct} % of my use. How is the surplus valued, and would a smaller system suit me better?</span>
   <span data-k="qs_q_dcac" data-i18n="vf_js_qs_q_dcac">The panels are {ratio} times the inverter's rating. How much energy is cut off, and is the inverter designed for it?</span>
-  <span data-k="qs_q_payback_basis" data-i18n="vf_js_qs_q_payback_basis">You state a payback of {claimed} years; our fastest case is {best} years. What price, use and self-consumption does it assume?</span>
+  <span data-k="qs_q_payback_basis" data-i18n="vf_js_qs_q_payback_basis">You state a payback of {claimed#year|years}; our fastest case is {best#year|years}. What price, use and self-consumption does it assume?</span>
   <span data-k="qs_q_fin_basis" data-i18n="vf_js_qs_q_fin_basis">How was the promised saving of {savings} a year calculated: which tariff (with or without VAT), how the surplus is credited, and how much of the energy is assumed to be used at home? Please show the calculation.</span>
   <span data-k="qs_q_fin_tariff" data-i18n="vf_js_qs_q_fin_tariff">You state a tariff of {stated} per kWh; the published rate is {reference}. Where does your figure come from?</span>
   <span data-k="qs_q_selfshare_basis" data-i18n="vf_js_qs_q_selfshare_basis">You state {stated} % self-consumption. On what consumption profile is it based?</span>
@@ -1150,6 +1149,7 @@
   <span data-k="as_demo" data-i18n="vf_js_as_demo">This assessment is of an invented demonstration proposal, not of a real offer.</span>
 </div>
 <script src="/landing/v12/site.js?v=1" defer></script>
+<script src="/landing/v12/addrpick.js?v=1" defer></script>
 <script type="module" src="/verify/vendor/verify.js"></script>
 <script type="module" src="/vm/save.js"></script>
 </body>

@@ -24,7 +24,7 @@ import { dayKeyOf } from "../../../../lib/tz.js";
 
 const newKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
-const LANGS = ["ro", "ru", "en", "uk"];
+const LANGS = ["ro", "ru", "en"];
 
 export default function GridSubmit({ projectId, operator, details, client, lang, latest, events = [], channels = {}, needsDb = false, installedKw = null, ceilingKw = null,
   rules = null, canOverride = false, clientLang, companyName = "", today = "" }) {

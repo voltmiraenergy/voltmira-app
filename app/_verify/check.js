@@ -46,9 +46,11 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
       any = true;
     }
     const dir = f.dir.value, tilt = f.tilt.value;
+    // the place picked from the address suggestions (public/landing/v12/addrpick.js): its exact pin, not the geocoder's guess for the text
+    const place = typeof window !== "undefined" && window.VMAddr && window.VMAddr.place ? window.VMAddr.place() : null;
     return {
       offer,
-      site: { market: f.country.value, operator: f.op.value || null, kind: f.kind.value || "residential", profile: f.kind.value === "residential" && f.profile.value ? f.profile.value : null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt) },
+      site: { market: f.country.value, operator: f.op.value || null, kind: f.kind.value || "residential", profile: f.kind.value === "residential" && f.profile.value ? f.profile.value : null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt), ...(place ? { lat: place.lat, lon: place.lon } : {}) },
       // the box the person chose (kWh a year or the monthly bill) is the one sent; the other keeps what was typed in it
       use: { kwhYear: pk.billMode() ? null : number(f.use), billMonth: pk.billMode() ? number(f.bill) : null, retailPerKwh: number(f.price, { decimal: true }) },
       tech: any ? tech : null,

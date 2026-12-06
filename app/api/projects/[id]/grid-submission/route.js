@@ -46,7 +46,7 @@ export async function POST(req, props) {
 
   // the language the client's messages go out in (null: the workspace's)
   if (body.action === "client_lang") {
-    const l = ["en", "ro", "ru", "uk"].includes(body.lang) ? body.lang : null;
+    const l = ["en", "ro", "ru"].includes(body.lang) ? body.lang : null;
     const { error } = await db.from("projects").update({ client_lang: l }).eq("id", project.id).eq("company_id", co.id);
     if (error) return answer({ ok: false, error: /client_lang|column/i.test(error.message || "") ? "needs_db" : "save_failed" });
     return answer({ ok: true, lang: l });

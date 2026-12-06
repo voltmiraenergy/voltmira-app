@@ -266,6 +266,9 @@
       if (!confirmed && !prefillKwh && !(bv > 0)) return fail(T.bill, "bill");
       setBusy(true);
       var q = "address=" + encodeURIComponent(a) + (bv > 0 ? "&bill=" + encodeURIComponent(bv) : "") + "&country=" + country;
+      // the place picked from the address suggestions (addrpick.js): its exact pin goes with the text
+      var place = window.VMAddr && window.VMAddr.place ? window.VMAddr.place() : null;
+      if (place) q += "&lat=" + encodeURIComponent(place.lat) + "&lon=" + encodeURIComponent(place.lon);
       if (confirmed) q += "&periods=" + encodeURIComponent(confirmed);
       else if (prefillKwh && !(bv > 0)) q += "&kwh=" + prefillKwh;
       var o = orient(dirEl, tiltEl);

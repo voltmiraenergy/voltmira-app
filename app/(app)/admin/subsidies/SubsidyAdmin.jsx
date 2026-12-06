@@ -8,7 +8,7 @@ import { at } from "../../../../lib/adminText.js";
 import { latestPrograms } from "../../../../lib/eligibility.js";
 import { validateSubsidyInput } from "../../../../lib/adminValidate.js";
 
-const LANGS = ["en", "ro", "ru", "uk"];
+const LANGS = ["en", "ro", "ru"];
 const KINDS = ["tax", "duty", "grant", "guarantee", "loan"];
 const WHO = ["household", "sme", "company"];
 const NEEDS = [["requiresBattery", "n_battery"], ["vatPayer", "n_vat"], ["netMetering", "n_net"], ["loan", "n_loan"]];

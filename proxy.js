@@ -20,13 +20,13 @@ const SITE = "https://voltmira.com";
 const SITE_PAGES = allPagePaths();
 // the v17 demo (lib/sitePaths.js PREVIEW_PATHS) is public and carries its own policy, like the homepage
 const PREVIEW_PAGES = Object.values(PREVIEW_PATHS);
-const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES, "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
-const LANG_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
+const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES, "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
+const LANG_PATH = { ro: "/", en: "/en", ru: "/ru" };
 // An old link to Discover with a property chosen in My VoltMira pointed at the homepage, where the tool used to be: it opens the tool where it is now.
-const DISCOVER_FROM_HOME = { "/": "/discover", "/ro": "/discover", "/en": "/en/discover", "/ru": "/ru/discover", "/uk": "/en/discover" };
+const DISCOVER_FROM_HOME = { "/": "/discover", "/ro": "/discover", "/en": "/en/discover", "/ru": "/ru/discover" };
 // The homepage, /discover, /sun, /insights, /faq, /methodology and the /verify tool are built once and served from the CDN, so each carries its own
 // policy (lib/landing.js and lib/sitePages.js by hash, lib/toolPage.js the tool policy); a nonce here would not match their scripts.
-const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES]);
+const LANDING = new Set(["/", "/en", "/ro", "/ru", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES]);
 const DEV = process.env.NODE_ENV !== "production";
 
 // The hashes of the app's own inline scripts, worked out once per server.

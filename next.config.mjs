@@ -42,12 +42,10 @@ const nextConfig = {
     "/": ["./app/_landing/**"],
     "/ro": ["./app/_landing/**"],
     "/ru": ["./app/_landing/**"],
-    "/uk": ["./app/_landing/**"],
     // the v17 demo (Batch 6)
     "/preview": ["./app/_landing/**"],
     "/en/preview": ["./app/_landing/**"],
     "/ru/preview": ["./app/_landing/**"],
-    "/uk/preview": ["./app/_landing/**"],
     // My VoltMira words the Verify results of a saved analysis from the verify page's own text (lib/my/verifyStrings.js reads
     // app/_landing/verify.html with fs), so every My VoltMira page that does so must have that file in its function. The keys are globs
     // and a dynamic segment is written "*" (see below): one key for each depth of the workspace.
@@ -55,6 +53,9 @@ const nextConfig = {
     "/my/*": ["./app/_landing/verify.html"],
     "/my/*/*": ["./app/_landing/verify.html"],
     "/my/*/*/*": ["./app/_landing/verify.html"],
+    // the picture a chat app shows for an offer link (app/p/[code]/opengraph-image.jsx) is set in these two fonts
+    "/p/*/opengraph-image*": ["./assets/fonts/og/**"],
+    "/p/*/opengraph-image*/**": ["./assets/fonts/og/**"],
     // Every route that launches Chromium needs its binary, which ships brotli-
     // compressed inside the package's bin/ directory. Nothing imports those
     // files, so the tracer has no reason to keep them and a function deploys
@@ -102,7 +103,7 @@ const nextConfig = {
       { source: "/login", headers: noIndexHeaders },
       // the v17 demo: a preview of the homepage, never indexed
       { source: "/preview", headers: noIndexHeaders },
-      { source: "/:lang(en|ru|uk)/preview", headers: noIndexHeaders },
+      { source: "/:lang(en|ru)/preview", headers: noIndexHeaders },
       { source: "/reset-password", headers: noIndexHeaders },
       { source: "/dashboard/:path*", headers: noIndexHeaders },
       { source: "/projects/:path*", headers: noIndexHeaders },
@@ -156,6 +157,9 @@ const nextConfig = {
       // used to answer 404 or bounce through /login; now each lands on the page
       // that replaced it.
       { source: "/index.html", destination: "/", permanent: true },
+      // Ukrainian was removed from the whole site on 2026-12-06 (the user): its old addresses open the Romanian homepage
+      { source: "/uk", destination: "/", permanent: true },
+      { source: "/uk/:path*", destination: "/", permanent: true },
       { source: "/pricing", destination: "/#pricing", permanent: true },
       // The referral programme was retired; its page now only bounced to /login.
       { source: "/refer", destination: "/", permanent: true },

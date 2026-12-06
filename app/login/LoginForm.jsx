@@ -20,6 +20,7 @@ import { supabaseBrowser } from "../../lib/supabase-browser.js";
 import { LOGIN_LANGS, SITE_PATH } from "./copy.js";
 import { bootstrapWorkspace } from "../../lib/bootstrapWorkspace.js";
 import PhoneField from "../../components/PhoneField.jsx";
+import { PRO_BRAND } from "../../lib/brand.js";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -235,24 +236,28 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
             <span><b>Volt</b><i>Mira</i></span>
             <span className="fp-sub">Studio</span>
           </a>
-          <nav className="langs" aria-label={c.lang}>
-            {LOGIN_LANGS.map((l) => (
-              <a key={l} href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
-                 onClick={() => rememberLang(l)}>{l.toUpperCase()}</a>
-            ))}
-          </nav>
-          <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={c.theme} title={c.theme}>
-            <svg className="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
-            </svg>
-            <svg className="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-          </button>
+          <div className="fp-bar-r">
+            <a className="fp-back" href={SITE_PATH[lang]}>{c.back}</a>
+            <nav className="langs" aria-label={c.lang}>
+              {LOGIN_LANGS.map((l) => (
+                <a key={l} href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
+                   onClick={() => rememberLang(l)}>{l.toUpperCase()}</a>
+              ))}
+            </nav>
+            <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={c.theme} title={c.theme}>
+              <svg className="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+              </svg>
+              <svg className="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div className="fp-main">
           <form className="form" onSubmit={submit}>
+            <p className="form-kicker">{PRO_BRAND}</p>
             <h2 className="form-h">{isUp ? (dev ? c.dev_h : c.signup_h) : c.signin_h}</h2>
             <p className="form-sub">{isUp ? (dev ? c.dev_sub : c.signup_sub) : c.signin_sub}</p>
 
@@ -333,6 +338,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
 
             <p className="fine" dangerouslySetInnerHTML={{ __html: c.fine }} />
           </form>
+          <a className="fp-back-m" href={SITE_PATH[lang]}>{c.back}</a>
         </div>
       </section>
 

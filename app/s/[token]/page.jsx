@@ -13,7 +13,7 @@ import ReportForm from "./ReportForm.jsx";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Service", robots: { index: false, follow: false, nocache: true }, referrer: "no-referrer" };
 
-const LANGS = ["en", "ro", "ru", "uk"];
+const LANGS = ["en", "ro", "ru"];
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
 export default async function ReportPage(props) {

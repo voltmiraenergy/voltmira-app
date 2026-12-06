@@ -16,10 +16,10 @@
 .ph-hero.h17::after{background:linear-gradient(180deg,rgba(6,18,20,.5) 0,rgba(6,18,20,.3) 45%,rgba(6,18,20,.1) 70%,rgba(6,18,20,.35) 100%)}
 @media (min-width:900px){.ph-hero.h17::after{background:linear-gradient(90deg,rgba(6,18,20,.62) 0,rgba(6,18,20,.42) 38%,rgba(6,18,20,0) 72%),
   linear-gradient(180deg,rgba(6,18,20,0) 62%,rgba(6,18,20,.32) 100%)}}
-/* the headline (Batch 10, the user's pick): one short sentence in the big type, "Soarele e gratuit.", then what it means for both sides in
-   a calmer size under it, still part of the h1. It takes the place of the old line under the headline, which would only say "free" again.
-   The second part stays within the dark half of the shade, so white on the light sky never happens. */
-.h17 h1{max-width:none;font-size:clamp(2.6rem,4.8vw,5.2rem)}
+/* the headline (Batch 11, the user's own words): "Soarele e gratuit, VoltMira la fel." in the big type, one half per line, then "Pentru
+   casa ta și pentru cei care montează panourile." in a calmer size under it, still part of the h1. It takes the place of the old line under
+   the headline, which would only say "free" again. The text stays within the dark half of the shade, so white on the light sky never happens. */
+.h17 h1{max-width:none;font-size:clamp(2.6rem,4.5vw,5.2rem)}
 .h17 h1 .h17-l{display:block}
 .h17 h1 .h17-d{display:block;margin-top:.6em;max-width:19em;font:500 clamp(1.25rem,2vw,1.85rem)/1.25 var(--fd);letter-spacing:-.012em;
   color:rgba(255,255,255,.95);text-wrap:pretty}

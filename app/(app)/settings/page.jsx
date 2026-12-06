@@ -139,7 +139,6 @@ export default function Settings() {
   const [isOwner, setIsOwner] = useState(true);   // default true so owners see no flash
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState("");
-  const [askUa, setAskUa] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteErr, setDeleteErr] = useState("");
 
@@ -350,21 +349,14 @@ export default function Settings() {
   const touch = () => { setDirty(true); if (msg) setMsg(""); };
   const set = (k) => (e) => { setCo({ ...co, [k]: e.target.value }); touch(); };
   // The country a workspace works in decides its money: lei in Moldova,
-  // hryvnia in Ukraine. Ukraine also switches the interface to Ukrainian.
-  // All three stay editable on their own afterwards.
+  // hryvnia in Ukraine. Both stay editable on their own afterwards. (Ukraine no longer switches the interface to Ukrainian: the language
+  // was removed from the whole site on 2026-12-06.)
   const setCountry = (e) => {
     const m = e.target.value;
-    setCo({ ...co, default_market: m, currency: COUNTRY_CURRENCY[m] || co.currency, ...(m === "UA" ? { lang: "uk" } : {}) });
-    setAskUa(false); touch();
+    setCo({ ...co, default_market: m, currency: COUNTRY_CURRENCY[m] || co.currency });
+    touch();
   };
-  // Picking Ukrainian while the workspace still works in Moldova asks whether
-  // the business is in Ukraine; a Ukrainian speaker in Moldova keeps lei.
-  const setLangPick = (e) => {
-    const l = e.target.value;
-    setCo({ ...co, lang: l });
-    setAskUa(l === "uk" && co.default_market !== "UA"); touch();
-  };
-  const goUkraine = () => { setCo({ ...co, lang: "uk", default_market: "UA", currency: "UAH" }); setAskUa(false); touch(); };
+  const setLangPick = (e) => { setCo({ ...co, lang: e.target.value }); touch(); };
   const setEng = (k) => (e) => { setCo({ ...co, engine: { ...eng, [k]: +e.target.value } }); touch(); };
   const setBand = (band, k) => (e) => { setCo({
     ...co, engine: { ...eng, bands: { ...eng.bands, [band]: { ...eng.bands[band], [k]: +e.target.value } } },
@@ -453,15 +445,6 @@ export default function Settings() {
                 <option value="EUR">{t("cur_eur", lang)}</option><option value="RON">{t("cur_ron", lang)}</option>
               </select></div>
           </div>
-          {askUa && (
-            <div className="st-ua" role="status">
-              <div className="st-ua-t"><b>{t("ua_mode_h", lang)}</b><span>{t("ua_mode_p", lang)}</span></div>
-              <div className="st-ua-a">
-                <button type="button" className="dx-btn primary" onClick={goUkraine}>{t("ua_mode_yes", lang)}</button>
-                <button type="button" className="dx-btn" onClick={() => setAskUa(false)}>{t("ua_mode_lang_only", lang)}</button>
-              </div>
-            </div>
-          )}
           {co.default_market === "UA" && <p className="set-note">{t("ua_mode_on", lang)}</p>}
           <p className="set-note">{t("co_note", lang)}</p>
         </Card>

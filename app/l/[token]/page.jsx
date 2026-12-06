@@ -15,7 +15,7 @@ import "../../p/[code]/proposal.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "VoltMira", robots: { index: false, follow: false, nocache: true } };
 
-const LANGS = ["ro", "ru", "en", "uk"];
+const LANGS = ["ro", "ru", "en"];
 
 export default async function LenderPortal(props) {
   const { token } = await props.params;

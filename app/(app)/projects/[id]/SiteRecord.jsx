@@ -121,7 +121,7 @@ export default function SiteRecord({ projectId, companyId, lang, me = "", client
 
   const day = (iso) => new Date(iso).toLocaleString(loc, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Chisinau" });
   const sig = rec.signature;
-  const hoLang = ["en", "ro", "ru", "uk"].includes(clientLang) ? clientLang : lang;
+  const hoLang = ["en", "ro", "ru"].includes(clientLang) ? clientLang : lang;
 
   return (
     <section className="card site-card" aria-labelledby="site-h">
