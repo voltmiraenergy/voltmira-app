@@ -218,11 +218,11 @@ export default function AddressField({
         .af-inputrow{position:relative;display:flex;align-items:center}
         .af-inputrow input{flex:1;padding-right:106px}
         .af-mode{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;
-          letter-spacing:.02em;padding:3px 8px;border-radius:99px;pointer-events:none;white-space:nowrap}
+          letter-spacing:.02em;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
         .af-mode.demo{background:var(--amber-tint);color:var(--amber-ink)}
         .af-mode.live{background:var(--green-tint);color:var(--green)}
         .af-drop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;background:var(--paper-2);
-          border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow-lg,var(--shadow));list-style:none;
+          border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-lg,var(--shadow));list-style:none;
           margin:0;padding:6px;display:grid;gap:2px;max-height:260px;overflow-y:auto}
         .af-drop li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
         .af-drop li:hover{background:var(--green-tint)}
@@ -231,7 +231,7 @@ export default function AddressField({
         .af-drop li.af-empty{cursor:default;color:var(--muted);font-size:12px}
         .af-drop li.af-empty:hover{background:none}
         .af-map{margin-top:10px;display:inline-flex;flex-direction:column;gap:5px}
-        .af-map-box{position:relative;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+        .af-map-box{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
         .af-pin{position:absolute}
         .af-map-attr{font-size:10px;color:var(--muted)}
       ` }} />

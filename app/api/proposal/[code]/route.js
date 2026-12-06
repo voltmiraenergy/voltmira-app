@@ -1,7 +1,8 @@
 // app/api/proposal/[code]/route.js
 // The feature that sells VoltMira Pro: a public, tracked proposal link.
 // GET  → proposal snapshot + computed quote (no auth: the client has the code)
-// POST → tracking events: open, heartbeat(seconds), toggle_batt, accept, request
+// POST → tracking events: open, heartbeat(seconds), toggle_batt, accept, request (with an optional question),
+//        decline (with a reason), and the reading time per section / option looked at
 //
 // Security model: the 6+ char random code IS the capability. We rate-limit,
 // never expose company internals, and use the service role with explicit
@@ -9,7 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { nt, CALL_TIMES } from "../../../../lib/notifyText.js";
-import { supabaseAdmin, supabaseServer } from "../../../../lib/supabase.js";
+import { supabaseAdmin } from "../../../../lib/supabase.js";
 import { escapeHtml } from "../../../../lib/safe.js";
 import { logActivity } from "../../../../lib/activity.js";
 import { isRateLimited, clientIp } from "../../../../lib/ratelimit.js";
@@ -21,12 +22,13 @@ import { acceptIo } from "../../../../lib/acceptIo.js";
 import { publicProposalResponse } from "../../../../lib/proposalPublic.js";
 import { offerTrackingOn } from "../../../../lib/offerSwitches.js";
 import { isDemoCompany } from "../../../../lib/demoServer.js";
+import { isOwnView } from "../../../../lib/proposalOwnView.js";
 
 /**
  * Email the company owner that a client asked for a call. Never breaks the
  * request: a missing email setup only means no email.
  */
-async function notifyCallRequested(db, prop, { who, title, phone, when, lang }) {
+async function notifyCallRequested(db, prop, { who, title, phone, when, lang, msg = "" }) {
   try {
     if (!emailConfigured()) return;
     const [{ data: co }, { data: owner }] = await Promise.all([
@@ -39,7 +41,7 @@ async function notifyCallRequested(db, prop, { who, title, phone, when, lang }) 
     if (!owner?.email) return;
     const { html } = ownerAlertEmail({
       lang, kicker: nt("call_kicker", lang), heading: nt("call_heading", lang, { client: who, title }),
-      rows: [[nt("call_phone", lang), phone || nt("no_phone", lang)], [nt("call_when", lang), nt("when_" + when, lang)]],
+      rows: [[nt("call_phone", lang), phone || nt("no_phone", lang)], [nt("call_when", lang), nt("when_" + when, lang)], ...(msg ? [[nt("call_msg", lang), msg]] : [])],
       lead: nt("call_lead", lang), cta: { label: nt("call_cta", lang), href: `/projects/${prop.project_id}` },
       foot: nt("foot", lang), appUrl: process.env.NEXT_PUBLIC_APP_URL,
     });
@@ -49,20 +51,12 @@ async function notifyCallRequested(db, prop, { who, title, phone, when, lang }) 
   }
 }
 
-/**
- * The installer looking at their own offer (signed in to the company that
- * sent it): not a client's view, so it is neither counted nor emailed about.
- */
-async function isOwnView(db, companyId) {
-  try {
-    const sb = await supabaseServer();
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return false;
-    const { data: me } = await db.from("profiles").select("company_id").eq("id", user.id).maybeSingle();
-    return !!me && me.company_id === companyId;
-  } catch {
-    return false;
-  }
+/** Why a client declines: a short list the installer can count (lib/offerVersionText.js dr_*). */
+const DECLINE_REASONS = ["price", "time", "other_offer", "other"];
+
+/** Free text from the client as one plain line: control characters out, spaces folded, cut to `max`. */
+function cleanLine(v, max) {
+  return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
 
 /** One email per proposal per this window, no matter how many opens. */
@@ -130,7 +124,7 @@ export async function POST(req, props) {
   let body;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "bad_json" }, { status: 400 }); }
   const kind = String(body.kind || "");
-  const allowed = ["open", "heartbeat", "toggle_batt", "accept", "request", "referral", "section", "option"];
+  const allowed = ["open", "heartbeat", "toggle_batt", "accept", "request", "referral", "section", "option", "decline"];
   if (!allowed.includes(kind)) return NextResponse.json({ error: "bad_kind" }, { status: 400 });
 
   const db = supabaseAdmin();
@@ -145,6 +139,31 @@ export async function POST(req, props) {
     const set = ["recommend", "google", "social", "installer", "other"];
     const src = set.includes(body.source) ? body.source : "other";
     await db.from("projects").update({ referral_source: src }).eq("id", prop.project_id);
+    return NextResponse.json({ ok: true });
+  }
+
+  // The client declines: a reason from a short list and an optional word, kept in the events log (and an Activity
+  // line). The offer is not closed by it: the client may still accept while it is valid. Before
+  // add-proposal-versions.sql the log refuses the kind, and the client is told it was not sent, never that it was.
+  if (kind === "decline") {
+    if (prop.accepted_at) return NextResponse.json({ ok: true, signed: true });
+    if (await isDemoCompany(db, prop.company_id)) return NextResponse.json({ error: "demo_only" }, { status: 403 });
+    if (await isRateLimited(`decline:${ip}:${prop.code}`, 5, 60 * 60 * 1000)) return NextResponse.json({ error: "rate" }, { status: 429 });
+    if (await isOwnView(db, prop.company_id)) return NextResponse.json({ ok: true, own: true });
+    const r = DECLINE_REASONS.includes(body.reason) ? body.reason : "other";
+    const note = cleanLine(body.note, 300);
+    const { error: decErr } = await db.from("proposal_events").insert({ code: prop.code, company_id: prop.company_id, kind: "decline", seconds: 0, meta: { r, ...(note ? { n: note } : {}) } });
+    if (decErr) {
+      console.error("[proposal] decline not saved:", decErr.message);
+      return NextResponse.json({ error: "save_failed" }, { status: 500 });
+    }
+    const { data: proj } = await db.from("projects").select("title, client_name").eq("id", prop.project_id).maybeSingle();
+    const who = (proj?.client_name || "Client").slice(0, 120);
+    const title = (proj?.title || prop.code).slice(0, 200);
+    await logActivity(db, {
+      companyId: prop.company_id, kind: "lead", key: "act_offer_declined", params: { b: who, title },
+      text: `<b>${escapeHtml(who)}</b> declined the offer ${escapeHtml(title)}`, link: `/projects/${prop.project_id}`,
+    });
     return NextResponse.json({ ok: true });
   }
 
@@ -242,12 +261,14 @@ export async function POST(req, props) {
     // never reads "sent" for a request that went nowhere.
     const phone = String(body.phone || "").replace(/[^\d+()\s-]/g, "").trim().slice(0, 30);
     const when = CALL_TIMES.includes(body.when) ? body.when : "any";
+    // the client's question or the change they would like, when written (one line, at most 500 characters)
+    const msg = cleanLine(body.msg, 500);
     const { data: proj } = await db.from("projects").select("title, client_name, client_email").eq("id", prop.project_id).single();
     const rawReqTitle = (proj?.title || prop.code).slice(0, 200);
     const who = (proj?.client_name || "Client").slice(0, 120);
     const { data: co } = await db.from("companies").select("lang").eq("id", prop.company_id).maybeSingle();
     const lang = co?.lang || "ro";
-    const note = `${nt("call_kicker", lang)}: ${rawReqTitle}. ${nt("call_when", lang)}: ${nt("when_" + when, lang)}`;
+    const note = `${nt("call_kicker", lang)}: ${rawReqTitle}. ${nt("call_when", lang)}: ${nt("when_" + when, lang)}${msg ? `. ${nt("call_msg", lang)}: ${msg}` : ""}`;
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data: open } = await db.from("leads").select("id").eq("project_id", prop.project_id)
       .eq("source", "proposal").gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -271,7 +292,7 @@ export async function POST(req, props) {
       await sendCrmWebhook(prop.company_id, "lead.created", {
         project_id: prop.project_id, name: who, phone, email: proj?.client_email || "", source: "call_request", best_time: when, title: rawReqTitle,
       });
-      await notifyCallRequested(db, prop, { who, title: rawReqTitle, phone, when, lang });
+      await notifyCallRequested(db, prop, { who, title: rawReqTitle, phone, when, lang, msg });
     }
     return NextResponse.json({ ok: true, again: !!open });
   }

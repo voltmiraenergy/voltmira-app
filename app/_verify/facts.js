@@ -4,6 +4,7 @@
 // {placeholders}; this fills them. `t(key, params)` is the page's string lookup (it returns the key itself when a string is missing, so
 // a test can see the gap). Numbers are formatted for the page's language. Nothing here judges anything.
 import { missingKey, inputKey, UNIT_KEYS } from "../../lib/assessCodes.js";
+import { countWord } from "../../lib/plural.js";
 
 const PCT = (x) => (x == null ? null : x * 100);
 
@@ -32,6 +33,9 @@ export function factsOf(rec, ctx) {
     case "evidence.scope": Object.assign(f, { n: n0((r.essentialGaps || []).length), items: (r.essentialGaps || []).map((k) => ctx.t("sc_" + k)).join(", ") }); break;
     case "evidence.terms": Object.assign(f, { items: [...(r.missing || []).map((k) => ctx.t("tg_" + k)), ...(r.paymentOff ? [ctx.t("tg_payment_off", { sum: n1(r.paymentSumPct) })] : [])].join(", ") }); break;
     case "price.reference": Object.assign(f, { total: n2(r.total), currency: r.currency || "", perKwp: n0(r.perKwp) }); break;
+    case "terms.advance": Object.assign(f, { pct: n0(r.firstPct), threshold: n0(r.thresholdPct) }); break;
+    case "terms.validity": Object.assign(f, { days: n0(r.days), threshold: n0(r.thresholdDays) }); break;
+    case "evidence.installer": Object.assign(f, { name: r.name || ctx.t("none") }); break;
     case "energy.production": Object.assign(f, { expectedKwh: n0(r.expectedKwh), low: n0(r.range && r.range[0]), high: n0(r.range && r.range[1]), claimedKwh: n0(r.claimedKwh) }); break;
     case "energy.sizing": Object.assign(f, { coveragePct: n0(r.coveragePct), useKwh: n0(r.useKwh) }); break;
     case "energy.dcac": Object.assign(f, { ratio: n2(r.ratio) }); break;
@@ -83,7 +87,7 @@ export function questionText(q, ctx) {
   return ctx.t("qs_" + q.code, {
     lines: typeof p.lines === "number" ? n2(p.lines) : p.lines, total: p.total != null ? n2(p.total) : undefined, stated: p.stated != null ? n2(p.stated) : undefined, claimed: p.claimed != null ? n1(p.claimed) : undefined,
     low: p.low != null ? n0(p.low) : undefined, high: p.high != null ? n0(p.high) : undefined, coveragePct: p.coveragePct != null ? n0(p.coveragePct) : undefined, ratio: p.ratio != null ? n2(p.ratio) : undefined,
-    best: p.best != null ? n1(p.best) : undefined, savings: p.savings != null ? n0(p.savings) : undefined, sharePct: p.sharePct != null ? n0(p.sharePct) : undefined, reference: p.reference != null ? n2(p.reference) : undefined,
+    best: p.best != null ? n1(p.best) : undefined, savings: p.savings != null ? n0(p.savings) : undefined, pct: p.pct != null ? n0(p.pct) : undefined, sharePct: p.sharePct != null ? n0(p.sharePct) : undefined, reference: p.reference != null ? n2(p.reference) : undefined,
   });
 }
 
@@ -105,8 +109,9 @@ export function inputLabel(name, ctx) {
 }
 
 /** A unit in words: the table's wording, or a currency code per kWh, or the unit as it is (a currency code, %). */
-export function unitText(unit, ctx) {
+export function unitText(unit, ctx, value = null) {
   if (!unit) return "";
+  if ((unit === "years" || unit === "days") && value != null) return countWord(unit, value, ctx.t, ctx.lang);
   if (UNIT_KEYS[unit]) return ctx.t(UNIT_KEYS[unit]);
   const per = /^([A-Z]{3})\/kWh$/.exec(unit);
   return per ? `${per[1]}/${ctx.t("un_kwh")}` : unit;
@@ -121,7 +126,10 @@ export function inputValue(i, ctx) {
   else if (Array.isArray(v) && v.length === 2) text = ctx.t("as_to", { a: n2(v[0]), b: n2(v[1]) });
   else if (v == null || v === "") text = ctx.t("none");
   else if (["included", "excluded", "not_stated"].includes(v)) text = ctx.t("ss_" + v);
+  else if (["on_grid", "hybrid", "off_grid", "unknown"].includes(v)) text = ctx.t("tp_" + v);
+  else if (v === "yes" || v === "no") text = ctx.t("yn_" + v);
   else text = String(v);
-  const u = unitText(i.unit, ctx);
+  // a range takes the unit of its last number
+  const u = unitText(i.unit, ctx, typeof v === "number" ? v : Array.isArray(v) && v.length === 2 ? v[1] : null);
   return u ? `${text} ${u}` : text;
 }

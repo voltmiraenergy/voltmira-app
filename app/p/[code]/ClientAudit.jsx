@@ -78,7 +78,7 @@ export default function ClientAudit({ inputs, assumptions: E, lang, currency = "
   const touched = priceMul !== 1 || inflDelta !== 0;
 
   const bands = [
-    ["sc_pess", q.p, q0.p, CHART.pess, true],
+    ["q4_cons", q.p, q0.p, CHART.pess, true],
     ["sc_expc", q.e, q0.e, CHART.expc, false],
     ["sc_opti", q.o, q0.o, CHART.opti, true],
   ];

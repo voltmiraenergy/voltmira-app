@@ -1,0 +1,36 @@
+/* app/offer-preview/[id]/preview.css: the installer's bar above a previewed offer. The offer's own palette (forest,
+   ink, amber for the one key action, green to save), flat, 6px corners. Never printed. */
+.ovp { background: #fff; border-bottom: 1px solid #E2DED2; color: #242824; font: 15px/1.5 Inter, system-ui, sans-serif; }
+/* the offer's own reset covers .pp only; without this the introduction box (width 100% plus its padding) runs past a phone's edge */
+.ovp *, .ovp *::before, .ovp *::after { box-sizing: border-box; }
+.ovp-in { max-width: 1180px; margin: 0 auto; padding: 14px 20px 16px; display: grid; gap: 10px; }
+.ovp-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.ovp-back { color: #205B43; font-weight: 600; text-decoration: none; }
+.ovp-back:hover { text-decoration: underline; }
+.ovp-pdf { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; background: #D99A42; color: #242824; font-weight: 600; text-decoration: none; }
+.ovp-pdf:hover { background: #C98A34; }
+.ovp-what { margin: 0; max-width: 80ch; }
+.ovp-k { display: block; font-size: 13px; font-weight: 600; color: #6B6F68; }
+.ovp-vers { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.ovp-vers ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.ovp-vers a { display: inline-block; padding: 4px 0; color: #242824; text-decoration: none; border-bottom: 2px solid transparent; }
+.ovp-vers a.is-on { border-bottom-color: #205B43; font-weight: 600; }
+.ovp-vers a:hover { border-bottom-color: #C9C4B6; }
+.ovp-vers small { margin-left: 6px; font-size: 12.5px; color: #6B6F68; font-weight: 400; }
+.ovp-warn { margin: 0; padding: 8px 12px; border-left: 3px solid #D99A42; background: #F7F5EF; font-size: 14px; }
+.ovp-intro { display: grid; gap: 6px; max-width: 760px; padding-top: 4px; }
+.ovp-sub { margin: 0; font-size: 13.5px; color: #6B6F68; }
+.ovp-intro textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #D6D1C4; border-radius: 6px; font: 15px/1.45 Inter, system-ui, sans-serif; color: #242824; background: #fff; resize: vertical; }
+.ovp-intro textarea:focus { outline: none; border-color: #205B43; box-shadow: 0 0 0 3px rgba(32, 91, 67, 0.16); }
+.ovp-intro-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ovp-left { font-size: 13px; color: #6B6F68; font-variant-numeric: tabular-nums; }
+.ovp-left.is-low { color: #9A5B12; }
+.ovp-save { min-height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: #205B43; color: #fff; font: 600 14.5px Inter, system-ui, sans-serif; cursor: pointer; }
+.ovp-save:disabled { opacity: 0.45; cursor: default; }
+.ovp-save:focus-visible, .ovp-pdf:focus-visible, .ovp-back:focus-visible, .ovp-vers a:focus-visible { outline: 2px solid #205B43; outline-offset: 2px; }
+.ovp-msg { margin: 0; font-size: 14px; }
+.ovp-msg.ok { color: #205B43; }
+.ovp-msg.bad { color: #9B2C1F; }
+.ovp-note { margin: 0; font-size: 13px; color: #6B6F68; }
+.ovp-err { max-width: 640px; margin: 64px auto; padding: 0 20px; font: 16px/1.5 Inter, system-ui, sans-serif; }
+@media print { .ovp { display: none; } }

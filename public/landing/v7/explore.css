@@ -1,0 +1,67 @@
+/* DESIGN PREVIEW (see explore.js): the "above" and "night" first screens, and the switcher. Not served on voltmira.com. */
+
+/* ---------- the switcher */
+.xp{max-width:calc(100vw - 24px);position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(13,33,24,.94);color:#fff;font-size:.82rem;box-shadow:0 16px 40px -14px rgba(0,0,0,.55)}
+.xp b{padding:0 12px 0 14px;font-weight:500;color:#A9BAAE}
+.xp a{padding:8px 14px;border-radius:999px;color:#EDF2EC;text-decoration:none;font-weight:500;white-space:nowrap}
+@media (max-width:520px){.xp{font-size:.72rem}.xp b{display:none}.xp a{padding:7px 10px}}
+.xp a:hover{background:rgba(255,255,255,.1)}
+.xp a[aria-current="true"]{background:var(--amber);color:var(--amber-ink)}
+
+/* ---------- from above: a real roof, outlined, panels placed around its vents */
+.hero-above .x-photo{position:relative;margin:0 0 0 auto;width:min(100%,640px);aspect-ratio:1/1;border-radius:26px;overflow:hidden;background:#17261c;box-shadow:var(--shadow-win)}
+.hero-above .x-photo img{width:100%;height:100%;object-fit:cover}
+.hero-above .x-ov{position:absolute;inset:0;width:100%;height:100%}
+.x-fill{fill:var(--amber);fill-opacity:0}
+.x-line{fill:none;stroke:var(--amber);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.x-hs circle{fill:#fff;stroke:var(--amber);stroke-width:3;opacity:0}
+.x-pr{fill:#1B3F73;fill-opacity:.94;stroke:rgba(255,255,255,.55);stroke-width:1.2}
+.x-pl{fill:none;stroke:rgba(255,255,255,.28);stroke-width:.8}
+.x-p{opacity:0}
+.js.hero-above .x-line{animation:xdraw 2.3s var(--ease-out) .5s forwards}
+.js.hero-above .x-fill{animation:xfill .9s ease 2.2s forwards}
+.js.hero-above .x-hs circle{animation:xshow .5s ease 2.5s forwards}
+.js.hero-above .x-p{animation:xplace .45s var(--ease-out) calc(3s + var(--i) * 55ms) forwards}
+@keyframes xdraw{to{stroke-dashoffset:0}}
+@keyframes xfill{to{fill-opacity:.15}}
+@keyframes xshow{to{opacity:1}}
+@keyframes xplace{from{opacity:0;transform:translate(var(--tx,0),var(--ty,0))}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero-above .x-line{stroke-dashoffset:0;animation:none}.hero-above .x-fill{fill-opacity:.15;animation:none}.hero-above .x-hs circle,.hero-above .x-p{opacity:1;animation:none}}
+.x-tag{position:absolute;left:16px;top:16px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.96);color:var(--expc-ink);font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.hero-above .hero::before{display:none}
+.hero-above .hero-stage{padding-bottom:0}
+.hero-above .phone-hero{width:clamp(110px,19%,160px)}
+.hero-above .toast{left:auto;right:3%;top:auto;bottom:6%}
+@media (min-width:1020px){
+  .hero-above .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,72px);text-align:left;padding:calc(72px + 44px) max(var(--pad),calc((100vw - var(--max)) / 2)) 96px}
+  .hero-above .hero-copy,.hero-above .hero-wrap{max-width:none;margin:0;padding:0;width:auto}
+  .hero-above .hero-copy{align-items:flex-start}
+  .hero-above .hero-copy .h-xxl{max-width:11em;font-size:clamp(2.5rem,4.7vw,4.5rem)}
+  .hero-above .cta-row{justify-content:flex-start}
+  .hero-above .phone-hero{left:-10%;right:auto;bottom:-5%}
+  .hero-above .shot-note{text-align:right}
+  .hero-above .sunpath{-webkit-mask-image:radial-gradient(ellipse 30% 36% at 26% 44%,transparent 0 62%,#000 100%);mask-image:radial-gradient(ellipse 30% 36% at 26% 44%,transparent 0 62%,#000 100%)}
+}
+@media (max-width:1019px){
+  .hero-above .x-photo{width:100%}
+  .hero-above .phone-hero{left:auto;right:3%;bottom:-4%}
+  .hero-above .toast{display:none}
+}
+
+/* ---------- night: the same first screen on forest green, the window half on white */
+.hero-night .nav{background:#fff;box-shadow:0 1px 0 var(--line)}
+.hero-night .hero{background:linear-gradient(180deg,#0D2118 0,#0D2118 calc(100% - 330px),#fff calc(100% - 330px));color:var(--on-forest)}
+.hero-night .hero::before{top:500px;background:radial-gradient(closest-side,rgba(232,155,45,.34),rgba(232,155,45,.1) 56%,rgba(232,155,45,0))}
+.hero-night .h-xxl{color:#fff}
+.hero-night .lead{color:#B6C6BB}
+.hero-night .lead b{color:#fff}
+.hero-night .eyebrow{color:var(--amber)}
+.hero-night .btn-ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.hero-night .btn-ghost:hover{border-color:#fff}
+.hero-night .sp{filter:drop-shadow(0 0 5px rgba(232,155,45,.5))}
+.hero-night .sp-hi{stroke:#3FAE6A;opacity:.85}
+.hero-night .sp-lo{stroke:#C4543B;opacity:.7}
+.hero-night .sp-tick{stroke:#fff;stroke-opacity:.5}
+.hero-night .sun-halo{opacity:.38}
+.hero-night .win{border-color:rgba(255,255,255,.14);box-shadow:0 60px 110px -40px rgba(0,0,0,.7),0 24px 50px -24px rgba(0,0,0,.5)}
+.hero-night .win-bar{background:#F1F2EC}

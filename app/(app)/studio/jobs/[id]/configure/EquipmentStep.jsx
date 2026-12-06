@@ -5,6 +5,7 @@
 // column comes straight off the supplier catalog (lib/supplierCatalog.js via
 // PANELS/INVERTERS/BATTERIES).
 import { useMemo, useState } from "react";
+import { emptyText } from "../../../../../../lib/emptyValue.js";
 import { AlertTriangle, CheckCircle2, XCircle, ArrowUpDown, PanelsTopLeft, Zap, BatteryFull, X } from "lucide-react";
 import { tx, PANELS, INVERTERS, BATTERIES, useFmt } from "../../../studio-kit.jsx";
 import Accordion from "./Accordion.jsx";
@@ -168,7 +169,7 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
     { key: "type", label: t({ en: "Type", ro: "Tip", ru: "Тип", uk: "Тип" }) },
     { key: "phases", label: t({ en: "Phases", ro: "Faze", ru: "Фазы", uk: "Фази" }) },
     { key: "maxDcV", label: t({ en: "Max DC voltage", ro: "Tensiune DC max", ru: "Макс. напряжение DC", uk: "Макс. напруга DC" }), format: (v) => `${v}V` },
-    { key: "maxEfficiencyPct", label: t({ en: "Peak efficiency", ro: "Randament maxim", ru: "Пиковый КПД", uk: "Піковий ККД" }), format: (v) => (v == null ? "—" : `${v}%`) },
+    { key: "maxEfficiencyPct", label: t({ en: "Peak efficiency", ro: "Randament maxim", ru: "Пиковый КПД", uk: "Піковий ККД" }), format: (v) => (v == null ? emptyText(lang) : `${v}%`) },
     { key: "warrantyYears", label: t({ en: "Warranty", ro: "Garanție", ru: "Гарантия", uk: "Гарантія" }), format: (v) => `${v} ${t({ en: "yrs", ro: "ani", ru: "лет", uk: "р." })}` },
     { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => EUR(v) },
   ];

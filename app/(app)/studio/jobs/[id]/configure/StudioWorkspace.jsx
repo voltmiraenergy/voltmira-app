@@ -71,7 +71,7 @@ export default function StudioWorkspace({ jobId }) {
         <div className="ws-card" style={{ maxWidth: 460, margin: "40px auto", textAlign: "center" }}>
           <AlertTriangle size={26} style={{ color: "var(--amber-ink)", margin: "0 auto 10px", display: "block" }} />
           <p style={{ color: "var(--muted)", marginBottom: 16 }}>{t({ en: "Job not found.", ro: "Lucrarea nu a fost găsită.", ru: "Объект не найден.", uk: "Об’єкт не знайдено." })}</p>
-          <Link href={PREVIEW_BASE} className="btn primary sm">{t({ en: "Back to Studio", ro: "Înapoi la Studio", ru: "Назад в Studio", uk: "Назад до Studio" })}</Link>
+          <Link href={PREVIEW_BASE} className="btn primary sm">{t({ en: "Back to the Workshop", ro: "Înapoi la Atelier", ru: "Назад в Мастерскую", uk: "Назад до Майстерні" })}</Link>
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export default function StudioWorkspace({ jobId }) {
     <div className="dx ws">
       <div>
         <nav className="ws-crumbs" aria-label={t({ en: "Where you are", ro: "Unde ești", ru: "Где вы", uk: "Де ви" })}>
-          <Link href={PREVIEW_BASE}>Studio</Link>
+          <Link href={PREVIEW_BASE}>{t({ en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" })}</Link>
           <span aria-hidden="true">›</span>
           <Link href={`${PREVIEW_BASE}/jobs/${job.id}`}>{job.name || t(NEW_JOB)}</Link>
           <span aria-hidden="true">›</span>

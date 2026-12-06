@@ -7,6 +7,7 @@
 // are done (from real records, see lib/paperwork.js), and puts every
 // unfinished item for a won job one click from the place that produces it.
 import "../dx.css";
+import { emptyName } from "../../../lib/emptyValue.js";
 import "./documents.css";
 import Link from "next/link";
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
@@ -178,7 +179,7 @@ export default async function DocumentsPage(props0) {
               <li key={p.id}>
                 <Link href={`/projects/${p.id}`} className="doc-who">
                   <Avatar name={p.title || p.client_name} size={34} title={p.title || ""} />
-                  <span className="doc-who-tx"><b>{p.title || t("untitled", lang)}</b><small>{p.client_name || "—"}</small></span>
+                  <span className="doc-who-tx"><b>{p.title || t("untitled", lang)}</b><small>{p.client_name || emptyName(lang)}</small></span>
                 </Link>
                 <div className="doc-todo-acts">{missing.map((k) => <span key={k}>{action(p, k)}</span>)}</div>
               </li>
@@ -214,7 +215,7 @@ export default async function DocumentsPage(props0) {
                   <Avatar name={x.p.title || x.p.client_name} size={34} title={x.p.title || ""} />
                   <span className="doc-who-tx">
                     <b>{x.p.title || t("untitled", lang)}</b>
-                    <small>{x.p.client_name || "—"}<i className={"chip static " + x.p.status}>{t("st_" + x.p.status, lang)}</i></small>
+                    <small>{x.p.client_name || emptyName(lang)}<i className={"chip static " + x.p.status}>{t("st_" + x.p.status, lang)}</i></small>
                   </span>
                 </Link>
                 <div className="doc-pills">{pills(x)}</div>

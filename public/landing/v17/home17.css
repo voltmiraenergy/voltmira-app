@@ -1,0 +1,123 @@
+/* VoltMira v17 demo (/preview, Batch 6, redrawn in Batch 7): both products on one page, side by side. Loaded after v16's home16.css; v16's
+   photo cards, solar band, pledges and free panel keep their own styles untouched. The same flat brand system: white, sand and forest, sun
+   yellow for the key action, corners of 8px at most, 4px tags, no pills, no capitals, no dots, no arrows. My VoltMira (the homeowners'
+   side) sits on sand, VoltMira Studio (installers and engineers) in forest, so the two products read apart at a glance. */
+
+/* ---------- 1. first screen (Batch 9, 2026-12-06): four wind turbines over a solar park under a clear blue sky, Klanxbüll, Germany
+   (Molgreen, Wikimedia Commons, CC BY-SA 3.0, listed on /credits). The panels are the bottom fifth of the picture, so the crop is anchored
+   at the bottom and they show at every width; the headline sits in the sky, one sentence per line. On a phone the crop moves right, onto
+   the two far turbines, so the sky behind the words stays clear. The sky is light, so the shade behind the words is a little deeper than
+   v15's, and on a phone it runs from the top, where the words are. */
+.hero.ph-hero.h17{min-height:clamp(540px,86svh,820px);align-content:center;padding-bottom:clamp(170px,26svh,300px)}
+.h17 .ph-bg img{object-position:88% 100%}
+/* on a laptop the nearest turbine would stand right behind the headline, so between a phone and a wide screen the photo is enlarged by
+   a quarter from its bottom right corner: that turbine leaves the frame, and the panels, the sky and the three far turbines stay */
+@media (min-width:900px) and (max-width:1759px){.h17 .ph-bg{overflow:hidden}.h17 .ph-bg img{transform:scale(1.25);transform-origin:100% 100%}}
+.ph-hero.h17::after{background:linear-gradient(180deg,rgba(6,18,20,.5) 0,rgba(6,18,20,.3) 45%,rgba(6,18,20,.1) 70%,rgba(6,18,20,.35) 100%)}
+@media (min-width:900px){.ph-hero.h17::after{background:linear-gradient(90deg,rgba(6,18,20,.62) 0,rgba(6,18,20,.42) 38%,rgba(6,18,20,0) 72%),
+  linear-gradient(180deg,rgba(6,18,20,0) 62%,rgba(6,18,20,.32) 100%)}}
+/* the headline (Batch 10, the user's pick): one short sentence in the big type, "Soarele e gratuit.", then what it means for both sides in
+   a calmer size under it, still part of the h1. It takes the place of the old line under the headline, which would only say "free" again.
+   The second part stays within the dark half of the shade, so white on the light sky never happens. */
+.h17 h1{max-width:none;font-size:clamp(2.6rem,4.8vw,5.2rem)}
+.h17 h1 .h17-l{display:block}
+.h17 h1 .h17-d{display:block;margin-top:.6em;max-width:19em;font:500 clamp(1.25rem,2vw,1.85rem)/1.25 var(--fd);letter-spacing:-.012em;
+  color:rgba(255,255,255,.95);text-wrap:pretty}
+
+/* ---------- 2. the two products */
+.n17{background:#fff;padding-block:clamp(40px,5vw,72px)}
+.n17 .d2{margin:0}
+.p17{display:grid;gap:16px;margin-top:clamp(18px,2.4vw,28px);align-items:stretch}
+@media (min-width:960px){.p17{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.p17-home,.p17-pro{min-width:0;border-radius:8px;padding:clamp(22px,2.6vw,36px)}
+.p17-home{background:var(--paper-2,#F4F1E8);color:var(--ink)}
+.p17-pro{background:var(--forest);color:#fff;display:flex;flex-direction:column;align-items:flex-start}
+.p17-name{margin:0;font:600 clamp(1.7rem,2.8vw,2.3rem)/1.1 var(--fd);letter-spacing:-.02em;color:inherit}
+.p17-for{margin:8px 0 0;color:var(--ink-2);font-size:1rem;line-height:1.5;max-width:44ch}
+.p17-pro .p17-for{color:rgba(255,255,255,.8)}
+/* the homeowners' three needs: one row each, the need on the left and where it leads on the right */
+.p17-needs{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+.p17-needs li{border-bottom:1px solid var(--line)}
+.need{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;row-gap:4px;align-items:center;padding:18px 0;color:var(--ink);
+  text-decoration:none}
+.need-t{grid-column:1;font:600 clamp(1.3rem,2vw,1.55rem)/1.15 var(--fd);letter-spacing:-.015em;transition:color .2s}
+.need-p{grid-column:1;color:var(--ink-2);font-size:1rem;line-height:1.5;max-width:46ch}
+.need-go{grid-column:2;grid-row:1 / span 2;justify-self:end;text-align:right;max-width:14em;font-weight:600;color:var(--forest);
+  text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:5px;transition:text-decoration-color .2s}
+.need:hover .need-t{color:var(--forest)}
+.need:hover .need-go,.need:focus-visible .need-go{text-decoration-color:var(--amber,#E89B2D)}
+.need:focus-visible{outline:2px solid var(--forest);outline-offset:4px;border-radius:4px}
+@media (max-width:640px){
+  .need{grid-template-columns:minmax(0,1fr)}
+  .need-go{grid-column:1;grid-row:auto;justify-self:start;text-align:left;max-width:none;margin-top:6px}
+}
+/* the installers' side (Batch 9, 2026-12-06): built like the homeowners' card next to it, so the two read as a pair. Its name, who it is
+   for, three rows of what it does (the same hairlines and the same type as the three needs), then one way in and the demo as a plain
+   link, at the card's foot so it lines up with the last need. No screenshot here: the whole app is in #studio below. */
+.p17-does{list-style:none;margin:22px 0 0;padding:0;width:100%;border-top:1px solid rgba(255,255,255,.18)}
+.p17-does li{display:grid;row-gap:4px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.does-t{font:600 clamp(1.3rem,2vw,1.55rem)/1.15 var(--fd);letter-spacing:-.015em;color:#fff}
+.does-p{color:rgba(255,255,255,.82);font-size:1rem;line-height:1.5;max-width:40ch}
+.p17-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:auto;padding-top:26px}
+.p17-act a.btn{text-decoration:none}
+.p17-demo{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-decoration-thickness:2px;
+  text-underline-offset:5px;transition:text-decoration-color .2s}
+.p17-demo:hover,.p17-demo:focus-visible{text-decoration-color:var(--sunb,#F6B93B)}
+.p17-demo:focus-visible{outline:2px solid var(--sunb,#F6B93B);outline-offset:3px;border-radius:4px}
+
+/* tags (4px, never pills) */
+.need-for{justify-self:start;padding:3px 8px;border-radius:4px;background:#E4EFE9;color:var(--forest);font:600 .85rem/1.3 var(--f)}
+.m17 .need-for{background:rgba(255,255,255,.14);color:#fff}
+
+/* ---------- 3. "My VoltMira, for your home": the heading over v16's photo cards (their own markup is untouched) */
+.h17-side{padding-top:clamp(48px,6vw,88px)}
+.h17-side .d2{margin:0}
+.h17-side .lead{margin:10px 0 0;max-width:60ch}
+.h17-side + .doors{padding-top:clamp(20px,2.4vw,28px)}
+
+/* ---------- 4. VoltMira Studio */
+.m17{background:var(--forest);color:#fff;padding-block:clamp(56px,7vw,104px)}
+/* on a wide screen the heading runs across the top, then the list and the screenshot side by side, both from the same line */
+.m17-grid{display:grid;column-gap:clamp(32px,4vw,64px);align-items:start}
+.m17-text{display:grid;justify-items:start;gap:0;min-width:0}
+.m17-shot{margin-top:clamp(28px,4vw,40px)}
+@media (min-width:1000px){
+  .m17-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .m17-text{display:contents}
+  .m17-text>*{grid-column:1 / -1}
+  .m17-text>.m17-list,.m17-text>.m17-rule,.m17-text>.m17-act,.m17-text>.m17-note{grid-column:1}
+  .m17-shot{grid-column:2;grid-row:4 / span 4;margin-top:24px}
+  .m17-text>.need-for{justify-self:start}
+}
+.m17 .d2{margin:12px 0 0;color:#fff;max-width:22em;font-size:clamp(2rem,3.6vw,3.2rem)}
+.m17 .lead{margin:12px 0 0;color:rgba(255,255,255,.88);max-width:60ch}
+.m17-list{list-style:none;margin:24px 0 0;padding:0;width:100%;border-top:1px solid rgba(255,255,255,.18)}
+.m17-list li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.18);line-height:1.5}
+.m17-list b{color:#fff;font-weight:600}
+.m17-list span{color:rgba(255,255,255,.84)}
+@media (max-width:560px){.m17-list li{grid-template-columns:minmax(0,1fr)}}
+/* the independence rule (Batch 7): a thin side rule, the house way of marking a statement that matters */
+.m17-rule{margin:22px 0 0;padding:2px 0 2px 14px;border-left:3px solid var(--sunb,#F6B93B);color:#fff;line-height:1.55;max-width:60ch}
+.m17-act{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:26px}
+.m17-act a.btn{text-decoration:none}
+.m17 .btn-ghost,.p17-pro .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+.m17 .btn-ghost:hover,.p17-pro .btn-ghost:hover{background:#fff;color:var(--ink);border-color:#fff}
+.m17 .btn:focus-visible,.p17-pro .btn:focus-visible{outline:2px solid var(--sunb,#F6B93B);outline-offset:3px}
+.m17-note{margin:12px 0 0;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.72)}
+.m17-shot{margin:0;min-width:0}
+.m17-shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#fff;
+  box-shadow:0 30px 60px -30px rgba(4,14,9,.75)}
+.m17-shot figcaption{margin-top:10px;font-size:.85rem;color:rgba(255,255,255,.72)}
+
+/* ---------- 7. four short answers */
+.a17{background:#fff;padding-block:clamp(56px,7vw,104px)}
+.a17 .d2{margin:0}
+.a17-grid{display:grid;gap:clamp(20px,2.6vw,32px) clamp(24px,4vw,56px);margin-top:clamp(20px,2.6vw,32px)}
+@media (min-width:860px){.a17-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.a17-qa{padding-top:16px;border-top:1px solid var(--line)}
+.a17-qa h3{margin:0 0 8px;font:600 1.15rem/1.3 var(--fd);color:var(--ink);text-wrap:balance}
+.a17-qa p{margin:0;color:var(--ink-2);line-height:1.6;max-width:60ch}
+.a17-more{margin:26px 0 0}
+.a17-more a{font-weight:600;color:var(--forest);text-underline-offset:4px}
+
+@media (prefers-reduced-motion:reduce){.need-t,.need-go,.p17-demo{transition:none}}

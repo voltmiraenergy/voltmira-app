@@ -17,7 +17,6 @@ const PROVIDERS = [
   ["Supabase", "Database, sign-in and file storage for all app data. My VoltMira uses its own separate project, and Supabase Auth sends its sign-in codes and links by email"],
   ["Vercel", "Hosting, application servers and cookieless website statistics"],
   ["Anthropic", "The AI features described in section 4"],
-  ["Paddle", "Payments, invoicing and sales tax for developers' bank packs, as our merchant of record"],
   ["Resend", "Service emails: proposal alerts, invitations, password resets"],
   ["Cloudflare Turnstile", "Telling people from bots on the sign-in page"],
   ["Upstash", "Rate limiting, to stop abuse of public forms and the demo"],
@@ -38,7 +37,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="6 November 2026">
+    <LegalShell title="Privacy Policy" updated="5 December 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -47,7 +46,7 @@ export default function Privacy() {
 
       <h2>1. Who we are</h2>
       <p>
-        VoltMira is quoting and sales software for solar installers in Moldova and Romania, and a free energy estimate and electricity-bill reading tool for homeowners and businesses on voltmira.com, with My VoltMira, an optional free account for keeping the
+        VoltMira makes VoltMira Studio, free quoting and sales software for solar installers in Moldova and Romania, and a free energy estimate and electricity-bill reading tool for homeowners and businesses on voltmira.com, with My VoltMira, an optional free account for keeping the
         properties and analyses a person chooses to save. It is
         operated by its founder, Bogdan Toctarov, pending formal incorporation. The registered company
         name and address will be published here once incorporation completes. For any privacy question
@@ -65,9 +64,9 @@ export default function Privacy() {
         <li>
           <b>Installer accounts</b>: name, email, company details, logo and profile photo, team roles,
           and either your password (stored only as a hash by our sign-in provider) or the name and
-          email of your Google account if you sign in with Google. The fee for signed jobs is paid by bank
-          transfer; card details for a bank pack are entered on Paddle&rsquo;s page and we never see full
-          card numbers. Your company&rsquo;s tax id (IDNO) is kept for our statements.
+          email of your Google account if you sign in with Google. VoltMira is free, so we hold no card
+          or payment details. Your company&rsquo;s tax id (IDNO), if you enter it, is printed on the
+          documents you make for your clients.
         </li>
         <li>
           <b>Installers&rsquo; clients</b>: names, phone numbers, email addresses, property addresses
@@ -129,7 +128,7 @@ export default function Privacy() {
           whatever you leave empty stays empty), and the analyses you press Save on (the values you
           confirmed, the results, findings, assumptions and sources as VoltMira calculated them, short
           excerpts of an offer beside each value it was read from, and the version of the method). Nothing
-          is saved until you press Save, and the original offer or bill file is never saved. This data lives in a database project separate from the installer app, and
+          is saved until you press Save, and the original offer or bill file is never saved. This data lives in a database project separate from VoltMira Studio, the installer app, and
           each person can read only their own records.
         </li>
       </ul>
@@ -150,7 +149,6 @@ export default function Privacy() {
           data is yours, as its controller.</li>
         <li><b>Keeping the service secure</b> (rate limiting, bot protection at sign-in, error
           monitoring): our legitimate interest in a safe, working service.</li>
-        <li><b>Billing and tax records</b>: legal obligation.</li>
         <li><b>Measuring how the website is used</b>, in aggregate and without cookies: legitimate
           interest.</li>
         <li><b>Service emails</b> (proposal alerts, invitations, password resets): contract. We send
@@ -239,7 +237,7 @@ export default function Privacy() {
       <p>
         Our database (Supabase) and application servers (Vercel) are in the EU, in Stockholm, Sweden.
         Some providers are based outside the EU, notably Anthropic, Resend and Sentry in the United
-        States and Paddle in the United Kingdom. Where personal data leaves the EU, the transfer relies
+        States. Where personal data leaves the EU, the transfer relies
         on an adequacy decision of the European Commission (such as the one for the United Kingdom, or
         the EU-US Data Privacy Framework for certified companies) or on the Commission&rsquo;s Standard
         Contractual Clauses. Write to us for a copy of the safeguards that apply.
@@ -259,15 +257,13 @@ export default function Privacy() {
           workspace until the installer deletes them or closes the account.</li>
         <li>Live demo workspaces: sample data only, deleted automatically after a short period.</li>
         <li>Rate-limit counters: expire automatically within a day at most.</li>
-        <li>Billing records (the fees, our invoices and payment references): as long as tax law requires;
-          Paddle keeps bank pack records as merchant of record.</li>
         <li>Backups: a rolling 30-day window.</li>
       </ul>
 
       <h2>8. Cookies and local storage</h2>
       <p>
         We use no advertising or tracking cookies. The only cookies set are strictly necessary: keeping
-        you signed in, completing a purchase with Paddle, and bot protection at sign-in. If you use My VoltMira, a sign-in
+        you signed in, and bot protection at sign-in. If you use My VoltMira, a sign-in
         cookie that scripts cannot read is kept for up to 30 days, together with a small marker cookie that
         lets the public pages show &ldquo;My VoltMira&rdquo; instead of &ldquo;Sign in&rdquo; and holds no
         identity. Your theme and

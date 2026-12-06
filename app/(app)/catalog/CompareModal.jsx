@@ -9,6 +9,7 @@
 // an objective min/max on a numeric spec (lowest price, highest efficiency,
 // longest warranty…), never a subjective "recommended" pick.
 import { productImage, placeholderImage } from "../../../lib/catalogImages.js";
+import { emptyText } from "../../../lib/emptyValue.js";
 import { compareRows, bestIndex } from "../../../lib/catalogCompare.js";
 import { t } from "../../../lib/i18n.js";
 import AppPortal from "../../../components/AppPortal.jsx";
@@ -48,7 +49,7 @@ function CompareModalSheet({ items, lang, onClose }) {
                   <td>{r.label}</td>
                   {items.map((p, i) => (
                     <td key={p.id} className={i === best ? "cat-cmp-best" : ""}>
-                      {values[i] == null || values[i] === "" ? "—" : `${values[i]}${r.unit || ""}`}
+                      {values[i] == null || values[i] === "" ? emptyText(lang) : `${values[i]}${r.unit || ""}`}
                     </td>
                   ))}
                 </tr>

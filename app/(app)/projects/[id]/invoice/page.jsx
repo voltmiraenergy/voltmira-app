@@ -9,6 +9,7 @@
 // Romania a fiscal invoice must be issued through ANAF e-Factura. It's the right
 // document to request a deposit / bank transfer against.
 import { notFound, redirect } from "next/navigation";
+import { emptyName } from "../../../../../lib/emptyValue.js";
 import { supabaseServer, supabaseAdmin } from "../../../../../lib/supabase.js";
 import { jobGate, feeParam } from "../../../../../lib/jobFeeServer.js";
 import { currentCompany, currentUser } from "../../../../../lib/session.js";
@@ -73,15 +74,15 @@ export default async function InvoicePage(props) {
   const dec = (n, d) => Number(n).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d });
   const kw = dec(inv.line.kw, 1);
   const lineDesc = t("inv_line", lang, { kw }) + (inv.line.battKwh ? t("inv_line_batt", lang, { n: Number(inv.line.battKwh).toLocaleString(locale, { maximumFractionDigits: 1 }) }) : "");
-  const legalName = co.legal_name || co.name || "—";
+  const legalName = co.legal_name || co.name || emptyName(lang);
 
   const S = {
     page: { maxWidth: 820, margin: "0 auto", padding: "32px 40px", color: "#142A21", fontFamily: "Inter, system-ui, sans-serif", background: "#fff" },
     row: { display: "flex", justifyContent: "space-between", gap: 24 },
     muted: { color: "#66756C", fontSize: 13, lineHeight: 1.6 },
     h1: { fontSize: 30, fontWeight: 800, letterSpacing: "-.02em", margin: 0 },
-    label: { fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#66756C", marginBottom: 6 },
-    th: { textAlign: "left", fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "#66756C", padding: "0 0 10px", borderBottom: "2px solid #142A21" },
+    label: { fontSize: 12.5, fontWeight: 600, color: "#66756C", marginBottom: 6 },
+    th: { textAlign: "left", fontSize: 12.5, fontWeight: 600, color: "#66756C", padding: "0 0 10px", borderBottom: "2px solid #142A21" },
     td: { padding: "14px 0", borderBottom: "1px solid #E3E1D6", fontSize: 14, verticalAlign: "top" },
     tot: { display: "flex", justifyContent: "space-between", padding: "7px 0", fontSize: 14 },
   };
@@ -100,7 +101,7 @@ export default async function InvoicePage(props) {
           .no-print { display: none !important; }
           body { background: #fff !important; }
         }
-        .inv-issue { max-width: 820px; margin: 12px auto 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: #FBF0DD; color: #142A21; border-radius: 12px; }
+        .inv-issue { max-width: 820px; margin: 12px auto 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--amber-tint); color: var(--ink); border-radius:6px; }
         .inv-issue p { margin: 0; font-size: 13.5px; line-height: 1.5; max-width: 560px; }
         .inv-actions { max-width: 820px; margin: 12px auto 0; padding: 0 40px; display: flex; gap: 10px; }
         .inv-back-row { max-width: 820px; margin: 0 auto; padding: 16px 40px 0; }
@@ -175,7 +176,7 @@ export default async function InvoicePage(props) {
         {/* bill to */}
         <div style={{ marginBottom: 30 }}>
           <div style={S.label}>{t("inv_billto", lang)}</div>
-          <div style={{ fontWeight: 700, fontSize: 16 }}>{p.client_name || p.title || "—"}</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>{p.client_name || p.title || emptyName(lang)}</div>
           <div style={S.muted}>{p.address || ""}</div>
         </div>
 
@@ -215,7 +216,7 @@ export default async function InvoicePage(props) {
             )}
             {deposit > 0 && (
               <>
-                <div style={{ ...S.tot, marginTop: 8, padding: "12px 14px", background: "#FBF0DD", borderRadius: 10, fontWeight: 700 }}>
+                <div style={{ ...S.tot, marginTop: 8, padding: "12px 14px", background: "#FBF0DD", borderRadius: 6, fontWeight: 700 }}>
                   <span>{t("inv_deposit", lang, { p: depPct })}</span><span>{money(deposit)}</span>
                 </div>
                 {/* State the remainder explicitly. A deposit line on its own
@@ -230,7 +231,7 @@ export default async function InvoicePage(props) {
 
         {/* payment */}
         {co.iban && (
-          <div style={{ marginTop: 34, padding: "16px 18px", border: "1px solid #E3E1D6", borderRadius: 12 }}>
+          <div style={{ marginTop: 34, padding: "16px 18px", border: "1px solid #E3E1D6", borderRadius: 8 }}>
             <div style={S.label}>{t("inv_pay", lang)}</div>
             <div style={{ fontSize: 14 }}>{t("inv_iban", lang)}: <b>{co.iban}</b></div>
             <div style={S.muted}>{t("inv_ref", lang)}: {invNo}</div>

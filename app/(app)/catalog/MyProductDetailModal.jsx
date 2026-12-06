@@ -56,7 +56,7 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
             {rows.map((r) => (
               <tr key={r.key}>
                 <td>{r.label}</td>
-                <td>{formatRowValue(r, supForRows)}</td>
+                <td>{formatRowValue(r, supForRows, lang)}</td>
               </tr>
             ))}
             {sup.productUrl && (
@@ -81,7 +81,7 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
       <style dangerouslySetInnerHTML={{ __html: `
         .cat-det-modal{width:min(560px,100%)}
         .cat-det-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
-        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);
+        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line);
           background:var(--paper);flex:none}
         .cat-det-table{width:100%;border-collapse:collapse;font-size:13px}
         .cat-det-table td{padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink)}
@@ -89,7 +89,7 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
         .cat-det-table tr:last-child td{border-bottom:none}
         .cat-det-table a{color:var(--green);font-weight:600;text-decoration:none}
         .cat-det-nomatch{font-size:12.5px;color:var(--muted);line-height:1.5;background:var(--paper);
-          border:1px dashed var(--line);border-radius:10px;padding:12px}
+          border:1px dashed var(--line);border-radius:6px;padding:12px}
         .cat-det-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
       ` }} />
     </div>

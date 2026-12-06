@@ -236,7 +236,7 @@ export const RO = {
   v8_f_q8: "Acoperă baterii, sisteme hibrid și off-grid?",
   v8_f_a8: "Încă nu. Azi estimarea este pentru sisteme conectate la rețea, fără baterie. Analiza hibrid și off-grid este planificată, iar un sistem off-grid nu va fi dimensionat niciodată doar din producția anuală.",
   v8_f_q9: "Cât costă?",
-  v8_f_a9: "Estimarea și verificarea de bază a ofertei sunt gratuite, iar un avertisment despre o ofertă nu stă niciodată în spatele unui paywall. Raportul complet va costa 299 MDL pentru o ofertă și 499 MDL pentru compararea a până la trei, ca achiziții unice. Se deschid când verificarea completă este gata.",
+  v8_f_a9: "Nimic. VoltMira e gratuit: estimarea, verificarea ofertei și My VoltMira pentru proprietari, și VoltMira Studio pentru instalatori. Nu există abonament sau comision, și nimeni nu poate plăti ca să schimbe ce arată o verificare.",
   v8_fin_h: "Înainte să semnezi, cere o a doua părere.",
   v8_fin_p: "Gratuit, independent și fără cont.",
   v8_ft_blurb: "Consilierul tău energetic independent. Fără comisioane, fără panouri de vândut.",

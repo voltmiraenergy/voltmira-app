@@ -139,13 +139,13 @@ export default function BatterySizingPanel({ lang, base, E, battKwh, onApply, mo
         /* four tiles: 4-up wide, 2x2 narrow: never 3 + a lonely one */
         .bsp-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
         @media(max-width:900px){.bsp-metrics{grid-template-columns:1fr 1fr}}
-        .bsp-m{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+        .bsp-m{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 13px}
         .bsp-m b{display:block;font-family:var(--font-d,inherit);font-size:18px;font-weight:700;letter-spacing:-.01em;
           font-variant-numeric:tabular-nums;color:var(--ink)}
         .bsp-m.good b{color:var(--green)}
         .bsp-m.bad b{color:#B4472F}
         .bsp-m span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.35}
-        .bsp-verdict{margin-top:12px;padding:11px 13px;background:var(--amber-tint);border-radius:10px;
+        .bsp-verdict{margin-top:12px;padding:11px 13px;background:var(--amber-tint);border-radius:6px;
           font-size:12.5px;line-height:1.55;color:var(--ink)}
       ` }} />
     </section>

@@ -19,6 +19,7 @@
 // AC disconnect switch are both required local means of isolation next to
 // the inverter; an RCD is standard on the AC output of a PV inverter.
 import { useMemo, useState } from "react";
+import { emptyText } from "../lib/emptyValue.js";
 import { designCheck, stringInputs } from "../lib/designCheck.js";
 import { dcBreakerA, acBreakerA, spdCount, dcCableSize } from "../lib/bosEstimate.js";
 
@@ -174,7 +175,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
                 {row.strings > 1 && <Wire x1={inBrkX - 8} y1={sy} x2={inBrkX - 8} y2={row.mid} />}
               </g>
             ))}
-            <Breaker x={inBrkX} y={row.mid} label={dcRatings[inputRows.indexOf(row)] != null ? `${dcRatings[inputRows.indexOf(row)]}A` : "—"} />
+            <Breaker x={inBrkX} y={row.mid} label={dcRatings[inputRows.indexOf(row)] != null ? `${dcRatings[inputRows.indexOf(row)]}A` : emptyText(lang)} />
             <Wire x1={inBrkX + 7} y1={row.mid} x2={busX} y2={row.mid} />
             <Wire x1={busX} y1={row.mid} x2={busX} y2={invMidY} />
           </g>
@@ -202,7 +203,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
         <Wire x1={invX + invW} y1={invMidY} x2={acDiscX - 9} y2={invMidY} />
         <Disconnect x={acDiscX} y={invMidY} label={t3(lang, "sep. CA", "AC disc.", "разъед. AC", "роз’єдн. AC")} />
         <Wire x1={acDiscX + 8} y1={invMidY} x2={acBrkX - 8} y2={invMidY} />
-        <Breaker x={acBrkX} y={invMidY} label={acA != null ? `${acA}A×${d.nInv}` : "—"} />
+        <Breaker x={acBrkX} y={invMidY} label={acA != null ? `${acA}A×${d.nInv}` : emptyText(lang)} />
         <Wire x1={acBrkX + 7} y1={invMidY} x2={rcdX - 9} y2={invMidY} />
         <Rcd x={rcdX} y={invMidY} label="RCD" />
         <Wire x1={rcdX + 9} y1={invMidY} x2={spdX - 14} y2={invMidY} />
@@ -269,7 +270,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
       )}
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .sld-wrap{background:#fff;color:${INK};border:1px solid ${LINE};border-radius:10px;padding:18px;
+        .sld-wrap{background:#fff;color:${INK};border:1px solid ${LINE};border-radius:8px;padding:18px;
           font-family:'Inter',system-ui,sans-serif}
         .sld-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:13px}
         .sld-title span{color:${MUTED};font-size:11.5px;white-space:nowrap}

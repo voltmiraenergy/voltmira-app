@@ -269,7 +269,7 @@ export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin
                         <div className="gr-oc-h">
                           <i className={"gr-k gr-k-" + o.cls} aria-hidden="true" />
                           <span className="gr-oc-n"><b>{nameOf(o)}</b><small>{o.kvAt} kV, {plt(o.kind === "sub" ? "grid_sub" : "grid_line", lang).toLowerCase()}</small></span>
-                          {best && <em className="gr-oc-tag">{plt("ox_best", lang)}</em>}
+                          {best && <em className="vm-tag ok outline gr-oc-tag">{plt("ox_best", lang)}</em>}
                         </div>
                         <dl className="gr-oc-m">
                           <div><dt>{plt("ox_col_route", lang)}</dt><dd>{km(o.route.km)}<small>{o.route.drawn ? plt("ox_drawn", lang) : plt("ox_straight", lang, { f: fnum(g.routeFactor, lang, 2) })}</small></dd></div>

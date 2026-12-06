@@ -25,6 +25,7 @@ const UNSPLASH = { name: "Unsplash License", href: "https://unsplash.com/license
 const CC0 = { name: "Creative Commons Zero (CC0 1.0), public domain dedication", href: "https://creativecommons.org/publicdomain/zero/1.0/" };
 const PEXELS = { name: "Pexels License", href: "https://www.pexels.com/license/" };
 const CCBYSA4 = { name: "Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0)", href: "https://creativecommons.org/licenses/by-sa/4.0/" };
+const CCBYSA3 = { name: "Creative Commons Attribution-ShareAlike 3.0 licence (CC BY-SA 3.0)", href: "https://creativecommons.org/licenses/by-sa/3.0/" };
 
 // Homepage v11: four photographs of Moldova from Wikimedia Commons, each under CC BY-SA 4.0, which asks for the author, the licence and a note of any change.
 // The changes are listed once below the list: resized, colour-adjusted, and (the dawn photograph only) a second layer cut from its dark shapes.
@@ -113,6 +114,15 @@ const PHOTOS = [
     href: "https://www.pexels.com/photo/9875680/",
     licence: PEXELS,
     where: "Homepage, first screen (cropped, with an example roof outline and panels drawn over it)",
+  },
+  // the preview of both products, /preview (2026-12-06): a solar park with wind turbines in Klanxbüll, Germany
+  {
+    title: "20131002 xl wiki 5191 (wind turbines above a solar park, Klanxbüll, Germany)",
+    author: "Molgreen",
+    source: "Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:20131002_xl_wiki_5191.JPG",
+    licence: CCBYSA3,
+    where: "Preview of My VoltMira and VoltMira Studio, first screen (resized and converted to modern image formats; the adapted image is shared under the same licence)",
   },
 ];
 

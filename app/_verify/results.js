@@ -1,16 +1,20 @@
-// app/_verify/results.js: the assessment on the page. Five questions kept apart (never one score), each finding with its status in words,
-// an evidence chain one click away (what it rests on and where each input came from, the rule, assumptions, limits, what is missing),
-// what the check does not cover, and the questions to ask the installer. Everything from the assessment goes in with textContent.
+// app/_verify/results.js: the result sheet of an offer ("Fișa ofertei"). One plain sentence at the top (never a score), the questions to ask
+// the installer right under it with ways to send them, then six sections kept apart, each finding as one sentence and one word for its
+// state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
+// missing). Everything from the assessment goes in with textContent.
 import { el, clear } from "./dom.js";
 import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
+import { headlineOf, splitQuestions } from "../../lib/offerHeadline.js";
+import { renderLabel, renderLabelKey } from "./label.js";
 
 export const GROUPS = [
   { id: "document", dims: ["document"] },
   { id: "energy", dims: ["energy"] },
   { id: "financial", dims: ["register", "financial"] },
-  { id: "technical", dims: ["technical"] },
+  { id: "outage", dims: ["outage"] },
   { id: "evidence", dims: ["evidence", "price"] },
+  { id: "technical", dims: ["technical"] },
 ];
 const CLS = { ok: "v-green", attention: "v-orange", problem: "v-red", incomplete: "v-gray", none: "v-gray" };
 const RANK = { problem: 4, attention: 3, ok: 2, incomplete: 1, none: 0 };
@@ -19,7 +23,8 @@ export const stateOf = (r) => (r.status === "incomplete" ? "incomplete" : r.outc
 /** The state of a group: its worst real finding; gray only when everything in it is incomplete. */
 export const groupState = (records) => (records.length ? records.map(stateOf).reduce((a, b) => (RANK[b] > RANK[a] ? b : a)) : "none");
 
-const pill = (parent, state, t) => { const p = el("span", `pill ${CLS[state]}`, parent); el("i", "vm", p); p.append(t("as_st_" + state)); return p; };
+/** A state in words, coloured by a thin rule: never a dot, never a pill. */
+const verdict = (parent, state, t, cls = "verdict") => el("span", `${cls} ${CLS[state]}`, parent, t("as_st_" + state));
 
 function table(parent, head, rows, caption) {
   const wrap = el("div", "mini-wrap", parent);
@@ -103,6 +108,16 @@ function figures(parent, rec, ctx) {
     case "tech.string.isc": case "tech.string.imp":
       dl(parent, [[t("fg_current"), V(r.totalA, t("fg_unit_a"))], [t("fg_limit"), V(r.limitA, t("fg_unit_a"))], [t("fg_headroom"), `${n1(r.headroomPct)} %`]]);
       break;
+    case "price.reference": {
+      const pu = r.perUnit || {};
+      const rows = [];
+      if (r.perKwp != null) rows.push([t("fg_per_kwp"), `${n0(r.perKwp)} ${cur}`]);
+      if (pu.panel != null) rows.push([t("fg_per_panel"), `${n0(pu.panel)} ${cur}`]);
+      if (pu.inverter != null) rows.push([t("fg_per_inverter"), `${n0(pu.inverter)} ${cur}`]);
+      if (pu.battery != null) rows.push([t("fg_per_battery"), `${n0(pu.battery)} ${cur}`]);
+      if (rows.length) dl(parent, rows);
+      break;
+    }
     case "tech.string.dc_power":
       dl(parent, [[t("fg_array"), V(r.arrayKw, t("fg_unit_kw"))], [t("fg_limit"), V(r.limitKw, t("fg_unit_kw"))], ...(r.dcAc != null ? [[t("fg_dcac"), n2(r.dcAc)]] : [])]);
       break;
@@ -164,18 +179,45 @@ function record(parent, rec, ctx) {
   const state = stateOf(rec);
   const art = el("article", `rec ${CLS[state]}`, parent);
   const main = el("div", "rec-main", art);
-  el("i", "vm", main);
   el("p", "rec-s", main, sentenceOf(rec, ctx));
-  const tag = el("span", "tag", main, ctx.t("ss_" + rec.status));
-  tag.title = ctx.t("stm_" + rec.status);
+  verdict(main, state, ctx.t, "rec-v");
+  // the public register is one look away: the link opens it, VoltMira does not query it
+  if (rec.id === "evidence.installer" && rec.result && rec.result.registerUrl) {
+    const a = el("a", "rec-link", art, ctx.t("as_open_register"));
+    a.href = rec.result.registerUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
+  }
   chain(art, rec, ctx);
+}
+
+/** Why a question is asked: the finding that raised it, or that every offer should answer it. */
+function whyOf(q, byId, ctx) {
+  const from = (q.from || []).map((id) => byId.get(id)).filter(Boolean);
+  return from.length ? sentenceOf(from[0], ctx) : ctx.t("as_q_standing");
+}
+
+/** What changed since the previous check of this offer (lib/offerDiff.js), in words. */
+function changes(parent, diff, a, ctx) {
+  const { t, lang } = ctx;
+  const { n2 } = formats(lang);
+  const sec = el("section", "rs-panel rs-diff", parent);
+  el("h3", "vh3", sec, t("as_diff_h"));
+  if (!diff.any) { el("p", "vtext", sec, t("as_diff_none")); return; }
+  const ul = el("ul", "chain-list", sec);
+  const NAME = { "stated.priceTotal": "in_stated_total", "stated.dcKwp": "in_stated_dc", "stated.acKw": "in_stated_ac", "stated.batteryKwhUsable": "in_stated_battery_usable", "stated.batteryKwhNominal": "in_stated_battery_nominal", "claims.annualKwh": "in_claim_kwh", "claims.annualSavings": "in_claim_saving", "claims.paybackYears": "in_claim_payback", "terms.validityDays": "in_validity", "terms.workmanshipYears": "in_warranty_work" };
+  const v = (x) => (x == null ? t("none") : n2(x));
+  for (const c of diff.numbers) el("li", "", ul, t("as_diff_num", { name: t(NAME[c.key] || c.key), before: v(c.before), after: v(c.after) }));
+  if (diff.topologyChanged) el("li", "", ul, t("as_diff_topo"));
+  const byId = new Map(a.records.map((r) => [r.id, r]));
+  for (const f of diff.findings) { const r = byId.get(f.id); if (r) el("li", "", ul, t("as_diff_find", { before: t("as_st_" + f.before), after: t("as_st_" + f.after), finding: sentenceOf(r, ctx) })); }
+  if (diff.cleared.length) el("li", "", ul, t("as_diff_cleared", { n: diff.cleared.length }));
+  if (diff.added.length) el("li", "", ul, t("as_diff_added", { n: diff.added.length }));
 }
 
 /**
  * @param {HTMLElement} root
  * @param {object} a        the assessment (lib/assessOffer.js)
  * @param {object} notices  { sun, climate, clipping } from the route
- * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function }} o
+ * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function, onRevise?: Function, diff?: object, noAgain?: boolean, after?: Function }} o
  */
 export function renderAssessment(root, a, notices, o) {
   const { t, lang } = o;
@@ -184,29 +226,113 @@ export function renderAssessment(root, a, notices, o) {
   clear(root);
   root.hidden = false;
   const wrap = el("div", "rs", root);
+  const byId = new Map(a.records.map((r) => [r.id, r]));
 
-  // the head: what this is, how much evidence it rests on, what was found
+  // the head: one plain sentence, never a score; then when, on what, and how much evidence it rests on
   const top = el("div", "rs-top", wrap);
-  el("h3", "vh2", top, t("as_h"));
-  el("p", "fine", top, t("as_asof", { date: a.asOf }));
-  el("p", "vtext", top, t("as_note"));
+  el("p", "rs-kicker", top, t("as_kicker"));
+  const h = headlineOf(a);
+  el("h3", "rs-headline", top, t(h.code, { problems: n0(h.problems), questions: n0(h.questions) }));
+  el("p", "fine", top, t("as_asof", { date: a.asOf }).replace(/[.:]?\s*$/, ". ") + t("as_note"));
   if (a.origin === "demo") el("p", "vnote", top, t("as_demo"));
   const sunNotice = { no_address: "as_notice_no_address", not_found: "as_notice_not_found", upstream: "as_notice_upstream" }[notices && notices.sun];
   if (sunNotice) el("p", "vnote vnote-warn", top, t(sunNotice));
-  const conf = a.confidence && a.confidence.level;
-  if (conf) { const c = el("p", "rs-conf", top); el("b", "", c, t("as_conf_h") + ": "); c.append(t("as_conf_" + conf)); }
   const counts = { ok: 0, attention: 0, problem: 0, incomplete: 0 };
   for (const r of a.records) counts[stateOf(r)]++;
-  el("p", "fine", top, t("as_tally", { ok: n0(counts.ok), attention: n0(counts.attention), problem: n0(counts.problem), incomplete: n0(counts.incomplete) }));
+  const meta = el("p", "rs-meta", top);
+  const conf = a.confidence && a.confidence.level;
+  if (conf) { el("b", "", meta, t("as_conf_h") + ": "); meta.append(t("as_conf_" + conf) + ". "); }
+  meta.append(t("as_tally", { ok: n0(counts.ok), attention: n0(counts.attention), problem: n0(counts.problem), incomplete: n0(counts.incomplete) }));
 
-  // the five questions, each answered on its own
+  if (o.diff) changes(wrap, o.diff, a, ctx);
+
+  // the offer label (the same rows for every offer, the promises on number lines) beside the questions to send: the two things to read first
+  const duo = el("div", "rs-duo", wrap);
+  const lcol = el("div", "rs-label", duo);
+  renderLabel(lcol, a, { t, lang, date: a.asOf });
+  renderLabelKey(lcol, { t });
+  el("p", "fine rs-label-note", lcol, t("sh_label_note"));
+
+  // what to ask the installer: the main output, right under the headline, each question with why it is asked
+  const qs = el("section", "rs-panel rs-questions", duo);
+  el("h3", "vh3", qs, t("as_q_h"));
+  el("p", "fine", qs, t("as_q_p"));
+  const { primary, secondary } = splitQuestions(a);
+  let lastWhy = null;
+  const list = (parent, items, start = 1) => {
+    const ol = el("ol", "qlist", parent);
+    if (start > 1 && ol.setAttribute) ol.setAttribute("start", String(start));
+    lastWhy = null;
+    for (const q of items) {
+      const li = el("li", "", ol);
+      el("span", "q-t", li, questionText(q, ctx));
+      // the same reason twice in a row is said once
+      const why = whyOf(q, byId, ctx);
+      el("span", "q-why", li, why === lastWhy ? t("as_q_why_same") : t("as_q_why", { why }));
+      lastWhy = why;
+    }
+  };
+  list(qs, primary);
+  let more = null;
+  if (secondary.length) {
+    more = el("details", "q-more", qs);
+    el("summary", "", more, t("as_q_more", { n: n0(secondary.length) }));
+    list(more, secondary, primary.length + 1);
+  }
+  // what is sent: the first questions, and the others only when the person opened them
+  const shareText = () => [t("as_q_intro"), ...(more && more.open ? [...primary, ...secondary] : primary).map((q, i) => `${i + 1}. ${questionText(q, ctx)}`)].join("\n");
+  const act = el("div", "vact rs-actions", qs);
+  const copy = el("button", "btn btn-amber", act, t("as_q_copy")); copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(shareText()); if (o.onCopied) o.onCopied(t("as_q_copied")); } catch { /* the list above can be selected by hand */ }
+  });
+  // sent from the visitor's own phone or mail: the text goes nowhere through VoltMira
+  const wa = el("a", "btn btn-ghost", act, t("as_q_wa"));
+  wa.target = "_blank"; wa.rel = "noopener noreferrer";
+  const mail = el("a", "btn btn-ghost", act, t("as_q_mail"));
+  // the links carry the list as it stands when they are used (the folded questions join it once opened)
+  const links = () => { wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText()); mail.href = "mailto:?subject=" + encodeURIComponent(t("as_q_mail_subject")) + "&body=" + encodeURIComponent(shareText()); };
+  links();
+  for (const x of [wa, mail]) for (const ev of ["focus", "mouseenter", "click"]) x.addEventListener(ev, links);
+  if (o.onRevise) {
+    const rev = el("button", "btn btn-ghost", act, t("as_revise")); rev.type = "button";
+    rev.addEventListener("click", () => o.onRevise());
+  }
+
+  // the six parts at a glance: each a link to its section, with its state in words and how many findings it holds
+  const nav = el("nav", "rs-tiles", wrap);
+  if (nav.setAttribute) nav.setAttribute("aria-label", t("sh_nav"));
   for (const g of GROUPS) {
     const recs = a.records.filter((r) => g.dims.includes(r.dimension));
-    const sec = el("section", "rgrp", wrap);
-    const head = el("header", "rgrp-h", sec);
+    const st = groupState(recs);
+    const tile = el("a", `rs-tile ${CLS[st]}`, nav);
+    tile.href = "#g-" + g.id;
+    el("span", "rs-tile-t", tile, t("as_g_" + g.id));
+    el("span", "rs-tile-s", tile, t("as_st_" + st));
+    el("span", "rs-tile-n", tile, t("sh_findings", { n: n0(recs.length) }));
+  }
+
+  // the six sections, each answered on its own; the technical one stays folded when nothing technical could be checked
+  for (const g of GROUPS) {
+    const recs = a.records.filter((r) => g.dims.includes(r.dimension));
+    const state = groupState(recs);
+    const folded = g.id === "technical" && recs.every((r) => r.status === "incomplete");
+    const sec = el(folded ? "details" : "section", "rgrp" + (folded ? " rgrp-folded" : ""), wrap);
+    sec.id = "g-" + g.id;
+    const head = el(folded ? "summary" : "header", "rgrp-h", sec);
     el("h3", "vh3", head, t("as_g_" + g.id));
-    pill(head, groupState(recs), t);
+    verdict(head, state, t);
+    el("p", "rgrp-lead", sec, t("as_gl_" + g.id));
     for (const r of recs) record(sec, r, ctx);
+    // what the offer says it includes, item by item, in words (never ticks): the receipt behind the scope finding
+    const scope = g.id === "evidence" && recs.find((r) => r.id === "evidence.scope");
+    if (scope && scope.result) {
+      const box = el("div", "scope", sec);
+      el("p", "scope-h", box, t("sh_scope_h"));
+      const grid = el("ul", "scope-grid", box);
+      const items = [...(scope.result.included || []).map((k) => [k, "included"]), ...(scope.result.excluded || []).map((k) => [k, "excluded"]), ...(scope.result.notStated || []).map((k) => [k, "not_stated"])];
+      for (const [k, st] of items) { const li = el("li", "scope-i scope-" + st, grid); el("span", "scope-n", li, t("sc_" + k)); el("span", "scope-s", li, t("ss_" + st)); }
+    }
   }
 
   // what this check does not cover, and what would complete the picture
@@ -217,34 +343,38 @@ export function renderAssessment(root, a, notices, o) {
   const nul = el("ul", "chain-list", gaps);
   for (const x of a.notAssessed) el("li", "", nul, t("na_" + x));
   if (missingItems.size) {
-    el("h3", "vh3", gaps, t("as_miss_h"));
-    const mul = el("ul", "chain-list", gaps);
+    // a long list (every datasheet value counts) stays one click away
+    const md = el("details", "miss-more", gaps);
+    el("summary", "vh3", md, t("as_miss_h") + " (" + n0(missingItems.size) + ")");
+    const mul = el("ul", "chain-list", md);
     for (const m of missingItems.values()) el("li", "", mul, missingText(m, ctx));
   }
 
-  // what to ask the installer
-  const qs = el("section", "rs-panel rs-questions", wrap);
-  el("h3", "vh3", qs, t("as_q_h"));
-  const ul = el("ul", "qlist", qs);
-  for (const q of a.questions) { const li = el("li", "", ul); el("i", "vm", li); li.append(questionText(q, ctx)); }
-  const act = el("div", "vact rs-actions", qs);
-  const copy = el("button", "btn btn-amber", act, t("as_q_copy")); copy.type = "button";
-  copy.addEventListener("click", async () => {
-    const text = a.questions.map((q) => "- " + questionText(q, ctx)).join("\n");
-    try { await navigator.clipboard.writeText(text); if (o.onCopied) o.onCopied(t("as_q_copied")); } catch { /* the list above can be selected by hand */ }
-  });
-  const print = el("button", "btn btn-ghost", act, t("as_print")); print.type = "button";
+  // the paid products, while they are in development: shown only where the report switch is on (the page passes their handlers)
+  if (o.onPdf || o.onCompare) {
+    const paid = el("section", "rs-panel rs-paid", wrap);
+    el("h3", "vh3", paid, t("rp_h"));
+    el("p", "fine", paid, t("rp_dev"));
+    const pa = el("div", "vact", paid);
+    if (o.onPdf) { const b = el("button", "btn btn-amber", pa, t("rp_download")); b.type = "button"; b.addEventListener("click", () => o.onPdf(b)); }
+    if (o.onCompare) { const b = el("button", "btn btn-ghost", pa, t("cp_add")); b.type = "button"; b.addEventListener("click", () => o.onCompare(b)); }
+    if (o.onShowCompare) { const b = el("button", "btn btn-ghost", pa, t("cp_open")); b.type = "button"; b.addEventListener("click", () => o.onShowCompare()); }
+  }
+
+  // keep it: print (every fold-out opens), the data as a file, or start over
+  const keep = el("div", "vact rs-actions rs-keep", wrap);
+  const print = el("button", "btn btn-ghost", keep, t("as_print")); print.type = "button";
   print.addEventListener("click", () => window.print());
-  const json = el("button", "btn btn-ghost", act, t("as_json")); json.type = "button";
+  const json = el("button", "btn btn-ghost", keep, t("as_json")); json.type = "button";
   json.addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify({ format: "voltmira-assessment", version: 1, exportedAt: new Date().toISOString(), assessment: a }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ format: "voltmira-assessment", version: 1, exportedAt: new Date().toISOString(), assessment: a, offer: o.offer || null }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = el("a", "", document.body); link.href = url; link.download = "voltmira-assessment.json"; link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   });
   // a saved analysis (app/_verify/viewer.js) has nothing to "check again": the person starts a new one from the page's own buttons
   if (!o.noAgain) {
-    const again = el("button", "btn btn-ghost", act, t("as_again")); again.type = "button";
+    const again = el("button", "btn btn-ghost", keep, t("as_again")); again.type = "button";
     again.addEventListener("click", () => { if (o.onAgain) o.onAgain(); });
   }
   if (o.after) o.after(wrap, a);   // a place for the page to add something after the result (the "Save this analysis" panel)

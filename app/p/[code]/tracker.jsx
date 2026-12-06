@@ -7,6 +7,9 @@
 //   sends    "voltmira:accepted"  (AcceptLink.jsx, StickyCta.jsx: the client has signed)
 // Next to it, the qualified signature (MSign with MPass): a button that starts
 // it at /api/proposal/[code]/qsign, and the outcome when the client comes back.
+// Under the call request (which can carry a question or the change wanted), a
+// quiet way to decline: a reason from a short list and an optional word. Each
+// says "sent" only once the installer has it.
 // Styles: proposal.css (.pp-act, .pp-sign, .pp-ref, .pp-qs, .pp-lvl).
 import { useEffect, useId, useRef, useState } from "react";
 import { PenLine } from "lucide-react";
@@ -23,6 +26,13 @@ export default function Tracker({ code, accepted: initialAccepted, lang = "en", 
   const [callWhen, setCallWhen] = useState("any");
   const [calling, setCalling] = useState(false);
   const [callFailed, setCallFailed] = useState(false);
+  const [callMsg, setCallMsg] = useState("");
+  const [declining, setDeclining] = useState(false);   // the decline form is open
+  const [decReason, setDecReason] = useState("");
+  const [decNote, setDecNote] = useState("");
+  const [decBusy, setDecBusy] = useState(false);
+  const [decFailed, setDecFailed] = useState(false);
+  const [declined, setDeclined] = useState(false);
   const [refDone, setRefDone] = useState(false);
   const [signing, setSigning] = useState(false);
   const [sig, setSig] = useState("");
@@ -111,10 +121,20 @@ export default function Tracker({ code, accepted: initialAccepted, lang = "en", 
   async function requestCall() {
     if (calling) return;
     setCalling(true); setCallFailed(false);
-    const res = await send("request", { phone: callPhone.trim(), when: callWhen });
+    const res = await send("request", { phone: callPhone.trim(), when: callWhen, msg: callMsg.trim() });
     setCalling(false);
     if (!res || !res.ok) { setCallFailed(true); return; }
     setRequested(true); setAsking(false);
+  }
+
+  // Declining: recorded for the installer, the offer stays open (the client may still accept).
+  async function decline() {
+    if (decBusy || !decReason) return;
+    setDecBusy(true); setDecFailed(false);
+    const res = await send("decline", { reason: decReason, note: decNote.trim() });
+    setDecBusy(false);
+    if (!res || !res.ok) { setDecFailed(true); return; }
+    setDeclined(true); setDeclining(false);
   }
 
   const REF = ["recommend", "google", "social", "installer", "other"];
@@ -201,6 +221,9 @@ export default function Tracker({ code, accepted: initialAccepted, lang = "en", 
               </button>
             ))}
           </div>
+          <label className="pp-field-l" htmlFor={`${id}-cmsg`} style={{ marginTop: 12 }}>{ppt("call_msg", lang)}</label>
+          <textarea id={`${id}-cmsg`} className="pp-input pp-textarea" rows={3} maxLength={500}
+            value={callMsg} onChange={(e) => setCallMsg(e.target.value)} placeholder={ppt("call_msg_ph", lang)} />
           <div className="pp-sign-btns">
             <button type="button" className="pp-btn pp-btn-accept pp-btn-block" disabled={calling} onClick={requestCall}>
               {calling ? ppt("call_sending", lang) : ppt("call_send", lang)}
@@ -210,6 +233,39 @@ export default function Tracker({ code, accepted: initialAccepted, lang = "en", 
             </button>
           </div>
           {callFailed && <p className="pp-err" role="alert">{ppt("call_failed", lang)}</p>}
+        </div>
+      )}
+
+      {/* Declining: quiet, after the ways to say yes or ask; never once signed, never on a demo offer */}
+      {accepted || demo ? null : declined ? (
+        <p className="pp-ok-msg" role="status">{ppt("dec_done", lang)}</p>
+      ) : !declining ? (
+        <button type="button" className="pp-btn pp-btn-text pp-dec-btn" onClick={() => setDeclining(true)}>
+          {ppt("dec_btn", lang)}
+        </button>
+      ) : (
+        <div className="pp-call-form pp-dec" role="group" aria-labelledby={`${id}-dh`}>
+          <h3 className="pp-h3" id={`${id}-dh`}>{ppt("dec_h", lang)}</h3>
+          <p className="pp-dec-p">{ppt("dec_p", lang)}</p>
+          <div className="pp-ref-opts" role="radiogroup" aria-labelledby={`${id}-dh`}>
+            {["price", "time", "other_offer", "other"].map((r) => (
+              <button key={r} type="button" role="radio" className={"pp-pill" + (decReason === r ? " is-on" : "")} aria-checked={decReason === r} onClick={() => setDecReason(r)}>
+                {ppt("dec_r_" + r, lang)}
+              </button>
+            ))}
+          </div>
+          <label className="pp-field-l" htmlFor={`${id}-dnote`} style={{ marginTop: 12 }}>{ppt("dec_note", lang)}</label>
+          <textarea id={`${id}-dnote`} className="pp-input pp-textarea" rows={2} maxLength={300}
+            value={decNote} onChange={(e) => setDecNote(e.target.value)} />
+          <div className="pp-sign-btns">
+            <button type="button" className="pp-btn pp-btn-ghost pp-btn-block" disabled={decBusy || !decReason} onClick={decline}>
+              {decBusy ? ppt("dec_sending", lang) : ppt("dec_send", lang)}
+            </button>
+            <button type="button" className="pp-btn pp-btn-text" onClick={() => { setDeclining(false); setDecFailed(false); }}>
+              {ppt("sig_cancel", lang)}
+            </button>
+          </div>
+          {decFailed && <p className="pp-err" role="alert">{ppt("dec_failed", lang)}</p>}
         </div>
       )}
 

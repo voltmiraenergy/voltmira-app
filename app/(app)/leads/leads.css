@@ -17,13 +17,13 @@
 .app .ld-group { display: flex; flex-direction: column; gap: 10px; }
 .app .ld-group-h {
   display: flex; align-items: center; gap: 8px; margin: 6px 2px 0;
-  font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  font-size:12.5px; font-weight: 700; letter-spacing:0;  color: var(--muted);
 }
 .app .ld-group-h span { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0; }
 .app .ld-list { display: flex; flex-direction: column; gap: 10px; }
 
 /* ---------------------------------------------------------------- lead card */
-.app .ld-card { padding: 16px 18px; border-radius: 16px; box-shadow: var(--shadow); }
+.app .ld-card { padding: 16px 18px; border-radius:8px; box-shadow: var(--shadow); }
 .app .ld-card.hot { box-shadow: inset 3px 0 0 var(--amber), var(--shadow); }
 .app .ld-card.hot.editing { box-shadow: inset 3px 0 0 var(--amber), 0 0 0 3px var(--green-tint); }
 .app .ld-top { display: flex; align-items: flex-start; gap: 12px; }
@@ -32,8 +32,8 @@
 .app .ld-name { font-family: var(--dx-d); font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
 .app .ld-hot { display: inline-flex; align-items: center; gap: 4px; }
 .app .ld-status {
-  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+  font-size:12.5px; font-weight: 700; letter-spacing:0; 
+  padding: 3px 9px; border-radius:4px; white-space: nowrap;
 }
 .app .ld-status.s-new { background: var(--green-tint); color: var(--green); }
 .app .ld-status.s-contacted { background: var(--amber-tint); color: var(--amber-ink); }
@@ -42,7 +42,7 @@
 .app .ld-time { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .app .ld-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .app .ld-wait {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 4px;
   font-size: 11.5px; font-weight: 650; white-space: nowrap;
   background: var(--paper); border: 1px solid var(--line); color: var(--muted);
 }
@@ -52,7 +52,7 @@
 .app .ld-body { padding-left: 52px; margin-top: 11px; display: flex; flex-direction: column; gap: 8px; }
 .app .ld-contact { display: flex; flex-wrap: wrap; gap: 6px; }
 .app .ld-reach {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius:4px;
   border: 1px solid var(--line); background: var(--paper); color: var(--ink) !important;
   font-size: 12.5px; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -67,7 +67,7 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 .app .ld-address { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .app .ld-address svg { flex: none; margin-top: 2px; }
 .app .ld-visit {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 12px; border-radius: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 12px; border-radius:6px;
   background: var(--green-tint); border: 1px solid color-mix(in srgb, var(--green) 22%, transparent);
 }
 .app .ld-visit-when { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -79,7 +79,7 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 .app .lead-ed-visit { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .app .lead-ed-visit .lead-ed-input { flex: 0 1 230px; min-width: 0; }
 .app .ld-note {
-  font-size: 13px; line-height: 1.55; color: var(--dx-soft); padding: 8px 12px; border-radius: 10px;
+  font-size: 13px; line-height: 1.55; color: var(--dx-soft); padding: 8px 12px; border-radius:6px;
   background: var(--paper); border-left: 3px solid color-mix(in srgb, var(--amber) 70%, transparent);
 }
 .app .ld-foot { padding-left: 52px; margin-top: 12px; }
@@ -87,7 +87,7 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 
 /* ---------------------------------------------------------------- channel panel */
 .app .ld-attr-cols, .app .ld-attr-top { display: grid; grid-template-columns: minmax(0, 1fr) 56px 84px; gap: 8px; align-items: center; }
-.app .ld-attr-cols { font-size: 10.5px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.app .ld-attr-cols { font-size:12.5px; font-weight: 650; letter-spacing:0;  color: var(--muted); margin-bottom: 8px; }
 .app .ld-attr-cols span { text-align: right; }
 .app .ld-attr-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .app .ld-attr-ch { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); min-width: 0; }
@@ -109,7 +109,7 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 .app .ld-dlg-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
 .app .ld-dlg-grid .wide { grid-column: 1 / -1; }
 .app .ld-dlg-grid input:not([type="checkbox"]), .app .ld-dlg-grid select, .app .ld-dlg-grid textarea {
-  height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper-2);
+  height: 40px; padding: 0 12px; border-radius:6px; border: 1.5px solid var(--line); background: var(--paper-2);
   font-size: 14px; font-weight: 400; color: var(--ink); outline: none; width: 100%;
   transition: border-color .16s, box-shadow .16s;
 }
@@ -122,12 +122,12 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 .app .ld-dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--line); background: var(--paper); }
 
 /* ---------------------------------------------------------------- lead score (lib/leadScore.js) */
-.app .ld-score { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--line); color: var(--muted); background: var(--paper-2); }
+.app .ld-score { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius:4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--line); color: var(--muted); background: var(--paper-2); }
 .app .ld-score.hot { background: var(--amber); border-color: var(--amber); color: var(--on-amber, #142A21); }
 .app .ld-score.warm { background: var(--amber-tint); border-color: var(--amber-tint); color: var(--ink); }
 .app .ld-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
 .app .ld-est { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 13px; color: var(--muted); }
-.app .ld-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--green-tint); color: var(--green); font-size: 12px; font-weight: 600; }
+.app .ld-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius:4px; background: var(--green-tint); color: var(--green); font-size: 12px; font-weight: 600; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1080px) {
@@ -152,7 +152,7 @@ html[data-theme="dark"] .app .ld-reach.wa:hover { color: #4FCB84 !important; }
 /* the score is a button: tap it for the breakdown */
 .app button.ld-score { cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
 .app button.ld-score:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.app .ld-why { margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; }
+.app .ld-why { margin-top: 10px; padding: 11px 13px; border-radius:6px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; }
 .app .ld-why p { margin: 0 0 6px; color: var(--muted); }
 .app .ld-why ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
 .app .ld-why li { display: flex; justify-content: space-between; gap: 12px; color: var(--ink); }

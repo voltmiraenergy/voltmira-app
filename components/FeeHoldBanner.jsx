@@ -28,7 +28,7 @@ export default function FeeHoldBanner({ lang, level = 0, daysLate = 0, month = "
       </p>
       <Link className="btn amber sm" href={href}>{ft("hold_pay", lang)}</Link>
       <style>{`
-        .fee-hold{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:11px 14px;border-radius:12px;
+        .fee-hold{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:11px 14px;border-radius:6px;
           background:var(--amber-tint);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);outline:none}
         .fee-hold.is-held{background:color-mix(in srgb,var(--red) 9%,var(--card));border-color:color-mix(in srgb,var(--red) 40%,transparent)}
         .fee-hold:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 40%,transparent)}

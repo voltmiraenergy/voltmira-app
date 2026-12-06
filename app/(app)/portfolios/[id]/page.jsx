@@ -14,7 +14,7 @@ import PortfolioView from "./PortfolioView.jsx";
 export const dynamic = "force-dynamic";
 // the public lookups behind this page's actions (wind, sun, grid) can take a while
 export const maxDuration = 60;
-export const metadata = { title: "Portfolio | VoltMira" };
+export const metadata = { title: "Portfolio | VoltMira Studio" };
 
 export default async function PortfolioPage(props) {
   const { id } = await props.params;

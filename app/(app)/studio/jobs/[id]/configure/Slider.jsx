@@ -9,7 +9,7 @@ export default function Slider({ id, label, value, min, max, step = 1, onChange,
     <div>
       <div className="ws-slider-top">
         <label htmlFor={id}>{label}</label>
-        <span className="ws-pill">{format ? format(value) : value}</span>
+        <span className="vm-tag ok">{format ? format(value) : value}</span>
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value}
         onChange={(e) => onChange(+e.target.value)}

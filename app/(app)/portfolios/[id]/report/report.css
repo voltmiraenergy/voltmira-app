@@ -14,7 +14,7 @@
 .app .rp-wrap.is-pdf { max-width: none; }
 /* an unpaid pack's summary, on screen and in print (lib/packPricing.js) */
 .app .rp-draft { margin: 0; padding: 8px 12px; border-radius: 6px; background: #FBF0DD; color: #8A5A0F; font-size: 12px; font-weight: 600; border: 1px dashed #E89B2D; }
-.app .rp-fallback { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--amber-tint); color: #8A5A0F; font-size: 13.5px; line-height: 1.5; }
+.app .rp-fallback { margin: 0; padding: 10px 14px; border-radius:6px; background: var(--amber-tint); color: #8A5A0F; font-size: 13.5px; line-height: 1.5; }
 
 .app .rp-wrap .rp {
   --ink: #142A21; --muted: #5B6A62; --line: #E3E1D6; --paper: #F6F5F0; --paper-2: #FFFFFF;
@@ -28,7 +28,7 @@
 .app .rp h2 { font-size: 17px; letter-spacing: -.01em; margin: 6px 0 0; color: var(--ink); }
 .app .rp h3 { font-size: 13px; margin: 8px 0 0; color: var(--ink); }
 .app .rp p { margin: 0; }
-.app .rp-kicker { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--green); margin: 0; }
+.app .rp-kicker { font-size:12.5px; font-weight: 700; letter-spacing:0;  color: var(--green); margin: 0; }
 .app .rp-meta { color: var(--muted); }
 .app .rp-small { font-size: 11px; color: var(--muted); line-height: 1.5; }
 
@@ -41,7 +41,7 @@
 .app .rp-kpis .t-bad b { color: var(--pf-bad); }
 
 .app .rp-t, .app .rp-kv { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.app .rp-t th { text-align: left; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 5px 7px; border-bottom: 1.5px solid var(--ink); }
+.app .rp-t th { text-align: left; font-size:12.5px; font-weight: 700; color: var(--muted);  letter-spacing:0; padding: 5px 7px; border-bottom: 1.5px solid var(--ink); }
 .app .rp-t td { padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .app .rp-t .r { text-align: right; }
 .app .rp-t td small { display: block; font-size: 10.5px; color: var(--muted); }
@@ -60,7 +60,7 @@
 .app .rp-docs td.ds-draft { color: var(--pf-warn); font-weight: 700; }
 .app .rp-docs td.ds-missing { color: var(--pf-bad); }
 .app .rp-rule { color: var(--muted); font-size: 10.5px; }
-.app .rp-lv { display: inline-block; min-width: 64px; text-align: center; padding: 1px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
+.app .rp-lv { display: inline-block; min-width: 64px; text-align: center; padding: 1px 8px; border-radius:4px; font-size: 10.5px; font-weight: 700; }
 .app .rp-lv.lv-low { background: var(--green-tint); color: var(--green); }
 .app .rp-lv.lv-medium { background: var(--amber-tint); color: var(--pf-warn); }
 .app .rp-lv.lv-high { background: var(--red-tint); color: var(--pf-bad); }
@@ -73,7 +73,7 @@
 .app .rp-cover h1 { font-size: 40px; max-width: 18ch; }
 .app .rp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1.5px solid var(--ink); }
 .app .rp-facts div { padding: 14px 14px 16px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.app .rp-facts span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.app .rp-facts span { font-size:12.5px; font-weight: 700; color: var(--muted);  letter-spacing:0; }
 .app .rp-facts b { font-size: 26px; letter-spacing: -.02em; }
 .app .rp-facts small { font-size: 10.5px; color: var(--muted); }
 .app .rp-cover-foot { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
@@ -105,7 +105,7 @@
 .app .rp-plant + .rp-plant { border-top: 1px solid var(--line); padding-top: 14px; }
 .app .rp-plant h3 { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
 .app .rp-plant h3.rp-sub { font-size: 12.5px; margin-top: 4px; }
-.app .rp-sample { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--amber-tint); color: var(--pf-warn); }
+.app .rp-sample { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius:4px; background: var(--amber-tint); color: var(--pf-warn); }
 .app .rp-sample-note { font-size: 11px; line-height: 1.5; color: var(--ink); padding: 8px 10px; border-radius: 6px; background: var(--amber-tint); }
 .app .rp-permits td { font-size: 10.5px; }
 .app .rp-permits .nw { white-space: nowrap; }

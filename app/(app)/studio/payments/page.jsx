@@ -21,12 +21,12 @@ const TX = {
     uk: "Аванс, залишок, строки й позначки прострочення за об’єктом, а також за місяць отримано / до отримання / законтрактовано і податкова накладна з розрахунку.",
   },
   note: {
-    en: "Every job from the Studio hub, with its real deposit/balance worked out from the quote. Mark a deposit paid or a job settled here, and the hub's money badge updates too. The month's cashflow adds them all up live.",
-    ro: "Toate lucrările din hub-ul Studio, cu avans/rest calculate real din ofertă. Marchează aici avansul plătit sau lucrarea achitată, și eticheta de bani din hub se actualizează la fel. Fluxul lunii le însumează live.",
-    ru: "Все объекты из хаба Studio, с реальным авансом/остатком по расчёту. Отметьте здесь оплату аванса или закрытие объекта, и денежный значок в хабе обновится так же. Денежный поток месяца суммирует их вживую.",
-    uk: "Усі об’єкти з хабу Studio, з реальним авансом/залишком за розрахунком. Позначте тут оплату авансу або закриття об’єкта, і грошовий значок у хабі оновиться так само. Грошовий потік місяця підсумовує їх наживо.",
+    en: "Every job from the Workshop, with its real deposit/balance worked out from the quote. Mark a deposit paid or a job settled here, and the Workshop's money badge updates too. The month's cashflow adds them all up live.",
+    ro: "Toate lucrările din Atelier, cu avans/rest calculate real din ofertă. Marchează aici avansul plătit sau lucrarea achitată, și eticheta de bani din Atelier se actualizează la fel. Fluxul lunii le însumează live.",
+    ru: "Все объекты из Мастерской, с реальным авансом/остатком по расчёту. Отметьте здесь оплату аванса или закрытие объекта, и денежный значок в Мастерской обновится так же. Денежный поток месяца суммирует их вживую.",
+    uk: "Усі об’єкти з Майстерні, з реальним авансом/залишком за розрахунком. Позначте тут оплату авансу або закриття об’єкта, і грошовий значок у Майстерні оновиться так само. Грошовий потік місяця підсумовує їх наживо.",
   },
-  addJobLink: { en: "Add a job from the Studio hub →", ro: "Adaugă o lucrare din hub-ul Studio →", ru: "Добавить объект в хабе Studio →", uk: "Додати об’єкт у хабі Studio →" },
+  addJobLink: { en: "Add a job in the Workshop", ro: "Adaugă o lucrare în Atelier", ru: "Добавить объект в Мастерской", uk: "Додати об’єкт у Майстерні" },
   markPaidDep: { en: "deposit paid", ro: "avans plătit", ru: "аванс оплачен", uk: "аванс оплачено" },
   markDone: { en: "settled", ro: "achitat", ru: "закрыт", uk: "закрито" },
   month: { en: "This month", ro: "Luna aceasta", ru: "Этот месяц", uk: "Цей місяць" },
@@ -74,7 +74,7 @@ export default function PaymentsPreview() {
   // `tick` is a real, read dependency (not just the setter, which never
   // changes reference and would silently never invalidate the memo below).
   const [tick, bump] = useState(0);
-  useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira`; }, [lang]);
+  useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
 
   const activeEur = useMemo(() => jobMoneySummary(client).eur, [client]);
   const rows = useMemo(
@@ -144,8 +144,8 @@ export default function PaymentsPreview() {
                     <td><b>{job.name}</b><div style={{ color: "var(--muted)", fontSize: 11.5 }}>{String(job.address || "").split(",")[0]}</div></td>
                     <td className="num">{lei(money.eur)}</td>
                     <td className="num">{lei(money.dep)}<div style={{ fontSize: 10.5, color: money.depPaid ? "var(--green)" : "var(--muted)" }}>{money.depPaid ? T(TX.paid) : T(TX.awaiting)}</div></td>
-                    <td className="num">{money.done ? <span style={{ color: "var(--muted)" }}>—</span> : lei(money.bal)}</td>
-                    <td><span className={"pmt-st " + cls}>{T(TX[lbl])}</span></td>
+                    <td className="num">{money.done ? <span style={{ color: "var(--muted)" }}>{lei(0)}</span> : lei(money.bal)}</td>
+                    <td><span className={"vm-tag " + ({ ok: "ok", done: "ok", due: "warn", bad: "bad" }[cls] || "")}>{T(TX[lbl])}</span></td>
                     <td>
                       <div className="pmt-acts">
                         <button className={"pmt-mini" + (money.depPaid ? " on" : "")} title={T(TX.markPaidDep)}
@@ -189,17 +189,10 @@ export default function PaymentsPreview() {
       </DocReveal>
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .pmt-st{font-family:var(--font-m,monospace);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-          border-radius:99px;padding:3px 9px}
-        .pmt-st.ok{background:var(--green-tint);color:var(--green)}
-        .pmt-st.done{background:var(--green-tint);color:var(--green)}
-        .pmt-st.due{background:var(--amber-tint);color:var(--amber-ink)}
-        .pmt-st.await{background:var(--paper);border:1px solid var(--line);color:var(--muted)}
-        .pmt-st.bad{background:var(--amber-tint);color:#B4472F}
-        .qt-flag{border-radius:9px;padding:10px 13px;font-size:12.5px;font-weight:600}
+        .qt-flag{border-radius:6px;padding:10px 13px;font-size:12.5px;font-weight:600}
         .qt-flag.ok{background:var(--green-tint);color:var(--green)}
         .pmt-form{display:grid;grid-template-columns:2fr 1.4fr 1.2fr .8fr auto;gap:10px;align-items:end;
-          background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:14px}
+          background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:13px;margin-bottom:14px}
         @media(max-width:720px){.pmt-form{grid-template-columns:1fr 1fr}}
         .pmt-form label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted)}
         .pmt-acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}

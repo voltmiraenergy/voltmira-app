@@ -8,6 +8,7 @@
 // average margin, then a type filter, a search and a "needs reorder" view, so
 // the page answers "what do I need to order?" without scrolling every card.
 import { useState, useTransition } from "react";
+import { emptyText } from "../../../lib/emptyValue.js";
 import { useSearchParams } from "next/navigation";
 import { addProduct, updateProduct, deleteProduct, seedStarterCatalog } from "../../../lib/actions.js";
 import { t } from "../../../lib/i18n.js";
@@ -70,30 +71,30 @@ const CSS = `
 .cat-form-img{display:flex;gap:12px;align-items:flex-end;margin-top:10px}
 .cat-form-img .field{flex:1;margin:0}
 .cat-form .field{margin:0}
-.cat-prev{width:52px;height:52px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--line);
+.cat-prev{width:52px;height:52px;border-radius:6px;flex:none;object-fit:cover;border:1px solid var(--line);
   background:var(--paper-2);display:grid;place-items:center;color:var(--muted)}
-.cat-group-h{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+.cat-group-h{font-size:12px;letter-spacing:0;color:var(--muted);
   margin:0 0 12px;display:flex;gap:9px;align-items:center;font-weight:600}
 .cat-group-h .n{opacity:.6;font-weight:500}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.cat-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper-2);
+.cat-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-2);
   display:flex;flex-direction:column;transition:border-color .18s,box-shadow .18s,transform .18s;cursor:pointer}
 .cat-card:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.cat-card:hover{border-color:#CBC7B6;box-shadow:0 10px 26px -14px rgba(20,42,33,.32);transform:translateY(-2px)}
+.cat-card:hover{border-color:var(--hair,#CBC7B6)}
 .cat-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--paper)}
 .cat-thumb-ph{width:100%;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);
   background:linear-gradient(135deg,var(--paper),var(--green-tint))}
 .cat-body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
 .cat-name{font-size:14.5px;font-weight:700;line-height:1.25;color:var(--ink)}
-.cat-brand{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.cat-brand{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:0}
 .cat-spec{display:inline-block;align-self:flex-start;font-size:11.5px;color:var(--ink-soft);
-  background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin-top:3px}
+  background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:2px 9px;margin-top:3px}
 .cat-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:11px}
 .cat-price{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.01em}
 .cat-price small{font-size:11px;font-weight:500;color:var(--muted);margin-left:3px}
 .cat-cost{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--muted);margin-top:1px}
 .cat-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.cat-mtag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;
+.cat-mtag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;
   background:var(--green-tint);color:var(--green);letter-spacing:.01em}
 .cat-mtag.neg{background:var(--amber-tint);color:#B4472F}
 .cat-mtag.quiet{background:var(--paper);color:var(--muted);font-weight:600}
@@ -103,14 +104,14 @@ const CSS = `
 .cat-iconbtn{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:30px;height:30px;
   display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:13px;transition:color .18s,border-color .18s}
 .cat-iconbtn:hover{color:var(--ink);border-color:#CBC7B6}
-.cat-starter{border:1.5px dashed var(--line);border-radius:16px;padding:26px 24px;text-align:center;max-width:520px;margin:8px auto}
+.cat-starter{border:1.5px dashed var(--line);border-radius:8px;padding:26px 24px;text-align:center;max-width:520px;margin:8px auto}
 .cat-inv-row{display:flex;gap:16px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .cat-inv-toggle{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink)}
 .cat-inv-toggle input{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
 .cat-inv-qty{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .cat-inv-qty .input{width:96px}
 .cat-stock{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:11.5px;font-weight:700;
-  border-radius:99px;padding:3px 10px;margin-top:5px;letter-spacing:.01em}
+  border-radius:4px;padding:3px 10px;margin-top:5px;letter-spacing:.01em}
 /* no leading status dot: the tint and the words carry the stock level (same as .chip) */
 .cat-stock.ok{color:#1E6B4E;background:rgba(30,107,78,.10)}
 .cat-stock.low{color:#B26A00;background:rgba(232,155,45,.14)}
@@ -126,7 +127,7 @@ const CSS = `
 
 /* supplier catalog browser — "Sunny Design"-style database, one click into
    your own catalog via the same addProduct() the manual form uses */
-.cat-sup-card{width:100%;text-align:left;font-family:inherit;background:var(--paper);border:1px solid var(--line);border-radius:11px;
+.cat-sup-card{width:100%;text-align:left;font-family:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;
   padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:border-color .14s,background .14s}
 .cat-sup-card:hover{border-color:var(--green)}
 .cat-sup-card.on{border-color:var(--green);background:rgba(30,107,78,.08)}
@@ -134,7 +135,7 @@ const CSS = `
 .cat-sup-card span{font-size:11px;color:#1E6B4E;font-weight:600}
 .cat-sup-card em{font-style:normal;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
 .supbrowser-kinds{display:flex;gap:6px;flex-wrap:wrap}
-.supbrowser-chip{font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:99px;
+.supbrowser-chip{font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:4px;
   background:var(--paper-2);border:1px solid var(--line);color:var(--muted);cursor:pointer;transition:all .14s}
 .supbrowser-chip:hover{border-color:var(--green);color:var(--green)}
 .supbrowser-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -142,7 +143,7 @@ const CSS = `
 .supbrowser-card .cat-body{gap:5px}
 .supbrowser-stockrow{display:flex;align-items:center;gap:8px;margin-top:2px}
 .supbrowser-lead{font-size:10.5px;color:var(--muted);background:var(--paper);border:1px solid var(--line);
-  border-radius:99px;padding:2px 8px}
+  border-radius:4px;padding:2px 8px}
 .supbrowser-supname{font-size:10.5px;color:var(--muted);margin-top:-1px}
 .supbrowser-compat{font-size:10.5px;font-weight:600;color:var(--green)}
 .supbrowser-compat.none{color:#B4472F}
@@ -151,11 +152,11 @@ const CSS = `
 .supbrowser-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;margin-top:14px;align-items:start}
 .supbrowser-sidebar{position:sticky;top:12px;display:flex;flex-direction:column}
 .supbrowser-sb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.supbrowser-sb-head b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.supbrowser-sb-head b{font-size:12px;letter-spacing:0;color:var(--muted)}
 .supbrowser-clear{font-family:inherit;font-size:11px;font-weight:600;color:#1E6B4E;background:none;
   border:none;cursor:pointer;text-decoration:underline;padding:0}
 .supbrowser-sb-group{margin-bottom:18px}
-.supbrowser-sb-group h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+.supbrowser-sb-group h3{font-size:12.5px;letter-spacing:0;color:var(--muted);
   font-weight:700;margin:0 0 8px}
 .supbrowser-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);
   cursor:pointer;padding:3px 0}
@@ -176,12 +177,12 @@ const CSS = `
 .supbrowser-namebtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;
   font-family:inherit;background:none;border:none;padding:0;cursor:pointer}
 .supbrowser-cmp{position:absolute;top:8px;left:8px;z-index:1;display:flex;align-items:center;gap:5px;
-  font-size:10.5px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.92);border-radius:99px;
+  font-size:10.5px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.92);border-radius:4px;
   padding:3px 9px 3px 6px;cursor:pointer;box-shadow:0 2px 6px rgba(20,42,33,.18)}
 .supbrowser-cmp input{width:13px;height:13px;accent-color:var(--green);cursor:pointer}
 .supbrowser-card{position:relative}
 .supbrowser-cmpbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:10px;margin-top:14px;
-  background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;
+  background:var(--ink);color:#fff;border-radius:6px;padding:10px 14px;font-size:13px;font-weight:600;
   box-shadow:var(--shadow-lg)}
 .supbrowser-cmpbar-hint{font-size:11px;font-weight:500;opacity:.7}
 .supbrowser-toptabs{display:flex;gap:6px;margin-top:12px;border-bottom:1px solid var(--line)}
@@ -194,7 +195,7 @@ const CSS = `
   .supbrowser-sidebar{position:static;flex-direction:column}
   .supbrowser-filtertoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
     font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--paper-2);
-    border:1px solid var(--line);border-radius:11px;padding:11px 14px;cursor:pointer;margin-top:12px}
+    border:1px solid var(--line);border-radius:6px;padding:11px 14px;cursor:pointer;margin-top:12px}
   .supbrowser-filtertoggle svg{transition:transform .18s;flex:none}
   .supbrowser-filtertoggle.open svg{transform:rotate(180deg)}
   .supbrowser-sidebar{display:none}
@@ -273,7 +274,7 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
         <div className="field"><label>{t("cat_field_model", lang)}</label>
           <input className="input" value={v.model} maxLength={80} placeholder="Tiger Neo" onChange={e => set({ ...v, model: e.target.value })} /></div>
         <div className="field"><label>{t("cat_field_spec", lang)}</label>
-          <input className="input" value={v.spec} maxLength={60} placeholder={SPEC_HINT[v.kind] || "—"} onChange={e => set({ ...v, spec: e.target.value })} /></div>
+          <input className="input" value={v.spec} maxLength={60} placeholder={SPEC_HINT[v.kind] || ""} onChange={e => set({ ...v, spec: e.target.value })} /></div>
         <div className="field"><label>{t("cat_field_cost", lang)}</label>
           <input className="input" type="number" min="0" step="1" value={v.cost_price} placeholder="0"
             onChange={e => set({ ...v, cost_price: e.target.value })} /></div>
@@ -378,10 +379,10 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
       {hasItems && (
         <dl className="cx-strip">
           <div><dt>{t("cx_products", lang)}</dt><dd>{items.length}</dd><dd className="cx-sub">{t("cx_kinds", lang, { n: KINDS.filter((k) => items.some((p) => p.kind === k)).length })}</dd></div>
-          <div><dt>{t("cx_stock_value", lang)}</dt><dd>{tracked.length ? fmt(stockValue) : "—"}</dd><dd className="cx-sub">{tracked.length ? t("cx_tracked", lang, { n: tracked.length }) : t("cx_untracked", lang)}</dd></div>
+          <div><dt>{t("cx_stock_value", lang)}</dt><dd>{tracked.length ? fmt(stockValue) : emptyText(lang)}</dd><dd className="cx-sub">{tracked.length ? t("cx_tracked", lang, { n: tracked.length }) : t("cx_untracked", lang)}</dd></div>
           <div className={low.length ? "warn" : ""}><dt>{t("cx_low", lang)}</dt><dd>{low.length}</dd><dd className="cx-sub">{low.length ? low.slice(0, 2).map(nameOf).join(", ") : t("cx_low_none", lang, { n: LOW_STOCK })}</dd></div>
           <div className={out.length ? "bad" : ""}><dt>{t("inv_out", lang)}</dt><dd>{out.length}</dd><dd className="cx-sub">{out.length ? out.slice(0, 2).map(nameOf).join(", ") : t("cx_out_none", lang)}</dd></div>
-          <div><dt>{t("cx_margin", lang)}</dt><dd>{avgMargin == null ? "—" : Math.round(avgMargin) + "%"}</dd><dd className="cx-sub">{avgMargin == null ? t("cx_margin_none", lang) : t("cx_margin_sub", lang, { n: withCost.length })}</dd></div>
+          <div><dt>{t("cx_margin", lang)}</dt><dd>{avgMargin == null ? emptyText(lang) : Math.round(avgMargin) + "%"}</dd><dd className="cx-sub">{avgMargin == null ? t("cx_margin_none", lang) : t("cx_margin_sub", lang, { n: withCost.length })}</dd></div>
         </dl>
       )}
 

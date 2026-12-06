@@ -281,6 +281,13 @@ export function createReview(ui, t, lang, hooks = {}) {
     const vatChip = el("div", "src", vat); renderChip(vatChip, offer.vatIncluded);
     numField(g, t("f_vat_rate"), offer.vatRatePct, { dec: true });
     selectField(g, t("f_topology"), TOPOLOGIES.map((x) => [x, t("tp_" + x)]), offer.topology, (v) => { offer.topology = v; });
+    // the installer's company, as the offer names it (looked up later in CNED's register by the person)
+    const sb = el("div", "fld", g), sid = uid();
+    el("label", "", sb, t("f_seller")).htmlFor = sid;
+    const si = el("input", "inp", sb);
+    si.id = sid; si.type = "text"; si.maxLength = 120; si.autocomplete = "off";
+    si.value = (offer.seller && offer.seller.value) || "";
+    si.addEventListener("input", () => { userEdit(offer.seller, si.value.trim() || null); changed(); });
 
     const lines = section(ui.form, "rv_lines");
     ui.lines = el("div", "", lines);
@@ -305,6 +312,7 @@ export function createReview(ui, t, lang, hooks = {}) {
     if (ctx.demo) el("p", "vnote", ui.banner, t("rv_demo"));
     if (ctx.mock) el("p", "vnote", ui.banner, t("rv_mock"));
     if (ctx.manual) el("p", "vnote", ui.banner, t("rv_manual"));
+    if (ctx.revise) el("p", "vnote", ui.banner, t("rv_revise"));
     renderFlags();
     build();
     ui.confirm.checked = false;

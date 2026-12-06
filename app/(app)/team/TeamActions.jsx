@@ -2,6 +2,7 @@
 // app/(app)/team/TeamActions.jsx — member list with invite + resend + remove.
 // All mutations go through /api/team, which re-checks the caller is the owner.
 import { useState } from "react";
+import { emptyText } from "../../../lib/emptyValue.js";
 import { useRouter } from "next/navigation";
 import { t } from "../../../lib/i18n.js";
 import { saveCompany } from "../../../lib/actions.js";
@@ -196,7 +197,7 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
                       block and forcing the row to wrap on a normal-width screen. */}
                   <span className="m-role" style={{ "--rc": roleColor(m) }}>{roleLabel(m)}</span>
                   {m.id === meId && <span className="m-you">{t("tm_you", lang)}</span>}
-                  {isPending(m.id) && <span className="m-pending" title={t("tm_pending_title", lang)}>{t("tm_pending", lang)}</span>}
+                  {isPending(m.id) && <span className="vm-tag warn" title={t("tm_pending_title", lang)}>{t("tm_pending", lang)}</span>}
                 </div>
                 <div className="m-mail">{m.email}</div>
                 {/* Always-visible headline metrics — the row should be useful
@@ -238,7 +239,7 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
                   <div className="md-stats">
                     <div className="md-stat"><b>{s.total || 0}</b><span>{t("tm_st_quotes", lang)}</span></div>
                     <div className="md-stat"><b>{s.won || 0}</b><span>{t("tm_st_won", lang)}</span></div>
-                    <div className="md-stat"><b className={s.winRate != null && s.winRate >= 50 ? "good" : ""}>{s.winRate != null ? s.winRate + "%" : "—"}</b><span>{t("tm_st_winrate", lang)}</span></div>
+                    <div className="md-stat"><b className={s.winRate != null && s.winRate >= 50 ? "good" : ""}>{s.winRate != null ? s.winRate + "%" : emptyText(lang)}</b><span>{t("tm_st_winrate", lang)}</span></div>
                     <div className="md-stat"><b>{money(s.pipelineEur)}</b><span>{t("tm_st_pipeline", lang)}</span></div>
                     <div className="md-stat"><b className="good">{money(s.wonEur)}</b><span>{t("tm_st_wonval", lang)}</span></div>
                   </div>
@@ -279,14 +280,14 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
             </div>
             <div className="field">
               {/* Three fixed options read better as a segmented control than a
-                  dropdown — the choice and its colour key are visible at once. */}
+                  dropdown: the choice is visible at once, in the role's colour. */}
               <label>{t("role", lang)}</label>
               <div className="role-seg" role="radiogroup" aria-label={t("role", lang)}>
                 {["sales", "engineer", "manager"].map(r => (
                   <button key={r} type="button" role="radio" aria-checked={title === r}
                     className={"role-opt" + (title === r ? " on" : "")}
                     style={{ "--rc": ROLE_DOT[r] }} onClick={() => setTitle(r)}>
-                    <span className="ro-dot" />{t("role_" + r, lang)}
+                    {t("role_" + r, lang)}
                   </button>
                 ))}
               </div>

@@ -10,7 +10,7 @@ import { APP_INLINE_SCRIPTS } from "./lib/inlineScripts.js";
 import { AUTH_COOKIE_MAX_AGE } from "./lib/authCookie.js";
 import { gateMy } from "./lib/my/gate.js";
 import { isMyPath, isMyApi } from "./lib/my/paths.js";
-import { allPagePaths } from "./lib/sitePaths.js";
+import { allPagePaths, PREVIEW_PATHS } from "./lib/sitePaths.js";
 
 // The public site lives on voltmira.com only. app.voltmira.com serves the same
 // Next app (it is where email links point), so without this its copies of the
@@ -18,13 +18,15 @@ import { allPagePaths } from "./lib/sitePaths.js";
 const SITE = "https://voltmira.com";
 // every public page of the marketing site, in its languages (lib/sitePaths.js): the homepage, /discover, /verify, /sun, /insights, /faq, /methodology
 const SITE_PAGES = allPagePaths();
-const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
+// the v17 demo (lib/sitePaths.js PREVIEW_PATHS) is public and carries its own policy, like the homepage
+const PREVIEW_PAGES = Object.values(PREVIEW_PATHS);
+const PUBLIC_PAGES = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES, "/privacy", "/terms", "/refunds", "/cookies", "/credits"]);
 const LANG_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
 // An old link to Discover with a property chosen in My VoltMira pointed at the homepage, where the tool used to be: it opens the tool where it is now.
 const DISCOVER_FROM_HOME = { "/": "/discover", "/ro": "/discover", "/en": "/en/discover", "/ru": "/ru/discover", "/uk": "/en/discover" };
 // The homepage, /discover, /sun, /insights, /faq, /methodology and the /verify tool are built once and served from the CDN, so each carries its own
 // policy (lib/landing.js and lib/sitePages.js by hash, lib/toolPage.js the tool policy); a nonce here would not match their scripts.
-const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES]);
+const LANDING = new Set(["/", "/en", "/ro", "/ru", "/uk", "/verify", "/en/verify", "/ru/verify", ...SITE_PAGES, ...PREVIEW_PAGES]);
 const DEV = process.env.NODE_ENV !== "production";
 
 // The hashes of the app's own inline scripts, worked out once per server.
@@ -114,7 +116,7 @@ export async function proxy(req) {
     || path.startsWith("/guide") || path.startsWith("/catalog") || path.startsWith("/profile")
     || path.startsWith("/activity") || path.startsWith("/documents")
     || path.startsWith("/studio") || path.startsWith("/traction") || path.startsWith("/portfolios")
-    || path.startsWith("/energy") || path.startsWith("/admin");
+    || path.startsWith("/energy") || path.startsWith("/admin") || path.startsWith("/offer-preview");
 
   if (!isProtected) return res;
 

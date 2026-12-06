@@ -12,7 +12,7 @@ import "../dx.css";
 import "./settings.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Receipt, Calculator, Bot, Bell, CreditCard, Upload, Trash2, RotateCcw, Download, Lock, PencilLine, Globe, Leaf } from "lucide-react";
+import { Building2, Receipt, Calculator, Bot, Bell, UserRound, Upload, Trash2, RotateCcw, Download, Lock, PencilLine, Globe, Leaf } from "lucide-react";
 import Link from "next/link";
 import { et } from "../../../lib/energyText.js";
 import { supabaseBrowser } from "../../../lib/supabase-browser.js";
@@ -41,7 +41,7 @@ const TABS = [
   ...(aiOn() ? [{ id: "assistants", Icon: Bot, label: "st_tab_ai", hint: "st_tab_ai_h" }] : []),
   { id: "estimate", Icon: Globe, label: "st_tab_estimate", hint: "st_tab_estimate_h" },
   { id: "notifications", Icon: Bell, label: "st_tab_alerts", hint: "st_tab_alerts_h" },
-  { id: "fees", Icon: CreditCard, label: "st_tab_fees", hint: "st_tab_fees_h" },
+  { id: "fees", Icon: UserRound, label: "st_tab_fees", hint: "st_tab_fees_h" }, // "Account": sample data and deleting the account (no fees while VoltMira is free)
   // reference material, out of the daily sidebar: the market data for sales talks (app/(app)/energy)
   { id: "resources", Icon: Leaf, label: "st_tab_res", hint: "st_tab_res_h" },
 ];
@@ -146,7 +146,7 @@ export default function Settings() {
   const load = () => sb.from("companies").select("*").single().then(({ data }) => setCo(data));
 
   useEffect(() => {
-    document.title = "Settings | VoltMira";
+    document.title = "Settings | VoltMira Studio";
     load();
     getMyRole().then(r => setIsOwner(r === "owner")).catch(() => {});
     try {
@@ -178,7 +178,7 @@ export default function Settings() {
   // The tab title in the workspace language once the company row is in.
   const coLang = co?.lang;
   useEffect(() => {
-    if (coLang) document.title = `${t("nav_settings", normLang(coLang))} | VoltMira`;
+    if (coLang) document.title = `${t("nav_settings", normLang(coLang))} | VoltMira Studio`;
   }, [coLang]);
 
   // Leaving with unsaved edits asks first, like any form a person fills in.
@@ -721,7 +721,7 @@ export default function Settings() {
 
     fees: (
       <>
-        {/* VoltMira's one charge: a fee for each signed job (lib/jobFees.js) */}
+        {/* VoltMira's fee per signed job (lib/jobFees.js): the panel draws nothing while JOB_FEES is off */}
         <FeesPanel lang={lang} />
         {isOwner && (
           <>

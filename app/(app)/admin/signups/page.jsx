@@ -13,7 +13,7 @@ import { relTime } from "../../../../lib/relTime.js";
 import AdminNav, { ADMIN_CSS } from "../AdminNav.jsx";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Sign-ups | VoltMira", robots: { index: false } };
+export const metadata = { title: "Sign-ups | VoltMira Studio", robots: { index: false } };
 
 const KIND = { owner: "New workspace", teammate: "Invited teammate", unfinished: "Did not finish" };
 

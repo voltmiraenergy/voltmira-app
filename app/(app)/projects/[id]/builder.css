@@ -26,7 +26,7 @@ html[data-theme="dark"] .app .qb { --amber-ink: #EBA542; --dx-on-green: #07130D;
   padding: 2px 8px; border: 1px solid transparent; min-width: 8ch;
 }
 .app .qb-title-wrap::after { content: attr(data-value) " "; visibility: hidden; white-space: pre; overflow: hidden; }
-.app .qb .qb-title { width: 100%; border-radius: 10px; }
+.app .qb .qb-title { width: 100%; border-radius:6px; }
 .app .qb-title-row .chip { flex: none; }
 .app .qb-saved { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .app .qb-saved.s-error { color: var(--red); font-weight: 650; }
@@ -35,7 +35,7 @@ html[data-theme="dark"] .app .qb { --amber-ink: #EBA542; --dx-on-green: #07130D;
 .app .qb-saved.s-device { color: var(--amber-deep, #8A5A0F); font-weight: 650; }
 .app .qb-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; color: var(--muted); margin-top: 4px; min-height: 22px; }
 .app .qb-valid {
-  font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius:4px;
   background: var(--paper-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
 }
 .app .qb-valid.stale { background: var(--red-tint); border-color: transparent; color: var(--red); }
@@ -56,27 +56,27 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
 /* The Quote / Job switch (a signed job only) and the summary bar stay on screen together. */
 .app .qb-pin { position: sticky; top: 8px; z-index: 20; margin: 0 0 18px; display: grid; gap: 8px; }
 .app .qb-switch {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius:8px;
   background: var(--paper-2); border: 1px solid var(--line);
   box-shadow: 0 1px 2px rgba(20, 42, 33, .05), 0 10px 30px -18px rgba(20, 42, 33, .28);
 }
 .app .qb-switch [role="tab"] {
-  height: 42px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 700;
+  height: 42px; border: 0; border-radius:6px; background: none; font: inherit; font-size: 15px; font-weight: 700;
   color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s;
 }
 .app .qb-switch [role="tab"]:hover { background: var(--paper); color: var(--ink); }
-.app .qb-switch [role="tab"][aria-selected="true"] { background: var(--green); color: var(--on-green); box-shadow: 0 3px 12px rgba(30, 107, 78, .25); }
+.app .qb-switch [role="tab"][aria-selected="true"] { background: var(--green); color: var(--on-green); }
 .app .qb-switch [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* a switched-to tab starts below the pinned block */
 .app .qb #workflow { scroll-margin-top: 150px; }
 .app .qb-bar {
   margin: 0;
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px;
-  background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+  background: var(--line); border: 1px solid var(--line); border-radius:8px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(20, 42, 33, .05), 0 10px 30px -14px rgba(20, 42, 33, .28);
 }
 .app .qb-bar > div { background: var(--paper-2); padding: 11px 15px 10px; min-width: 0; display: flex; flex-direction: column; }
-.app .qb-bar dt { font-size: 10.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .qb-bar dt { font-size:12.5px; font-weight: 650; letter-spacing:0;  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .qb-bar dd {
   font-family: var(--dx-d); font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
   font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 3px; white-space: nowrap;
@@ -97,30 +97,30 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
 
 /* ---------------------------------------------------------------- cards */
 .app .qb .editor { gap: 18px; }
-.app .qb .card { border-radius: 16px; padding: 20px 22px; }
+.app .qb .card { border-radius:8px; padding: 20px 22px; }
 .app .qb .card h3 {
   font-family: var(--dx-d); font-size: 16px; font-weight: 700; letter-spacing: -.01em;
   text-transform: none; color: var(--ink); margin-bottom: 14px;
 }
-.app .qb .band { border-radius: 14px; }
+.app .qb .band { border-radius:8px; }
 .app .qb .band .yrs { font-family: var(--dx-d); }
-.app .qb .fin-metrics .fm { border-radius: 12px; }
+.app .qb .fin-metrics .fm { border-radius:6px; }
 .app .qb .fin-metrics .fm b, .app .qb .cost-line .k b, .app .qb .fin-box .big { font-family: var(--dx-d); }
-.app .qb .cost-break .cb-t { font-size: 11px; letter-spacing: .07em; }
-.app .qb .verdict { border-radius: 12px; }
+.app .qb .cost-break .cb-t { font-size: 12px; letter-spacing: 0; }
+.app .qb .verdict { border-radius:6px; }
 
 /* ---------------------------------------------------------------- tool buttons */
 .app .qb-tools { display: flex; flex-direction: column; gap: 8px; }
 .app .qb-tool {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius:6px; background: var(--paper); color: var(--ink);
   transition: border-color .16s, background .16s;
 }
 .app .qb-tool:hover:not(:disabled) { border-color: var(--green); }
 .app .qb-tool:disabled { opacity: .6; cursor: not-allowed; }
 .app .qb-tool[aria-busy="true"] { cursor: progress; }
 .app .qb-tool > svg { flex: none; color: var(--muted); }
-.app .qb-tool-ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--green-tint); color: var(--green); }
+.app .qb-tool-ic { flex: none; width: 36px; height: 36px; border-radius:6px; display: grid; place-items: center; background: var(--green-tint); color: var(--green); }
 .app .qb-tool-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .app .qb-tool-tx b { font-size: 13.5px; font-weight: 650; color: var(--ink); }
 .app .qb-tool-tx small { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -130,7 +130,7 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
 
 /* ---------------------------------------------------------------- expandable section rows */
 .app .qb .btn.qb-expand {
-  width: 100%; justify-content: space-between; padding: 15px 18px; border-radius: 16px;
+  width: 100%; justify-content: space-between; padding: 15px 18px; border-radius:8px;
   background: var(--paper-2); border: 1px solid var(--line); box-shadow: var(--shadow);
   font-size: 14px; font-weight: 650; color: var(--ink); white-space: normal; text-align: left;
 }
@@ -166,7 +166,7 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
   .app .qb-bar::-webkit-scrollbar { display: none; }
   .app .qb-bar > div { flex: 0 0 auto; min-width: 128px; scroll-snap-align: start; padding: 9px 13px; }
   .app .qb-bar dd { font-size: 18px; }
-  .app .qb .card { padding: 16px; border-radius: 14px; }
+  .app .qb .card { padding: 16px; border-radius:8px; }
 }
 /* Narrow phone: three payback columns would clip "PESSIMISTIC"; each band
    becomes a row, the label and return on the left, the years on the right. */
@@ -186,7 +186,7 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
 
 /* the roof photo tool (RoofPhoto.jsx): a tool row with its own buttons */
 .app .qb-photo { cursor: default; flex-wrap: wrap; }
-.app .qb-photo-img { width: 44px; height: 44px; object-fit: cover; border-radius: 9px; flex: none; }
+.app .qb-photo-img { width: 44px; height: 44px; object-fit: cover; border-radius:6px; flex: none; }
 .app .qb-photo .qb-tool-tx { flex: 1; min-width: 0; }
 .app .qb-photo-acts { display: flex; gap: 6px; flex-basis: 100%; padding-left: 56px; }
 
@@ -196,7 +196,7 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
 
 /* the client's loan applications on the quote (docs/FINANCING.md) */
 .app .qb-loans { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
-.app .qb-loan { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
+.app .qb-loan { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius:4px; background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
 .app .qb-loan.s-approved, .app .qb-loan.s-funded { background: var(--green-tint); color: var(--green); border-color: transparent; }
 .app .qb-loan.s-rejected, .app .qb-loan.s-failed { background: var(--red-tint); color: var(--red); border-color: transparent; }
 
@@ -222,3 +222,23 @@ html[data-theme="dark"] .app .qb-actions .qb-send-wa { color: #5FD592; border-co
   .app .qb-actions .qb-sendgrp { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
   .app .qb-actions .qb-sendgrp .dx-new { grid-column: 1 / -1; }
 }
+
+/* what went wrong with sending, the PDF or the sun data: one line under the action buttons, with the way to try again */
+.app .qb-flow-msg { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 6px;
+  background: var(--amber-tint); color: var(--amber-ink); font-size: 14px; font-weight: 500; line-height: 1.45; }
+.app .qb-flow-msg span { flex: 1 1 260px; min-width: 0; }
+.app .qb-flow-x { width: 32px; height: 32px; border-radius: 6px; color: inherit; font-size: 14px; }
+.app .qb-flow-x:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+
+/* a group of optional panels (components/EditorGroup.jsx): one line with its name and what is inside; open, its panels follow */
+.app .qgroup { border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); }
+.app .qgroup-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t c" "s c"; gap: 3px 12px; align-items: center;
+  width: 100%; padding: 14px 16px; text-align: left; border-radius: 8px; cursor: pointer; }
+.app .qgroup-h:hover { background: var(--paper); }
+.app .qgroup-t { grid-area: t; font-family: var(--font-d); font-size: 15.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.app .qgroup-s { grid-area: s; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.app .qgroup-c { grid-area: c; color: var(--ink-soft); transition: transform .2s; }
+.app .qgroup.open .qgroup-c { transform: rotate(180deg); }
+.app .qgroup-b { padding: 0 12px 12px; }
+.app .qgroup.open .qgroup-h { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .app .qgroup-c { transition: none; } }

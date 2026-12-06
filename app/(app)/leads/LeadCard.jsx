@@ -20,6 +20,7 @@
 // A booked site visit shows under the contact line, with one tap to put it in
 // the phone's calendar and one to confirm it to the client on Viber/WhatsApp.
 import { useState, useRef, useEffect, useTransition } from "react";
+import { emptyName } from "../../../lib/emptyValue.js";
 import Link from "next/link";
 import { updateLead, setLeadChannel } from "../../../lib/actions.js";
 import { t } from "../../../lib/i18n.js";
@@ -151,7 +152,7 @@ export default function LeadCard({ lead, lang, company = "", score = null, why =
         <Avatar name={lead.name || "?"} size={40} />
         <div className="ld-main">
           <div className="ld-name-row">
-            <h3 className="ld-name">{lead.name || "—"}</h3>
+            <h3 className="ld-name">{lead.name || emptyName(lang)}</h3>
             {lead.hot && <span className="dx-hot ld-hot" title={t("lead_hot", lang)}><Svg size={11}>{I.flame}</Svg>{t("hot", lang)}</span>}
             {/* a button, so the breakdown opens with a tap on a phone too (there is no hover there) */}
             {score != null && (

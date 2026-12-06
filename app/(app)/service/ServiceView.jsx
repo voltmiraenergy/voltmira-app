@@ -13,6 +13,10 @@ import { nextStatuses, REQUEST_KINDS, OPEN_STATUSES } from "../../../lib/service
 import { openRequest, moveRequestTo, requestDetail, bookCheck, markCheckDone, setChecksOff, saveWarranty, saveServiceSettings, serviceLink } from "../../../lib/serviceActions.js";
 import { saveVisit } from "../../../lib/jobActions.js";
 import InverterPortals from "../studio/monitoring/InverterPortals.jsx";
+import { tagClass } from "../../../components/ui/tagClass.js";
+
+// what each system health and request status means, as the shared tag's tone
+const SV_TONE = { "h-ok": "ok", "r-resolved": "ok", "h-watch": "warn", "h-nodata": "warn", "r-new": "warn", "r-planned": "warn", "r-in_progress": "warn", "h-warn": "bad", "h-critical": "bad" };
 
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 const TABS = [["systems", Activity], ["requests", MessageSquareWarning], ["checks", CalendarCheck], ["warranty", ShieldCheck]];
@@ -53,7 +57,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
     if (!r.ok) { flash(S(r.error === "needs_db" ? "needs_db" : "e_save")); return; }
     try { await navigator.clipboard.writeText(window.location.origin + r.path); flash(S("a_copied")); } catch { window.open(r.path, "_blank", "noopener"); }
   }
-  const healthChip = (h) => <span className={"sv-chip h-" + h.status}>{S("h_" + h.status)}</span>;
+  const healthChip = (h) => <span className={tagClass(SV_TONE["h-" + h.status])}>{S("h_" + h.status)}</span>;
 
   return (
     <div className="dx svx">
@@ -93,7 +97,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
                         <td>{healthChip(s.health)}{s.health.cause && <small>{S("c_" + s.health.cause)}</small>}</td>
                         <td className="r">{s.health.ratio != null ? `${Math.round(s.health.ratio * 100)}%` : ""}</td>
                         <td className="sv-nowrap">{monthOf(s.health.lastMonth)}</td>
-                        <td>{s.portal ? <span className="sv-chip h-ok">{S("portal_on")}</span> : <span className="sv-muted">{S("portal_off")}</span>}</td>
+                        <td>{s.portal ? <span className="vm-tag ok">{S("portal_on")}</span> : <span className="sv-muted">{S("portal_off")}</span>}</td>
                         <td className="sv-nowrap">{s.checksOff ? <span className="sv-muted">{S("ch_off")}</span> : s.due ? <>{day(s.due)}{s.dueState !== "later" && <small className={"st-" + s.dueState}>{S("ch_" + s.dueState)}</small>}</> : ""}</td>
                         <td className="sv-acts">
                           <button type="button" className="sv-icon" title={S("a_request")} aria-label={S("a_request")} disabled={data?.needsDb} onClick={() => setNewReq({ projectId: s.id, kind: s.health.cause === "no_reading" || s.health.status === "critical" ? "no_production" : "other", description: s.attention && s.health.cause ? S("c_" + s.health.cause) : "", contact_name: s.client, contact_phone: "" })}><MessageSquareWarning size={15} /></button>
@@ -138,7 +142,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
                           <td>{r.system}</td>
                           <td>{S("rk_" + r.kind)}<small className="sv-clip">{r.description}</small></td>
                           <td>{r.contact_name}{r.contact_phone && <small><a href={`tel:${r.contact_phone.replace(/\s/g, "")}`} onClick={(e) => e.stopPropagation()}>{r.contact_phone}</a></small>}</td>
-                          <td><span className={"sv-chip r-" + r.status}>{S("rs_" + r.status)}</span>{r.late && <small className="st-overdue">{S("late", { n: data.settings.replyDays })}</small>}</td>
+                          <td><span className={tagClass(SV_TONE["r-" + r.status])}>{S("rs_" + r.status)}</span>{r.late && <small className="st-overdue">{S("late", { n: data.settings.replyDays })}</small>}</td>
                           <td className="sv-acts"><button type="button" className="btn ghost sm" onClick={(e) => { e.stopPropagation(); setReq(r); }}>{S("r_open")}</button></td>
                         </tr>
                       ))}
@@ -274,7 +278,7 @@ function RequestDialog({ req, sys, S, day, replyDays, onClose, onPlan, onSaved, 
   return (
     <Modal title={`${S("rk_" + req.kind)}, ${sys?.title || req.system}`} onClose={onClose} S={S} wide>
       <div className="sv-req">
-        <p className="sv-req-meta"><span className={"sv-chip r-" + req.status}>{S("rs_" + req.status)}</span> {day(req.created_at)}, {S("src_" + req.source)}{req.late && <span className="st-overdue"> {S("late", { n: replyDays })}</span>}</p>
+        <p className="sv-req-meta"><span className={tagClass(SV_TONE["r-" + req.status])}>{S("rs_" + req.status)}</span> {day(req.created_at)}, {S("src_" + req.source)}{req.late && <span className="st-overdue"> {S("late", { n: replyDays })}</span>}</p>
         <p className="sv-req-desc">{req.description}</p>
         {(req.contact_name || req.contact_phone) && <p className="sv-req-meta">{req.contact_name}{req.contact_phone && <> <a href={`tel:${req.contact_phone.replace(/\s/g, "")}`}>{req.contact_phone}</a></>}</p>}
         {req.resolution && <p className="sv-req-meta"><b>{S("r_resolution")}:</b> {req.resolution}</p>}

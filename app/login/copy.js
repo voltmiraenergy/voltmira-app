@@ -20,8 +20,8 @@ export function pickLoginLang(param, cookie, acceptLanguage) {
 
 export const COPY = {
   en: {
-    meta_title: "Sign in | VoltMira",
-    meta_desc: "Sign in to VoltMira, or create a free workspace for your solar business.",
+    meta_title: "Sign in | VoltMira Studio",
+    meta_desc: "Sign in to VoltMira Studio, or create a free workspace for your solar business.",
     back: "Back to site",
     theme: "Switch between light and dark",
     lang: "Language",
@@ -57,7 +57,7 @@ export const COPY = {
     busy: "One moment…",
     or: "or",
     google: "Continue with Google",
-    new_q: "New to VoltMira?",
+    new_q: "New to VoltMira Studio?",
     new_a: "Create a free account",
     have_q: "Already have an account?",
     have_a: "Sign in",
@@ -75,8 +75,8 @@ export const COPY = {
   },
 
   ro: {
-    meta_title: "Autentificare | VoltMira",
-    meta_desc: "Intră în VoltMira sau creează gratuit un spațiu de lucru pentru firma ta de panouri solare.",
+    meta_title: "Autentificare | VoltMira Studio",
+    meta_desc: "Intră în VoltMira Studio sau creează gratuit un spațiu de lucru pentru firma ta de panouri solare.",
     back: "Înapoi la site",
     theme: "Comută între tema luminoasă și cea întunecată",
     lang: "Limba",
@@ -110,7 +110,7 @@ export const COPY = {
     busy: "O clipă…",
     or: "sau",
     google: "Continuă cu Google",
-    new_q: "Nou pe VoltMira?",
+    new_q: "Nou pe VoltMira Studio?",
     new_a: "Creează un cont gratuit",
     have_q: "Ai deja cont?",
     have_a: "Intră în cont",
@@ -128,8 +128,8 @@ export const COPY = {
   },
 
   ru: {
-    meta_title: "Вход | VoltMira",
-    meta_desc: "Войдите в VoltMira или бесплатно создайте рабочее пространство для своей солнечной компании.",
+    meta_title: "Вход | VoltMira Studio",
+    meta_desc: "Войдите в VoltMira Studio или бесплатно создайте рабочее пространство для своей солнечной компании.",
     back: "Назад на сайт",
     theme: "Переключить светлую и тёмную тему",
     lang: "Язык",
@@ -163,7 +163,7 @@ export const COPY = {
     busy: "Секунду…",
     or: "или",
     google: "Продолжить с Google",
-    new_q: "Впервые в VoltMira?",
+    new_q: "Впервые в VoltMira Studio?",
     new_a: "Создать бесплатный аккаунт",
     have_q: "Уже есть аккаунт?",
     have_a: "Войти",
@@ -181,8 +181,8 @@ export const COPY = {
   },
 
   uk: {
-    meta_title: "Вхід | VoltMira",
-    meta_desc: "Увійдіть у VoltMira або безкоштовно створіть робочий простір для своєї сонячної компанії.",
+    meta_title: "Вхід | VoltMira Studio",
+    meta_desc: "Увійдіть у VoltMira Studio або безкоштовно створіть робочий простір для своєї сонячної компанії.",
     back: "Назад на сайт",
     theme: "Перемкнути світлу й темну тему",
     lang: "Мова",
@@ -216,7 +216,7 @@ export const COPY = {
     busy: "Секунду…",
     or: "або",
     google: "Продовжити з Google",
-    new_q: "Уперше у VoltMira?",
+    new_q: "Уперше у VoltMira Studio?",
     new_a: "Створити безкоштовний обліковий запис",
     have_q: "Уже маєте обліковий запис?",
     have_a: "Увійти",

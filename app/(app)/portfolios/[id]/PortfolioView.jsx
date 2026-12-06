@@ -352,7 +352,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
         <div className="pf-head-row">
           <div className="pf-title">
             <input className="pf-name" value={p.name} aria-label={pt("title", lang)} maxLength={160} onChange={(e) => update({ name: e.target.value })} />
-            <span className="pf-badge">{marketName}</span>
+            <span className="vm-tag ok">{marketName}</span>
             {saveState}
           </div>
           <div className="pf-tools">

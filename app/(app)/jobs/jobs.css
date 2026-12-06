@@ -3,17 +3,17 @@
 
 .app .jbx .dx-head-tools .btn{display:inline-flex;align-items:center;gap:7px}
 .app .jbx .dx-tabs button{display:inline-flex;align-items:center;gap:6px}
-.app .jb-warn{margin:0;padding:10px 14px;border-radius:12px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
+.app .jb-warn{margin:0;padding:10px 14px;border-radius:6px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
 .app .jb-err{margin:8px 0 0;color:var(--app-bad);font-size:13.5px;font-weight:600}
 .app .jb-hint{margin:0;font-size:12.5px;color:var(--app-muted)}
 
 /* the board: one column per install step, side by side, scrolling sideways on a phone */
 .app .jb-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
-.app .jb-col{display:flex;flex-direction:column;gap:8px;min-height:180px;padding:10px;border-radius:14px;background:var(--app-surface);border:1px solid var(--app-line);scroll-snap-align:start;transition:border-color .15s,background .15s}
+.app .jb-col{display:flex;flex-direction:column;gap:8px;min-height:180px;padding:10px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line);scroll-snap-align:start;transition:border-color .15s,background .15s}
 .app .jb-col.is-target{border-style:dashed;border-color:var(--app-ok)}
 .app .jb-col h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 4px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--app-text)}
 .app .jb-none{margin:4px 2px;font-size:12.5px;color:var(--app-muted)}
-.app .jb-card{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:11px;background:var(--app-bg);border:1px solid var(--app-line);cursor:grab}
+.app .jb-card{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:6px;background:var(--app-bg);border:1px solid var(--app-line);cursor:grab}
 .app .jb-card:active{cursor:grabbing}
 .app .jb-card small{font-size:12px;color:var(--app-muted);line-height:1.4;display:flex;align-items:center;gap:5px}
 .app .jb-name{font-weight:650;font-size:13.5px;color:var(--app-text);text-decoration:none}
@@ -35,7 +35,7 @@
 .app .jb-grid th[scope=row] small{display:block;font-weight:500;font-size:11.5px;color:var(--app-muted);margin:2px 0 0 14px}
 .app .jb-grid .is-today{background:color-mix(in srgb,var(--app-ok-tint) 55%,transparent)}
 .app .jb-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
-.app .jb-visit{display:grid;gap:1px;width:100%;margin-bottom:6px;padding:6px 7px;border-radius:9px;border:1px solid var(--app-line);border-left-width:4px;background:var(--app-surface);color:var(--app-text);text-align:left;cursor:pointer;font:inherit}
+.app .jb-visit{display:grid;gap:1px;width:100%;margin-bottom:6px;padding:6px 7px;border-radius:6px;border:1px solid var(--app-line);border-left-width:4px;background:var(--app-surface);color:var(--app-text);text-align:left;cursor:pointer;font:inherit}
 .app .jb-visit:hover{background:var(--app-bg)}
 .app .jb-visit b{font-size:12px;font-variant-numeric:tabular-nums}
 .app .jb-visit span{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -52,7 +52,7 @@
 .app .jb-form .field{display:grid;gap:4px;margin:0}
 .app .jb-form .field>span{font-size:12.5px;font-weight:600;color:var(--app-muted)}
 .app .jb-when{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
-.app .jb-color input{width:56px;height:36px;border:1px solid var(--app-line);border-radius:9px;padding:2px;background:var(--app-surface)}
+.app .jb-color input{width:56px;height:36px;border:1px solid var(--app-line);border-radius:6px;padding:2px;background:var(--app-surface)}
 .app .jb-acts{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .app .jb-sp{flex:1}
 @media (max-width:560px){.app .jb-when{grid-template-columns:1fr 1fr}.app .jb-when .field:first-child{grid-column:1 / -1}}
@@ -60,7 +60,7 @@
 /* "Încasări": the four tiles (received this month in green), the invoices, the months */
 .app .cs{display:grid;gap:12px}
 .app .cs-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
-.app .cs-tiles>div{padding:14px 15px;border-radius:14px;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
+.app .cs-tiles>div{padding:14px 15px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
 .app .cs-tiles dt{font-size:12.5px;font-weight:650;color:var(--app-muted)}
 .app .cs-tiles dd{margin:2px 0 0;font-size:12.5px;color:var(--app-muted)}
 .app .cs-tiles dd.cs-big{margin:4px 0 2px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--app-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -70,27 +70,23 @@
 .app .cs-tiles .cs-in dd.cs-big{color:#fff}
 .app .cs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .app .cs-pills{display:flex;gap:6px}
-.app .cs-pills button{padding:5px 13px;border-radius:99px;font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
+.app .cs-pills button{padding:5px 13px;border-radius:4px;font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
 .app .cs-pills button.on{background:var(--app-ok);border-color:var(--app-ok);color:#fff}
 .app .cs-note{font-size:12.5px;font-weight:650;color:var(--app-ok)}
 .app .cs-card{padding:6px 10px}
 .app .cs-h{margin:10px 6px 4px;font-size:15px}
 .app .cs-scroll{overflow-x:auto}
 .app .cs-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.app .cs-table th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--app-muted);padding:9px 10px;border-bottom:1.5px solid var(--app-line);white-space:nowrap}
+.app .cs-table th{text-align:left;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--app-muted);padding:9px 10px;border-bottom:1.5px solid var(--app-line);white-space:nowrap}
 .app .cs-table td{padding:11px 10px;border-bottom:1px solid var(--app-line);vertical-align:top;color:var(--app-text)}
 .app .cs-table tr:last-child td{border-bottom:0}
 .app .cs-table td small{display:block;font-size:11.5px;color:var(--app-muted);margin-top:2px}
 .app .cs-table .r{text-align:right}
 .app .cs-nowrap{white-space:nowrap}
-.app .cs-cap::first-letter{text-transform:uppercase}
+.app .cs-cap::first-letter{}
 .app .cs-muted{color:var(--app-muted)}
 .app .cs-no,.app .cs-job{font-weight:650;color:var(--app-text);text-decoration:none}
 .app .cs-no:hover,.app .cs-job:hover{text-decoration:underline}
-.app .cs-chip{display:inline-flex;margin:0 4px 2px 0;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-muted)}
-.app .cs-chip.s-paid,.app .cs-chip.s-proof{background:color-mix(in srgb,var(--app-ok) 14%,transparent);border-color:transparent;color:var(--app-ok)}
-.app .cs-chip.s-soon,.app .cs-chip.s-open{background:var(--app-warn-tint);border-color:transparent;color:var(--app-warn-ink)}
-.app .cs-chip.s-late{background:color-mix(in srgb,var(--app-bad) 14%,transparent);border-color:transparent;color:var(--app-bad)}
 .app .cs-acts{white-space:nowrap;text-align:right}
 .app .cs-acts .btn{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
 .app .cs-icon{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:4px;border-radius:8px;border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);cursor:pointer;vertical-align:middle}
@@ -100,7 +96,7 @@
 @media (max-width:900px){.app .cs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* "Încasări", how it works: four steps and the client's page one click away */
-.app .cs-how{padding:12px 16px;border-radius:14px;background:var(--app-surface);border:1px solid var(--app-line)}
+.app .cs-how{padding:12px 16px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line)}
 .app .cs-how summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--app-text)}
 .app .cs-how[open] summary{margin-bottom:12px}
 .app .cs-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:cs-step}

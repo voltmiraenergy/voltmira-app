@@ -71,7 +71,7 @@ export default function EstimateSettings({ lang }) {
             <label htmlFor="esColor">{qft("color", lang)}</label>
             <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <input id="esColor" type="color" value={s.color || "#1e6b4e"} disabled={locked} onChange={(e) => edit({ color: e.target.value })}
-                style={{ width: 48, height: 40, border: "1px solid var(--line)", borderRadius: 10, background: "var(--paper-2)", padding: 2 }} />
+                style={{ width: 48, height: 40, border: "1px solid var(--line)", borderRadius: 6, background: "var(--paper-2)", padding: 2 }} />
               <code>{s.color || "#1e6b4e"}</code>
             </span>
           </div>
@@ -159,7 +159,7 @@ export default function EstimateSettings({ lang }) {
         .app .es-w{display:grid;gap:8px;min-width:0}
         .app .es-w-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
         .app .es-w-top label{font-size:13.5px;font-weight:600;color:var(--app-text);margin:0}
-        .app .es-w-v{min-width:38px;padding:2px 8px;border-radius:999px;border:1px solid var(--app-line);background:var(--app-bg);text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+        .app .es-w-v{min-width:38px;padding:2px 8px;border-radius:4px;border:1px solid var(--app-line);background:var(--app-bg);text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
         .app .es-w input[type=range]{width:100%;margin:0}
         .app .es-w-share{font-size:12px;color:var(--app-muted);font-variant-numeric:tabular-nums}
         .app .es-districts{margin-top:20px;border-top:1px solid var(--app-line);padding-top:6px}
@@ -172,12 +172,12 @@ export default function EstimateSettings({ lang }) {
         .app .es-district-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
         .app .es-chip{position:relative;display:inline-flex}
         .app .es-chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-        .app .es-chip span{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--app-line);background:var(--app-surface);font-size:13.5px;color:var(--app-text);transition:background .15s,border-color .15s}
+        .app .es-chip span{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:4px;border:1px solid var(--app-line);background:var(--app-surface);font-size:13.5px;color:var(--app-text);transition:background .15s,border-color .15s}
         .app .es-chip input:checked+span{border-color:var(--app-ok);background:var(--app-ok-tint);font-weight:600}
         .app .es-chip input:focus-visible+span{outline:2px solid var(--app-ok);outline-offset:2px}
         .app .es-chip input:disabled+span{opacity:.6}
         .app .es-tl{list-style:none;padding:0;margin:16px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 0}
-        .app .es-tl li{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-variant-numeric:tabular-nums}
+        .app .es-tl li{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:4px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-variant-numeric:tabular-nums}
         .app .es-tl li.is-start{background:var(--app-ok-tint);color:var(--app-ok)}
         .app .es-tl li+li{margin-left:28px;position:relative}
         .app .es-tl li+li::before{content:"";position:absolute;right:100%;top:50%;width:28px;border-top:2px dashed var(--app-line)}

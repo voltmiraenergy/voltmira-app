@@ -7,6 +7,7 @@
 // against P50 scaled by that month's sun, exactly as the fleet tab does
 // (fleet-data.js); the client's performance report stays on the P50 promised.
 import { useMemo, useState } from "react";
+import { emptyText } from "../../../../../../lib/emptyValue.js";
 import { Plus, Wrench, FileText, AlertTriangle, ClipboardList, ShieldCheck, BarChart3, CheckCircle2 } from "lucide-react";
 import {
   tx, seeded, downloadStudioDoc, DocReveal, useToast,
@@ -160,7 +161,7 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
           {months.map((m, i) => (
             <label key={i}>
               {m}
-              <input type="number" min="0" inputMode="numeric" placeholder="—" value={actuals[i]} className="ws-input"
+              <input type="number" min="0" inputMode="numeric" value={actuals[i]} className="ws-input"
                 onChange={(e) => setMonth(i, e.target.value)} />
             </label>
           ))}
@@ -218,8 +219,8 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
           <div className="doc-grid">
             <div className="doc-kv"><span>{tx({ ro: "Producție reală (an curent)", en: "Actual (year to date)", ru: "Факт (с начала года)", uk: "Факт (з початку року)" }, lang)}</span><b>{NUM(data.ytdAct)} kWh</b></div>
             <div className="doc-kv"><span>{tx({ ro: "Estimare P50 (an curent)", en: "P50 estimate (YTD)", ru: "Оценка P50 (с начала года)", uk: "Оцінка P50 (з початку року)" }, lang)}</span><b>{NUM(data.ytdP50)} kWh</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Realizat din P50", en: "Delivered vs P50", ru: "Выполнено от P50", uk: "Виконано від P50" }, lang)}</span><b style={{ color: data.filled.length === 0 ? "#777" : data.pct >= 100 ? "var(--green)" : "var(--amber-ink)" }}>{data.filled.length === 0 ? "—" : data.pct + "%"}</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Ultima lună", en: "Last month", ru: "Последний месяц", uk: "Останній місяць" }, lang)}</span><b>{data.lastMonth ? months[data.lastMonth.i] + ": " + NUM(data.lastMonth.actual) + " kWh" : "—"}</b></div>
+            <div className="doc-kv"><span>{tx({ ro: "Realizat din P50", en: "Delivered vs P50", ru: "Выполнено от P50", uk: "Виконано від P50" }, lang)}</span><b style={{ color: data.filled.length === 0 ? "#777" : data.pct >= 100 ? "var(--green)" : "var(--amber-ink)" }}>{data.filled.length === 0 ? emptyText(lang) : data.pct + "%"}</b></div>
+            <div className="doc-kv"><span>{tx({ ro: "Ultima lună", en: "Last month", ru: "Последний месяц", uk: "Останній місяць" }, lang)}</span><b>{data.lastMonth ? months[data.lastMonth.i] + ": " + NUM(data.lastMonth.actual) + " kWh" : emptyText(lang)}</b></div>
           </div>
 
           <h2>{tx({ ro: "Lunar (MWh)", en: "Monthly (MWh)", ru: "Помесячно (МВт·ч)", uk: "Помісячно (МВт·год)" }, lang)}</h2>

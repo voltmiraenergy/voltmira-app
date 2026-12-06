@@ -52,7 +52,7 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
             <li key={r.id}>
               <span><b>{P("tr_" + r.trigger)}</b><small>{r.pct}%, {r.invoice_no}{r.due_on ? `, ${dayName(r.due_on, lang)}` : ""}</small></span>
               <span className="pp-amt">{money(r.amount_minor, r.currency, lang)}</span>
-              <span className={"pp-chip s-" + r.state}>{P({ paid: "s_paid", overdue: "s_late", due_soon: "s_due_soon" }[r.state] || "s_open")}</span>
+              <span className={"vm-tag " + ({ paid: "ok", overdue: "bad" }[r.state] || "warn")}>{P({ paid: "s_paid", overdue: "s_late", due_soon: "s_due_soon" }[r.state] || "s_open")}</span>
               <a className="pp-link" href={`/pay/${r.token}`} target="_blank" rel="noopener noreferrer" aria-label={P("a_open")} title={P("a_open")}><Link2 size={14} /></a>
             </li>
           ))}
@@ -93,15 +93,12 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
       {msg && <p className={"pp-msg " + (msg.ok ? "ok" : "bad")} role="status">{msg.text}</p>}
       <style>{`
         .app .pp{display:grid;gap:10px}
-        .app .pp-warn{margin:0;padding:9px 12px;border-radius:10px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13px;font-weight:600}
+        .app .pp-warn{margin:0;padding:9px 12px;border-radius:6px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13px;font-weight:600}
         .app .pp-fixed{list-style:none;margin:0;padding:0;display:grid}
         .app .pp-fixed li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--app-line)}
         .app .pp-fixed b{font-size:13.5px}
         .app .pp-fixed small{display:block;font-size:12px;color:var(--app-muted)}
         .app .pp-amt{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-        .app .pp-chip{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--app-warn-tint);color:var(--app-warn-ink)}
-        .app .pp-chip.s-paid{background:var(--app-ok-tint);color:var(--app-ok)}
-        .app .pp-chip.s-overdue{background:var(--app-bad-tint);color:var(--app-bad)}
         .app .pp-link{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--app-line);color:var(--app-text)}
         .app .pp-note{margin:0;font-size:12.5px;color:var(--app-muted)}
         .app .pp-rows{display:grid;gap:8px}

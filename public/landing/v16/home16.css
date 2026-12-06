@@ -1,0 +1,124 @@
+/* VoltMira homepage v16. Loaded after v15's photo.css. v15's photo cards, price table and independence statement are untouched; this adds
+   the first screen that takes the offer, the eight questions, the power cut, the sample report, who checks, and the closing. Flat brand system:
+   white and forest, sun yellow for the key action, 6 to 8 px corners, no pills, no capitals, no dots. */
+
+/* ---------- 0. the language menu on a phone (2026-12-06): it hung from the right edge of its button, and on a 320px screen with a long
+   "Start free" button that pushed half of it past the left edge of the screen. On a phone it now hangs from the page's right margin, under
+   the bar, so it stays whole whatever the language and the button next to it. */
+@media (max-width:480px){
+  .nav .lang{position:static}
+  .nav .lang-menu{right:var(--pad,20px);top:calc(100% + 4px)}
+}
+
+/* ---------- 1. the first screen takes the offer */
+.h16-in{gap:clamp(18px,2.4vw,28px)}
+.h16 h1{max-width:15em}
+.drop16{display:grid;gap:10px;width:min(100%,560px);padding:clamp(16px,2vw,22px);border-radius:8px;background:rgba(255,255,255,.96);color:var(--ink);border:1.5px dashed rgba(18,51,36,.35);transition:border-color .2s,background .2s}
+.drop16.over{border-color:var(--forest);background:#fff}
+.drop16-file{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.drop16-file .btn{cursor:pointer}
+.drop16:focus-within .drop16-file .btn{outline:2px solid var(--forest);outline-offset:3px}
+.drop16-or{color:var(--ink-2);font-size:.98rem}
+.drop16-note,.drop16-off,.drop16-err{margin:0;font-size:.88rem;line-height:1.45;color:var(--ink-2)}
+.drop16-err{color:#A23B2A;font-weight:600}
+.drop16-alt{margin:0}
+.drop16-alt a{font-weight:600;color:var(--forest);text-underline-offset:4px}
+.drop16.reading-off .drop16-file,.drop16.reading-off .drop16-note{display:none}
+.drop16.reading-off .drop16-alt a{display:inline-flex;align-items:center;min-height:54px;padding:0 22px;border-radius:6px;background:var(--sunb);color:var(--ink);text-decoration:none}
+.h16-meta a{color:#fff;font-weight:600;text-underline-offset:4px}
+.h16-meta a:hover{text-decoration-color:var(--sunb)}
+/* what the check gives, on the photograph's open side: a real label the engine made for an invented offer (lib/sampleLabel.js). On a narrower
+   screen the first screen keeps to the offer and the photograph; the sample report further down shows the same thing at full size. */
+.h16-label{display:none}
+@media (min-width:1100px){
+  .h16-in{grid-template-columns:minmax(0,1fr) minmax(0,360px);column-gap:clamp(40px,5vw,88px)}
+  .h16-in>:not(.h16-label){grid-column:1}
+  .h16-label{display:block;grid-column:2;grid-row:1 / span 3;align-self:end;justify-self:end;width:100%}
+  .h16-label .lb{max-width:360px;box-shadow:0 30px 60px -30px rgba(4,14,9,.75)}
+}
+
+/* ---------- 3. the eight questions */
+.q16{background:#fff;padding-block:clamp(56px,7vw,104px)}
+.q8-list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px;counter-reset:q8;max-width:880px}
+.q8-list>li{counter-increment:q8}
+.q8{border:1px solid var(--line);border-radius:8px;background:#fff}
+.q8>summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:16px 18px;cursor:pointer;list-style:none}
+.q8>summary::-webkit-details-marker{display:none}
+.q8>summary::before{content:counter(q8);font:600 1.05rem/1 var(--fd);color:var(--forest);font-variant-numeric:tabular-nums}
+.q8>summary::after{content:"+";font:600 1.2rem/1 var(--f);color:var(--forest)}
+.q8[open]>summary::after{content:"-"}
+.q8-t{font:600 clamp(1.02rem,1.4vw,1.15rem)/1.35 var(--fd);color:var(--ink)}
+.q8-b{display:grid;gap:8px;padding:0 18px 16px 64px;color:var(--ink-2);line-height:1.55}
+.q8-b p{margin:0}
+.q8-b b{color:var(--ink);font-weight:600}
+.q8[open]{border-color:var(--forest)}
+.q16-act{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:22px}
+.q16-act a.btn{text-decoration:none}
+
+/* ---------- 4. the power cut */
+.o16-sec{background:#F4F1E8;padding-block:clamp(56px,7vw,104px)}
+.o16-grid{display:grid;gap:14px;margin-top:28px}
+@media (min-width:860px){.o16-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.o16{display:grid;gap:10px;align-content:start;padding:clamp(18px,2vw,24px);border-radius:8px;background:#fff;border:1px solid var(--line)}
+.o16-pic{color:var(--forest);width:96px;height:66px}
+.o16 h3{margin:0;font:600 1.15rem/1.25 var(--fd)}
+.o16 p{margin:0;color:var(--ink-2);line-height:1.55}
+.o16 .o16-s{padding-top:10px;border-top:1px solid var(--line);color:var(--ink);font-weight:600}
+.o16-note{margin:18px 0 0;max-width:62ch;color:var(--ink-2);line-height:1.55}
+.o16-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:20px 0 0}
+.o16-foot a.btn{text-decoration:none}
+.o16-src{font-size:.82rem;color:var(--muted)}
+
+/* ---------- 5. what you get */
+.s16{background:#fff;padding-block:clamp(56px,7vw,104px)}
+.s16-grid{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
+@media (min-width:900px){.s16-grid{grid-template-columns:minmax(0,1fr) 460px}}
+.s16-notes{margin:20px 0 0;padding-left:1.3em;display:grid;gap:10px;color:var(--ink-2);line-height:1.55;max-width:52ch}
+.s16-notes li::marker{color:var(--forest);font-weight:700}
+.s16-act{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:22px}
+.s16-act a.btn{text-decoration:none}
+.s16-paper{margin:0;max-height:560px;overflow:hidden;border-radius:8px;border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(18,51,36,.35);position:relative;background:#fff}
+.s16-paper img{display:block;width:100%;height:auto}
+.s16-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
+
+/* ---------- 7. who checks (under the independence statement) */
+.w16{display:grid;gap:12px;max-width:760px;padding-top:clamp(24px,3vw,36px);border-top:1px solid var(--line)}
+.w16 h3{margin:0;font:600 1.3rem/1.2 var(--fd)}
+.w16 p{margin:0;color:var(--ink-2);line-height:1.6}
+.w16-card{display:flex;align-items:center;gap:14px}
+.w16-tile{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:6px;background:var(--forest);color:#fff;font:700 1.05rem/1 var(--fd);letter-spacing:.02em}
+.w16-name{color:var(--ink)!important;font-weight:600}
+.w16-role{font-size:.9rem}
+.w16-eng{font-size:.92rem;color:var(--muted)!important}
+.w16-money{font-weight:500;color:var(--ink)!important}
+
+/* ---------- 8. the closing */
+.f16{background:var(--forest);color:#fff;padding-block:clamp(64px,9vw,128px)}
+.f16-in{display:grid;gap:clamp(24px,3vw,40px);align-items:center}
+@media (min-width:900px){.f16-in{grid-template-columns:minmax(0,1fr) minmax(0,560px)}}
+.f16 h2{margin:0 0 12px;font:600 clamp(2rem,4.4vw,3.6rem)/1.05 var(--fd);letter-spacing:-.02em;color:#fff}
+.f16 p{margin:0;color:rgba(255,255,255,.88);font-size:1.08rem;line-height:1.55;max-width:42ch}
+.f16 .drop16 p{color:var(--ink-2);font-size:.88rem}
+.f16 .drop16 .drop16-err{color:#A23B2A}
+
+@media (max-width:640px){
+  .q8>summary{grid-template-columns:26px minmax(0,1fr) auto;padding:14px}
+  .q8-b{padding:0 14px 14px 52px}
+  .drop16-file .btn{width:100%;justify-content:center}
+}
+@media print{
+  .ph-hero,.doors,.o16-sec,.s16,.pricing,.trust,.f16,.q16-act,header,footer,nav{display:none!important}
+  .q8{border:0}.q8-b{display:grid!important;padding-left:40px}
+}
+@media (prefers-reduced-motion:reduce){.drop16{transition:none}}
+/* long labels (Russian, English) wrap on a phone instead of being cut */
+@media (max-width:640px){
+  .q16-act .btn,.o16-foot .btn,.s16-act .btn,.drop16-file .btn{white-space:normal;text-align:center;line-height:1.25;height:auto;min-height:52px;padding-block:12px}
+}
+/* fixes after review: the notes keep their numbers (the site's list reset removes them); the closing stands apart from the forest footer */
+.s16-notes{list-style:decimal}
+.s16 .lead{margin-top:14px}
+.f16{background:#F4F1E8;color:var(--ink)}
+.f16 h2{color:var(--ink)}
+.f16 p{color:var(--ink-2)}
+.f16 .drop16{background:#fff}

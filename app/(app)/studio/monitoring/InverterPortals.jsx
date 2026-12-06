@@ -8,7 +8,9 @@
 // Logins are checked against the portal before they're stored, stored
 // encrypted, and never sent back to the browser (app/api/inverters).
 import { useEffect, useMemo, useState } from "react";
+import { emptyText, emptyName } from "../../../../lib/emptyValue.js";
 import { tx } from "../studio-kit.jsx";
+import { stageClass } from "../stageTone.js";
 
 const PROVIDER_INFO = {
   fusionsolar: {
@@ -141,15 +143,15 @@ const T = {
   },
   c_station: { en: "Station", ro: "Stație", ru: "Станция", uk: "Станція" },
   c_last: { en: "Last month", ro: "Ultima lună", ru: "Посл. месяц", uk: "Ост. місяць" },
-  c_job: { en: "Studio job", ro: "Lucrare Studio", ru: "Объект Studio", uk: "Об’єкт Studio" },
+  c_job: { en: "Workshop job", ro: "Lucrare din Atelier", ru: "Объект Мастерской", uk: "Об’єкт Майстерні" },
   c_quote: { en: "Quote", ro: "Ofertă", ru: "Предложение", uk: "Розрахунок" },
   notLinked: { en: "Not linked", ro: "Nelegată", ru: "Не привязана", uk: "Не прив’язана" },
   linked: { en: "Link saved", ro: "Legătură salvată", ru: "Привязка сохранена", uk: "Прив’язку збережено" },
   linkHelp: {
-    en: "Link a station to its Studio job to fill that job's Monitoring months. Link it to a quote too and its readings also feed the dashboard's system health and the yield calibration of your next quotes.",
-    ro: "Leagă stația de lucrarea ei din Studio ca să se completeze lunile din Monitorizare. Leag-o și de o ofertă, iar citirile vor alimenta și starea sistemelor din panou și calibrarea producției în ofertele următoare.",
-    ru: "Привяжите станцию к объекту Studio, чтобы заполнять месяцы «Мониторинга». Привяжите и к предложению, тогда показания также пойдут в здоровье систем на панели и в калибровку выработки для следующих расчётов.",
-    uk: "Прив’яжіть станцію до об’єкта Studio, щоб заповнювати місяці «Моніторингу». Прив’яжіть і до пропозиції, тоді показники також підуть у стан систем на панелі та в калібрування генерації для наступних розрахунків.",
+    en: "Link a station to its Workshop job to fill that job's Monitoring months. Link it to a quote too and its readings also feed the dashboard's system health and the yield calibration of your next quotes.",
+    ro: "Leagă stația de lucrarea ei din Atelier ca să se completeze lunile din Monitorizare. Leag-o și de o ofertă, iar citirile vor alimenta și starea sistemelor din panou și calibrarea producției în ofertele următoare.",
+    ru: "Привяжите станцию к объекту Мастерской, чтобы заполнять месяцы «Мониторинга». Привяжите и к предложению, тогда показания также пойдут в здоровье систем на панели и в калибровку выработки для следующих расчётов.",
+    uk: "Прив’яжіть станцію до об’єкта Майстерні, щоб заповнювати місяці «Моніторингу». Прив’яжіть і до пропозиції, тоді показники також підуть у стан систем на панелі та в калібрування генерації для наступних розрахунків.",
   },
   won: { en: "won", ro: "câștigată", ru: "выиграно", uk: "виграно" },
   sent: { en: "sent", ro: "trimisă", ru: "отправлено", uk: "надіслано" },
@@ -215,10 +217,10 @@ const STORED = {
     uk: "Збережений логін більше не читається. Видаліть обліковий запис і підключіть його знову.",
   },
   studio_not_ready: {
-    en: "This job's months couldn't be filled: Studio isn't saving to the workspace yet.",
-    ro: "Lunile acestei lucrări nu au putut fi completate: Studio nu salvează încă în spațiul de lucru.",
-    ru: "Месяцы этого объекта не заполнены: Studio ещё не сохраняет данные в рабочем пространстве.",
-    uk: "Місяці цього об’єкта не заповнено: Studio ще не зберігає дані в робочому просторі.",
+    en: "This job's months couldn't be filled: the Workshop isn't saving to the workspace yet.",
+    ro: "Lunile acestei lucrări nu au putut fi completate: Atelierul nu salvează încă în spațiul de lucru.",
+    ru: "Месяцы этого объекта не заполнены: Мастерская ещё не сохраняет данные в рабочем пространстве.",
+    uk: "Місяці цього об’єкта не заповнено: Майстерня ще не зберігає дані в робочому просторі.",
   },
   store_failed: {
     en: "Couldn't store this station's readings. The next sync will try again.",
@@ -375,7 +377,7 @@ function StationRow({ st, lang, jobs, projects, canManage, onLink }) {
           {st.last_error && <span className="ip-st-err">{storedError(st.last_error_code, st.last_error, lang)}</span>}
         </div>
       </td>
-      <td className="ip-last">{last || "—"}</td>
+      <td className="ip-last">{last || emptyText(lang)}</td>
       <td>
         <select className="pv-input ip-sel" aria-label={t(T.c_job)} disabled={!canManage || busy}
           value={st.studio_job_id || ""} onChange={(e) => change("studioJobId", e.target.value)}>
@@ -391,7 +393,7 @@ function StationRow({ st, lang, jobs, projects, canManage, onLink }) {
           {!projKnown && <option value={st.project_id}>{st.project_id.slice(0, 8)}</option>}
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
-              {(p.client_name || p.title || "—") + (p.status === "won" ? ` (${t(T.won)})` : ` (${t(T.sent)})`)}
+              {(p.client_name || p.title || emptyName(lang)) + (p.status === "won" ? ` (${t(T.won)})` : ` (${t(T.sent)})`)}
             </option>
           ))}
         </select>
@@ -432,7 +434,7 @@ function Connection({ c, stations, lang, jobs, projects, canManage, onSync, onRe
               c.last_sync_at ? fill(t(T.synced), { t: ago(c.last_sync_at, lang) }) : t(T.never)].filter(Boolean).join(", ")}
           </span>
         </div>
-        <span className={"pv-stage " + status[0]}>{t(status[1])}</span>
+        <span className={stageClass(status[0])}>{t(status[1])}</span>
       </header>
       {c.status === "error" && c.last_error && <p className="ip-err">{storedError(c.last_error_code, c.last_error, lang)}</p>}
       <div className="ip-conn-bar">
@@ -619,14 +621,14 @@ const CSS = `
 .app .ip-skel{height:12px;width:min(340px,70%);border-radius:6px;background:var(--line);margin-top:6px;animation:ip-pulse 1.2s ease-in-out infinite}
 @keyframes ip-pulse{50%{opacity:.5}}
 .app .ip-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.app .ip-notice{margin:14px 0 0;font-size:13px;color:var(--ink-soft);background:var(--amber-tint);border-radius:10px;padding:10px 12px;line-height:1.5}
+.app .ip-notice{margin:14px 0 0;font-size:13px;color:var(--ink-soft);background:var(--amber-tint);border-radius:6px;padding:10px 12px;line-height:1.5}
 .app .ip-empty{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
 .app .ip-linkhelp{margin:14px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55;max-width:80ch}
 .app .ip-err{margin:10px 0 0;font-size:12.5px;color:var(--red);line-height:1.5}
 
 .app .ip-form{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
 .app .ip-prov{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}
-.app .ip-prov-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:11px;
+.app .ip-prov-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:6px;
   border:1px solid var(--line);background:var(--paper);cursor:pointer;transition:border-color .14s,box-shadow .14s}
 .app .ip-prov-opt b{font-size:13.5px;color:var(--ink)}
 .app .ip-prov-opt span{font-size:11.5px;color:var(--muted)}
@@ -639,7 +641,7 @@ const CSS = `
 .app .ip-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;flex:1 1 260px}
 
 .app .ip-conns{display:flex;flex-direction:column;gap:10px}
-.app .ip-conn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.app .ip-conn{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--paper)}
 .app .ip-conn-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .app .ip-conn-who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .app .ip-conn-who b{font-size:14px;color:var(--ink)}

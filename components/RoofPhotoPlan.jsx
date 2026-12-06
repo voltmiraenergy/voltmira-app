@@ -22,7 +22,7 @@ export default function RoofPhotoPlan({ photo, place, roof, width = 680 }) {
   }).join(" ");
   return (
     <svg className="roof-photo-plan" viewBox={`0 0 ${width} ${height.toFixed(1)}`} width="100%" role="img"
-      style={{ display: "block", maxWidth: width, height: "auto", borderRadius: 10, background: "#20261F" }} xmlns="http://www.w3.org/2000/svg">
+      style={{ display: "block", maxWidth: width, height: "auto", borderRadius: 8, background: "#20261F" }} xmlns="http://www.w3.org/2000/svg">
       <defs><clipPath id="roof-photo-clip"><rect width={width} height={height} rx="10" /></clipPath></defs>
       <g clipPath="url(#roof-photo-clip)">
         <image href={photo} x="0" y="0" width={width} height={height} preserveAspectRatio="none" />

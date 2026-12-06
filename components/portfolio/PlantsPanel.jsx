@@ -172,7 +172,7 @@ function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target,
     <article id={"plant-" + id} className="card pl" aria-labelledby={"pl-h-" + id}>
       <header className="pl-head">
         <h3 id={"pl-h-" + id}>{pl.name || plt("new_plant_ph", lang)}</h3>
-        {pl.sample && <span className="pl-badge">{plt("sample_badge", lang)}</span>}
+        {pl.sample && <span className="vm-tag warn">{plt("sample_badge", lang)}</span>}
         <button type="button" className="btn ghost sm pl-rm" onClick={() => { if (window.confirm(plt("remove_confirm", lang, { name: pl.name || "" }))) onRemove(); }}>{plt("remove_plant", lang)}</button>
       </header>
       {pl.sample && <p className="pl-note">{plt("sample_note", lang)}</p>}

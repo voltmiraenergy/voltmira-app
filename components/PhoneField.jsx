@@ -79,7 +79,7 @@ export default function PhoneField({ lang = "ro", label, placeholder, onChange, 
       )}
       <style>{`
         .pf-opt{font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
-        .pf-row{display:flex;height:50px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--paper);overflow:hidden;transition:border-color .2s,box-shadow .2s,background-color .2s}
+        .pf-row{display:flex;height:50px;border:1.5px solid var(--line-2);border-radius:6px;background:var(--paper);overflow:hidden;transition:border-color .2s,box-shadow .2s,background-color .2s}
         .pf-row:hover{border-color:var(--muted)}
         .pf-row:focus-within,.pf-row.is-open{border-color:var(--green);background:var(--paper-2);box-shadow:0 0 0 4px var(--green-tint)}
         .pf-cc{display:flex;align-items:center;gap:6px;flex:none;padding:0 12px 0 14px;border:0;border-right:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 15px var(--f-b);cursor:pointer}
@@ -90,10 +90,10 @@ export default function PhoneField({ lang = "ro", label, placeholder, onChange, 
         .pf-cc:focus-visible{outline:none;background:var(--paper-3)}
         .field .pf-row input{flex:1;min-width:0;height:100%;border:0;border-radius:0;background:transparent;box-shadow:none;padding:0 14px}
         .field .pf-row input:focus{box-shadow:none;background:transparent}
-        .pf-pop{margin:8px 0 4px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--paper-2);overflow:hidden}
+        .pf-pop{margin:8px 0 4px;border:1.5px solid var(--line-2);border-radius:6px;background:var(--paper-2);overflow:hidden}
         .field .pf-pop .pf-search{height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--paper);box-shadow:none;font-size:14.5px}
         .pf-list{list-style:none;margin:0;padding:4px;max-height:232px;overflow-y:auto}
-        .pf-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+        .pf-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14.5px;color:var(--ink)}
         .pf-list li.hi{background:var(--paper-3)}
         .pf-list li.on .pf-name{font-weight:700}
         .pf-iso{flex:none;width:30px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted)}

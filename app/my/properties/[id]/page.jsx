@@ -13,6 +13,7 @@ import * as repo from "../../../../lib/my/repo.js";
 import Shell, { PageHead } from "../../_components/Shell.jsx";
 import Icon from "../../_components/Icon.jsx";
 import PropertyActions from "../../_components/PropertyActions.jsx";
+import Journey from "../../_components/Journey.jsx";
 
 export async function generateMetadata() {
   const { lang } = await myContext();
@@ -62,6 +63,9 @@ export default async function PropertyPage({ params }) {
           <PropertyActions copy={pick(lang, "delete", "cancel", "pd_del_*", "err_*")} id={id} analysesCount={analyses.length} />
         </div>
       </PageHead>
+
+      {/* where this property stands on its way to solar, and the one next step (from its own rows only) */}
+      <div style={{ marginBottom: "clamp(20px,3vw,32px)" }}><Journey p={p} analyses={analyses} t={t} lang={lang} title={false} /></div>
 
       <div className="grid g2" style={{ alignItems: "start", marginBottom: "clamp(24px,4vw,40px)" }}>
         <section className="card stack" aria-labelledby="use-h">

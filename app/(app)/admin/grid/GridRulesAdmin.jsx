@@ -166,7 +166,7 @@ export default function GridRulesAdmin({ current, history = [], lang, canPublish
         </section>
       )}
       <style>{`
-        .gra-docs{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;display:grid;gap:8px;min-width:0}
+        .gra-docs{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;display:grid;gap:8px;min-width:0}
         .gra-docs legend{font-weight:700;font-size:13.5px;padding:0 4px}
         .gra-docs label{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.4}
         .gra-docs label input{margin-top:2px;flex:none;accent-color:var(--green)}

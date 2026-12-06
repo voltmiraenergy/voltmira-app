@@ -43,6 +43,11 @@ const nextConfig = {
     "/ro": ["./app/_landing/**"],
     "/ru": ["./app/_landing/**"],
     "/uk": ["./app/_landing/**"],
+    // the v17 demo (Batch 6)
+    "/preview": ["./app/_landing/**"],
+    "/en/preview": ["./app/_landing/**"],
+    "/ru/preview": ["./app/_landing/**"],
+    "/uk/preview": ["./app/_landing/**"],
     // My VoltMira words the Verify results of a saved analysis from the verify page's own text (lib/my/verifyStrings.js reads
     // app/_landing/verify.html with fs), so every My VoltMira page that does so must have that file in its function. The keys are globs
     // and a dynamic segment is written "*" (see below): one key for each depth of the workspace.
@@ -63,7 +68,10 @@ const nextConfig = {
     // silently matched nothing, so even the proposal PDF shipped without the
     // binary. Each dynamic segment is written as "*" instead (checked against
     // .next/server/app/**/route.js.nft.json after a build).
-    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**"]])),
+    //
+    // The consumer offer report is worded on the server from the offer check's own text (lib/verifyWords.js reads app/_landing/verify.html
+    // with fs), so that file goes with it as well.
+    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**", ...(r === "/api/offer-report" ? ["./app/_landing/verify.html"] : [])]])),
   },
   // Leave these two unbundled: the bundler relocates the package and then
   // chromium can no longer find its own binary relative to __dirname.
@@ -92,6 +100,9 @@ const nextConfig = {
 
       // Auth surfaces and the signed-in app: thin, duplicate, or private.
       { source: "/login", headers: noIndexHeaders },
+      // the v17 demo: a preview of the homepage, never indexed
+      { source: "/preview", headers: noIndexHeaders },
+      { source: "/:lang(en|ru|uk)/preview", headers: noIndexHeaders },
       { source: "/reset-password", headers: noIndexHeaders },
       { source: "/dashboard/:path*", headers: noIndexHeaders },
       { source: "/projects/:path*", headers: noIndexHeaders },

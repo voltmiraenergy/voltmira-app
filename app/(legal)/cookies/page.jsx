@@ -18,7 +18,6 @@ const COOKIES = [
   ["sb-…-auth-token", "Supabase, for VoltMira", "Keeps you signed in to your account or the live demo", "30 days from your last visit, or until you sign out"],
   ["vm-my-auth", "VoltMira", "Keeps you signed in to My VoltMira. Scripts on the page cannot read it", "30 days from your last visit, or until you sign out"],
   ["vm_my", "VoltMira", "A marker that says you are signed in to My VoltMira, so the public pages can show \"My VoltMira\" instead of \"Sign in\". It holds no identity and no credential", "30 days, or until you sign out"],
-  ["Paddle checkout cookies", "Paddle", "Completing a subscription purchase: session state and fraud prevention", "Session or short-lived"],
   ["Turnstile cookies, if any", "Cloudflare", "Telling a person from a bot on the sign-in page", "Session"],
   ["voltmira_lang", "VoltMira", "Remembers the language you picked, so the sign-in page opens in it", "1 year"],
 ];
@@ -30,7 +29,7 @@ const STORAGE = [
 
 export default function Cookies() {
   return (
-    <LegalShell title="Cookie Policy" updated="6 November 2026">
+    <LegalShell title="Cookie Policy" updated="5 December 2026">
       <p className="note">
         We use no advertising or cross-site tracking cookies, so there is no cookie banner: every
         cookie below is either <b>strictly necessary</b> to run the service or remembers a choice you

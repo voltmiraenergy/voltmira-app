@@ -8,9 +8,11 @@
 // numbers the client will see (price, payback, savings) and the margin behind
 // them update in view as each input changes.
 import "../../dx.css";
+import { emptyText } from "../../../../lib/emptyValue.js";
 import "./builder.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "../../../../lib/supabase-browser.js";
+import { saveProjectRow } from "../../../../lib/projectSave.js";
 import { regenerateProposal, saveQuoteTemplate, markProjectWon, offerPhone, issueInvoice } from "../../../../lib/actions.js";
 import { sendOffer, feeHoldAnswer } from "../../../../lib/sendOffer.js";
 import { isStandalone, openPdfInApp } from "../../../../lib/openPdf.js";
@@ -26,6 +28,7 @@ import DesignChecks from "../../../../components/DesignChecks.jsx";
 import StructuralLoads from "../../../../components/StructuralLoads.jsx";
 import DesignSuggestions from "../../../../components/DesignSuggestions.jsx";
 import BatterySizingPanel from "../../../../components/BatterySizingPanel.jsx";
+import EditorGroup from "../../../../components/EditorGroup.jsx";
 import SurplusPanel, { useBuyback } from "../../../../components/SurplusPanel.jsx";
 import UaPanel from "../../../../components/UaPanel.jsx";
 import InstallChecklist from "./InstallChecklist.jsx";
@@ -68,6 +71,8 @@ import { moneyFormatter, numFor } from "../../../../lib/money.js";
 import { effectiveOfferCurrency, currencyOnMarketChange, betterCurrencyFor, normCurrency } from "../../../../lib/offerCurrency.js";
 import { saveOutbox, readOutbox, clearOutbox, isNetworkError } from "../../../../lib/offline.js";
 import LinkLabels from "../../../../components/LinkLabels.jsx";
+import OfferHistory from "./OfferHistory.jsx";
+import { ovt } from "../../../../lib/offerVersionText.js";
 import { isPlaceholderTitle, nextAutoTitle } from "../../../../lib/quoteTitle.js";
 
 // System-size slider range — raised to 500 kW: Site Designer's own real,
@@ -95,6 +100,7 @@ const QI = {
   upload: <><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></>,
   chev: <path d="m9 18 6-6-6-6" />,
   check: <path d="M20 6 9 17l-5-5" />,
+  eye: <><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></>,
 };
 const Qi = ({ d, size = 15, w = 2 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QI[d]}</svg>
@@ -249,13 +255,15 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // The status the database is known to hold. The autosave never writes a status it read at page
   // load: a client who signed meanwhile turned the job to won, and writing "sent" back undid it.
   const statusRef = useRef(initial.status);
-  // What the database holds for offer_currency, so the autosave writes it only
-  // when it changes (it is stored best-effort, see persist).
-  const storedOfferCur = useRef(normCurrency(initial.offer_currency));
+  // Columns this database does not have yet (a migration not run): the autosave stops sending them (lib/projectSave.js)
+  const missingCols = useRef(new Set());
   // What a market change did to the offer's currency, said once under the
   // selects: { kind: "switched" | "suggest", currency } (lib/offerCurrency.js).
   const [curNote, setCurNote] = useState(null);
   const [saved, setSaved] = useState("saved");     // saved | saving | error
+  // what went wrong with sending, the PDF or the sun data, said under the action buttons with the way to try again
+  // ({ text, retry? }); it replaces the browser alerts and the failures that used to close a tab without a word
+  const [flowMsg, setFlowMsg] = useState(null);
   const [pvgisBusy, setPvgisBusy] = useState(false);
   const [propUrl, setPropUrl] = useState(null);
   const [sendingVia, setSendingVia] = useState(null);   // "viber" | "wa" while the header's one-tap send works
@@ -433,7 +441,10 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   async function persist(next) {
     try {
       const sb = supabaseBrowser();
-      const { error } = await sb.from("projects").update({
+      // ONE write with every column (lib/projectSave.js): a column a migration has not added yet is left out, and only that one;
+      // any other failure is a failure. It used to be one write plus nine unchecked ones, so "Saved" could show while the BOM,
+      // the roof design or the coordinates were lost.
+      const { error, dropped } = await saveProjectRow((row) => sb.from("projects").update(row).eq("id", initial.id), {
         title: next.title, client_name: next.client, address: next.address,
         market: next.market,
         kw: next.kw, price: next.price, cons: next.cons,
@@ -447,7 +458,18 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         owner_id: next.ownerId ?? null,
         next_follow_up: next.nextFollowUp || null,
         notes: next.notes ?? "",
-      }).eq("id", initial.id);
+        batt_kwh: next.battKwh,
+        options: next.options,
+        bom: next.bom,
+        lat: next.lat ?? null, lon: next.lon ?? null,
+        site_design: next.siteDesign || {},
+        client_email: next.clientEmail || "",
+        tariff_mode: next.tariffMode || "flat",
+        ...(next.market === "UA" ? { ua_plan: next.uaPlan || {} } : {}),
+        offer_currency: normCurrency(next.offerCurrency),
+      }, { skip: missingCols.current });
+      // a missing column stays missing until its migration runs: said once, and not sent again on every save
+      for (const c of dropped) if (!missingCols.current.has(c)) { missingCols.current.add(c); console.warn(`${c} not stored: this database has not had its migration yet`); }
       // The one status change the editor makes itself, draft to sent when the offer goes out: written
       // only while the job is still a draft, so a job won, lost or signed meanwhile keeps its status.
       if (!error && next.status === "sent" && statusRef.current === "draft") {
@@ -460,40 +482,10 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       // Ukraine before supabase/add-ukrainian.sql has run: the database still
       // refuses the UA market. Say that, not "check your connection".
       if (error && /projects_market_check/.test(error.message || "")) { setSaved("db"); return; }
+      // "Saved" only now that everything this database can hold is written; the edit kept on the device is cleared only then
       setSaved(error ? "error" : "saved");
       if (error) console.error("autosave failed:", error.message);
-      // batt_kwh is written separately + best-effort so a workspace that hasn't
-      // run add-battery-kwh.sql yet still autosaves everything else (the column
-      // may not exist; swallow that error rather than fail the whole save).
-      else {
-        clearOutbox(initial.id);
-        sb.from("projects").update({ batt_kwh: next.battKwh }).eq("id", initial.id)
-          .then(({ error: e2 }) => { if (e2) console.warn("batt_kwh not stored (run add-battery-kwh.sql?):", e2.message); });
-        sb.from("projects").update({ options: next.options }).eq("id", initial.id)
-          .then(({ error: e3 }) => { if (e3) console.warn("options not stored (run add-quote-options.sql?):", e3.message); });
-        sb.from("projects").update({ bom: next.bom }).eq("id", initial.id)
-          .then(({ error: e4 }) => { if (e4) console.warn("bom not stored (run add-quote-bom.sql?):", e4.message); });
-        sb.from("projects").update({ lat: next.lat ?? null, lon: next.lon ?? null }).eq("id", initial.id)
-          .then(({ error: e5 }) => { if (e5) console.warn("coordinates not stored (run add-project-coords.sql?):", e5.message); });
-        sb.from("projects").update({ site_design: next.siteDesign || {} }).eq("id", initial.id)
-          .then(({ error: e6 }) => { if (e6) console.warn("site design not stored (run add-site-design.sql?):", e6.message); });
-        sb.from("projects").update({ client_email: next.clientEmail || "" }).eq("id", initial.id)
-          .then(({ error: e7 }) => { if (e7) console.warn("client email not stored (run add-proposal-nudges.sql?):", e7.message); });
-        sb.from("projects").update({ tariff_mode: next.tariffMode || "flat" }).eq("id", initial.id)
-          .then(({ error: e8 }) => { if (e8) console.warn("tariff mode not stored (run add-tariff-mode.sql?):", e8.message); });
-        if (next.market === "UA") sb.from("projects").update({ ua_plan: next.uaPlan || {} }).eq("id", initial.id)
-          .then(({ error: e9 }) => { if (e9) console.warn("Ukraine plan not stored (run add-ukrainian.sql?):", e9.message); });
-        // The offer's currency, only when it changed. Until add-offer-currency.sql
-        // has run, the choice still drives this screen; the warning then shows
-        // once per change rather than on every later save (a missing column
-        // will not appear by retrying; any other failure is retried next save).
-        const cur = normCurrency(next.offerCurrency);
-        if (cur !== storedOfferCur.current) sb.from("projects").update({ offer_currency: cur }).eq("id", initial.id)
-          .then(({ error: e10 }) => {
-            if (e10) console.warn("offer currency not stored (run add-offer-currency.sql?):", e10.message);
-            if (!e10 || /offer_currency/i.test(e10.message || "")) storedOfferCur.current = cur;
-          });
-      }
+      else clearOutbox(initial.id);
     } catch (e) {
       if (isNetworkError(e) && saveOutbox(initial.id, next)) { setSaved("device"); return; }
       setSaved("error");
@@ -576,8 +568,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   }
 
   async function fetchPVGIS() {
-    if (!p.address && p.lat == null) return alert(tr("add_address"));
+    if (!p.address && p.lat == null) { setFlowMsg({ text: tr("add_address") }); return; }
     setPvgisBusy(true);
+    setFlowMsg(null);
     try {
       // a roof drawn side by side has the yield of those sides (their own pitch and facing, weighted by what each
       // holds); this button used to replace it with 35 degrees facing south and call it "this exact roof"
@@ -587,7 +580,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         const b = blendYields(got);
         if (b.yieldOverride) {
           update({ yieldOverride: b.yieldOverride, ...(b.monthlyYieldShape ? { monthlyYieldShape: b.monthlyYieldShape } : {}) });
-          if (b.failed) alert(t3(lang, `Pentru ${b.failed} parte/părți nu s-au găsit date solare: randamentul le numără pe celelalte.`, `No solar data for ${b.failed} side(s): the yield counts the others.`, `Нет данных о солнце для скатов: ${b.failed}. В выработке учтены остальные.`, `Немає даних про сонце для схилів: ${b.failed}. У виробітку враховано решту.`));
+          if (b.failed) setFlowMsg({ text: t3(lang, `Pentru ${b.failed} parte/părți nu s-au găsit date solare: randamentul le numără pe celelalte.`, `No solar data for ${b.failed} side(s): the yield counts the others.`, `Нет данных о солнце для скатов: ${b.failed}. В выработке учтены остальные.`, `Немає даних про сонце для схилів: ${b.failed}. У виробітку враховано решту.`) });
           return;
         }
       }
@@ -600,7 +593,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       const r = await fetch(`/api/pvgis?${query}`);
       const j = await r.json();
       if (j.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
-      else alert(j.error || "PVGIS lookup failed");
+      else setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
+    } catch {
+      setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
     } finally { setPvgisBusy(false); }
   }
 
@@ -641,7 +636,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         if (blend.monthlyYieldShape) patch.monthlyYieldShape = blend.monthlyYieldShape;
       }
       // a side that got no solar data is counted in the roof's yield by the others: said, not dropped in silence
-      if (blend.failed) alert(t3(lang, `Pentru ${blend.failed} parte/părți nu s-au găsit date solare: randamentul acoperișului le numără pe celelalte.`, `No solar data for ${blend.failed} side(s): the roof's yield counts the others.`, `Нет данных о солнце для скатов: ${blend.failed}. В выработке крыши учтены остальные.`, `Немає даних про сонце для схилів: ${blend.failed}. У виробітку даху враховано решту.`));
+      if (blend.failed) setFlowMsg({ text: t3(lang, `Pentru ${blend.failed} parte/părți nu s-au găsit date solare: randamentul acoperișului le numără pe celelalte.`, `No solar data for ${blend.failed} side(s): the roof's yield counts the others.`, `Нет данных о солнце для скатов: ${blend.failed}. В выработке крыши учтены остальные.`, `Немає даних про сонце для схилів: ${blend.failed}. У виробітку даху враховано решту.`) });
       // the sides' own figures stay with the roof: the offer shows them
       if (Array.isArray(layout.sides)) patch.siteDesign = { ...(pRef.current.siteDesign || {}), sides: layout.sides };
       // The roof material the most panels actually sit on, so a building with
@@ -708,6 +703,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // the WhatsApp tab opens inside the click, before any await, or a phone's popup blocker eats it
     const tab = app === "wa" ? window.open("", "_blank") : null;
     setSendingVia(app);
+    setFlowMsg(null);
     try {
       await ensureEquipment();
       const [code, phone] = await Promise.all([
@@ -724,6 +720,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       }
     } catch {
       if (tab) tab.close();
+      setFlowMsg({ text: tr("send_fail"), retry: () => sendVia(app) });
     } finally {
       setSendingVia(null);
     }
@@ -738,13 +735,40 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setRefreshing(true); setRefreshMsg(null);
     try {
       await ensureEquipment();
-      feeHoldAnswer(await regenerateProposal(initial.id));
-      setRefreshMsg({ ok: true, text: tr("prop_refreshed") });
+      const r = feeHoldAnswer(await regenerateProposal(initial.id));
+      // the offer is now version n; the earlier ones are kept once add-proposal-versions.sql has run (lib/proposalVersions.js)
+      const key = { saved: "upd_saved", needs_db: "upd_needs_db", failed: "upd_failed" }[r?.history];
+      setRefreshMsg({ ok: r?.history === "saved", text: key ? ovt(key, lang, { n: r.version }) : tr("prop_refreshed") });
+      setHistTick((n) => n + 1);
     } catch (e) {
       setRefreshMsg({ ok: false, text: e.message === "already_accepted" ? tr("prop_refresh_accepted") : /^fee_hold/.test(e.message) ? feeT("e_hold_offers", lang) : tr("prop_refresh_err") });
     } finally {
       setRefreshing(false);
     }
+  }
+
+  // The preview (app/offer-preview/[id]): the offer and its PDF exactly as the client would receive them if sent now,
+  // with the earlier versions. The tab opens inside the click (popup blockers), the last edit is saved first, then the
+  // tab goes to the preview. Nothing is sent or recorded.
+  const [histTick, setHistTick] = useState(0);
+  async function openPreview() {
+    const tab = window.open("", "_blank");
+    try { if (tab?.document) { tab.document.title = "VoltMira"; (tab.document.body || tab.document.documentElement).textContent = ovt("preparing", lang); } } catch { /* stays blank */ }
+    clearTimeout(timer.current);
+    try { await persist(pRef.current); } catch { /* the preview shows what is saved */ }
+    const url = `/offer-preview/${initial.id}`;
+    if (tab) { tab.opener = null; tab.location.href = url; } else router.push(url);
+  }
+
+  // A tab opened inside the click (or a phone's popup blocker eats it) is blank while the PDF is made: it says so instead.
+  function preparing(tab) {
+    try {
+      if (!tab || !tab.document) return;
+      tab.document.title = "VoltMira";
+      const b = tab.document.body || tab.document.documentElement;
+      b.style.cssText = "margin:0;padding:32px 24px;font:500 16px/1.5 system-ui,sans-serif;color:#10281D;background:#fff";
+      b.textContent = tr("pdf_preparing");
+    } catch { /* another origin or a closed tab: it simply stays blank */ }
   }
 
   async function downloadPdf() {
@@ -753,7 +777,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // no way back.
     if (isStandalone()) {
       let code = propUrl ? propUrl.split("/p/")[1] : null;
-      if (!code) { try { code = await sendOffer(initial.id); } catch { return; } }
+      if (!code) { try { code = await sendOffer(initial.id); } catch { setFlowMsg({ text: tr("pdf_fail"), retry: downloadPdf }); return; } }
       if (p.status === "draft") update({ status: "sent" });
       openPdfInApp(`/api/proposal/${code}/pdf`, p.title || "");
       return;
@@ -762,13 +786,18 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // blockers don't swallow it — they do when window.open runs after an await,
     // which is why "Download PDF" appeared to do nothing on a phone.
     const tab = window.open("", "_blank");
-    await ensureEquipment();
+    preparing(tab);
+    setFlowMsg(null);
     let code = propUrl ? propUrl.split("/p/")[1] : null;
-    if (!code) {
+    try {
+      await ensureEquipment();
       // createProposal is idempotent (returns the existing code), so this does
       // NOT open the share modal — that's why it no longer mirrors "Generate".
-      try { code = await sendOffer(initial.id); }
-      catch { if (tab) tab.close(); return; }
+      if (!code) code = await sendOffer(initial.id);
+    } catch {
+      if (tab) tab.close();
+      setFlowMsg({ text: tr("pdf_fail"), retry: downloadPdf });
+      return;
     }
     if (p.status === "draft") update({ status: "sent" });
     // Clean, server-rendered PDF: headless Chromium with displayHeaderFooter:false,
@@ -809,12 +838,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // The PDF is of an issued invoice: Download issues it first (the one click that draws the number), then opens it.
   async function downloadProforma() {
     const w = window.open("", "_blank");
+    preparing(w);
     setInvMsg(null);
     try {
       const r = await issueInvoice(initial.id, depPct);
       if (!r?.ok) throw new Error("issue");
       const url = `/api/projects/${initial.id}/invoice${depPct > 0 ? `?deposit=${depPct}` : ""}`;
-      if (w) w.location.href = url; else window.open(url, "_blank");
+      if (w) w.location.href = url; else window.open(url, "_blank", "noopener");
     } catch {
       w?.close();
       setInvMsg({ ok: false, text: tr("inv_issue_fail") });
@@ -996,6 +1026,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             ) : (
               <button className="btn ghost qb-sec" onClick={openTemplate}><Qi d={tplSaved ? "check" : "bookmark"} />{tplSaved ? tr("tpl_saved") : tr("tpl_save")}</button>
             )}
+            <button className="btn ghost qb-sec" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
             <button className="btn ghost qb-sec" onClick={downloadPdf}><Qi d="pdf" />{tr("dl_pdf")}</button>
             <button className="btn ghost qb-sec" onClick={openInvoice}><Qi d="receipt" />{tr("inv_button")}</button>
             <button className="btn ghost qb-sec" onClick={() => { setLegalTab("contract"); setLegalDocsOpen(true); }}><Qi d="scale" />{tr("ld_open")}</button>
@@ -1007,6 +1038,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
               <span className="qb-more-m">
                 <MoreMenu label={tr("more_actions")} items={[
                   { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
+                  { label: ovt("btn_preview", lang), onClick: openPreview },
                   { label: tr("dl_pdf"), onClick: downloadPdf },
                   { label: tr("inv_button"), onClick: openInvoice },
                   { label: tr("ld_open"), onClick: () => { setLegalTab("contract"); setLegalDocsOpen(true); } },
@@ -1014,6 +1046,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
               </span>
             </span>
           </div>
+          {flowMsg && (
+            <p className="qb-flow-msg" role="alert">
+              <span>{flowMsg.text}</span>
+              {flowMsg.retry && <button type="button" className="btn ghost sm" onClick={() => { const again = flowMsg.retry; setFlowMsg(null); again(); }}>{tr("try_again")}</button>}
+              <button type="button" className="qb-flow-x" onClick={() => setFlowMsg(null)} aria-label={tr("close")}>✕</button>
+            </p>
+          )}
         </div>
       </header>
 
@@ -1293,69 +1332,49 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             })()}
           </section>
 
-          <section className="card">
-            <h3>{tr("opt_title")}</h3>
-            <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--muted)" }}>{tr("opt_sub")}</p>
-            {p.options.map((o, i) => (
-              <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-end", marginBottom: 10, flexWrap: "wrap" }}>
-                <div className="field" style={{ flex: "1 1 120px" }}><label>{tr("opt_label")}</label>
-                  <input className="input" value={o.label} maxLength={40} placeholder={`${tr("pp_option")} ${i + 2}`}
-                    onChange={e => setOption(i, { label: e.target.value })} /></div>
-                <div className="field" style={{ width: 74 }}><label>kW</label>
-                  <input className="input" type="number" min="0" step="0.5" value={o.kw}
-                    onChange={e => setOption(i, { kw: +e.target.value || 0 })} /></div>
-                <div className="field" style={{ width: 84 }}><label>{tr("opt_batt")}</label>
-                  <input className="input" type="number" min="0" step="0.5" value={o.battKwh}
-                    onChange={e => setOption(i, { battKwh: +e.target.value || 0 })} /></div>
-                <button className="btn ghost" style={{ padding: "9px 12px" }} onClick={() => removeOption(i)}
-                  aria-label={tr("opt_remove")}>✕</button>
+          {/* optional engineering, folded behind one line until used (components/EditorGroup.jsx) */}
+          <EditorGroup data-keep id="tech" title={tr("grp_tech")} summary={tr("grp_tech_s")} used={(p.bom?.length || 0) > 0}>
+            {/* RBAC (lib/rbac.js): the real backstop is the enforce_project_rbac
+                DB trigger (add-rbac.sql) — this is just the UX signal, so a
+                Sales-titled member on a workspace that's turned RBAC on isn't
+                left guessing why their BOM edit didn't stick. Soft-disabled
+                rather than unmounted: still visible so they can read the
+                current config, just not interactive. */}
+            {canEditTechnical ? (
+              <BomCard
+                lang={lang}
+                bom={p.bom}
+                onChange={(bom) => update({ bom })}
+                catalog={catalog}
+                kw={p.kw}
+                battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
+                quotePrice={q.e.grossCost}
+                money={fmt}
+              />
+            ) : (
+              <div style={{ position: "relative" }}>
+                <div style={{ position: "absolute", inset: 0, zIndex: 1, cursor: "not-allowed" }} title={tr("ed_readonly_bom")} />
+                <div style={{ opacity: .55, pointerEvents: "none" }}>
+                  <BomCard lang={lang} bom={p.bom} onChange={() => {}} catalog={catalog} kw={p.kw}
+                    battKwh={p.batt ? (Number(p.battKwh) || 0) : 0} quotePrice={q.e.grossCost} money={fmt} />
+                </div>
+                <div className="set-note" style={{ marginTop: -6 }}>{tr("ed_readonly_bom")}</div>
               </div>
-            ))}
-            {p.options.length < 2 && (
-              <button className="btn ghost" onClick={addOption}>+ {tr("opt_add")}</button>
             )}
-          </section>
 
-          {/* RBAC (lib/rbac.js): the real backstop is the enforce_project_rbac
-              DB trigger (add-rbac.sql) — this is just the UX signal, so a
-              Sales-titled member on a workspace that's turned RBAC on isn't
-              left guessing why their BOM edit didn't stick. Soft-disabled
-              rather than unmounted: still visible so they can read the
-              current config, just not interactive. */}
-          {canEditTechnical ? (
-            <BomCard
+            {/* Whether the thing is buildable, before whether it's profitable —
+                run against the equipment actually picked in the bill of materials. */}
+            <DesignChecks
               lang={lang}
               bom={p.bom}
-              onChange={(bom) => update({ bom })}
-              catalog={catalog}
               kw={p.kw}
               battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-              quotePrice={q.e.grossCost}
-              money={fmt}
+              consKwh={consEff}
+              market={p.market}
             />
-          ) : (
-            <div style={{ position: "relative" }}>
-              <div style={{ position: "absolute", inset: 0, zIndex: 1, cursor: "not-allowed" }} title={tr("ed_readonly_bom")} />
-              <div style={{ opacity: .55, pointerEvents: "none" }}>
-                <BomCard lang={lang} bom={p.bom} onChange={() => {}} catalog={catalog} kw={p.kw}
-                  battKwh={p.batt ? (Number(p.battKwh) || 0) : 0} quotePrice={q.e.grossCost} money={fmt} />
-              </div>
-              <div className="set-note" style={{ marginTop: -6 }}>{tr("ed_readonly_bom")}</div>
-            </div>
-          )}
 
-          {/* Whether the thing is buildable, before whether it's profitable —
-              run against the equipment actually picked in the bill of materials. */}
-          <DesignChecks
-            lang={lang}
-            bom={p.bom}
-            kw={p.kw}
-            battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-            consKwh={consEff}
-            market={p.market}
-          />
-
-          <StructuralLoads lang={lang} roofPitchDeg={mainPlane?.tiltDeg} />
+            <StructuralLoads lang={lang} roofPitchDeg={mainPlane?.tiltDeg} />
+          </EditorGroup>
 
         </FoldColumn>
 
@@ -1451,7 +1470,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
                 once payback alone stops being the whole question. */}
             <div className="fin-metrics">
               <div className="fm"><b>{fmt(fin.npv)}</b><span>{tr("m_npv")} @ {dec(disc, 0, lang)}%</span></div>
-              <div className="fm"><b>{fin.irr == null ? "—" : dec(fin.irr * 100, 1, lang) + "%"}</b><span>{tr("m_irr")}</span></div>
+              <div className="fm"><b>{fin.irr == null ? emptyText(lang) : dec(fin.irr * 100, 1, lang) + "%"}</b><span>{tr("m_irr")}</span></div>
               <div className="fm"><b>{eurKwh(fin.lcoe)}</b>
                 <span>{tr("m_lcoe")}, {tr("m_vs_price")} {eurKwh(Number(p.price) || 0)}</span></div>
             </div>
@@ -1463,80 +1482,106 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             </label>
           </section>
 
-          {/* Compare every inverter that could serve this array, not just the
-              one in the BOM — applying a row swaps the BOM's inverter line. */}
-          <DesignSuggestions
-            lang={lang}
-            bom={p.bom}
-            kw={p.kw}
-            battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-            market={p.market}
-            onApply={applyInverterChoice}
-          />
-
-          {/* Battery sizing and the surplus price: the two questions an offer in
-              Moldova actually turns on. Both computed by the engine for THIS
-              client — the same panels Studio shows, not a second implementation. */}
-          <BatterySizingPanel
-            lang={lang}
-            base={sweepBase}
-            E={E}
-            battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-            onApply={(kwh) => update({ batt: kwh > 0, battKwh: kwh })}
-            money={fmt}
-            spread={isMD ? buyback.spread : null}
-            netMetering={mkt.oneToOne}
-          />
-
-          {isUA && (
-            <UaPanel
+          <EditorGroup data-keep id="energy" title={tr("grp_energy")} summary={tr("grp_energy_s")} used={!!p.batt || isUA}>
+            {/* Compare every inverter that could serve this array, not just the
+                one in the BOM — applying a row swaps the BOM's inverter line. */}
+            <DesignSuggestions
               lang={lang}
-              kw={Number(p.kw) || 0}
+              bom={p.bom}
+              kw={p.kw}
               battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-              plan={p.uaPlan}
-              onPlan={(uaPlan) => update({ uaPlan })}
-              onApplyBattery={(kwh) => update({ batt: true, battKwh: kwh })}
-              costEur={q.e.cost}
-              fxUah={Number(E?.fx?.UAH) || FX.UAH}
-              fitUah={Number(E?.uaFitUah) || 6.1331}
-              afterUah={Number(E?.uaFeedAfterUah) || 2.5}
-              money={fmt}
+              market={p.market}
+              onApply={applyInverterChoice}
             />
-          )}
 
-          {isMD && (
-            <SurplusPanel
+            {/* Battery sizing and the surplus price: the two questions an offer in
+                Moldova actually turns on. Both computed by the engine for THIS
+                client — the same panels Studio shows, not a second implementation. */}
+            <BatterySizingPanel
               lang={lang}
-              buyback={buyback}
-              prodKwh={q.e.prod0}
-              selfRatio={q.e.self}
-              mdlPerEur={FX.MDL}
+              base={sweepBase}
+              E={E}
+              battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
+              onApply={(kwh) => update({ batt: kwh > 0, battKwh: kwh })}
               money={fmt}
-              num={num}
+              spread={isMD ? buyback.spread : null}
+              netMetering={mkt.oneToOne}
             />
-          )}
 
-          <section className="card" data-keep>
-            <h3>{tr("financing")}</h3>
-            <div className="fin-split">
-              {/* The repayment is typed in the offer's currency too, so it sits
-                  beside the savings it is compared with in the same unit. */}
-              <div className="fin-box">
-                <div className="lbl">{tr("monthly_loan")} ({fmt.local ? fmt.unit : "€"})</div>
-                {fmt.local
-                  ? <LocalMoneyInput eur={p.loan || 0} fmt={fmt} dec={0} allowZero className=""
-                      onEur={(v) => update({ loan: v })} />
-                  : <NumInput min="0" max="1000000" value={p.loan} onValue={(v) => update({ loan: v })} />}
+            {isUA && (
+              <UaPanel
+                lang={lang}
+                kw={Number(p.kw) || 0}
+                battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
+                plan={p.uaPlan}
+                onPlan={(uaPlan) => update({ uaPlan })}
+                onApplyBattery={(kwh) => update({ batt: true, battKwh: kwh })}
+                costEur={q.e.cost}
+                fxUah={Number(E?.fx?.UAH) || FX.UAH}
+                fitUah={Number(E?.uaFitUah) || 6.1331}
+                afterUah={Number(E?.uaFeedAfterUah) || 2.5}
+                money={fmt}
+              />
+            )}
+
+            {isMD && (
+              <SurplusPanel
+                lang={lang}
+                buyback={buyback}
+                prodKwh={q.e.prod0}
+                selfRatio={q.e.self}
+                mdlPerEur={FX.MDL}
+                money={fmt}
+                num={num}
+              />
+            )}
+          </EditorGroup>
+
+          <EditorGroup data-keep id="money" title={tr("grp_money")} summary={tr("grp_money_s")} used={p.options.length > 0 || Number(p.loan) > 0}>
+            <section className="card">
+              <h3>{tr("opt_title")}</h3>
+              <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--muted)" }}>{tr("opt_sub")}</p>
+              {p.options.map((o, i) => (
+                <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-end", marginBottom: 10, flexWrap: "wrap" }}>
+                  <div className="field" style={{ flex: "1 1 120px" }}><label>{tr("opt_label")}</label>
+                    <input className="input" value={o.label} maxLength={40} placeholder={`${tr("pp_option")} ${i + 2}`}
+                      onChange={e => setOption(i, { label: e.target.value })} /></div>
+                  <div className="field" style={{ width: 74 }}><label>kW</label>
+                    <input className="input" type="number" min="0" step="0.5" value={o.kw}
+                      onChange={e => setOption(i, { kw: +e.target.value || 0 })} /></div>
+                  <div className="field" style={{ width: 84 }}><label>{tr("opt_batt")}</label>
+                    <input className="input" type="number" min="0" step="0.5" value={o.battKwh}
+                      onChange={e => setOption(i, { battKwh: +e.target.value || 0 })} /></div>
+                  <button className="btn ghost" style={{ padding: "9px 12px" }} onClick={() => removeOption(i)}
+                    aria-label={tr("opt_remove")}>✕</button>
+                </div>
+              ))}
+              {p.options.length < 2 && (
+                <button className="btn ghost" onClick={addOption}>+ {tr("opt_add")}</button>
+              )}
+            </section>
+            <section className="card">
+              <h3>{tr("financing")}</h3>
+              <div className="fin-split">
+                {/* The repayment is typed in the offer's currency too, so it sits
+                    beside the savings it is compared with in the same unit. */}
+                <div className="fin-box">
+                  <div className="lbl">{tr("monthly_loan")} ({fmt.local ? fmt.unit : "€"})</div>
+                  {fmt.local
+                    ? <LocalMoneyInput eur={p.loan || 0} fmt={fmt} dec={0} allowZero className=""
+                        onEur={(v) => update({ loan: v })} />
+                    : <NumInput min="0" max="1000000" value={p.loan} onValue={(v) => update({ loan: v })} />}
+                </div>
+                <div className="fin-box">
+                  <div className="lbl">{tr("est_savings")}</div>
+                  <div className="big">{fmt(mSave)}</div>
+                </div>
               </div>
-              <div className="fin-box">
-                <div className="lbl">{tr("est_savings")}</div>
-                <div className="big">{fmt(mSave)}</div>
+              <div className={`verdict ${net >= 0 ? "good" : "bad"}`}>
+                {net >= 0 ? tr("save_pos", { x: fmt(net) }) : tr("save_neg")}
               </div>
-            </div>
-            <div className={`verdict ${net >= 0 ? "good" : "bad"}`}>
-              {net >= 0 ? tr("save_pos", { x: fmt(net) }) : tr("save_neg")}
-            </div>
-          </section>
+            </section>
+          </EditorGroup>
 
           {/* What programmes may pay for part of this job (Moldova). The offer
               shows the same, frozen on the day it is sent (SupportOffer.jsx). */}
@@ -1596,7 +1641,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
                 {feeT("sign_yes", lang)}
               </button>
             </div>
-            <style>{`.app .fee-sign{max-width:440px;display:grid;gap:10px}.app .fee-sign h3{margin:0;font-size:19px}.app .fee-sign p{margin:0;line-height:1.5}.app .fee-sign-fee{padding:10px 12px;border-radius:11px;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}`}</style>
+            <style>{`.app .fee-sign{max-width:440px;display:grid;gap:10px}.app .fee-sign h3{margin:0;font-size:19px}.app .fee-sign p{margin:0;line-height:1.5}.app .fee-sign-fee{padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}`}</style>
           </div>
         </div>
       )}
@@ -1672,6 +1717,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             </div>
             {/* this offer's reminders, and what the client read (lib/offerInsights.js) */}
             <OfferInsights projectId={initial.id} lang={lang} />
+            {/* the versions sent, and what the client did with the offer (lib/offerPreviewActions.js) */}
+            <OfferHistory projectId={initial.id} lang={lang} tick={histTick} />
             {/* a quote with no address shows the client no picture of their house from above */}
             {!String(p.address || "").trim() && p.lat == null && <p className="sub" role="note">{tr("offer_site_hint")}</p>}
             {/* The link stays the same; this refreshes what it SHOWS from the
@@ -1682,7 +1729,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             {p.status !== "won" && (
               <div className="prop-refresh-row">
                 <button className="btn sm ghost" disabled={refreshing} onClick={refreshProposal}>
-                  {refreshing ? tr("prop_refreshing") : tr("prop_refresh")}
+                  {refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}
                 </button>
                 {refreshMsg && <span className={"email-msg " + (refreshMsg.ok ? "ok" : "bad")} style={{ margin: 0 }}>{refreshMsg.text}</span>}
               </div>

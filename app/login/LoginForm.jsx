@@ -86,17 +86,27 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
     const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("voltmira_theme", next); } catch {}
+    // the robot check draws its colours once: drawn again in the new theme, so a light box never sits on a dark page
+    // (the person ticks it again; a token from the old box is dropped, never sent)
+    if (TURNSTILE_SITE_KEY && window.turnstile && tsWidget.current !== null) {
+      try { window.turnstile.remove(tsWidget.current); } catch {}
+      tsWidget.current = null;
+      tsToken.current = "";
+      tsDraw.current();
+    }
   }
 
   // ---- Turnstile widget ----
   const tsRef = useRef(null);          // container div
   const tsWidget = useRef(null);       // widget id for reset()
   const tsToken = useRef("");          // latest token
+  const tsDraw = useRef(() => {});     // draws the widget in the page's current theme
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY) return;
+    tsDraw.current = render;
     function render() {
-      if (!tsRef.current || tsWidget.current !== null) return;
+      if (!tsRef.current || tsWidget.current !== null || !window.turnstile) return;
       tsWidget.current = window.turnstile.render(tsRef.current, {
         sitekey: TURNSTILE_SITE_KEY,
         callback: (token) => { tsToken.current = token; },
@@ -223,6 +233,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
               <circle cx="20.5" cy="9" r="2.1" fill="#E89B2D" />
             </svg>
             <span><b>Volt</b><i>Mira</i></span>
+            <span className="fp-sub">Studio</span>
           </a>
           <nav className="langs" aria-label={c.lang}>
             {LOGIN_LANGS.map((l) => (

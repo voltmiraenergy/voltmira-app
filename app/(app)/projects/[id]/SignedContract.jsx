@@ -6,6 +6,7 @@
 // device) that gives the signature its evidentiary weight, and the legal level:
 // simple (click-to-sign) or qualified (MSign), with a qualified one's container.
 import { t } from "../../../../lib/i18n.js";
+import { emptyText, emptyName } from "../../../../lib/emptyValue.js";
 import { fmtDate, fmtTime } from "../../../../lib/tz.js";
 
 export default function SignedContract({ signed, lang = "en" }) {
@@ -22,7 +23,7 @@ export default function SignedContract({ signed, lang = "en" }) {
       <h3 style={{ marginTop: 0 }}>{t("sc_signed_title", lang)}</h3>
 
       {signed.signature ? (
-        <div style={{ border: "1px solid var(--line)", borderRadius: 12, background: "#fff",
+        <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "#fff",
           padding: 12, display: "grid", placeItems: "center", minHeight: 90 }}>
           <img src={signed.signature} alt="" style={{ maxWidth: "100%", maxHeight: 160 }} />
         </div>
@@ -31,11 +32,11 @@ export default function SignedContract({ signed, lang = "en" }) {
       )}
 
       <div style={{ marginTop: 12, fontSize: 14 }}>
-        <b>{t("sig_signed_by", lang)}:</b> {signed.signerName || "—"}{when ? `, ${when}` : ""}
+        <b>{t("sig_signed_by", lang)}:</b> {signed.signerName || emptyName(lang)}{when ? `, ${when}` : ""}
       </div>
       {(signed.signedIp || device) && (
         <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted)" }}>
-          {t("sc_audit", lang, { ip: signed.signedIp || "—" })}{device ? `, ${device}` : ""}
+          {t("sc_audit", lang, { ip: signed.signedIp || emptyText(lang) })}{device ? `, ${device}` : ""}
         </div>
       )}
       <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: signed.qualified?.simulated ? "var(--amber-ink, #8A5A0F)" : "var(--text)" }}>

@@ -11,6 +11,7 @@
 // "collected" and "to collect" here always match what that screen says.
 // Preview-only like the rest of Studio: all of it lives in this browser.
 import { aiOn } from "../../../lib/featureFlags.js";
+import { emptyText } from "../../../lib/emptyValue.js";
 import "../dx.css";
 import "./hub.css";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,9 +24,10 @@ import {
 } from "./studio-kit.jsx";
 import { useStudioSync } from "./studio-sync.js";
 import { NEW_JOB } from "./jobs-data.js";
+import { stageClass } from "./stageTone.js";
 
 const T = {
-  title: { en: "Studio", ro: "Studio", ru: "Studio", uk: "Studio" },
+  title: { en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" },
   summary: {
     en: "{n} jobs from survey to monitoring. {owed} still to collect.",
     ro: "{n} lucrări, de la vizită la monitorizare. {owed} de încasat.",
@@ -117,7 +119,7 @@ const TOOLS = [
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
 function initials(s) {
   const p = String(s || "").trim().split(/\s+/).filter(Boolean);
-  return ((p[0]?.[0] || "") + (p[1]?.[0] || p[0]?.[1] || "")).toUpperCase() || "—";
+  return ((p[0]?.[0] || "") + (p[1]?.[0] || p[0]?.[1] || "")).toUpperCase() || "?";
 }
 
 export default function StudioOverview() {
@@ -137,7 +139,7 @@ export default function StudioOverview() {
   const [form, setForm] = useState({ name: "", address: "", kw: "5", market: "MD" });
   const nameRef = useRef(null);
   const sync = useStudioSync();
-  useEffect(() => { document.title = "Studio | VoltMira"; }, []);
+  useEffect(() => { document.title = `${tx(T.title, lang)} | VoltMira Studio`; }, [lang]);
   useEffect(() => { if (adding) setTimeout(() => nameRef.current?.focus(), 30); }, [adding]);
 
   // Memoized on [jobs] only: stage/money read localStorage keys the other
@@ -283,9 +285,9 @@ export default function StudioOverview() {
                       <span className="sx-avatar" aria-hidden="true">{initials(job.name)}</span>
                       <span className="sx-job-id">
                         <b>{job.name || t(NEW_JOB)}</b>
-                        <small>{String(job.address || "").split(",").slice(0, 2).join(",").trim() || "—"}</small>
+                        <small>{String(job.address || "").split(",").slice(0, 2).join(",").trim() || emptyText(lang)}</small>
                       </span>
-                      <span className={"pv-stage " + progress.meta.chip}>{progress.meta.label[lang] || progress.meta.label.en}</span>
+                      <span className={stageClass(progress.meta.chip)}>{progress.meta.label[lang] || progress.meta.label.en}</span>
                     </div>
 
                     <div className="sx-specs">

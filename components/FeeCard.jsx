@@ -191,7 +191,7 @@ function Style() {
       .app .fee-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
       .app .fee-head h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
       .app .fee-head h3 svg,.app .fee-mini-h svg{color:var(--green);flex:none}
-      .app .fee-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+      .app .fee-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
       .app .fee-chip.s-free,.app .fee-chip.s-paid,.app .fee-chip.s-waived{background:var(--green-tint);border-color:transparent;color:var(--green)}
       .app .fee-chip.s-due{background:var(--amber-tint);border-color:transparent;color:var(--amber-ink)}
       .app .fee-chip.s-locked,.app .fee-chip.s-void{background:var(--red-tint);border-color:transparent;color:var(--red)}
@@ -220,8 +220,8 @@ function Style() {
       .app .fee-gate{position:relative;max-width:460px;display:grid;gap:10px}
       .app .fee-gate h3{margin:0;font-size:19px;padding-right:24px}
       .app .fee-gate p{margin:0;line-height:1.5}
-      .app .fee-gate-i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--red-tint);color:var(--red)}
-      .app .fee-gate-fee{padding:10px 12px;border-radius:11px;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}
+      .app .fee-gate-i{display:grid;place-items:center;width:42px;height:42px;border-radius:6px;background:var(--red-tint);color:var(--red)}
+      .app .fee-gate-fee{padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}
       .app .fee-x{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px}
     `}</style>
   );

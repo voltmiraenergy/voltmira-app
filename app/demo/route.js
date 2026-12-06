@@ -68,7 +68,7 @@ function page(title, body, status = 200) {
   return new NextResponse(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>${title} | VoltMira</title>
+<title>${title} | VoltMira Studio</title>
 <style>
   :root{color-scheme:light dark}
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F6F5F0;color:#142A21;

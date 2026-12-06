@@ -231,11 +231,11 @@ const SITE_CSS = `
 .app .site-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .app .site-slot b{display:block;font-size:12.5px;margin-bottom:6px}
 .app .site-thumbs{display:flex;flex-wrap:wrap;gap:6px}
-.app .site-thumbs figure{position:relative;margin:0;width:64px;height:64px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.app .site-thumbs figure{position:relative;margin:0;width:64px;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .app .site-thumbs figure.is-pending{outline:2px dashed var(--amber);outline-offset:-2px}
 .app .site-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .app .site-thumbs figure button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:6px;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
-.app .site-add{width:64px;height:64px;border-radius:9px;border:1.5px dashed var(--line-2,var(--line));background:var(--paper);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.app .site-add{width:64px;height:64px;border-radius:6px;border:1.5px dashed var(--line-2,var(--line));background:var(--paper);color:var(--muted);display:grid;place-items:center;cursor:pointer}
 .app .site-sign{display:grid;gap:8px;max-width:520px}
 .app .site-sign .field{display:grid;gap:4px;margin:0}
 .app .site-sign .field>span{font-size:12.5px;font-weight:600;color:var(--muted)}

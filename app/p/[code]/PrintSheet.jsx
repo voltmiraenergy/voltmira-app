@@ -1,56 +1,32 @@
 // app/p/[code]/PrintSheet.jsx — the proposal PDF the client keeps.
 //
-// Two A4 pages, built to be read by the homeowner rather than filed:
-//   page 1  the offer in four numbers, what they are buying (the real parts,
-//           warranties, the roof as drawn, backup hours), and the energy;
-//   page 2  the money (three honest scenarios, the cash position, monthly
-//           money, the cost of doing nothing), the design checks in plain
-//           words, the next steps with the link to accept online, and the
-//           assumptions in small print.
-// It used to run to four pages with an engineer's annex (MPPT matrix, wiring
-// diagram, datasheet tables, a monthly buy-back chart). Those numbers still
-// drive what is printed here and still show in full to the installer in the
-// editor; the client gets what each one means.
-// Rendered instead of the mobile proposal when ?print=1.
-import { moneyFormatter, numFor } from "../../../lib/money.js";
-import { supportLine } from "./SupportOffer.jsx";
+// A whole-page cover and four A4 pages (the master prompt of 2026-12-05; the cover added 2026-12-06, the user: "make it
+// look European, with a cover, a whole page"):
+//   page 1  the cover: the installer, a photograph, the project and who it is for, the system in four facts, who
+//           prepared it, the offer's reference and dates. No price, no running header, no page number;
+//   page 2  the commercial offer: the introduction, the total price (the strongest figure), VAT, what it includes,
+//           the two estimates (annual savings, payback), any optional variants kept apart from the total, and the
+//           production month by month;
+//   page 3  system design and equipment: the property from above, the technical summary (DC, AC, DC/AC, panels,
+//           orientation, configuration), each component with its maker's data or the quote's own description;
+//   page 4  investment and financial analysis: the investment, the key figures, where the saving comes from (the
+//           engine's own split), three scenarios with what changes between them, the 25-year position, financing
+//           only when the installer entered it, the assumptions and what the calculation leaves out;
+//   page 5  warranties (manufacturer and installer apart), included and excluded, the stages of the work, the payment
+//           schedule (amounts that add up to the total exactly), and acceptance.
+// The design checks, the support programmes, Ukraine's outage plan and the year-by-year table live on the web offer.
+// The running header and the page numbers live in the @page margin boxes. Every figure comes from offerFigures.js, shared
+// with the web offer; nothing here calculates a new financial result. Rendered instead of the web offer when ?print=1.
 import { t } from "../../../lib/i18n.js";
-import { isPlaceholderTitle } from "../../../lib/quoteTitle.js";
-import { fmtDate } from "../../../lib/tz.js";
-import { SOLAR_SEASON, FX, effectiveConsumption, amortizedMonthlyPayment } from "@voltmira/engine";
-import { designCheck, designCheckRows } from "../../../lib/designCheck.js";
-import { kindLabel, bomLineText, surplusRevenue } from "../../../lib/quoteAnalysis.js";
-import { findWarrantyInfo } from "../../../lib/supplierCatalog.js";
-import { termsFor, warrantyRows, inverterFacts, paymentStages, productOf } from "../../../lib/offerTerms.js";
 import { pt } from "../../../lib/payText.js";
-import { backupHours } from "../../../lib/batteryBackup.js";
-import { compassLabel } from "../../../lib/roofLayout.js";
 import { CashflowSVG, MonthlySVG, CHART } from "./charts.jsx";
-import { ppt, yearsN, kwhUnit, kwUnit } from "./text.js";
-import { Moon, Scale, Snowflake, ThermometerSun, TriangleAlert } from "lucide-react";
-import UaSection from "./UaSection.jsx";
+import { ppt, yearsN, kwhUnit } from "./text.js";
+import { offerFigures } from "./offerFigures.js";
+import { BatteryFull, Sun, Wrench, Zap } from "lucide-react";
 import RoofSatellite from "../../../components/RoofSatellite.jsx";
 import RoofPhotoPlan from "../../../components/RoofPhotoPlan.jsx";
-import RoofSides from "./RoofSides.jsx";
-
-// Per-market export data (same table as the demo's MARKETS).
-const MKT = {
-  RO: { feed: 0.036, co2: 0.30 },
-  MD: { feed: 0.02, co2: 0.40 },
-  // Ukraine: the 2023 average factor for households (final consumers, 2nd
-  // voltage class), 0.332 t CO2/MWh, Green Transition Office / DiXi Group,
-  // "GHG Emission Factors for Electricity Generation and Consumption in Ukraine" (2024).
-  UA: { feed: 0.1203, co2: 0.33 },
-  DE: { feed: 0.08, co2: 0.35 },
-};
-
-// A literal ₂ sits outside every Inter subset and fell back to another font
-// mid-word; the ordinary "2" is in Inter, so subscript it with markup.
-function co2(text) {
-  const i = (text || "").indexOf("CO2");
-  if (i < 0) return text;
-  return <>{text.slice(0, i)}CO<sub>2</sub>{text.slice(i + 3)}</>;
-}
+import { HEAD_EMBED_CSS } from "../../../lib/monoEmbed.js";
+import { introParas } from "../../../lib/offerIntro.js";
 
 // A top-down snapshot of the roof Site Designer actually drew: each plane's
 // real outline, the real fitted panel rectangles and any obstacles skipped.
@@ -92,713 +68,654 @@ export function RoofSnapshotSVG({ planes }) {
   );
 }
 
+// The subscript digits makers write in a name ("LiFePO₄"): drawn as markup with the ordinary digit, which Inter has.
+const SUBS = "₀₁₂₃₄₅₆₇₈₉";
+function subs(text) {
+  const str = String(text ?? "");
+  if (!/[₀-₉]/.test(str)) return str;
+  return str.split(/([₀-₉]+)/).map((part, i) => (i % 2 ? <sub key={i}>{[...part].map((c) => SUBS.indexOf(c)).join("")}</sub> : part));
+}
+
+// A text for a CSS `content:` string (the running header and footer). The company's name and the
+// title are typed by people: quotes and backslashes are escaped, and "<" too, so nothing can close the <style>.
+const cssText = (s) => '"' + String(s || "").replace(/[\r\n]+/g, " ").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/</g, "\\3C ") + '"';
+
+// The proposal's palette (the brief): warm cream ground, white only where something must stand apart, forest,
+// charcoal, a muted amber for the one marker that matters (break-even). One family for every heading and figure:
+// Inter Tight, static cuts in lib/monoEmbed.js, Bold (700) for headings and money, Medium (500) for technical values
+// (kWh, %, kW). Inter for text (injected by the PDF route). Since Batch 7 there is no second face for figures: the user asked for one font.
 const D = "'Inter Tight','Inter',system-ui,sans-serif";
-const CSS = `
-  /* One white A4 surface on screen and on paper: a tinted desk behind the
-     sheet would be painted into the PDF as a grey band. 182mm is the content
-     column inside the 14mm @page margins. */
-  html,body{background:#fff!important;margin:0}
-  .print-sheet{width:182mm;max-width:100%;box-sizing:border-box;padding:14mm 0;margin:0 auto;background:#fff;
-    color:#142A21;font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.45}
+const M = D;
+const CREAM = "#F7F5EF", FOREST = "#205B43", INK = "#242824", MUTED = "#6B6F68", LINE = "#E2DED2", SOFT = "#EFEBE1", AMBER = "#D99A42";
+
+function css({ headL, headR, footL, pageParts }) {
+  const box = `font-family:Inter,system-ui,sans-serif;font-size:8pt;font-weight:400;color:${MUTED}`;
+  const pageContent = `${cssText(pageParts[0])} counter(page) ${cssText(pageParts[1])} counter(pages) ${cssText(pageParts[2])}`;
+  return `
+  ${HEAD_EMBED_CSS}
+  @page{ size:A4; margin:17mm 15mm 16mm; background:${CREAM};
+    @top-left{content:${headL};${box};vertical-align:bottom;padding-bottom:5mm}
+    @top-right{content:${headR};${box};vertical-align:bottom;padding-bottom:5mm}
+    @bottom-left{content:${footL};${box};vertical-align:top;padding-top:5mm}
+    @bottom-right{content:${pageContent};${box};vertical-align:top;padding-top:5mm}
+  }
+  /* the cover is a whole page of its own: no running header, no footer, no page number on it */
+  @page :first{ @top-left{content:none} @top-right{content:none} @bottom-left{content:none} @bottom-right{content:none} }
+  html,body{background:${CREAM}!important;margin:0}
+  .print-sheet{width:180mm;max-width:100%;box-sizing:border-box;padding:12mm 0;margin:0 auto;color:${INK};
+    font-family:Inter,system-ui,sans-serif;font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}
   .print-sheet *{box-sizing:border-box}
+  .print-sheet p{margin:0}
   .print-sheet sub{font-size:.72em;line-height:0;vertical-align:-.22em}
+  .print-sheet h1,.print-sheet h2,.print-sheet h3{font-family:${D};font-weight:700;margin:0;letter-spacing:-.01em}
+  .m,.print-sheet .m{font-family:${M};font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  /* text inside the drawings (the map's credit, the charts) in the embedded Inter: an Arial there printed as a bitmap */
+  .print-sheet svg text{font-family:Inter,system-ui,sans-serif!important}
+  .q-tag{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:${SOFT};color:${MUTED};font-family:Inter,system-ui,sans-serif;font-size:9px;font-weight:600;letter-spacing:0;vertical-align:1px}
+  .q-note{font-size:9.5px;color:${MUTED};line-height:1.45}
 
-  /* masthead */
-  .p-mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:2px solid #142A21}
-  .p-brand{display:flex;align-items:center;gap:10px;min-width:0}
-  .p-brand img{height:30px;max-width:150px;object-fit:contain}
-  .p-brand-n{font-family:${D};font-weight:800;font-size:17px;letter-spacing:-.01em}
-  .p-meta{text-align:right;font-size:10.5px;color:#66756C;line-height:1.5}
-  .p-meta b{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#1E6B4E}
-  .p-title{margin:12px 0 10px}
-  .p-title h1{font-family:${D};font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
-  .p-title p{margin:0;font-size:12px;color:#66756C}
+  /* ---- the cover (2026-12-06, the user: "a cover, a whole page", the way European engineering reports open). One page,
+     laid out as one column from top to bottom: who made the offer, the photograph, what it is and for whom, the system at
+     a glance, then who prepared it and the dates, pinned to the foot of the page. No price on the cover: the money starts
+     on the next page. The top row keeps the class pv-top: both PDF routes wait for it before printing
+     (lib/renderProposalPdf.js, app/api/projects/[id]/offer-preview-pdf). */
+  .p-cover{display:flex;flex-direction:column;height:261mm}
+  .pv-top.c-top{display:flex;justify-content:space-between;align-items:center;gap:8mm;padding-bottom:4mm;border-bottom:1px solid ${INK}}
+  .q-brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .q-brand img{height:34px;max-width:150px;object-fit:contain;flex:none}
+  .q-brand b{font-family:${D};font-weight:700;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+  .c-doc{flex:none;font-family:${D};font-weight:700;font-size:12px;color:${FOREST};white-space:nowrap}
+  .q-hero{margin-top:6mm;height:80mm;border-radius:3px;overflow:hidden;background:#20261F;display:flex;align-items:center;justify-content:center}
+  .q-hero > img{display:block;width:100%;height:100%;object-fit:cover}
+  .q-hero > svg{flex:none;width:100%!important;height:auto!important;max-width:none!important;border-radius:0!important}
+  /* the photograph takes whatever the page has left, so a long title or address never pushes the foot off the page */
+  .q-hero.c-photo{flex:1 1 0;height:auto;min-height:85mm}
+  .q-cap{margin-top:1.5mm!important;font-size:9px;color:${MUTED}}
+  .c-title{margin-top:8mm}
+  .c-title h1{font-size:33px;line-height:1.08;letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere}
+  .c-for{margin-top:3mm!important;font-size:12.5px;line-height:1.45;color:#454A44;overflow-wrap:anywhere}
+  .q-facts{display:grid;margin:8mm 0 12mm;border-top:1px solid ${INK};border-bottom:1px solid ${LINE}}
+  .q-facts > div{padding:3mm 3mm 3mm 0}
+  .q-facts > div + div{padding-left:4mm;border-left:1px solid ${LINE}}
+  .q-facts span{display:block;font-size:9.5px;color:${MUTED}}
+  .q-facts b{display:block;margin-top:1px;font-size:17px}
+  .c-foot{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10mm;align-items:end;padding-top:4mm;border-top:1px solid ${LINE}}
+  .c-foot h4{margin:0 0 1.2mm;font-size:9.5px;font-weight:600;color:${MUTED}}
+  .c-foot b{display:block;font-family:${D};font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+  .c-foot p{margin-top:.8mm!important;font-size:10px;line-height:1.45;color:#454A44;overflow-wrap:anywhere}
+  .c-dates{display:grid;grid-template-columns:auto auto;gap:1px 10px;margin:0;font-size:10px}
+  .c-dates dt{color:${MUTED};margin:0}.c-dates dd{margin:0;text-align:right}
+  .c-made{margin-top:3.5mm!important;font-size:8.5px;color:${MUTED}}
 
-  /* the offer in four numbers */
-  .p-offer{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.1fr;border:1px solid #E3E1D6;border-radius:12px;overflow:hidden}
-  .p-offer > div{padding:12px 14px;border-left:1px solid #E3E1D6}
-  .p-offer > div:first-child{border-left:0;background:#142A21;color:#fff}
-  .p-offer span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#66756C}
-  .p-offer > div:first-child span{color:rgba(255,255,255,.7)}
-  .p-offer b{display:block;font-family:${D};font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1.15;margin-top:3px;white-space:nowrap}
-  .p-offer em{display:block;font-style:normal;font-size:10px;color:#66756C;margin-top:2px;line-height:1.35}
-  .p-offer > div:first-child em{color:rgba(255,255,255,.72)}
-  .p-offer .p-o-net b{color:#1E6B4E}
+  /* ---- page 2: the commercial offer */
+  .q-intro .lead{margin-top:0!important;font-size:12.5px;line-height:1.5;max-width:150mm}
+  .q-intro .lead.own{font-size:11.5px;line-height:1.45;max-width:none}
+  .q-intro .lead.own + .lead.own{margin-top:1.4mm!important}
+  .q-deal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6mm;margin-top:5mm}
+  /* the price stands apart on a sand panel, never a white card on the cream page (the user, 2026-12-06) */
+  .q-price{background:${SOFT};border-radius:3px;padding:5mm 6mm}
+  .q-price span{display:block;font-size:10.5px;font-weight:600;color:${MUTED}}
+  .q-price b{display:block;margin-top:1.5mm;font-family:${D};font-weight:700;font-size:34px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+  .q-price p{margin-top:2mm!important;font-size:10.5px;color:#454A44}
+  .q-price p.vat{margin-top:1.5mm!important;font-size:10px;color:${MUTED}}
+  .q-est > div{padding:2.2mm 0;border-bottom:1px solid ${LINE}}
+  .q-est > div:first-child{padding-top:0}
+  .q-est span{display:block;font-size:10px;font-weight:600;color:${MUTED}}
+  .q-est b{display:block;margin-top:1px;font-family:${D};font-weight:700;font-size:21px;letter-spacing:-.01em;white-space:nowrap}
+  .q-est em{display:block;font-style:normal;font-size:9.5px;color:${MUTED}}
+  .q-est .q-note{border:0;padding-top:2mm}
+  .q-opts{margin-top:5mm}
+  .q-opts h3{font-size:11.5px}
+  
+  /* ---- page heads and sections */
+  .q-h{margin-bottom:2.5mm}
+  .q-h h2{font-size:22px;line-height:1.15}
+  .q-h p{margin-top:1.5mm!important;font-size:11px;color:${MUTED}}
+  .q-sec{margin-top:3.2mm;padding-top:1.8mm;border-top:1px solid ${INK};break-inside:avoid;page-break-inside:avoid}
+  .q-sec > h3{font-size:12.5px;margin-bottom:1.6mm;display:flex;justify-content:space-between;align-items:baseline;gap:6mm}
+  .q-sec > h3 small{font-family:Inter,system-ui,sans-serif;font-size:9.5px;font-weight:400;color:${MUTED};letter-spacing:0}
+  .q-t{width:100%;border-collapse:collapse}
+  .q-t th{font-size:9px;font-weight:600;color:${MUTED};text-align:left;padding:0 3mm 1.2mm 0;border-bottom:1px solid ${LINE}}
+  .q-t td{padding:1.15mm 3mm 1.15mm 0;border-bottom:1px solid ${LINE};vertical-align:top;font-size:10.5px}
+  .q-t .r{text-align:right;padding-right:0}
+  .q-t .num{text-align:right;padding-right:0;white-space:nowrap}
 
-  /* sections */
-  .print-sheet section{margin-top:13px}
-  .print-sheet h2{display:flex;align-items:center;gap:9px;font-family:${D};font-weight:700;font-size:15px;
-    margin:0 0 8px;color:#142A21;break-after:avoid;page-break-after:avoid}
-  .p-n{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1E6B4E;
-    color:#fff;font-family:${D};font-size:10.5px;font-weight:700}
-  .p-lead{margin:0 0 7px;font-size:12px;color:#3B5046;max-width:92ch}
-  .p-note{margin:6px 0 0;font-size:11px;color:#66756C;line-height:1.45}
-  /* the equipment's photo and figure */
-  .p-gl{display:flex;align-items:center;gap:8px}
-  .p-gimg{width:26px;height:26px;object-fit:contain;border-radius:6px;background:#F4F3EE;flex:none}
-  .p-gl small{display:block;font-size:9.5px;color:#66756C;margin-top:1px}
-  /* warranties and scope */
-  .p-war{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:9px}
-  .p-war th{text-align:left;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#66756C;border-bottom:1.5px solid #E3E1D6;padding:4px 6px}
-  .p-war td{padding:5px 6px;border-bottom:1px solid #EEECE4;color:#142A21;vertical-align:top}
-  .p-war td.k{font-weight:600;white-space:nowrap}
-  .p-war td.by{color:#66756C}
-  .p-scope{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-  .p-scope > div{border:1px solid #E3E1D6;border-radius:10px;padding:8px 11px}
-  .p-scope > div.out{background:#FBFAF6}
-  .p-scope h3{margin:0 0 4px;font-size:11px;font-weight:700;color:#1E6B4E}
-  .p-scope .out h3{color:#A8432A}
-  .p-scope ul{margin:0;padding-left:15px;font-size:10.5px;color:#3B5046;line-height:1.45}
-  /* payment and acceptance */
-  .p-stages{list-style:none;margin:0 0 9px;padding:0;display:flex;gap:8px}
-  .p-stages li{flex:1;border:1px solid #E3E1D6;border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:1px}
-  .p-stages b{font-family:${D};font-size:16px;font-weight:800;color:#1E6B4E}
-  .p-stages span{font-size:10.5px;color:#3B5046}
-  .p-stages em{font-style:normal;font-size:10.5px;font-weight:600;color:#142A21}
-  .p-accept p{margin:0 0 4px;font-size:11px;color:#3B5046;overflow-wrap:anywhere}
-  .p-acc-or{color:#66756C !important}
-  .p-sign{display:grid;grid-template-columns:1.4fr .8fr 1.4fr;gap:14px;margin-top:20px}
-  .p-sign div{font-size:9.5px;color:#66756C}
-  .p-sign span{display:block;border-bottom:1px solid #142A21;height:22px;margin-bottom:3px}
-  /* the year's energy in four figures */
-  .p-etiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
-  .p-etiles > div{border:1px solid #E3E1D6;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
-  .p-etiles b{font-family:${D};font-size:15px;font-weight:800;color:#142A21;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .p-etiles span{font-size:10.5px;color:#3B5046}
-  .p-etiles em{font-style:normal;font-size:9.5px;color:#8A948E}
-  .p-etiles .t-prod b{color:#1E6B4E}
+  /* ---- page 3: the system */
+  .q-site{display:grid;grid-template-columns:58mm minmax(0,1fr);gap:6mm;align-items:stretch}
+  .q-map{border-radius:3px;overflow:hidden;background:${SOFT};display:flex;align-items:center;justify-content:center}
+  .q-map > svg{flex:none;width:100%!important;height:auto!important;max-width:none!important;border-radius:0!important}
+  .q-map > svg.p-roof-svg{background:#FCFBF7}
+  .q-map svg text{display:none}
+  .q-map.is-plan{background:#FCFBF7;border:1px solid ${LINE}}
+  .q-map-cap{margin-top:1.2mm!important;font-size:8.5px;color:${MUTED}}
+  .q-spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6mm;align-content:start}
+  .q-spec > div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:1.55mm 0;border-bottom:1px solid ${LINE}}
+  .q-spec span{font-size:10px;color:${MUTED}}
+  .q-spec b{font-size:11px;text-align:right}
+  .q-spec b.t{font-family:Inter,system-ui,sans-serif;font-weight:600}
+  .q-spec i{font-style:normal;color:${MUTED};font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:10px}
+  .q-eq > div{display:grid;grid-template-columns:11mm minmax(0,1fr) 34mm 13mm;gap:3.5mm;align-items:center;padding:1.1mm 0;border-bottom:1px solid ${LINE};break-inside:avoid}
+  .q-eq.compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7mm}
+  .q-eq.compact > div{grid-template-columns:minmax(0,1fr) 10mm;gap:2.5mm;padding:.8mm 0}
+  .q-eq.compact small{display:inline;margin-right:1.6mm}
+  .q-eq.compact strong{display:inline;font-size:10.5px}
+  /* no white tile behind a product: the maker's photo (most are shot on white) is multiplied into the cream page */
+  .q-img{width:11mm;height:11mm;display:flex;align-items:center;justify-content:center;color:${FOREST};overflow:hidden}
+  .q-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+  .q-eq small{display:block;font-size:9px;color:${MUTED}}
+  .q-eq strong{display:block;font-size:11px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .q-eq .sp{display:block;margin-top:.5px;font-size:9.5px;color:#454A44;overflow-wrap:anywhere}
+  .q-eq .src{font-family:Inter,system-ui,sans-serif;font-weight:400;color:${MUTED};font-size:9px}
+  .q-eq .w{font-size:9.5px;color:#454A44}
+  .q-eq .w span{display:block;font-size:8.5px;color:${MUTED}}
+  .q-eq .qty{text-align:right;font-size:11.5px;white-space:nowrap}
+  .q-prod{display:grid;grid-template-columns:minmax(0,1fr) 50mm;gap:6mm;align-items:start}
+  .q-prod svg{display:block}
+  /* on the offer page the chart has the page's width; its three figures sit in a row under it */
+  .q-prod.wide{grid-template-columns:minmax(0,1fr);gap:3mm}
+  .q-prod.wide .q-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6mm;align-items:baseline}
+  .q-prod.wide .q-side p{grid-column:1 / -1}
+  .q-side > div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:1.5mm 0;border-bottom:1px solid ${LINE}}
+  .q-side span{font-size:10px;color:${MUTED}}
+  .q-side b{font-size:11px;white-space:nowrap}
+  .q-side p{margin-top:2mm!important}
 
-  /* what you are buying */
-  .p-buy{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-  .p-buy.has-roof{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
-  /* a photo or the view from above sits beside the equipment, not under it: full width it took half of page 1 and
-     pushed the energy chart onto a page of its own */
-  .p-buy.has-pic{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-  .p-gear-t{width:100%;border-collapse:collapse;font-size:11.5px}
-  .p-gear-t th{text-align:left;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#66756C;
-    padding:0 8px 6px 0;border-bottom:1.5px solid #142A21}
-  .p-gear-t td{padding:7px 8px 7px 0;border-bottom:1px solid #EDEAE0;vertical-align:top}
-  .p-gear-t td.k{color:#66756C;font-size:10px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;width:1%}
-  .p-gear-t td.g{font-weight:600;color:#142A21}
-  .p-gear-t td.g a{color:inherit;text-decoration:underline;text-decoration-color:#C9C4B2;text-underline-offset:2px}
-  .p-gear-t td.w{white-space:nowrap;color:#3B5046;width:1%}
-  .p-gear-t td.q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
-  .p-roof{border:1px solid #E3E1D6;border-radius:10px;padding:6px;background:#FCFBF7}
-  .p-roof-svg{display:block;width:100%;height:auto;max-height:150px}
-  .p-roof small{display:block;font-size:9.5px;color:#66756C;margin:4px 2px 0}
-  .p-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-  .p-chip{font-size:10.5px;color:#3B5046;background:#F4F3EE;border-radius:99px;padding:3px 10px}
-  .p-chip b{color:#142A21}
-  .p-backup{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:9px;padding:9px 12px;border-radius:9px;
-    background:#EFF4EE;border:1px solid #D5E2D6}
-  .p-backup b{font-family:${D};font-size:14.5px;font-weight:700;color:#1E6B4E}
-  .p-backup span{font-size:11px;color:#3B5046}
+  /* ---- page 4: the money */
+  .q-inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6mm;align-items:end}
+  .q-inv b{display:block;font-family:${D};font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+  .q-inv span{display:block;font-size:10px;color:${MUTED}}
+  .q-inv p{font-size:10px;color:#454A44}
+  .q-kpi{display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));border-bottom:1px solid ${LINE}}
+  .q-kpi > div{padding:0 2.5mm 2mm 0}
+  .q-kpi > div + div{padding-left:3mm;border-left:1px solid ${LINE}}
+  .q-kpi span{display:block;font-size:9.5px;color:${MUTED};line-height:1.3}
+  .q-kpi b{display:block;margin-top:1mm;font-family:${D};font-weight:700;font-size:14px;white-space:nowrap}
+  .q-kpi b.m{font-family:${D};font-weight:700;font-size:14px}
+  .q-kpi em{display:block;font-style:normal;font-size:9px;color:${MUTED}}
+  .q-stmt td{font-size:10.5px}
+  .q-stmt td small{display:block;font-size:9px;color:${MUTED}}
+  .q-stmt td.num{font-family:${D};font-weight:700;font-size:11.5px}
+  .q-stmt tr.tot td{border-top:1.5px solid ${INK};border-bottom:0;font-weight:600}
+  .q-stmt tr.tot td.num{color:${FOREST};font-size:13px}
+  .q-stmt .na{color:${MUTED};font-family:Inter,system-ui,sans-serif;font-weight:400}
+  .q-scen th.c,.q-scen td.c{text-align:right;padding-right:2.5mm;white-space:nowrap}
+  .q-scen th.c:last-child,.q-scen td.c:last-child{padding-right:0}
+  .q-scen .on{background:${SOFT}}
+  .q-scen th.c i{display:inline-block;width:12px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+  .q-scen th.c i.d{border-top-style:dashed}
+  .q-scen td{padding-top:.9mm!important;padding-bottom:.9mm!important}
+  .q-scen td.c{font-size:10.5px}
+  .q-scen td.c.m{font-size:10px}
+  .q-scen tr.res td{font-weight:600}
+  .q-scen tr.res td.c{font-family:${D};font-weight:700;font-size:11.5px}
+  .q-scen tr.sep td{border-top:1px solid ${INK}}
+  .q-be{font-family:Inter,system-ui,sans-serif;font-size:9px;font-weight:400;color:${MUTED};white-space:nowrap;letter-spacing:0}
+  .q-be i{display:inline-block;width:6px;height:6px;border-radius:50%;background:${CHART.ink};margin-right:5px;vertical-align:1px}
+  .q-fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5mm 5mm;align-items:start}
+  .q-fin > div.say{grid-column:1 / -1}
+  .q-fin span{display:block;font-size:9.5px;color:${MUTED}}
+  .q-fin b{display:block;margin-top:.5mm;font-family:${D};font-weight:700;font-size:14px;white-space:nowrap}
+  .q-fin b.neg{color:#8E4A2E}.q-fin b.pos{color:${FOREST}}
+  .q-fin p{font-size:10px;color:${INK}}
+  .q-fin p + p{margin-top:.5mm!important;font-size:9.5px;color:${MUTED}}
+  .q-as{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8mm;margin:0}
+  .q-as > div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:1.1mm 0;border-bottom:1px dotted ${LINE};font-size:9.5px}
+  .q-as dt{margin:0;color:${MUTED};min-width:0}.q-as dd{margin:0;text-align:right;white-space:nowrap;font-size:9.5px}
+  .q-asl{font-size:10px;line-height:1.5;color:#454A44}
+  .q-asl b{font-weight:600;color:${INK}}
+  .q-as-notes{margin-top:1.2mm!important}
 
-  /* charts */
-  .p-chart{width:100%;height:auto;display:block;border:1px solid #EDEAE0;border-radius:9px;background:#FCFBF7}
-  .p-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:9.5px;color:#66756C;margin:5px 0 0}
-  .p-legend i{display:inline-block;width:14px;height:0;border-top:2px solid ${CHART.expc};margin-right:5px;vertical-align:middle}
-  .p-legend i.dot{width:7px;height:7px;border:0;border-radius:50%;background:${CHART.ink}}
+  /* ---- page 5: warranties, scope, acceptance */
+  .q-war td.by{white-space:nowrap}
+  .q-war td.tbc{color:${MUTED}}
+  .q-war td.k{font-weight:600;white-space:nowrap}
+  .q-war td{font-size:10px}
+  .q-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8mm}
+  .q-two h3{font-size:11.5px;margin-bottom:1.5mm}
+  .q-two h3.out{color:#8E4A2E}
+  .q-two ul{margin:0;padding-left:3.8mm;font-size:9.8px;line-height:1.38}
+  .q-two li + li{margin-top:.4mm}
+  .q-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3mm;margin:0;padding:0;list-style:none}
+  .q-steps li{border-top:2px solid ${FOREST};padding-top:1.3mm;font-size:9.6px;font-weight:600;line-height:1.3}
+  .q-steps li span{display:block;font-family:${M};font-weight:500;font-size:9.5px;color:${FOREST}}
+  .q-pay td{font-size:10.5px}
+  .q-pay td.pct{width:14mm;font-family:${M};font-weight:500}
+  .q-pay td.num{font-family:${D};font-weight:700}
+  .q-pay tr.tot td{border-top:1.5px solid ${INK};border-bottom:0;font-weight:600}
+  .q-pay tr.tot td.pct{font-weight:500}
+  .q-acc p{font-size:10.5px}
+  .q-acc .q-note{margin-top:1.2mm!important}
+  .q-signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10mm;margin-top:3mm}
+  .q-signs h4{margin:0 0 1mm;font-size:9.5px;font-weight:600;color:${MUTED}}
+  .q-signs .who{font-size:11px;font-weight:600;overflow-wrap:anywhere}
+  .q-signs .sub{font-size:9px;color:${MUTED};overflow-wrap:anywhere}
+  .q-lines{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5mm;margin-top:6.5mm}
+  .q-lines div{border-top:1px solid ${INK};padding-top:1mm;font-size:9px;color:${MUTED}}
+  .q-signed{margin-top:3mm!important;padding:3mm 4mm;background:${SOFT};border-radius:3px;font-size:11px}
 
-  /* money */
-  .p-scen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-  .p-scen > div{border:1px solid #E3E1D6;border-radius:9px;padding:8px 11px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-  .p-scen > div.on{background:#F1F6F2;border-color:#C9D9CD}
-  .p-scen .s-t{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#142A21}
-  .p-scen .s-t i{display:inline-block;width:12px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
-  .p-scen .s-t i.d{border-top-style:dashed}
-  .p-scen .s-t small{display:block;font-size:9.5px;font-weight:500;color:#66756C;letter-spacing:0;text-transform:none;margin-top:1px}
-  .p-scen .s-y{font-family:${D};font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-  .p-scen .s-y small{font-size:10px;font-weight:500;color:#66756C;letter-spacing:0;margin-left:2px}
-  .p-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;margin-top:10px;align-items:stretch}
-  .p-duo.one{grid-template-columns:minmax(0,1fr)}
-  .p-box{border:1px solid #E3E1D6;border-radius:9px;padding:9px 12px}
-  .p-box h3{margin:0 0 6px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#66756C}
-  .p-mo{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px}
-  .p-mo b{display:block;font-family:${D};font-size:15px;font-weight:700}
-  .p-mo span{font-size:9.5px;color:#66756C}
-  .p-mo .pos b{color:#1E6B4E}
-  .p-vs{display:grid;gap:5px}
-  .p-vs-r{display:grid;grid-template-columns:86px 1fr auto;gap:8px;align-items:center;font-size:10.5px}
-  .p-vs-t{height:12px}
-  .p-vs-t i{display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0}
-  .p-vs-r b{font-family:${D};font-weight:700;font-size:12px;white-space:nowrap}
-  .p-vs .bad i{background:${CHART.cons}}
-  .p-vs .good i{background:${CHART.prod}}
-
-  /* designed for your home */
-  .p-fit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .p-fit-i{position:relative;border:1px solid #E3E1D6;border-radius:9px;padding:8px 11px 8px 30px}
-  .p-fit-ic{position:absolute;left:9px;top:9px;width:14px;height:14px;color:#1E6B4E;stroke-width:2}
-  .p-fit-i.warn{border-color:#E8B4A6;background:#FDF5F2}
-  .p-fit-i.warn .p-fit-ic{color:#C4543B}
-  .p-fit-i b{display:block;font-size:11.5px}
-  .p-fit-i span{display:block;font-size:10.5px;color:#66756C;margin-top:1px}
-  .p-fit-i em{display:block;font-style:normal;font-size:10px;color:#A8432E;margin-top:3px}
-  .p-eco{margin:9px 0 0;font-size:11px;color:#3B5046}
-  .p-eco b{color:#1E6B4E}
-
-  /* next steps */
-  .p-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:s}
-  .p-steps li{counter-increment:s;border-top:2px solid #1E6B4E;padding-top:5px;font-size:10.5px;color:#3B5046;line-height:1.4}
-  .p-steps li::before{content:counter(s);display:block;font-family:${D};font-weight:800;font-size:15px;color:#1E6B4E;margin-bottom:2px}
-  .p-cta{margin-top:10px;padding:10px 14px;border-radius:10px;background:#142A21;color:#fff;font-size:12px;line-height:1.5}
-  .p-cta b{color:#F2B85F;font-weight:700}
-  .p-proof{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:600;color:#1E6B4E;background:#E4EFE9;border-radius:99px;padding:3px 10px}
-
-  /* assumptions, in small print */
-  .p-annex{margin-top:10px;padding-top:7px;border-top:1px solid #E3E1D6}
-  .p-annex-h{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#66756C;margin-bottom:5px}
-  .p-annex-h span{font-weight:500;letter-spacing:0;text-transform:none}
-  .p-assump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 14px;margin:0;font-size:9.5px;color:#66756C}
-  .p-assump div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #E3E1D6;padding:2px 0}
-  .p-assump dt{margin:0}.p-assump dd{margin:0;color:#3B5046;text-align:right}
-  .p-foot{margin:5px 0 0;font-size:9px;color:#8A948E;line-height:1.4}
-  /* the assumptions, the signature line and the footer stay together: a footer alone on a last page reads as an error */
-  .p-end{break-inside:avoid;page-break-inside:avoid}
-
-  /* pagination: the sections follow one another (a forced page before the money left page 2 with only the
-     monthly chart when the roof photo filled page 1); a unit is never split across two pages */
-  .p-money{break-inside:avoid;page-break-inside:avoid}
-  .p-offer,.p-scen,.p-chart,.p-duo,.p-fit,.p-steps,.p-cta,.p-gear-t,.p-backup,.p-annex,.p-ua,.p-etiles,.p-energy,.p-war,.p-scope,.p-pay{break-inside:avoid;page-break-inside:avoid}
-  .p-terms > h2{break-after:avoid;page-break-after:avoid}
-  @page{ size:A4; margin:14mm; }
   @media print{
-    .print-sheet{width:auto;padding:0;margin:0}
-    /* each page exactly one A4 (269 mm inside the margins), its sections spread over it */
-    .p-page{min-height:268mm;display:flex;flex-direction:column;justify-content:space-between;break-after:page;page-break-after:always}
+    .print-sheet{padding:0;width:auto}
+    .p-page{break-after:page;page-break-after:always}
     .p-page.p-last{break-after:auto;page-break-after:auto}
-    .p-page > section:first-child{margin-top:0}
   }
-  /* the year table */
-  .p-yt{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
-  .p-yt th{text-align:right;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#66756C;border-bottom:1.5px solid #E3E1D6;padding:4px 8px}
-  .p-yt th:first-child,.p-yt td:first-child{text-align:left}
-  .p-yt td{text-align:right;padding:4px 8px;border-bottom:1px solid #EEECE4;color:#142A21}
-  .p-yt tr.pos td:last-child b{color:#1E6B4E}
-  .p-yt td:last-child b{color:#A8432A}
-  .p-years{break-inside:avoid;page-break-inside:avoid}
-  @media screen{ .p-money{margin-top:28px;padding-top:18px;border-top:1px dashed #E3E1D6} }
-  /* opened on a phone (the PDF renders as print, so this never reaches the paper): a side margin,
-     the four offer figures two by two, and the side-by-side blocks stacked */
-  @media screen and (max-width:560px){
-    .print-sheet{padding:20px 16px}
-    .p-offer{grid-template-columns:1fr 1fr}
-    .p-offer > div:nth-child(3){border-left:0}
-    .p-offer > div:nth-child(n+3){border-top:1px solid #E3E1D6}
-    .p-scen,.p-buy.has-roof,.p-buy.has-pic,.p-duo,.p-fit,.p-assump{grid-template-columns:minmax(0,1fr)}
-    .p-steps,.p-etiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .p-scope,.p-sign{grid-template-columns:minmax(0,1fr)}
-    .p-stages{flex-direction:column}
+  @media screen and (max-width: 720px){
+    .print-sheet{padding:6mm 4mm}
+    .p-cover{height:auto;min-height:0}
+    .c-foot,.q-deal,.q-site,.q-prod,.q-inv,.q-two,.q-signs,.q-fin{grid-template-columns:minmax(0,1fr)}
+    .q-hero.c-photo{height:62vw}
+    .q-facts,.q-kpi,.q-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   }
-`;
+  `;
+}
 
-export default function PrintSheet({ company, inputs, quote: q, lang, sentAt = null, preparedBy = null, bom = [], roofAreaM2 = null, roofOrientation = null, roofPlanes = null, roofSat = null, roofSite = null, roofPhoto = null, roofPhotoPlace = null, roofSides = null, roofStatus = null, acceptUrl = "", fx = null, support = null, tariff = null, signed = null, legal = null, paySchedule = null, terms = null, photos = {}, expired = false }) {
-  const loc = { en: "en-IE", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-IE";
-  // Minus ahead of the currency symbol: "€-31" reads as a broken string.
-  // Lei for a Moldovan installer at the rate frozen with the proposal, with
-  // the minus ahead of the symbol (lib/money.js); decimals with a comma.
-  const fmt = moneyFormatter({ currency: company.currency, lang, fx });
-  const nf = numFor(lang);
-  const yrsF = (n) => n === null ? `${Number(q.horizon) || 25}+` : n === 0 ? t("pp_immediate", lang) : nf(n, 1);
-  const pct = (n) => (n == null ? "∞" : Math.round(n) + "%");
+const KIND_ICON = { panel: Sun, inverter: Zap, battery: BatteryFull };
+// the representative photographs (CC0, StockSnap, credited on /credits): homes with solar roofs, or a larger array
+const REP_HOME = "/landing/v15/photo/bldg-1800.webp";
+const REP_FIELD = "/landing/v15/photo/solar-1800.webp";
+
+export default function PrintSheet({ code = "", company, inputs, quote: q, lang, sentAt = null, preparedBy = null, bom = [], roofAreaM2 = null, roofOrientation = null, roofPlanes = null, roofSat = null, roofSite = null, roofPhoto = null, roofPhotoPlace = null, acceptUrl = "", fx = null, signed = null, legal = null, vatRatePct = 0, options = [], paySchedule = null, terms = null, photos = {}, expired = false, intro = null }) {
+  // every figure comes from offerFigures.js, which the web offer reads too: the PDF and the page cannot disagree
+  const F = offerFigures({ code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, photos, fx });
+  const { loc, fmt, nf, E, hz, bands, lifeNet, loan, kwU, kwp, kwh, consEff, priceY, inflPct, degrPct, lines, battKwh, items, many,
+    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, coverPct, expKwh, impKwh,
+    selfKwh, parts, isMD, expPrice, validUntil, issuedOn, headline, ref, vatRate, vatEur, sched, stageAmts, scope, wRows, opts } = F;
+  const net = F.loanNet;
   const tr = (k, v) => t(k, lang, v);
-  const E = q.assumptions;
-  const hz = q.horizon;
-  const bands = q.bands;
-  const mkt = MKT[inputs.market] || MKT.RO;
-
-  const rowsE = bands.expc.rows || [];
-  const lifeNet = rowsE.length ? rowsE[rowsE.length - 1] : 0;
-  const lifeGross = lifeNet + q.cost;
-  const loan = Number(inputs.loan) || 0;
-  const net = q.year1 / 12 - loan;
-  const financeRate = Number(E.financeRatePct);
-  const financeTerm = Number(E.financeTermYears);
-  const hasFinance = financeRate >= 0 && financeTerm > 0;
-  const monthlyPayment = hasFinance ? amortizedMonthlyPayment(q.cost, financeRate, financeTerm) : 0;
-  // Cost of doing nothing: the client's own consumption bought from the grid
-  // for the whole horizon, inflating at the expected band's rate.
-  const inflPct = Number(E.bands?.expc?.infl ?? 0);
-  // the consumption the offer was computed on (the monthly profile when used), as the live page does
-  const consY = Math.max(0, Number(effectiveConsumption(inputs)) || 0);
-  const priceY = Number(inputs.price) || 0;
-  const infl = inflPct / 100;
-  const doNothing = consY > 0 && priceY > 0 ? consY * priceY * (infl === 0 ? hz : ((Math.pow(1 + infl, hz) - 1) / infl)) : 0;
-  const gridAfter = Math.max(0, doNothing - lifeGross);
-  const withSolar = gridAfter + q.cost;
-  const vsMax = Math.max(doNothing, withSolar, 1);
-  const co2Year = q.prod0 * mkt.co2;
-  const trees = Math.max(1, Math.round(co2Year / 21));
-  const panels = Math.max(1, Math.round(inputs.kw / 0.44));
-  const roofArea = roofAreaM2 ? Math.round(roofAreaM2) : Math.round(inputs.kw * 5.5);
-  const orientText = roofOrientation
-    ? `${Math.round(roofOrientation.tiltDeg)}°, ${compassLabel(roofOrientation.azimuthDeg, lang)}`
-    : roofAreaM2 ? t("pdf_orient_varies", lang) : t("pdf_orient_v", lang);
-
-  // ---- what the client is buying: the real parts when a bill of materials
-  // exists, the size-derived estimate otherwise. Never the unit cost: the BOM
-  // carries the installer's purchase price and margin.
-  const lines = (Array.isArray(bom) ? bom : []).filter((l) => (Number(l.qty) || 0) > 0);
-  // Manufacturer warranties only where brand+model match the supplier catalog.
-  const lineWarranty = lines.map((l) => findWarrantyInfo(l.brand, l.model));
-  // the maker's photo and the figure that matters of each quoted product, when the catalog knows it exactly
-  const lineInfo = lines.map((l) => {
-    const p = productOf(l);
-    if (!p) return {};
-    const spec = l.kind === "panel" && p.eff ? ppt("g_eff", lang, { e: nf(p.eff, 1) })
-      : l.kind === "inverter" ? [p.type === "hybrid" ? ppt("g_hybrid", lang) : p.type === "string" ? ppt("g_string", lang) : "", p.phases === 3 ? ppt("g_ph3", lang) : p.phases === 1 ? ppt("g_ph1", lang) : ""].filter(Boolean).join(", ")
-      : "";
-    // only a photo the server could fetch (lib/photoInline.js): a maker's site that refused printed a broken image
-    return { photo: photos?.[p.photoUrl] || null, spec };
-  });
-  const inv = inverterFacts(lines);
-  const wRows = warrantyRows(lines, { installYears: Number(company?.installWarrantyYears) || 0, company: company?.name || "", lang });
-  const scope = termsFor(terms, lang);
-  const stages = paymentStages(paySchedule);
-  const anyWarranty = lineWarranty.some(Boolean);
-  const installWarrantyYears = Number(company?.installWarrantyYears) || 0;
-  const battKwh = inputs.batt ? (Number(inputs.battKwh) || 0) : 0;
-  const consEff = Math.max(0, Number(effectiveConsumption(inputs)) || 0);
-  const backupHrs = battKwh > 0 ? backupHours(battKwh, consEff) : null;
-  const hasRoof = Array.isArray(roofPlanes) && roofPlanes.length > 0;
-
-  // ---- designed for your home: the engineering checks, said plainly. Only
-  // when real equipment is chosen: checks against a stand-in panel and
-  // inverter would tell the client nothing about their own system.
-  const dc = designCheck({ bom: lines, kw: Number(inputs.kw) || 0, battKwh, consKwh: consEff, market: inputs.market });
-  const rows = designCheckRows(dc, { lang, battKwh });
-  const realGear = Boolean(dc.fromBom?.panel && dc.fromBom?.inverter);
-  // designCheckRows order: DC/AC, cold voltage, [string length], [battery], [medium voltage].
-  const battIdx = 2 + (dc.stringRangeInfo ? 1 : 0);
-  const fit = realGear ? [
-    { icon: Scale, ok: rows[0].ok, warn: rows[0].warn, title: tr("pdf2_fit_match"), line: tr("pdf2_fit_match_l", { dc: nf(dc.dcKw, 1), ac: nf(dc.acKw, 1) }) },
-    { icon: Snowflake, ok: rows[1].ok, warn: rows[1].warn, title: tr("pdf2_fit_cold"), line: tr("pdf2_fit_cold_l", { v: Math.round(dc.vString), t: dc.coldT, max: dc.maxDcV }) },
-    ...(dc.stringRangeInfo ? [{ icon: ThermometerSun, ok: rows[2].ok, warn: rows[2].warn, title: tr("pdf2_fit_hot"), line: tr("pdf2_fit_hot_l", { n: dc.perString, t: dc.hotT }) }] : []),
-    ...(battKwh > 0 ? [{ icon: Moon, ok: rows[battIdx].ok, warn: rows[battIdx].warn, title: tr("pdf2_fit_batt"), line: tr("pdf2_fit_batt_l", { b: nf(battKwh, 1), e: nf(dc.eveningKwh, 1) }) }] : []),
-  ] : [];
-
-  // ---- what the exported surplus earns (Moldova's net billing only; Romania
-  // credits exports 1:1 at the retail price).
-  const isMD = inputs.market === "MD";
-  const surplus = isMD ? surplusRevenue(q.prod0, q.self, Number(fx?.MDL) || FX.MDL, tariff?.exportMdlPerKwh) : null;
-  const weightedMdl = isMD ? surplus.effectiveMdlPerKwh : 0;
-
-  // ---- energy, month by month (PVGIS's own monthly shape when looked up).
-  const shape = Array.isArray(inputs.monthlyYieldShape) && inputs.monthlyYieldShape.length === 12 ? inputs.monthlyYieldShape : SOLAR_SEASON;
-  const shapeSum = shape.reduce((a, b) => a + (Number(b) || 0), 0) || 1;
-  const prodMonthly = shape.map((f) => (q.prod0 * (Number(f) || 0)) / shapeSum);
-  const consMonthly = (inputs.useMonthly && Array.isArray(inputs.consMonthly) && inputs.consMonthly.length === 12)
-    ? inputs.consMonthly.map((v) => Number(v) || 0)
-    : new Array(12).fill(consEff / 12);
-  const selfPct = Math.round((q.self || 0) * 100);
-  const selfKwh = (q.self || 0) * q.prod0;
-  const fromSolar = Math.min(selfKwh, consEff);
-  const coverPct = consEff > 0 ? Math.round((fromSolar / consEff) * 100) : 0;
-  const kwh = (v) => `${Math.round(v).toLocaleString(loc)} ${kwhUnit(lang)}`;
-  // the years the table shows: what the system makes (it ages), what it saves that year, the money position
-  const degrPct = Number(E.bands?.expc?.degr ?? 0.5);
-  const yearRows = [1, 2, 3, 5, 10, 15, 20, 25].filter((y) => y <= hz && rowsE.length >= y).map((y) => ({
-    y, kwh: q.prod0 * Math.pow(1 - degrPct / 100, y - 1),
-    save: rowsE[y - 1] - (y > 1 ? rowsE[y - 2] : -q.cost), pos: rowsE[y - 1],
-  }));
-
-  // Valid for the company's validity window from when the quote was sent,
-  // in the app's timezone.
-  const validityDays = E.quoteValidityDays || 30;
-  const validBase = sentAt ? new Date(sentAt).getTime() : Date.now();
-  const validUntil = fmtDate(new Date(validBase + validityDays * 864e5), loc);
-  // the date the offer was issued (when its link was made), not the day the PDF is printed: an old offer printed
-  // today read "25.10.2026, valid until 16.08.2026"
-  const issuedOn = fmtDate(new Date(validBase), loc);
-  // The default title ("New quote", or its translation) is not a title: describe the system instead of printing it.
-  const placeholderTitle = isPlaceholderTitle(inputs.title);
-  const headline = placeholderTitle ? t("pdf_auto_title", lang, { kw: nf(inputs.kw, 1) }) : inputs.title;
-  const mktLine = t("market_" + (inputs.market || "RO").toLowerCase(), lang);
-  const who = [inputs.client ? tr("pdf2_for", { c: inputs.client }) : "", inputs.address || ""].filter(Boolean).join(", ");
+  const p = (k, v) => ppt(k, lang, v);
+  const yrsF = (n) => n === null ? p("q4_not_paid", { y: yearsN(Number(hz) || 25, lang) }) : n === 0 ? t("pp_immediate", lang) : `${nf(n, 1)} ${tr("years_w")}`;
+  const tbc = <i>{p("q4_tbc")}</i>;
+  const SC = F.SC.map((x) => ({ ...x, color: CHART[x.k] }));
   const hasLogo = company.logoUrl && /^(https?:\/\/|data:image\/)/i.test(company.logoUrl);
 
-  let n = 0;
-  const num = () => ++n;
+  // the running header and footer (pages 2 onwards), in the @page margin boxes
+  const pageWords = p("pv_page");
+  const ia = pageWords.indexOf("{a}"), ib = pageWords.indexOf("{b}");
+  const pageParts = ia >= 0 && ib > ia ? [pageWords.slice(0, ia), pageWords.slice(ia + 3, ib), pageWords.slice(ib + 3)] : ["", " / ", ""];
+  const style = css({
+    headL: cssText(company.name || ""),
+    headR: cssText([p("q4_doc"), ref].filter(Boolean).join(", ")),
+    footL: cssText(p("pv_made")),
+    pageParts,
+  });
+
+  // the cover's photograph: the installer's own photo of this roof, else a representative one (said so under it)
+  const roofCount = (r) => r.quoted || r.planes.reduce((s, pl) => s + pl.panels.length, 0);
+  const cover = roofPhoto && roofPhotoPlace && roofSat
+    ? { el: <RoofPhotoPlan photo={roofPhoto} place={roofPhotoPlace} roof={roofSat} />, cap: tr("pdf_roof_photo_plan_note", { n: roofCount(roofSat) }) }
+    : roofPhoto
+      // eslint-disable-next-line @next/next/no-img-element
+      ? { el: <img src={roofPhoto} alt="" />, cap: tr("pdf_roof_photo_note") }
+      // eslint-disable-next-line @next/next/no-img-element
+      : { el: <img src={(Number(inputs.kw) || 0) > 30 ? REP_FIELD : REP_HOME} alt="" />, cap: p("q4_photo_rep") };
+  // page 2: the property from above (every offer shows it: the drawn roof, else the pin, else the area of the address)
+  const hasRoof = Array.isArray(roofPlanes) && roofPlanes.length > 0;
+  const above = roofSat
+    ? { el: <RoofSatellite roof={roofSat} />, cap: tr("pdf_roof_sat_note", { n: roofCount(roofSat) }), sat: true }
+    : hasRoof
+      ? { el: <RoofSnapshotSVG planes={roofPlanes} />, cap: tr("pdf_roof_snap_note", { n: roofPlanes.reduce((s, pl) => s + pl.panels.length, 0) }), plan: true }
+      : roofSite
+        ? { el: <RoofSatellite roof={{ planes: [], center: roofSite, tileZoom: roofSite.tileZoom }} />, cap: tr(roofSite.approx ? "pdf_roof_area_note" : "pdf_roof_site_note"), sat: true }
+        : null;
+
+  const contact = preparedBy?.name ? [preparedBy.name, preparedBy.phone].filter(Boolean).join(", ") : "";
+  const dateLabel = signed?.name ? p("q4_signed") : expired ? p("q4_expired") : p("q4_valid");
+  const dateValue = signed?.name ? (signed.date || "") : validUntil;
 
   return (
     <div className="print-sheet">
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      {/* page 1: the offer, what is bought, the energy */}
-      <div className="p-page">
+      <style dangerouslySetInnerHTML={{ __html: style }} />
 
-      <header className="p-mast">
-        <div className="p-brand">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {hasLogo && <img src={company.logoUrl} alt="" />}
-          <span className="p-brand-n">{company.name}</span>
-        </div>
-        <div className="p-meta">
-          <b>{tr("pdf_title")}</b>
-          <span>{signed?.name ? tr("pdf2_signed_on", { d: signed.date || "" })
-            : `${tr("pdf2_issued", { d: issuedOn })}, ${expired ? tr("pdf2_expired", { d: validUntil }) : tr("pdf2_valid_l", { d: validUntil })}`}</span>
-        </div>
-      </header>
-
-      <div className="p-title">
-        <h1>{headline}</h1>
-        {who && <p>{who}</p>}
-      </div>
-
-      {/* The offer in four numbers: what it costs, what it saves, when it has
-          paid for itself, and what it is worth over its life. */}
-      <div className="p-offer">
-        <div>
-          <span>{tr("pdf2_k_price")}</span>
-          <b>{fmt(q.cost)}</b>
-          {/* one monthly figure in the whole offer: the installer's when typed, else the example with its terms */}
-          {loan > 0 ? <em>{tr("pdf2_k_monthly3", { v: fmt(loan) })}</em>
-            : hasFinance && monthlyPayment > 0 && <em>{tr("pdf2_k_monthly2", { v: fmt(monthlyPayment), n: financeTerm, r: nf(financeRate, 1) })}</em>}
-        </div>
-        <div>
-          <span>{tr("pdf2_k_save")}</span>
-          <b>{tr("pdf2_per_year", { v: fmt(q.year1) })}</b>
-          <em>{tr("pdf2_k_save_s", { v: fmt(q.year1 / 12) })}</em>
-        </div>
-        <div>
-          <span>{tr("pdf2_k_payback")}</span>
-          <b>{yrsF(bands.expc.payback)} {tr("years_w")}</b>
-          <em>{tr("pdf2_k_range", { a: yrsF(bands.opti.payback), b: yrsF(bands.pess.payback) })}</em>
-        </div>
-        <div className="p-o-net">
-          <span>{tr("pdf2_k_net", { n: hz })}</span>
-          <b>{fmt(lifeNet)}</b>
-          <em>{tr("pdf2_k_net_s")}</em>
-        </div>
-      </div>
-
-      {/* Ukraine: outages first, the way a Ukrainian household decides. */}
-      {inputs.market === "UA" && (
-        <div className="p-ua"><UaSection inputs={inputs} quote={q} assumptions={q.assumptions} fx={fx} money={fmt} lang={lang} /></div>
-      )}
-
-      {/* What they are buying: a serious buyer compares equipment first. */}
-      <section>
-        <h2><span className="p-n">{num()}</span>{ppt("buy_h", lang)}</h2>
-        <p className="p-lead">{ppt("buy_lead", lang, {
-          kw: nf(inputs.kw, 1),
-          b: battKwh > 0 ? ppt("with_batt", lang, { b: battKwh }) : "",
-          p: Math.round(q.prod0).toLocaleString(loc),
-        })}</p>
-        <div className={"p-buy" + (hasRoof && !roofPhoto && !roofSat ? " has-roof" : roofPhoto || roofSat || roofSite ? " has-pic" : "")}>
-          <table className="p-gear-t"><tbody>
-            <tr>
-              <th>{tr("pdf_component")}</th><th>{tr("pdf_gear")}</th>
-              {anyWarranty && <th>{tr("pdf_warranty")}</th>}
-              <th style={{ textAlign: "right" }}>{tr("pdf_qty")}</th>
-            </tr>
-            {lines.length > 0 ? lines.map((l, i) => {
-              const w = lineWarranty[i];
-              return (
-                <tr key={i}>
-                  <td className="k">{kindLabel(l.kind, lang)}</td>
-                  <td className="g">
-                    <span className="p-gl">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {lineInfo[i].photo && <img className="p-gimg" src={lineInfo[i].photo} alt="" />}
-                      <span>
-                        {w?.productUrl ? <a href={w.productUrl} target="_blank" rel="noopener noreferrer">{bomLineText(l, lang)}</a> : bomLineText(l, lang)}
-                        {lineInfo[i].spec && <small>{lineInfo[i].spec}</small>}
-                      </span>
-                    </span>
-                  </td>
-                  {anyWarranty && <td className="w">{w ? tr("pdf_warranty_v", { n: w.warrantyYears }) : ""}</td>}
-                  <td className="q">× {Number(l.qty)}</td>
-                </tr>
-              );
-            }) : (
-              <>
-                <tr><td className="k">{tr("pdf_panels")}</td><td className="g">{tr("pdf_panels_v", { n: panels })}</td>{anyWarranty && <td />}<td className="q" /></tr>
-                <tr><td className="k">{tr("pdf_inverter")}</td><td className="g">~{nf(inputs.kw, 1)} {kwUnit(lang)}</td>{anyWarranty && <td />}<td className="q" /></tr>
-                {inputs.batt && <tr><td className="k">{tr("pdf_batt_row")}</td><td className="g">{battKwh ? `${battKwh} ${kwhUnit(lang)}` : tr("pdf_included")}</td>{anyWarranty && <td />}<td className="q" /></tr>}
-              </>
-            )}
-          </tbody></table>
-          {/* the real roof from above when the offer carries its position;
-              offers sent before that keep the plain drawing */}
-          {roofPhoto && roofPhotoPlace && roofSat ? (
-            <div className="p-roof">
-              <RoofPhotoPlan photo={roofPhoto} place={roofPhotoPlace} roof={roofSat} />
-              <small>{tr("pdf_roof_photo_plan_note", { n: roofSat.quoted || roofSat.planes.reduce((s, pl) => s + pl.panels.length, 0) })}</small>
-            </div>
-          ) : roofPhoto ? (
-            <div className="p-roof">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={roofPhoto} alt="" style={{ display: "block", width: "100%", maxWidth: 680, borderRadius: 10 }} />
-              <small>{tr("pdf_roof_photo_note")}</small>
-            </div>
-          ) : roofSat ? (
-            <div className="p-roof">
-              <RoofSatellite roof={roofSat} />
-              <small>{tr("pdf_roof_sat_note", { n: roofSat.quoted || roofSat.planes.reduce((s, pl) => s + pl.panels.length, 0) })}</small>
-            </div>
-          ) : hasRoof ? (
-            <div className="p-roof">
-              <RoofSnapshotSVG planes={roofPlanes} />
-              <small>{tr("pdf_roof_snap_note", { n: roofPlanes.reduce((s, pl) => s + pl.panels.length, 0) })}</small>
-            </div>
-          ) : roofSite ? (
-            <div className="p-roof">
-              <RoofSatellite roof={{ planes: [], center: roofSite, tileZoom: roofSite.tileZoom }} />
-              <small>{tr(roofSite.approx ? "pdf_roof_area_note" : "pdf_roof_site_note")}</small>
-            </div>
-          ) : null}
-        </div>
-        <div className="p-chips">
-          <span className="p-chip">{tr(roofAreaM2 ? "pdf_roof_real" : "pdf_roof")}: <b>~{roofArea} m²</b></span>
-          <span className="p-chip">{tr("pdf_orient")}: <b>{orientText}</b></span>
-        </div>
-        {inv && (inv.hybrid != null || inv.app || lines.length) && (
-          <p className="p-note">
-            {battKwh === 0 && inv.hybrid === true ? ppt("g_batt_later", lang) + " " : battKwh === 0 && inv.hybrid === false ? ppt("g_batt_no", lang) + " " : ""}
-            {inv.app ? ppt("g_app", lang, { a: inv.app }) : ppt("g_app_any", lang)}
-          </p>
-        )}
-        <RoofSides sides={roofSides} status={roofStatus} lang={lang} company={company.shortName || company.name || ""} nf={nf}
-          day={roofStatus?.at ? fmtDate(new Date(roofStatus.at + "T12:00:00Z"), loc) : null} />
-        {/* A battery is its own product (keeping the lights on), not just a
-            savings add-on: the honest, computable claim is hours of backup at
-            this household's own average draw. */}
-        {backupHrs != null && (
-          <div className="p-backup">
-            <b>~{Math.round(backupHrs)} {tr("pdf_backup_hunit")}</b>
-            <span>{ppt("backup_p", lang, { b: battKwh })}</span>
+      {/* ================= page 1: the cover, a whole page ================= */}
+      <div className="p-page p-cover">
+        <header className="pv-top c-top">
+          <div className="q-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {hasLogo && <img src={company.logoUrl} alt="" />}
+            <b>{company.name}</b>
           </div>
-        )}
-      </section>
+          <span className="c-doc">{p("q4_doc")}</span>
+        </header>
 
-      <section className="p-energy">
-        <h2><span className="p-n">{num()}</span>{ppt("energy_h", lang)}</h2>
-        <MonthlySVG prod={prodMonthly} cons={consMonthly} lang={lang} loc={loc} compact axisUnit={kwhUnit(lang)} />
-        {/* the year in four figures: what it makes, where it goes, what is still bought */}
-        <div className="p-etiles">
-          <div className="t-prod">
-            <b>{kwh(q.prod0)}</b><span>{ppt("e_prod", lang)}</span>
-            <em>{ppt("e_s_prod", lang, { v: kwh(Math.max(...prodMonthly)) })}</em>
-          </div>
-          {consEff > 0 && (
-            <div>
-              <b>{kwh(selfKwh)}</b><span>{ppt("e_t_home", lang)}</span>
-              <em>{ppt("e_s_share", lang, { p: selfPct })}</em>
-            </div>
+        <div className="q-hero c-photo">{cover.el}</div>
+        <p className="q-cap">{cover.cap}</p>
+
+        <div className="c-title">
+          <h1>{headline}</h1>
+          {(inputs.client || inputs.address) && (
+            <p className="c-for">{[inputs.client ? p("q4_for", { c: inputs.client }) : "", inputs.address || ""].filter(Boolean).join(", ")}</p>
           )}
+        </div>
+
+        <div className="q-facts" style={{ gridTemplateColumns: `repeat(${battKwh > 0 ? 4 : 3}, minmax(0,1fr))` }}>
+          <div><span>{p("q4_power")}</span><b className="m">{kwp}</b></div>
+          <div><span>{p("q4_type")}</span><b style={{ fontFamily: D, fontWeight: 700 }}>{sysType}</b></div>
+          {battKwh > 0 && <div><span>{p("q4_batt")}</span><b className="m">{nf(battKwh, 1)} {kwhUnit(lang)}</b></div>}
+          <div><span>{p("q4_prod")}<i className="q-tag">{p("pv_est")}</i></span><b className="m">{kwh(q.prod0)}</b></div>
+        </div>
+
+        <footer className="c-foot">
           <div>
-            <b>{kwh(Math.max(0, q.prod0 - selfKwh))}</b><span>{ppt("e_t_out", lang)}</span>
-            <em>{surplus && surplus.totalKwh > 0 ? ppt("e_s_paid", lang, { v: fmt(surplus.eur) }) : ppt("e_s_share", lang, { p: 100 - selfPct })}</em>
+            <h4>{p("q4_cov_by")}</h4>
+            <b>{company.name}</b>
+            {contact && <p>{p("q4_contact")}: {contact}</p>}
+            {legal?.address && <p>{legal.address}</p>}
           </div>
-          {consEff > 0 && (
+          <dl className="c-dates">
+            {code && <><dt>{p("q4_ref")}</dt><dd className="m">{code}</dd></>}
+            <dt>{p("q4_issued")}</dt><dd>{issuedOn}</dd>
+            <dt>{dateLabel}</dt><dd>{dateValue}</dd>
+          </dl>
+        </footer>
+        <p className="c-made">{p("pv_made")}</p>
+      </div>
+
+      {/* ================= page 2: the commercial offer ================= */}
+      <div className="p-page">
+        <div className="q-h">
+          <h2>{p("q4_p1_h")}</h2>
+        </div>
+        <div className="q-intro">
+          {/* the installer's own introduction when written (lib/offerIntro.js), else the standard sentence */}
+          {introParas(intro).length > 0
+            ? introParas(intro).map((t, i) => <p key={i} className="lead own">{t}</p>)
+            : <p className="lead">{p("q4_intro")}</p>}
+        </div>
+
+        {/* the offer in money: the total first and largest, the two estimates beside it */}
+        <div className="q-deal">
+          <div className="q-price">
+            <span>{p("q4_total")}</span>
+            <b>{fmt(q.cost)}</b>
+            {vatRate > 0 && <p className="vat">{p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) })}</p>}
+            <p>{p("q4_turnkey")}</p>
+          </div>
+          <div className="q-est">
             <div>
-              <b>{kwh(Math.max(0, consEff - fromSolar))}</b><span>{ppt("e_t_in", lang)}</span>
-              <em>{ppt("e_s_cons", lang, { p: 100 - coverPct })}</em>
+              <span>{p("q4_save_y")}<i className="q-tag">{p("pv_est")}</i></span>
+              <b>{fmt(q.year1)}</b>
+              <em>{p("q4_save_y_s", { v: fmt(q.year1 / 12) })}</em>
+            </div>
+            <div>
+              <span>{p("q4_payback")}<i className="q-tag">{p("pv_est")}</i></span>
+              <b>{yrsF(bands.expc.payback)}</b>
+              {bands.opti.payback != null && bands.pess.payback != null && (
+                <em>{p("q4_payback_s", { a: nf(bands.opti.payback, 1), b: nf(bands.pess.payback, 1) })}</em>
+              )}
+            </div>
+            <p className="q-note">{p("q4_est_note")}</p>
+          </div>
+        </div>
+
+        {opts.length > 0 && (
+          <div className="q-opts">
+            <h3>{p("q4_opt_h")}</h3>
+            <table className="q-t"><tbody>
+              {opts.map((o, i) => (
+                <tr key={i}>
+                  <td>{o.label || p("opt_n", { n: i + 2 })}</td>
+                  <td className="m">{nf(o.kw, 1)} {kwU}{Number(o.battKwh) > 0 ? `, ${nf(o.battKwh, 1)} ${kwhUnit(lang)}` : ""}</td>
+                  <td className="num">{fmt(o.cost)}</td>
+                </tr>
+              ))}
+            </tbody></table>
+          </div>
+        )}
+
+        <section className="q-sec">
+          <h3>{p("q4_prod_h")}<small>{p("energy_h")}</small></h3>
+          <div className="q-prod wide">
+            <MonthlySVG prod={prodMonthly} cons={consMonthly} lang={lang} loc={loc} axisUnit={kwhUnit(lang)} />
+            <div className="q-side">
+              <div><span>{p("q4_prod")}</span><b className="m">{kwh(q.prod0)}</b></div>
+              <div><span>{p("q4_yield")}</span><b className="m">{tr("as_yield_v", { n: yieldUsed })}</b></div>
+              {consEff > 0 && <div><span>{p("q4_selfc")}</span><b className="m">{selfPct}%</b></div>}
+              <p className="q-note">{p(pvgis ? "q4_src_pvgis" : "q4_src_std")} {p("q4_prod_note")}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ================= page 3: system design and equipment ================= */}
+      <div className="p-page">
+        <div className="q-h">
+          <h2>{p("q4_p2_h")}</h2>
+          <p>{p("q4_p2_s")}</p>
+        </div>
+
+        <div className={above ? "q-site" : ""}>
+          {above && (
+            <div>
+              <div className={"q-map" + (above.plan ? " is-plan" : "")}>{above.el}</div>
+              <p className="q-map-cap">{above.cap}{above.sat ? " Imagery © Esri, Maxar." : ""}</p>
             </div>
           )}
+          <div className="q-spec">
+            <div><span>{p("q4_dc")}</span><b className="m">{kwp}</b></div>
+            <div><span>{p("q4_ac")}</span><b className="m">{acKw ? `${nf(acKw, 1)} ${kwU}` : tbc}</b></div>
+            <div><span>{p("q4_ratio")}</span><b className="m">{ratio ? nf(ratio, 2) : tbc}</b></div>
+            <div><span>{p("q4_npanels")}</span><b className="m">{panelQty || tbc}</b></div>
+            <div><span>{p("q4_orient")}</span><b className="m">{orient || tbc}</b></div>
+            <div><span>{p("q4_config")}</span><b className="t">{config || tbc}</b></div>
+            <div><span>{battKwh > 0 ? p("q4_batt") : p("q4_type")}</span><b className={battKwh > 0 ? "m" : "t"}>{battKwh > 0 ? `${nf(battKwh, 1)} ${kwhUnit(lang)}` : sysType}</b></div>
+            {roofAreaM2 > 0 && <div><span>{tr("pdf_roof_real")}</span><b className="m">~{Math.round(roofAreaM2)} m²</b></div>}
+          </div>
         </div>
-      </section>
+
+        <section className="q-sec">
+          <h3>{p("q4_eq_h")}</h3>
+          {items.length > 0 ? (
+            <div className={"q-eq" + (many ? " compact" : "")}>
+              {items.map((it, i) => {
+                const Icon = KIND_ICON[it.kind] || Wrench;
+                return (
+                  <div key={i}>
+                    {!many && (
+                      <span className="q-img">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {it.photo ? <img src={it.photo} alt="" /> : <Icon size={18} strokeWidth={1.6} aria-hidden="true" />}
+                      </span>
+                    )}
+                    <span>
+                      <small>{it.label}</small>
+                      <strong>{subs(it.name)}</strong>
+                      {it.spec && <span className="sp"><span className="m">{subs(it.spec)}</span> <span className="src">{it.fromCat ? p("q4_src_cat") : p("q4_src_quote")}</span></span>}
+                    </span>
+                    {!many && <span className="w">{it.warranty ? tr("pdf_warranty_v", { n: it.warranty }) : <span>{p("q4_war_tbc")}</span>}</span>}
+                    <span className="qty m">× {it.qty}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : <p className="q-note">{p("q4_eq_none")}</p>}
+          {items.length > 0 && <p className="q-note" style={{ marginTop: "1.5mm" }}>{p("q4_eq_src")}{many ? " " + p("q4_eq_war") : ""}</p>}
+        </section>
 
       </div>
 
-      {/* page 2: the money, year by year, and the design checks */}
+      {/* ================= page 4: investment and financial analysis ================= */}
       <div className="p-page">
-      <section className="p-money">
-        <h2><span className="p-n">{num()}</span>{ppt("money_h", lang, { y: yearsN(hz, lang) })}</h2>
-        <div className="p-scen">
-          {[["pess", tr("pessimistic"), bands.pess, CHART.pess],
-            ["expc", tr("expected"), bands.expc, CHART.expc],
-            ["opti", tr("optimistic"), bands.opti, CHART.opti]].map(([k, label, b, c]) => (
-            <div key={k} className={k === "expc" ? "on" : ""}>
-              <span className="s-t"><i className={k === "expc" ? "" : "d"} style={{ color: c }} />{label}<small>{hz}{tr("yr_roi")}, {pct(b.roi)}</small></span>
-              <span className="s-y">{yrsF(b.payback)}<small>{tr("years_w")}</small></span>
-            </div>
-          ))}
+        <div className="q-h">
+          <h2>{p("q4_p3_h")}</h2>
         </div>
-        <CashflowSVG bands={bands} cost={q.cost} horizon={hz} lang={lang} money={fmt}
-          tickFmt={(v) => nf(Math.round(fmt.toLocal(v) / 1000) * 1000, 0)} axisUnit={fmt.local ? fmt.unit : "€"} />
-        <div className="p-legend">
-          <span><i />{tr("expected")}</span>
-          <span><i style={{ borderColor: CHART.pess, borderTopStyle: "dashed" }} />{tr("pessimistic")}</span>
-          <span><i style={{ borderColor: CHART.opti, borderTopStyle: "dashed" }} />{tr("optimistic")}</span>
-          <span><i className="dot" />{tr("lg_break")}</span>
-        </div>
-        {(loan > 0 || doNothing > 0) && (
-          <div className={"p-duo" + (loan > 0 && doNothing > 0 ? "" : " one")}>
-            {loan > 0 && (
-              <div className="p-box">
-                <h3>{tr("pdf_monthly_h")}</h3>
-                <div className="p-mo">
-                  <div><b>{fmt(loan)}</b><span>{tr("pdf_loan_h")}</span></div>
-                  <div><b>{fmt(q.year1 / 12)}</b><span>{tr("pdf_save_h")}</span></div>
-                  <div className={net >= 0 ? "pos" : ""}><b>{(net >= 0 ? "+" : "") + fmt(net)}</b><span>{tr("pdf_net_h")}</span></div>
-                </div>
-              </div>
-            )}
-            {doNothing > 0 && (
-              <div className="p-box">
-                <h3>{ppt("vs_h", lang, { y: yearsN(hz, lang) })}</h3>
-                <div className="p-vs">
-                  <div className="p-vs-r bad"><span>{tr("pdf_vs_without")}</span><span className="p-vs-t"><i style={{ width: `${(doNothing / vsMax) * 100}%` }} /></span><b>{fmt(doNothing)}</b></div>
-                  <div className="p-vs-r good"><span>{tr("pdf_vs_with")}</span><span className="p-vs-t"><i style={{ width: `${(withSolar / vsMax) * 100}%` }} /></span><b>{fmt(withSolar)}</b></div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-        {surplus && surplus.totalKwh > 0 && (
-          <p className="p-note">{tr("pdf2_surplus", {
-            k: Math.round(surplus.totalKwh).toLocaleString(loc),
-            p: nf(weightedMdl, 2),
-            // already in lei when the workspace is: say it once
-            v: fmt.local ? fmt(surplus.eur) : `${Math.round(surplus.mdl).toLocaleString(loc)} ${lang === "ru" || lang === "uk" ? "лей" : "lei"} (${fmt(surplus.eur)})`,
-          })}</p>
-        )}
-      </section>
 
-      {/* year by year in the expected scenario: what it produces, what it saves that year, and where the money stands */}
-      {!(support?.results?.length > 0) && (
-        <section className="p-years">
-          <h2><span className="p-n">{num()}</span>{ppt("yr_h", lang)}</h2>
-          <table className="p-yt"><tbody>
-            <tr><th>{ppt("yr_year", lang)}</th><th>{ppt("yr_prod", lang)}</th><th>{ppt("yr_save", lang)}</th><th>{ppt("yr_pos", lang)}</th></tr>
-            {yearRows.map((r) => (
-              <tr key={r.y} className={r.pos >= 0 ? "pos" : ""}>
-                <td>{r.y}</td><td>{kwh(r.kwh)}</td><td>{fmt(r.save)}</td><td><b>{fmt(r.pos)}</b></td>
+        <section className="q-sec" style={{ marginTop: 0 }}>
+          <h3>{p("q4_ind_h")}<small>{p("q4_y1")}, {p("pv_est")}</small></h3>
+          <div className="q-kpi">
+            <div><span>{p("q4_total")}</span><b>{fmt(q.cost)}</b><em>{vatRate > 0 ? p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) }) : p("q4_inv_h")}</em></div>
+            <div><span>{p("q4_mo")}</span><b>{fmt(q.year1 / 12)}</b><em>{fmt(q.year1)} / {p("q4_y1")}</em></div>
+            <div><span>{p("q4_selfc")}</span><b className="m">{kwh(selfKwh)}</b><em>{p("q4_of_prod", { p: selfPct })}</em></div>
+            <div><span>{p("q4_exp")}</span><b className="m">{kwh(expKwh)}</b><em>{p("q4_of_prod", { p: 100 - selfPct })}</em></div>
+            <div><span>{p("q4_imp")}</span><b className="m">{consEff > 0 ? kwh(impKwh) : tbc}</b>{consEff > 0 && <em>{p("q4_of_use", { p: 100 - coverPct })}</em>}</div>
+            <div><span>{p("q4_payback")}</span><b>{yrsF(bands.expc.payback)}</b><em>{p("q4_expc")}</em></div>
+          </div>
+        </section>
+
+        {parts && (
+          <section className="q-sec">
+            <h3>{p("pv_parts_h")}<small>{p("q4_expc")}</small></h3>
+            <table className="q-t q-stmt"><tbody>
+              <tr><th></th><th className="r">{p("pv_y1")}</th><th className="r">{p("pv_life", { y: yearsN(hz, lang) })}</th></tr>
+              <tr>
+                <td>{p("pv_bill")}</td>
+                <td className="num">+{fmt(parts.year1.bill)}</td><td className="num">+{fmt(parts.total.bill)}</td>
+              </tr>
+              {parts.total.export > 0.5 && (
+                <tr>
+                  <td>{p("pv_exp")}{expPrice ? <span className="q-note">, {expPrice}</span> : null}</td>
+                  <td className="num">+{fmt(parts.year1.export)}</td><td className="num">+{fmt(parts.total.export)}</td>
+                </tr>
+              )}
+              {parts.total.opex > 0.5 && (
+                <tr>
+                  <td>{p("pv_opex")}</td>
+                  <td className="num">{fmt(-parts.year1.opex)}</td><td className="num">{fmt(-parts.total.opex)}</td>
+                </tr>
+              )}
+              <tr>
+                <td>{p("pv_invest")}</td>
+                <td className="num na"></td><td className="num">{fmt(-q.cost)}</td>
+              </tr>
+              <tr className="tot">
+                <td>{p("pv_net1")} / {p("pv_netlife")}</td>
+                <td className="num">{fmt(q.year1)}</td><td className="num">{fmt(lifeNet)}</td>
+              </tr>
+            </tbody></table>
+          </section>
+        )}
+
+        <section className="q-sec">
+          <h3>{p("q4_sc_h")}<small>{p("q4_sc_s")}</small></h3>
+          <table className="q-t q-scen"><tbody>
+            <tr>
+              <th></th>
+              {SC.map((s) => <th key={s.k} className={"c" + (s.k === "expc" ? " on" : "")}><i className={s.dashed ? "d" : ""} style={{ color: s.color }} />{s.label}</th>)}
+            </tr>
+            <tr><td>{p("q4_sc_yield")}</td>{SC.map((s) => <td key={s.k} className={"c m" + (s.k === "expc" ? " on" : "")}>{s.yld}</td>)}</tr>
+            <tr><td>{p("q4_sc_degr")}</td>{SC.map((s) => <td key={s.k} className={"c m" + (s.k === "expc" ? " on" : "")}>{s.degr}</td>)}</tr>
+            <tr><td>{p("q4_sc_infl")}</td>{SC.map((s) => <td key={s.k} className={"c m" + (s.k === "expc" ? " on" : "")}>{s.infl}</td>)}</tr>
+            <tr className="res sep"><td>{p("q4_sc_save")}</td>{SC.map((s) => <td key={s.k} className={"c" + (s.k === "expc" ? " on" : "")}>{s.save1 != null ? fmt(s.save1) : ""}</td>)}</tr>
+            <tr className="res"><td>{p("q4_sc_pay")}</td>{SC.map((s) => <td key={s.k} className={"c" + (s.k === "expc" ? " on" : "")}>{yrsF(s.payback)}</td>)}</tr>
+            <tr className="res"><td>{p("q4_sc_net", { y: yearsN(hz, lang) })}</td>{SC.map((s) => <td key={s.k} className={"c" + (s.k === "expc" ? " on" : "")}>{s.net != null ? fmt(s.net) : ""}</td>)}</tr>
+          </tbody></table>
+        </section>
+
+        <section className="q-sec">
+          <h3>{p("ch_cash")}<span className="q-be"><i />{tr("lg_break")}</span></h3>
+          <CashflowSVG bands={bands} cost={q.cost} horizon={hz} lang={lang} money={fmt} compact
+            tickFmt={(v) => nf(Math.round(fmt.toLocal(v) / 1000) * 1000, 0)} axisUnit={fmt.local ? fmt.unit : "€"} />
+        </section>
+
+        {/* financing on its own, apart from the cash price, only when the installer entered it for this quote */}
+        {loan > 0 && (
+          <section className="q-sec">
+            <h3>{p("q4_fin_h")}</h3>
+            <div className="q-fin">
+              <div><span>{tr("pdf_loan_h")}</span><b>{fmt(loan)}</b></div>
+              <div><span>{tr("pdf_save_h")}</span><b>{fmt(q.year1 / 12)}</b></div>
+              <div><span>{tr("pdf_net_h")}</span><b className={net >= 0 ? "pos" : "neg"}>{(net >= 0 ? "+" : "") + fmt(net)}</b></div>
+              <div className="say">
+                <p>{net >= 0 ? p("fin_good", { v: fmt(net) }) : p("fin_bad", { v: fmt(-net) })}</p>
+                <p>{p("q4_fin_only")}</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="q-sec">
+          <h3>{tr("pdf_assump_h")}<small>{tr("pdf2_assump_s")}</small></h3>
+          {/* the inputs the money rests on, in one sentence: the yield and the consumption are on page 2, the price growth
+              and the panels' ageing in the scenario table above */}
+          <p className="q-asl">
+            {[
+              [p("as_price_now"), fmt.perKwh(priceY)],
+              [tr("as_export_scheme"), t("market_" + (inputs.market || "RO").toLowerCase(), lang)],
+              ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: E.mdDayRateMdl, n: E.mdNightRateMdl })]] : []),
+              [tr("as_yield_exp"), tr("as_yield_v", { n: yieldUsed })],
+              [p("pv_opex"), p("q4_pyr", { n: nf(Number(E.opexPct) || 0, 1) })],
+              [tr("pdf_horizon"), tr("as_horizon_v", { n: hz })],
+            ].map(([k, v], i, all) => <span key={k}>{k}: <b>{v}</b>{i < all.length - 1 ? "; " : "."}</span>)}
+          </p>
+          <p className="q-note q-as-notes">{p("q4_inv_one")} {p("pv_unc")} {p("q4_not_model")}</p>
+        </section>
+      </div>
+
+      {/* ================= page 5: warranties, scope and acceptance ================= */}
+      <div className="p-page p-last">
+        <div className="q-h">
+          <h2>{p("q4_p4_h")}</h2>
+          <p>{p("q4_p4_s")}</p>
+        </div>
+
+        <section className="q-sec" style={{ marginTop: 0 }}>
+          <h3>{p("q4_war_h")}</h3>
+          <table className="q-t q-war"><tbody>
+            <tr><th>{p("war_what")}</th><th>{p("war_len")}</th><th>{p("q4_war_prod")}</th><th>{p("war_by")}</th></tr>
+            {wRows.map((w, i) => (
+              <tr key={i}>
+                <td className="k">{w.what}</td>
+                <td className={w.len ? "" : "tbc"}>{w.len || p("q4_war_tbc")}</td>
+                <td>{subs(w.product || company.name || "")}</td>
+                <td className="by">{w.by === "installer" ? p("q4_war_inst") : p("q4_war_maker")}</td>
               </tr>
             ))}
           </tbody></table>
-          <p className="p-note">{ppt("yr_note", lang, { i: nf(inflPct, 1), d: nf(degrPct, 1) })}</p>
+          <p className="q-note" style={{ marginTop: "1.5mm" }}>{p("q4_war_note")}</p>
         </section>
-      )}
 
-      {fit.length > 0 && (
-        <section>
-          <h2><span className="p-n">{num()}</span>{ppt("fit_h", lang)}</h2>
-          <p className="p-lead">{tr("pdf2_fit_p")}</p>
-          <div className="p-fit">
-            {fit.map((f, i) => {
-              const Icon = f.ok ? f.icon : TriangleAlert;
-              return (
-              <div key={i} className={"p-fit-i" + (f.ok ? "" : " warn")}>
-                <Icon className="p-fit-ic" aria-hidden="true" />
-                <b>{f.title}</b>
-                <span>{f.line}</span>
-                {!f.ok && f.warn ? <em>{f.warn}</em> : null}
-              </div>
-              );
-            })}
+        <section className="q-sec q-two">
+          <div>
+            <h3>{p("inc_h")}</h3>
+            <ul>{scope.include.map((s, i) => <li key={i}>{s}</li>)}</ul>
           </div>
-          <p className="p-eco">{co2(tr("pdf2_eco", { kg: Math.round(co2Year).toLocaleString(loc), t: trees }))}</p>
+          <div>
+            <h3 className="out">{p("exc_h")}</h3>
+            <ul>{scope.exclude.map((s, i) => <li key={i}>{s}</li>)}</ul>
+          </div>
         </section>
-      )}
 
-      {/* the support programmes frozen with the offer, as on the live page (SupportOffer.jsx) */}
-      {support?.results?.length > 0 && (() => {
-        const L = moneyFormatter({ currency: "MDL", lang, fx: { MDL: 1 } });
-        const line = supportLine(support, lang, { costMdl: q.cost * (Number(fx?.MDL) || 0) });
-        return (
-          <section>
-            <h2><span className="p-n">{num()}</span>{ppt("sup_h", lang)}</h2>
-            <p className="p-lead">{ppt("sup_sub", lang, { d: fmtDate(`${support.asOf}T12:00:00Z`, loc, { day: "numeric", month: "long", year: "numeric" }) })}</p>
-            <ul className="p-sup">
-              {support.results.map((r) => (
-                <li key={r.code}>
-                  <b>{r.name?.[lang] || r.name?.en}</b>
-                  {": "}{ppt(r.status === "eligible" ? "sup_eligible" : "sup_conditional", lang)}
-                  {r.estimateMinor > 0 ? `, ${ppt(r.kind === "guarantee" ? "sup_guarantee" : r.upTo || r.status !== "eligible" ? "sup_up_to" : "sup_about", lang, { x: L(r.estimateMinor / 100) })}` : ""}
-                  {r.fromPct != null ? `, ${ppt("sup_duty", lang, { a: r.fromPct, b: r.toPct })}` : ""}
-                </li>
-              ))}
-            </ul>
-            {line && <p className="p-lead"><b>{line.head}</b>{line.net ? `. ${line.net}` : ""}</p>}
-          </section>
-        );
-      })()}
+        <section className="q-sec">
+          <h3>{p("q4_tl_h")}<small>{p("q4_tl_note")}</small></h3>
+          <ol className="q-steps">
+            {[1, 2, 3, 4, 5, 6].map((i) => <li key={i}><span>{i}</span>{p("q4_s" + i)}</li>)}
+          </ol>
+        </section>
 
-      </div>
-
-      {/* page 3: the warranties and the scope, the next steps, payment and acceptance, the assumptions */}
-      <div className="p-page p-last">
-      {/* the warranties of what is quoted (verified in the catalog) and the installer's scope (Settings) */}
-      <section className="p-terms">
-        <h2><span className="p-n">{num()}</span>{ppt("war_h", lang)}</h2>
-        {wRows.length > 0 ? (
-          <table className="p-war"><tbody>
-            <tr><th>{ppt("war_what", lang)}</th><th>{ppt("war_len", lang)}</th><th>{ppt("war_by", lang)}</th></tr>
-            {wRows.map(([what, len, by], i) => <tr key={i}><td className="k">{what}</td><td>{len}</td><td className="by">{by}</td></tr>)}
+        <section className="q-sec">
+          <h3>{p("q4_pay_h")}</h3>
+          <table className="q-t q-pay"><tbody>
+            {sched.steps.map((s, i) => (
+              <tr key={s.trigger}><td className="pct">{s.pct}%</td><td>{pt("tr_" + s.trigger, lang)}</td><td className="num">{fmt(stageAmts[i])}</td></tr>
+            ))}
+            <tr className="tot"><td className="pct">100%</td><td>{p("q4_pay_total")}</td><td className="num">{fmt(q.cost)}</td></tr>
           </tbody></table>
-        ) : <p className="p-lead">{ppt("war_none", lang)}</p>}
-        <div className="p-scope">
-          <div><h3>{ppt("inc_h", lang)}</h3><ul>{scope.include.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
-          <div className="out"><h3>{ppt("exc_h", lang)}</h3><ul>{scope.exclude.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
-        </div>
-      </section>
+          <p className="q-note" style={{ marginTop: "1.5mm" }}>{p("pay_lead").replace(/:\s*$/, ".")} {p("q4_term", { n: sched.termDays })}</p>
+        </section>
 
-      <section>
-        <h2><span className="p-n">{num()}</span>{tr("pdf_next_h")}</h2>
-        <ol className="p-steps">
-          <li>{ppt("step1", lang)}</li>
-          <li>{ppt("step2", lang)}</li>
-          <li>{ppt("step3", lang)}</li>
-          <li>{ppt("step4", lang)}</li>
-        </ol>
-        {fit.length === 0 && <p className="p-eco">{co2(tr("pdf2_eco", { kg: Math.round(co2Year).toLocaleString(loc), t: trees }))}</p>}
-      </section>
-
-      {/* how it is paid (the job's stages, Phase 4) and where the client accepts it */}
-      <section className="p-pay">
-        <h2><span className="p-n">{num()}</span>{ppt("pay_h", lang)}</h2>
-        <p className="p-lead">{ppt("pay_lead", lang)}</p>
-        <ol className="p-stages">
-          {stages.map((s) => (
-            <li key={s.trigger}><b>{s.pct}%</b><span>{pt("tr_" + s.trigger, lang)}</span><em>{fmt((q.cost * s.pct) / 100)}</em></li>
-          ))}
-        </ol>
-        {signed?.name ? (
-          <p className="p-lead"><b>{ppt("sig_print", lang, { name: signed.name, date: signed.date || "", level: ppt(signed.level === "qualified" ? (signed.simulated ? "lvl_simulated" : "lvl_qualified") : "lvl_simple", lang) })}</b></p>
-        ) : (
-          <div className="p-accept">
-            {acceptUrl && <p>{ppt("acc_online", lang, { u: acceptUrl })}</p>}
-            <p className="p-acc-or">{ppt("acc_paper", lang)}</p>
-            <div className="p-sign">
-              <div><span />{ppt("acc_client", lang)}</div>
-              <div><span />{ppt("acc_date", lang)}</div>
-              <div><span />{ppt("acc_for", lang, { c: legal?.name || company.name })}</div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <div className="p-end">
-      <div className="p-annex">
-        <div className="p-annex-h">{tr("pdf_assump_h")}: <span>{tr("pdf2_assump_s")}</span></div>
-        <dl className="p-assump">
-          <div><dt>{tr("as_yield_exp")}</dt><dd>{tr("as_yield_v", { n: Math.round(q.yieldPerKwp || E.baseYield) })}</dd></div>
-          <div><dt>{tr("as_export_scheme")}</dt><dd>{mktLine}</dd></div>
-          <div><dt>{tr("as_selfcons")}</dt><dd>{selfPct}%{inputs.batt ? " " + tr("as_with_batt") : ""}</dd></div>
-          <div><dt>{tr("as_cost_basis")}</dt><dd>{fmt(E.costPerKw)}/kW{E.batteryCost ? ` + ${fmt(E.batteryCost)}` : ""}</dd></div>
-          <div><dt>{tr("pdf_horizon")}</dt><dd>{tr("as_horizon_v", { n: hz })}</dd></div>
-          <div><dt>{co2(tr("pdf_co2_factor"))}</dt><dd>{mkt.co2} kg/kWh</dd></div>
-          <div><dt>{ppt("as_price_now", lang)}</dt><dd>{fmt.perKwh(priceY)}</dd></div>
-          <div><dt>{ppt("as_infl", lang)}</dt><dd>{ppt("as_infl_v", lang, { n: nf(inflPct, 1) })}</dd></div>
-          <div><dt>{ppt("as_degr", lang)}</dt><dd>{ppt("as_degr_v", lang, { n: nf(Number(E.bands?.expc?.degr ?? 0.5), 1) })}</dd></div>
-          {hasFinance && loan === 0 && <div><dt>{ppt("as_loan", lang)}</dt><dd>{ppt("as_loan_v", lang, { n: financeTerm, r: nf(financeRate, 1) })}</dd></div>}
-          {inputs.tariffMode === "differentiated" && (
-            <div><dt>{tr("as_md_tariff")}</dt><dd>{tr("as_md_tariff_v", { d: E.mdDayRateMdl, n: E.mdNightRateMdl })}</dd></div>
+        <section className="q-sec q-acc">
+          <h3>{p("q4_acc_h")}</h3>
+          <p>{p("q4_acc_stmt", { r: code || "" })}</p>
+          {signed?.name ? (
+            <p className="q-signed"><b>{p("sig_print", { name: signed.name, date: signed.date || "", level: p(signed.level === "qualified" ? (signed.simulated ? "lvl_simulated" : "lvl_qualified") : "lvl_simple") })}</b></p>
+          ) : (
+            <>
+              {acceptUrl && <p className="q-note">{p("q4_acc_online", { u: acceptUrl })}</p>}
+              <div className="q-signs">
+                <div>
+                  <h4>{p("q4_client")}</h4>
+                  <div className="who">{inputs.client || "\u00a0"}</div>
+                  <div className="sub">{inputs.address || "\u00a0"}</div>
+                  <div className="q-lines"><div>{p("q4_sig")}</div><div>{p("acc_date")}</div></div>
+                </div>
+                <div>
+                  <h4>{p("q4_war_inst")}</h4>
+                  <div className="who">{legal?.name || company.name}</div>
+                  <div className="sub">{legal?.idno ? `IDNO ${legal.idno}` : ""}{legal?.idno && legal?.iban ? ", " : ""}{legal?.iban ? `IBAN ${legal.iban}` : ""}{!legal?.idno && !legal?.iban ? "\u00a0" : ""}</div>
+                  <div className="q-lines"><div>{p("q4_sig")}{preparedBy?.name ? `, ${preparedBy.name}` : ""}</div><div>{p("acc_date")}</div></div>
+                </div>
+              </div>
+            </>
           )}
-        </dl>
-      </div>
-
-
-      {/* one line: who prepared it, and the company's note */}
-      <p className="p-foot">
-        {preparedBy?.name ? `${tr("pp_prepared_by")} ${preparedBy.name}${preparedBy.phone ? ", " + preparedBy.phone : ""}. ` : ""}
-        {legal?.name && legal?.idno ? <>{ppt("legal_line", lang, { name: legal.name, idno: legal.idno, addr: legal.address || "" })}{legal.iban ? `, IBAN ${legal.iban}` : ""}. </> : null}
-        {company.name}, {tr("pdf_foot")}, voltmira.com
-      </p>
-      </div>
+        </section>
       </div>
     </div>
   );

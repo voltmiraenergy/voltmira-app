@@ -22,7 +22,7 @@ import "../../../dx.css";
 import "./billing.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "e-Factura | VoltMira" };
+export const metadata = { title: "e-Factura | VoltMira Studio" };
 
 const missing = (e) => e && (e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message || ""));
 

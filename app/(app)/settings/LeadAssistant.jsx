@@ -69,7 +69,7 @@ export default function LeadAssistant({ lang }) {
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
-      {blockers.map((b) => <p key={b} className="set-note" style={{ margin: 0, background: "var(--amber-tint)", borderRadius: 10, padding: "9px 12px" }}>{b}</p>)}
+      {blockers.map((b) => <p key={b} className="set-note" style={{ margin: 0, background: "var(--amber-tint)", borderRadius: 6, padding: "9px 12px" }}>{b}</p>)}
 
       <div>
         <div className="st-glabel first">{t("la_web", lang)}</div>
@@ -90,7 +90,7 @@ export default function LeadAssistant({ lang }) {
         {data.channels.length > 0 && (
           <ul style={{ listStyle: "none", margin: "0 0 12px", padding: 0, display: "grid", gap: 8 }}>
             {data.channels.map((c) => (
-              <li key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 10, padding: "9px 12px" }}>
+              <li key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 8, padding: "9px 12px" }}>
                 <span className="st-cdot" style={{ background: c.status === "ok" ? "var(--green)" : "var(--red)" }} />
                 <b style={{ fontSize: 14 }}>@{c.bot_username || "bot"}</b>
                 <a href={`https://t.me/${c.bot_username}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5, color: "var(--green)" }}>t.me/{c.bot_username}</a>

@@ -84,7 +84,7 @@ export default function LeadWidgetPreview() {
   const MDL = (eur) => NUM(Math.round(eur * FX.MDL)) + " MDL";
   const lang = useLang();
   const T = (o) => tx(o, lang);
-  useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira`; }, [lang]);
+  useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
 
   const pickWl = (l) => (l === "ru" || l === "uk" ? l : "ro");
   const [wl, setWl] = useState(pickWl(lang));
@@ -237,7 +237,7 @@ export default function LeadWidgetPreview() {
       <style dangerouslySetInnerHTML={{ __html: `
         .lw-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
         @media(max-width:900px){.lw-grid{grid-template-columns:minmax(0,1fr)}}
-        .lw-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+        .lw-frame{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
         .lw-fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;
           background:var(--paper);border-bottom:1px solid var(--line)}
         .lw-brand{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
@@ -252,7 +252,7 @@ export default function LeadWidgetPreview() {
         .lw-out-row b{color:var(--ink);font-weight:700;font-family:var(--font-d);text-align:right}
         .lw-out-row.hl{border-top:1px solid var(--line);margin-top:5px;padding-top:12px}
         .lw-out-row.hl b{color:var(--green);font-size:15px}
-        .lw-cta{margin-top:16px;background:var(--green-tint);border-radius:12px;padding:14px}
+        .lw-cta{margin-top:16px;background:var(--green-tint);border-radius:6px;padding:14px}
         .lw-cta-t{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px}
         .lw-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
         @media(max-width:460px){.lw-cta-row{grid-template-columns:1fr}}
@@ -261,7 +261,7 @@ export default function LeadWidgetPreview() {
         .lw-disc{margin:12px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
         .lw-aside{display:grid;gap:16px}
         .lw-aside .pv-panel + .pv-panel{margin-top:0}
-        .lw-leads{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+        .lw-leads{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
         .lw-leads li{background:var(--paper-2);padding:11px 13px}
         .lw-leads li.fresh{background:var(--green-tint)}
         .lw-lead-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}

@@ -30,6 +30,7 @@
 // dialog — see downloadCleanPdf(). "racordare" was already a real generated
 // PDF (lib/racordarePdf.js) and never had this problem.
 import { useEffect, useRef, useState } from "react";
+import { emptyText, emptyName } from "../../../../lib/emptyValue.js";
 import { createPortal } from "react-dom";
 import { buildServiceContract, buildCommissioningAct, docLocale } from "../../../../lib/legalDocs.js";
 import { t } from "../../../../lib/i18n.js";
@@ -213,11 +214,11 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
             </div>
             <div className="ld-warn"><b>{t("ld_warn_title", lang)}</b> {t(op === "rednord" ? "ld_racordare_source_rn" : "ld_racordare_source", lang)}</div>
             <div className="ld-rec-card">
-              <div className="ld-rec-row"><span>{t("ld_rec_name", lang)}</span><b>{project.clientName || "—"}</b></div>
-              <div className="ld-rec-row"><span>{t("ld_rec_address", lang)}</span><b>{project.address || "—"}</b></div>
-              <div className="ld-rec-row"><span>{t("ld_rec_kw", lang)}</span><b>{project.kw ? `${dec(project.kw, 1, lang)} ${kwUnit(lang)}` : "—"}</b></div>
+              <div className="ld-rec-row"><span>{t("ld_rec_name", lang)}</span><b>{project.clientName || emptyName(lang)}</b></div>
+              <div className="ld-rec-row"><span>{t("ld_rec_address", lang)}</span><b>{project.address || emptyText(lang)}</b></div>
+              <div className="ld-rec-row"><span>{t("ld_rec_kw", lang)}</span><b>{project.kw ? `${dec(project.kw, 1, lang)} ${kwUnit(lang)}` : emptyText(lang)}</b></div>
               {project.batt && (
-                <div className="ld-rec-row"><span>{t("ld_rec_batt", lang)}</span><b>{project.battKwh ? `${dec(project.battKwh, 1, lang)} ${kwhUnit(lang)}` : "—"}</b></div>
+                <div className="ld-rec-row"><span>{t("ld_rec_batt", lang)}</span><b>{project.battKwh ? `${dec(project.battKwh, 1, lang)} ${kwhUnit(lang)}` : emptyText(lang)}</b></div>
               )}
             </div>
             <p className="ld-rec-note">{t("ld_rec_blank_note", lang)}</p>
@@ -282,19 +283,19 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
 
       <style dangerouslySetInnerHTML={{ __html: `
         .ld-modal{width:min(760px,100%)}
-        .ld-tabs{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;margin:12px 0;flex-wrap:wrap}
-        .ld-op{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 12px;max-width:380px}
+        .ld-tabs{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px;margin:12px 0;flex-wrap:wrap}
+        .ld-op{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px;margin:0 0 12px;max-width:380px}
         .ld-tab{flex:1;min-width:120px;padding:9px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);
           background:none;border:none;border-radius:8px;cursor:pointer;transition:background .14s,color .14s}
-        .ld-tab.on{background:var(--paper-2);color:var(--ink);box-shadow:0 1px 3px rgba(20,42,33,.12)}
+        .ld-tab.on{background:var(--paper-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
         .ld-warn{display:flex;gap:9px;font-size:12.5px;line-height:1.5;color:var(--amber-ink);background:var(--amber-tint,#FBF0DC);
-          border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:10px;padding:11px 13px;margin-bottom:14px}
-        .ld-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+          border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:6px;padding:11px 13px;margin-bottom:14px}
+        .ld-label{display:block;font-size:12.5px;font-weight:700;letter-spacing:0;
           color:var(--muted);margin-bottom:6px}
-        .ld-textarea{width:100%;height:340px;padding:14px;border:1px solid var(--line);border-radius:10px;
+        .ld-textarea{width:100%;height:340px;padding:14px;border:1px solid var(--line);border-radius:6px;
           font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.55;color:var(--ink);
           background:var(--paper-2);resize:vertical}
-        .ld-rec-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+        .ld-rec-card{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
         .ld-rec-row{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line)}
         .ld-rec-row:last-child{border-bottom:none}
         .ld-rec-row span{color:var(--muted)}

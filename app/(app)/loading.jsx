@@ -28,7 +28,7 @@ export default function Loading() {
   });
   const card = {
     background: "var(--paper-2)", border: "1px solid var(--line)",
-    borderRadius: 14, padding: 18,
+    borderRadius: 8, padding: 18,
   };
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto" }} aria-busy="true">

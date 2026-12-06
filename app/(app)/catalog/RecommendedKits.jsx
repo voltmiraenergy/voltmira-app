@@ -85,12 +85,12 @@ export default function RecommendedKits({ lang, onAdded }) {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .cat-kits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:6px}
-        .cat-kit-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;background:var(--paper-2);
+        .cat-kit-card{border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px;background:var(--paper-2);
           display:flex;flex-direction:column}
         .cat-kit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
         .cat-kit-head b{font-size:15px;color:var(--ink);letter-spacing:-.01em}
         .cat-kit-battchip{font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-tint);
-          border-radius:99px;padding:2px 9px}
+          border-radius:4px;padding:2px 9px}
         .cat-kit-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
         .cat-kit-table td{padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
         .cat-kit-table td.p-kind{color:var(--muted);width:1%;white-space:nowrap;padding-right:10px}

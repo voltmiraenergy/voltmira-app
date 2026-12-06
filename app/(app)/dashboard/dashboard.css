@@ -36,12 +36,12 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .ph-run { --c: var(--green); }
 /* how the active jobs split across the four phases, at a glance */
 .app .dx-ph-bar { display: flex; gap: 3px; height: 8px; margin: -2px 0 8px; }
-.app .dx-ph-bar span { min-width: 6px; border-radius: 99px; background: var(--c); }
+.app .dx-ph-bar span { min-width: 6px; border-radius: 2px; background: var(--c); }
 .app .dx-ph-list { list-style: none; display: flex; flex-direction: column; }
 .app .dx-ph + .dx-ph { border-top: 1px solid var(--line); }
 .app .dx-ph-row {
-  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto auto 16px; align-items: center; gap: 10px;
-  width: calc(100% + 16px); margin: 0 -8px; padding: 12px 8px; border-radius: 10px; text-align: left; color: var(--muted);
+  display: grid; grid-template-columns: 3px minmax(0, 1fr) auto auto auto 16px; align-items: center; gap: 10px;
+  width: calc(100% + 16px); margin: 0 -8px; padding: 12px 8px; border-radius:6px; text-align: left; color: var(--muted);
   transition: background .15s;
 }
 .app .dx-ph-row:hover:not(:disabled) { background: var(--dx-hover); }
@@ -49,7 +49,8 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-ph-row:disabled { cursor: default; }
 .app .dx-ph-row > svg { grid-column: -2 / -1; }
 .app .dx-ph-row:disabled svg { visibility: hidden; }
-.app .dx-ph-sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+/* the phase's colour, keyed to the bar above: a thin side rule, never a dot (house rule, lib/brandRules.test.js) */
+.app .dx-ph-sw { width: 3px; height: 18px; border-radius: 0; background: var(--c); }
 .app .dx-ph-name { font-size: 14px; font-weight: 650; color: var(--ink); min-width: 0; }
 .app .dx-ph-n { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app .dx-ph-v {
@@ -57,28 +58,28 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
   font-family: var(--dx-d); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
 }
 .app .dx-ph-stuck {
-  font-size: 11.5px; font-weight: 650; white-space: nowrap; padding: 2px 8px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 650; white-space: nowrap; padding: 2px 8px; border-radius:4px;
   background: var(--amber-tint); color: var(--amber-ink);
 }
 .app .dx-ph.zero .dx-ph-name { color: var(--muted); font-weight: 600; }
 .app .dx-ph.zero .dx-ph-sw { opacity: .4; }
 .app .dx-ph-jobs { padding: 2px 0 14px 20px; }
 .app .dx-ph-jobs ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.app .dx-ph-jobs li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); min-width: 0; }
+.app .dx-ph-jobs li { padding: 10px 12px; border: 1px solid var(--line); border-radius:6px; background: var(--paper); min-width: 0; }
 .app .dx-ph-jobs li.stuck { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); }
 .app .dx-ph-job-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
 .app .dx-ph-job-t { font-size: 13.5px; font-weight: 650; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
 .app .dx-ph-job-t:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
 .app .dx-ph-stage {
   flex: none; font-size: 11px; font-weight: 650; color: var(--muted); white-space: nowrap;
-  padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper-2);
+  padding: 2px 8px; border-radius:4px; border: 1px solid var(--line); background: var(--paper-2);
 }
 .app .dx-ph-job-s { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; font-size: 12px; color: var(--muted); }
 .app .dx-ph-job-s .late { color: var(--amber-ink); font-weight: 650; }
 .app .dx-ph-more { display: inline-block; margin-top: 10px; }
 .app .dx-lender {
   display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
-  margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--green-tint);
+  margin-top: 12px; padding: 12px 14px; border-radius:6px; background: var(--green-tint);
 }
 .app .dx-lender p { flex: 1 1 220px; font-size: 13px; line-height: 1.5; color: var(--ink); }
 
@@ -104,7 +105,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-move {
   --k: var(--muted); --kt: var(--paper);
   display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 14px; align-items: start;
-  padding: 15px 12px; margin: 0 -12px; border-radius: 13px; position: relative;
+  padding: 15px 12px; margin: 0 -12px; border-radius:6px; position: relative;
   transition: background .16s;
 }
 .app .dx-move + .dx-move::before {
@@ -113,7 +114,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-move:hover { background: var(--dx-hover); }
 .app .dx-move:hover::before, .app .dx-move:hover + .dx-move::before { opacity: 0; }
 .app .dx-move-ic {
-  position: relative; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  position: relative; width: 38px; height: 38px; border-radius:6px; display: grid; place-items: center;
   background: var(--kt); color: var(--k);
 }
 .app .k-live { --k: var(--green); --kt: var(--green-tint); background: linear-gradient(90deg, color-mix(in srgb, var(--green) 7%, transparent), transparent 70%); }
@@ -130,7 +131,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 
 .app .dx-move-body { min-width: 0; }
 .app .dx-kind {
-  font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--k);
+  font-size:12.5px; font-weight: 700; letter-spacing:0;  color: var(--k);
   margin-right: 7px;
 }
 .app .dx-move-who { display: flex; align-items: baseline; gap: 4px 9px; flex-wrap: wrap; min-width: 0; padding-top: 1px; }
@@ -165,7 +166,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-pulse-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .app .dx-pulse-list a {
   display: flex; align-items: center; gap: 11px; padding: 8px 10px; margin: 0 -10px;
-  border-radius: 11px; text-decoration: none; color: inherit; transition: background .15s;
+  border-radius:6px; text-decoration: none; color: inherit; transition: background .15s;
 }
 .app .dx-pulse-list a:hover { background: var(--dx-hover); }
 .app .dx-pulse-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -174,7 +175,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-pulse-list li.live small { color: var(--green); font-weight: 600; }
 .app .dx-pulse-n {
   font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--dx-soft);
-  padding: 3px 8px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line);
+  padding: 3px 8px; border-radius:4px; background: var(--paper); border: 1px solid var(--line);
 }
 
 /* ---------------------------------------------------------------- the numbers */
@@ -234,7 +235,7 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-job-next b { color: var(--ink); font-weight: 600; }
 /* Full width, the jobs sit side by side as tiles instead of one long list. */
 .app .dx-inst .dx-jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.app .dx-inst .dx-job { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.app .dx-inst .dx-job { padding: 14px 16px; border: 1px solid var(--line); border-radius:6px; background: var(--paper); }
 .app .dx-inst .dx-job + .dx-job { border-top: 1px solid var(--line); }
 
 /* ---------------------------------------------------------------- paperwork */
@@ -247,13 +248,13 @@ html[data-theme="dark"] .app .dx { --dx-base-bg: #0B1510; }
 .app .dx-paper-who small { font-size: 12px; color: var(--muted); }
 .app .dx-paper-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .app .dx-paper-tags i {
-  font-style: normal; font-size: 11.5px; font-weight: 650; padding: 3px 9px; border-radius: 99px;
+  font-style: normal; font-size: 11.5px; font-weight: 650; padding: 3px 9px; border-radius:4px;
   background: var(--amber-tint); color: var(--amber-ink); white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- installed base */
 .app .dx-base {
-  position: relative; overflow: hidden; border-radius: 18px; padding: 26px 28px 28px;
+  position: relative; overflow: hidden; border-radius:8px; padding: 26px 28px 28px;
   background:
     radial-gradient(120% 140% at 100% 100%, rgba(63, 174, 106, .16), transparent 55%),
     var(--dx-base-bg);
@@ -282,7 +283,7 @@ html[data-theme="dark"] .app .dx-base { border-color: var(--line); }
   /* The table scrolls sideways on a phone; give the quote name room first. */
   .app .dx-tbl td:first-child { min-width: 216px; }
   .app .dx-move { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 11px; padding: 14px 10px; margin: 0 -10px; }
-  .app .dx-move-ic { width: 34px; height: 34px; border-radius: 10px; }
+  .app .dx-move-ic { width: 34px; height: 34px; border-radius:6px; }
   .app .dx-base { padding: 20px 18px 22px; }
   .app .dx-base-in { padding-right: 0; }
   .app .dx-base-stats dd { font-size: 25px; }
@@ -297,7 +298,7 @@ html[data-theme="dark"] .app .dx-base { border-color: var(--line); }
 @media (max-width: 560px) {
   .app .dx-kpi { padding: 13px 14px; }
   .app .dx-kpi-v { font-size: 21px; }
-  .app .dx-ph-row { grid-template-columns: 10px minmax(0, 1fr) auto 16px; }
+  .app .dx-ph-row { grid-template-columns: 3px minmax(0, 1fr) auto 16px; }
   .app .dx-ph-n { display: none; }
   .app .dx-ph-stuck { grid-column: 2 / 4; grid-row: 2; justify-self: start; }
   .app .dx-ph-row > svg { grid-column: 4; grid-row: 1; }
@@ -316,7 +317,7 @@ html[data-theme="dark"] .app .dx-base { border-color: var(--line); }
 /* "Mark it signed": a quiet button that asks first (ActionRow.jsx) */
 .app .dx-acts .dx-btn.quiet { background: none !important; border-style: dashed !important; color: var(--muted) !important; }
 .app .dx-acts .dx-btn.quiet:hover, .app .dx-acts .dx-btn.quiet[aria-expanded="true"] { color: var(--ink) !important; border-color: var(--ink) !important; }
-.app .dx-ask { padding: 10px 12px; border-radius: 12px; background: var(--amber-tint); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); display: grid; gap: 8px; }
+.app .dx-ask { padding: 10px 12px; border-radius:6px; background: var(--amber-tint); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); display: grid; gap: 8px; }
 .app .dx-ask p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
 /* WhatsApp beside the call; a visit into the calendar, with Google Calendar as a small link */
 .app .dx-acts .dx-btn.wa { color: var(--green) !important; }
@@ -326,7 +327,7 @@ html[data-theme="dark"] .app .dx-base { border-color: var(--line); }
 
 /* the to-do list's filter: All, Today, Urgent */
 .app .dx-mfilter { display: flex; gap: 6px; flex-wrap: wrap; margin: -2px 0 10px; }
-.app .dx-mfilter button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line);
+.app .dx-mfilter button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius:4px; border: 1px solid var(--line);
   background: var(--paper-2); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2, var(--ink)); cursor: pointer; }
 .app .dx-mfilter button span { font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .app .dx-mfilter button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -334,12 +335,12 @@ html[data-theme="dark"] .app .dx-base { border-color: var(--line); }
 
 /* the pulse: the week in three numbers */
 .app .dx-pulse-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
-.app .dx-pulse-nums div { padding: 9px 10px; border-radius: 10px; background: var(--paper); min-width: 0; }
+.app .dx-pulse-nums div { padding: 9px 10px; border-radius:6px; background: var(--paper); min-width: 0; }
 .app .dx-pulse-nums dt { font-size: 11px; color: var(--muted); line-height: 1.3; }
 .app .dx-pulse-nums dd { margin: 3px 0 0; font-family: var(--dx-d, var(--font-d)); font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* the one-time search tip */
-.app .search-tip { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px 10px 14px; border-radius: 12px;
+.app .search-tip { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px 10px 14px; border-radius:6px;
   background: var(--green-tint); color: var(--ink); font-size: 13px; line-height: 1.45; }
 .app .search-tip span { flex: 1; min-width: 0; }
 .app .search-tip button { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--ink); cursor: pointer; opacity: .7; flex: none; }
