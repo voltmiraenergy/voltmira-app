@@ -5,6 +5,7 @@
 // the workspace a checklist tick or a signature was saved, so the journey
 // line above updates at once.
 import { useState } from "react";
+import { emptyText } from "../../../../../../lib/emptyValue.js";
 import { X, Check, FileText, Users, Boxes, CalendarDays, ListChecks, Camera, PenLine, Truck } from "lucide-react";
 import {
   tx, protRows, downloadStudioDoc, DocReveal, useToast,
@@ -133,7 +134,7 @@ export default function InstallationStep({ job, derived, lang, touch = () => {} 
                       <button type="button" onClick={() => delInstall(i)} className="ws-x" aria-label={t({ en: "Remove", ro: "Elimină", ru: "Убрать", uk: "Прибрати" })}><X size={12} /></button>
                       <b>{s.client}</b>
                       <span>{s.loc}, {s.kw} kW</span>
-                      <em>{CREWS[s.crew]?.name || "—"}</em>
+                      <em>{CREWS[s.crew]?.name || emptyText(lang)}</em>
                     </div>
                   ))}
                 </div>
@@ -212,9 +213,9 @@ export default function InstallationStep({ job, derived, lang, touch = () => {} 
           <p className="doc-sub">{job.name}{job.address ? ", " + job.address : ""}</p>
           <div className="doc-grid" style={{ marginTop: 10 }}>
             <div className="doc-kv"><span>{tx({ ro: "Nr. proces-verbal", en: "Certificate no.", ru: "№ акта", uk: "№ акта" }, lang)}</span><b>PV-{(job.ref || "VM-2026").replace(/^VM-?/, "")}</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Nr. contract", en: "Contract no.", ru: "№ договора", uk: "№ договору" }, lang)}</span><b>{job.contractNo || "—"}</b></div>
+            <div className="doc-kv"><span>{tx({ ro: "Nr. contract", en: "Contract no.", ru: "№ договора", uk: "№ договору" }, lang)}</span><b>{job.contractNo || emptyText(lang)}</b></div>
             <div className="doc-kv"><span>{tx({ ro: "Data recepției", en: "Handover date", ru: "Дата приёмки", uk: "Дата приймання" }, lang)}</span><b>{new Date().toLocaleDateString(dateLoc)}</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Loc", en: "Place", ru: "Место", uk: "Місце" }, lang)}</span><b>{String(job.address || "").split(",").slice(-1)[0].trim() || "—"}</b></div>
+            <div className="doc-kv"><span>{tx({ ro: "Loc", en: "Place", ru: "Место", uk: "Місце" }, lang)}</span><b>{String(job.address || "").split(",").slice(-1)[0].trim() || emptyText(lang)}</b></div>
           </div>
 
           <h2>{tx({ ro: "Părți", en: "Parties", ru: "Стороны", uk: "Сторони" }, lang)}</h2>

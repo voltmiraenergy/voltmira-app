@@ -36,7 +36,7 @@ function ProductDetailModalSheet({ p, lang, isAdded, addPending, onAdd, onClose 
           {rows.map((r) => (
             <tr key={r.key}>
               <td>{r.label}</td>
-              <td>{formatRowValue(r, p)}</td>
+              <td>{formatRowValue(r, p, lang)}</td>
             </tr>
           ))}
           <tr>
@@ -57,7 +57,7 @@ function ProductDetailModalSheet({ p, lang, isAdded, addPending, onAdd, onClose 
       <style dangerouslySetInnerHTML={{ __html: `
         .cat-det-modal{width:min(560px,100%)}
         .cat-det-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
-        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);
+        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line);
           background:var(--paper);flex:none;animation:catImgIn .3s ease}
         @keyframes catImgIn{from{opacity:0}to{opacity:1}}
         .cat-det-table{width:100%;border-collapse:collapse;font-size:13px}

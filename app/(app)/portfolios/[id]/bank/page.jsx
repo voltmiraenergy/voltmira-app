@@ -28,7 +28,7 @@ import { loadPackAccess } from "../../../../../lib/packAccess.js";
 import { currentUser } from "../../../../../lib/session.js";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Credit summary | VoltMira" };
+export const metadata = { title: "Credit summary | VoltMira Studio" };
 
 /** Today in Moldova, for what is overdue on the checklist. */
 const todayKey = () => mdDayKey(Date.now());

@@ -26,7 +26,7 @@ export default function StudioShell({ lang, demo = false, children }) {
     return (
       <div className="pv-wrap" aria-busy="true">
         <style dangerouslySetInnerHTML={{ __html: PREVIEW_CSS }} />
-        <p className="pv-loading">{tx({ en: "Loading your Studio…", ro: "Se încarcă Studio…", ru: "Загрузка Studio…", uk: "Завантаження Studio…" }, lang)}</p>
+        <p className="pv-loading">{tx({ en: "Loading the Workshop…", ro: "Se încarcă Atelierul…", ru: "Загрузка Мастерской…", uk: "Завантаження Майстерні…" }, lang)}</p>
       </div>
     );
   }
@@ -39,10 +39,10 @@ export default function StudioShell({ lang, demo = false, children }) {
         {!onHub && !onJob && (
           <div className="pv-topbar">
             <span className="pv-kicker">{tx({
-              en: "Studio: client-ready tools",
-              ro: "Studio: instrumente pentru client",
-              ru: "Studio: инструменты для клиента",
-              uk: "Studio: інструменти для клієнта",
+              en: "Workshop: client-ready tools",
+              ro: "Atelier: instrumente pentru client",
+              ru: "Мастерская: инструменты для клиента",
+              uk: "Майстерня: інструменти для клієнта",
             }, lang)}</span>
           </div>
         )}

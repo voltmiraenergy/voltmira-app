@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "vendor:verify": "node scripts/vendor-verify.mjs",
+    "predev": "node scripts/vendor-verify.mjs",
+    "prebuild": "node scripts/vendor-verify.mjs",
     "build": "next build",
     "start": "next start",
-    "test": "node --test lib/*.test.js engine/*.test.js",
+    "test": "node --test lib/*.test.js lib/my/*.test.js engine/*.test.js",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -20,6 +23,7 @@
     "@vercel/analytics": "^2.0.1",
     "@voltmira/engine": "file:./engine",
     "esbuild": "^0.28.1",
+    "fflate": "^0.8.3",
     "leaflet": "^1.9.4",
     "leaflet.gridlayer.googlemutant": "^0.16.0",
     "lucide-react": "^1.47.0",
@@ -29,9 +33,11 @@
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "unpdf": "^1.8.1"
+    "read-excel-file": "^9.3.14",
+    "unpdf": "^2.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
     "@tailwindcss/postcss": "^4.3.3",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.6",

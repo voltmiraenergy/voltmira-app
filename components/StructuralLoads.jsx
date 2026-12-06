@@ -7,6 +7,7 @@
 // stamped calculation itself, same status as the DC/AC headroom check next
 // to it.
 import { useMemo, useState } from "react";
+import { emptyText } from "../lib/emptyValue.js";
 import { snowLoad, windLoad, windPeakPressure, TERRAIN_CATEGORIES, FLAT_ROOF_CPE_ZONES, MD_WIND_ZONES_MPS, MD_SNOW_EXAMPLE } from "../lib/ncmLoads.js";
 import { dec } from "../lib/decimals.js";
 
@@ -64,7 +65,7 @@ export default function StructuralLoads({ lang, roofPitchDeg }) {
       <div className="sl-grid">
         <div className="field">
           <label>{t3(lang, "sₖ: încărcare zăpadă pe sol (kN/m²)", "sₖ: characteristic ground snow load (kN/m²)", "sₖ: снеговая нагрузка на грунт (кН/м²)", "sₖ: характеристичне снігове навантаження на ґрунт (кН/м²)")}</label>
-          <input className="input" type="number" min="0" step="0.1" value={sk} onChange={(e) => setSk(e.target.value)} placeholder="—" />
+          <input className="input" type="number" min="0" step="0.1" value={sk} onChange={(e) => setSk(e.target.value)} />
           <button type="button" className="sl-fill-btn" onClick={() => setSk(String(MD_SNOW_EXAMPLE.skKNm2))}>
             {t3(lang, `Completează exemplul documentat (${MD_SNOW_EXAMPLE.skKNm2})`, `Fill the documented example (${MD_SNOW_EXAMPLE.skKNm2})`, `Заполнить документированный пример (${MD_SNOW_EXAMPLE.skKNm2})`, `Заповнити задокументованим прикладом (${MD_SNOW_EXAMPLE.skKNm2})`)}
           </button>
@@ -114,15 +115,15 @@ export default function StructuralLoads({ lang, roofPitchDeg }) {
 
       <div className="sl-results">
         <div className="sl-stat">
-          <b>{snow != null ? `${dec(snow, 2, lang)} kN/m²` : "—"}</b>
+          <b>{snow != null ? `${dec(snow, 2, lang)} kN/m²` : emptyText(lang)}</b>
           <span>{t3(lang, "Sarcină zăpadă (s)", "Snow load (s)", "Снеговая нагрузка (s)", "Снігове навантаження (s)")}</span>
         </div>
         <div className="sl-stat">
-          <b>{qp != null ? `${dec(qp, 2, lang)} kN/m²` : "—"}</b>
+          <b>{qp != null ? `${dec(qp, 2, lang)} kN/m²` : emptyText(lang)}</b>
           <span>{t3(lang, "Presiune vânt de vârf, qp(z)", "Peak wind pressure, qp(z)", "Пиковое давление ветра, qp(z)", "Піковий тиск вітру, qp(z)")}</span>
         </div>
         <div className="sl-stat">
-          <b>{wind != null ? `${dec(wind, 2, lang)} kN/m²` : "—"}</b>
+          <b>{wind != null ? `${dec(wind, 2, lang)} kN/m²` : emptyText(lang)}</b>
           <span>{t3(lang, "Acțiune netă vânt pe structură", "Net wind action on structure", "Чистое ветровое воздействие", "Чиста вітрова дія на конструкцію")}</span>
         </div>
       </div>

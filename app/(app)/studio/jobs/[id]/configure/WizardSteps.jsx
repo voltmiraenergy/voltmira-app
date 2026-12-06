@@ -5,6 +5,7 @@
 // can be visited in any order: this is a job's workspace, not a checkout.
 // Each step writes straight to the real job via `patch`, no separate save.
 import { useEffect, useRef } from "react";
+import { emptyText } from "../../../../../../lib/emptyValue.js";
 import Link from "next/link";
 import {
   MapPin, Zap, Euro as EuroIcon, FileText, Check, ChevronRight, Plug, HardHat, Activity, FileCheck2, ClipboardCheck, LineChart,
@@ -57,9 +58,9 @@ function stageFacts(job, derived, lang) {
   return [
     job.roofFactor != null
       ? { v: `${Math.round(job.roofFactor * 100)}%`, sub: t({ en: "of the ideal yield", ro: "din producția ideală", ru: "от идеальной выработки", uk: "від ідеальної генерації" }) }
-      : { v: "—", sub: t({ en: "Survey the roof", ro: "Măsoară acoperișul", ru: "Осмотрите крышу", uk: "Огляньте дах" }) },
+      : { v: emptyText(lang), sub: t({ en: "Survey the roof", ro: "Măsoară acoperișul", ru: "Осмотрите крышу", uk: "Огляньте дах" }) },
     { v: `${(+job.kw || 0).toFixed(1)} kWp`, sub: job.inverterId ? `${sys.panel.brand}, ${sys.inverter.brand}` : t({ en: "Pick an inverter", ro: "Alege un invertor", ru: "Выберите инвертор", uk: "Виберіть інвертор" }) },
-    { v: payback == null ? "—" : `${payback.toFixed(1)} ${yrs}`, sub: !fin ? t({ en: "Choose how they pay", ro: "Alege cum plătește", ru: "Выберите способ оплаты", uk: "Виберіть спосіб оплати" })
+    { v: payback == null ? emptyText(lang) : `${payback.toFixed(1)} ${yrs}`, sub: !fin ? t({ en: "Choose how they pay", ro: "Alege cum plătește", ru: "Выберите способ оплаты", uk: "Виберіть спосіб оплати" })
       : fin.type === "credit" ? t({ en: `Green credit, ${fin.months} mo`, ro: `Credit verde, ${fin.months} luni`, ru: `Зелёный кредит, ${fin.months} мес.`, uk: `Зелений кредит, ${fin.months} міс.` })
       : t({ en: "Paid in cash", ro: "Plată cash", ru: "Оплата наличными", uk: "Оплата готівкою" }) },
     job.paperworkFiled
@@ -68,7 +69,7 @@ function stageFacts(job, derived, lang) {
     { v: `${checks}/5`, sub: ctx.signed ? t({ en: "Signed on site", ro: "Semnat pe teren", ru: "Подписано на объекте", uk: "Підписано на об’єкті" }) : t({ en: "site checks done", ro: "verificări făcute", ru: "проверок сделано", uk: "перевірок виконано" }) },
     ytd != null
       ? { v: `${ytd}%`, sub: t({ en: "of P50 this year", ro: "din P50 anul acesta", ru: "от P50 за год", uk: "від P50 за рік" }) }
-      : { v: "—", sub: t({ en: "No readings yet", ro: "Fără citiri încă", ru: "Показаний пока нет", uk: "Показників поки немає" }) },
+      : { v: emptyText(lang), sub: t({ en: "No readings yet", ro: "Fără citiri încă", ru: "Показаний пока нет", uk: "Показників поки немає" }) },
     { v: `${docsReady}/4`, sub: t({ en: "ready to hand over", ro: "gata de predat", ru: "готово к передаче", uk: "готово до передачі" }) },
   ];
 }

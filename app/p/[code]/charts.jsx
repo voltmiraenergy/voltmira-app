@@ -59,8 +59,8 @@ function columnPath(x, y, w, base, r) {
 // what the 720-unit desktop drawing does on a 320 px wide screen. The page
 // renders both and CSS shows one; print and PDF always use the wide one.
 export function CashflowSVG({ bands, cost, horizon, lang, money, narrow = false, compact = false, title = "", labelScale = 1, tickFmt = null, axisUnit = "" }) {
-  // compact: the shorter drawing the two-page PDF uses.
-  const [W, H, PADL0, PADR, PADT, PADB] = narrow ? [360, 230, 64, 12, 18, 30] : compact ? [720, 188, 62, 18, 14, 30] : [720, 250, 62, 18, 16, 34];
+  // compact: the shorter drawing the proposal PDF uses (its money page also carries the statement, financing and assumptions).
+  const [W, H, PADL0, PADR, PADT, PADB] = narrow ? [360, 230, 64, 12, 18, 30] : compact ? [720, 128, 62, 18, 12, 26] : [720, 250, 62, 18, 16, 34];
   // labelScale: the live page shows the wide drawing at about 1:1 on a desktop,
   // where the PDF's 8.5-unit labels would read at 8 px.
   const FS = (narrow ? 10.5 : 8.5) * labelScale, FS_BE = (narrow ? 11 : 9.5) * labelScale;
@@ -94,7 +94,7 @@ export function CashflowSVG({ bands, cost, horizon, lang, money, narrow = false,
 
   return (
     <svg className="p-chart" viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label={title || undefined}>
-      {axisUnit && <text x={PADL - 7} y={Math.max(FS, PADT - 5)} textAnchor="end" fontSize={FS} fontWeight="700" fill={CHART.ink}>{axisUnit}</text>}
+      {axisUnit && <text x={PADL + 6} y={PADT + FS} fontSize={FS} fontWeight="700" fill={CHART.ink}>{axisUnit}</text>}
       {ticks.map((v) => (
         <g key={v}>
           <line x1={PADL} y1={Y(v)} x2={W - PADR} y2={Y(v)} stroke={CHART.grid} strokeWidth="1" />
@@ -156,7 +156,7 @@ export function MonthlySVG({ prod, cons, lang, loc, narrow = false, compact = fa
   const n0 = (v) => Math.round(v).toLocaleString(loc);
   return (
     <svg className="p-chart" viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label={title || undefined}>
-      {axisUnit && <text x={PADL - 6} y={Math.max(FS, PADT - 3)} textAnchor="end" fontSize={FS} fontWeight="700" fill={CHART.ink}>{axisUnit}</text>}
+      {axisUnit && <text x={PADL + 6} y={PADT + FS} fontSize={FS} fontWeight="700" fill={CHART.ink}>{axisUnit}</text>}
       {ticks.map((v) => (
         <g key={v}>
           <line x1={PADL} y1={Y(v)} x2={W - PADR} y2={Y(v)} stroke={CHART.grid} strokeWidth="1" />

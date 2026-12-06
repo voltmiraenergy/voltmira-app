@@ -465,3 +465,19 @@ test("UA: the tariffs convert at the frozen NBU rate", () => {
 test("UA: formatMoney shows hryvnia", () => {
   assert.equal(formatMoney(100, "UAH").replace(/\s/g, " "), "5 100 грн");
 });
+
+// The value split the proposal shows (simulate().parts) is read off the same loop: bill reduction plus export
+// payments less upkeep is the first year's saving, and over the horizon it is the final cash position plus the cost.
+test("parts: the value split adds back up to the engine's own figures, in every market", () => {
+  for (const market of ["MD", "RO", "UA"]) {
+    for (const extra of [{}, { batt: true, battKwh: 10 }, { tariffMode: "differentiated" }]) {
+      const p = { ...BASE, market, ...extra };
+      const Em = market === "UA" ? UA_E : E;
+      const r = simulate(p, Em, "expc");
+      const y1 = r.parts.year1, tot = r.parts.total;
+      assert.ok(Math.abs(y1.bill + y1.export - y1.opex - r.year1) < 1e-6, `${market} year 1`);
+      assert.ok(Math.abs(tot.bill + tot.export - tot.opex - r.cost - r.rows[r.rows.length - 1]) < 1e-6, `${market} horizon`);
+      assert.ok(y1.bill >= 0 && y1.export >= -1e-9 && y1.opex >= 0, `${market} signs`);
+    }
+  }
+});

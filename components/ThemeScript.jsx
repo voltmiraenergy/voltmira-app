@@ -24,9 +24,8 @@ export default function ThemeScript() {
     if (el.getAttribute("data-theme")) return;
     let t = null;
     try { t = localStorage.getItem("voltmira_theme"); } catch { /* storage blocked */ }
-    // the installed app opens light unless dark was picked; a browser tab follows the phone (lib/inlineScripts.js)
-    const app = window.navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches;
-    if (t !== "dark" && t !== "light") t = !app && window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // light unless the person picked dark (the sun/moon button), on a phone, a computer and the installed app alike (lib/inlineScripts.js)
+    if (t !== "dark" && t !== "light") t = "light";
     el.setAttribute("data-theme", t);
   }, []);
   return null;

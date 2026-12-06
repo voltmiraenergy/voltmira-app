@@ -1,0 +1,203 @@
+# Methods of the independent check
+
+What `/verify` computes after a person has confirmed an offer, how, from what, and what it cannot say. Written for an electrical engineer, the
+owner and counsel to review. Code: `engine/evidence.js`, `engine/flows.js`, `engine/economics.js`, `engine/electrical.js`, `lib/assess*.js`, `lib/tariffRegister.js`, `lib/economicsPrices.js`.
+
+**It is a preliminary screening.** It is not an engineering design, a design verification, a certificate, an approval or a legal opinion, and no
+sentence it can produce says it is (a test fails on those words in English, Romanian and Russian). It is deterministic: the same inputs give the
+same assessment, with no AI, no database and no network in the calculation (the sun and the climate are fetched by the route and passed in).
+
+## 1. How a conclusion is graded (`engine/evidence.js`)
+
+Every finding is an **evidence record**: a status, an outcome, its inputs with their grades, the rule, the result, sources, assumptions,
+limitations, what is missing and the question it raises.
+
+| Status | Means | Never means |
+|---|---|---|
+| `stated` | the proposal (or the register) says it | that it is true |
+| `validated` | a calculation re-done on the proposal's own numbers agrees | that the equipment fits or the price is fair |
+| `estimated` | a model or an assumption gives it; a range, not a measurement | a promise |
+| `incomplete` | cannot conclude; the missing inputs are listed | a pass |
+| `incompatible` | numbers in the proposal or a datasheet contradict each other; both are shown | a regulatory finding |
+
+The colour of a finding (`outcome`: ok, attention, problem) is separate from its status. Inputs are graded `datasheet` (arrives with the datasheet
+reader), `proposal` (read from the document, its quote found, confirmed), `public_data` (PVGIS, NASA POWER, a register entry), `user_entered`,
+`assumption` and `derived` (the weakest of what it was derived from).
+
+**The ceiling, enforced in code and re-checked on every record:** a conclusion is never stronger than its weakest input. A value the person typed,
+one they confirmed although the document did not back it, or one never confirmed caps the finding at `estimated`; `validated` needs every input to
+be the document's or a datasheet's; `incompatible` needs the same, and a violation shown only by typed values is reported as an `estimate` with
+outcome `problem` and the plain limitation "based on values you typed: check them against the datasheet". A typed value is never treated as
+manufacturer data.
+
+**A red outcome needs firm ground too.** "Problem" says something is demonstrably wrong, so a record that rests on an assumption (the planning band, the direct-use scenarios, a value
+nobody confirmed) or on data marked unverified cannot carry it: `validateRecord` refuses it, and such a finding can at most ask for clarification ("attention"). A contradiction shown only by
+values nobody confirmed is a request to confirm them. Section 6.5 lists what can be red and why.
+
+## 2. Sources
+
+| Source | Used for | Notes |
+|---|---|---|
+| PVGIS 5.2 (European Commission JRC) | yield per kWp and its monthly shape for the roof; the hourly clipping curve | one typical year, 14 % default system losses; shading, dirt and mismatch are not modelled beyond that |
+| NASA POWER (MERRA-2, 2001 to 2020) | the recorded temperature extremes at the site, shown as context only | reanalysis, smoothed; **never used as a design temperature** |
+| Tariff register (`lib/tariffRegister.js`, over `lib/tariffSeed.js`) | retail day and night rates, the operator's monthly prosumer buy-back price | in code, never the live database; each entry carries its source and `verified`/`unverified` |
+| The person | the roof, the use, the supplier, optional datasheet values | graded `user_entered` |
+
+## 3. The proposal against itself (`lib/assessArith.js`)
+
+Quantity x unit price = line total (tolerance 1 %); the line totals against the stated total (tolerance 0.5 %, also times (1 + VAT rate) when the
+lines are before VAT, the closer reading is shown); panels x power against the stated DC capacity, inverters x power against the AC capacity (1.5 %);
+batteries x capacity against the stated nominal capacity, and a stated usable capacity may not exceed the nominal. All are `validated` when every number
+is the document's; a failure shows both numbers. A line the client already owns is not part of the offer's size.
+
+## 4. What the proposal states (`lib/assessScope.js`)
+
+Twelve scope items against what the proposal states (essential: DC and AC protection, earthing, the grid-connection application, commissioning, handover
+documents); whether panels, inverters and batteries are named by make and model; warranties (panel product and performance, inverter, battery,
+workmanship), validity, and a payment schedule that adds up to 100 % (tolerance 0.5 points). Status `stated` at best; each gap is a question. **The price
+is never judged**: there is no sourced market price list, so the record is `incomplete` ("insufficient verified market data to assess this price") and shows
+only price per kWp and the split by kind of line.
+
+## 5. Energy (`lib/assessEnergy.js`)
+
+- **Production:** expected = DC kWp x PVGIS yield; planning band = expected x 0.92 to 1.08 (the engine's pessimistic and optimistic bands). A claim above the
+  band needs a clarification, and one more than 10 % above it a stronger one; **neither is red**, because the band is a planning assumption around one typical year and not a limit of
+  physics (system losses, tilt, bifacial modules and trackers all move a legitimate figure). Below the band by up to 15 % is cautious, further is asked about.
+- **Sizing:** coverage = expected production / the year's use; above 110 % leaves a surplus worth asking about, under 30 % is small for the use.
+- **DC/AC:** the ratio of the panels' to the inverter's rating as a stated fact, usual range 1.0 to 1.6; the energy lost above the inverter's rating is read on
+  PVGIS's hourly curve (`engine/pvgis.js` `getClippingCurve`, `lib/clipping.js`), one weather year, first-year level.
+
+## 6. Money (`engine/economics.js`, `engine/flows.js`, `lib/assessFinancial.js`)
+
+**One calculation, three callers.** `economics()` is the only place energy is turned into money. Discover (the free estimate, for Moldova), the homepage quick check
+(`lib/quoteCheck.js`) and the independent check on `/verify` (`lib/assessFinancial.js`) all call it. Given the same inputs, prices, assumptions and `ECON_VERSION`
+(shown on every result) they return the same figures, and `lib/economicsConsistency.test.js` and `lib/quoteCheck.test.js` feed one house to all three and require
+it. The other markets are not covered: `/verify` and the quick check answer "covers Moldova only so far", and Discover keeps the engine's older estimate
+(`engine/engine.js`, a propensity of 0.55 x use / production for direct use) and says so in its evidence block.
+
+It answers three questions in this order and keeps them apart: **energy** (where the sun's energy goes), **money** (what each flow is worth), **time** (the payback).
+
+### 6.1 Energy
+
+Production P_m = kWp x yield x shape_m / 12 (PVGIS's monthly shape; scenario factor 0.92, 1.00, 1.08; less the energy lost above the inverter's rating where PVGIS's
+hourly curve is available). Consumption C_m = twelve measured months, or the year spread by days.
+
+**Direct use S is not known without hourly data, so it is an illustrative scenario, and never a limit.** S_m = min(P_m, C_m x share), where *share* is the part of the
+month's use that falls while the panels produce, as a cautious, a central and a generous scenario **for the kind of property** (`USE_SCENARIOS`):
+
+| Kind | Cautious | Central | Generous |
+|---|---|---|---|
+| Home | 25 % | 35 % (set by the household's own description of its day: 25, 35 or 50 %) | 50 % |
+| Business that works in daylight | 45 % | 60 % | 75 % |
+| Farm | 30 % | 45 % | 60 % |
+| Commercial property | 40 % | 55 % | 70 % |
+
+These are VoltMira planning assumptions. They have **no external source**, they are not measurements, they differ because the hours a property is in use differ, and an
+engineer should review them. They are shown with their numbers on every result, and the result says that they are illustrative. The generous one is not a physical
+maximum: a property can use more of its own energy, and a claim above it is a question, not a contradiction. The physical ceiling min(P, C) is kept separately.
+
+**With measured hourly use there is no scenario for direct use.** `hourlyFlows()` takes 8,760 hours of use against the sun's output for the same hours and measures S_h =
+min(P_h, C_h); the battery dispatches hour by hour. The model accepts it today (`economics()`, `assessFinancial` with `use.hourly` and `sun.pvHourlyPerKwp`); getting the
+hours in (a smart-meter file, and PVGIS's hourly series for the roof) is part of Session 2C. Without it the result says "no hourly data".
+
+Battery (monthly path): per day, stored = min(usable kWh, surplus x sqrt(eta), load left / sqrt(eta)); charged = stored / sqrt(eta); delivered = stored x sqrt(eta); the loss is
+reported. Round-trip efficiency eta = 90 % unless a datasheet value is given; usable capacity is the stated one, else 90 % of the nominal. Import I = C - S - delivered; export
+X = P - S - charged. The identities P = S + X + charged and C = S + I + delivered are tested over random years and random hours.
+
+### 6.2 Money
+
+**Value** = S x retail (purchases avoided by direct use) + delivered x retail (purchases avoided by the battery, at the night rate where the supplier has one) + sum over months of
+X x the operator's buy-back price (money for the surplus). The three parts are kept apart. Prices come from the tariff register (`lib/tariffRegister.js`, `lib/economicsPrices.js`),
+never from constants of the calculation; a person's own price per kWh replaces the retail rates.
+
+**What is not assumed away.** How a surplus is credited (money, kWh, carried over, expiring), whether the retail rates include VAT, fixed charges, capacity limits and the contract
+term are **not verified** (section 6.5), and every money result carries them as `conditions_unverified`. When most of the central value (more than half) is money for the surplus and
+the rules are unverified, the value and the payback say so (`export_dependent`), are marked as needing clarification, and ask how the surplus is credited (`q_fin_surplus`).
+
+### 6.3 Time
+
+**Payback** is a **range** across three scenarios (pessimistic: production 0.92, ageing 0.8 %/yr, no price growth, cautious direct use; central: 1.00, 0.5 %, 3 %; optimistic: 1.08,
+0.3 %, 5 %, generous direct use), over 25 years, with the parts apart: the investment (the offer's price), the first year's purchases avoided and money for the surplus, upkeep (0.5 % of
+the price a year, growing with prices) and ageing. No grant or subsidy is subtracted. It is `null` ("more than 25 years") when not reached. It is shown to the half year, and values to the
+nearest 100 lei (50 RON, 200 UAH, 10 EUR; finer for small sums) so that no figure claims more precision than the model has.
+
+Sensitivities (central case; none is a prediction): the surplus at half its price; the surplus at the retail price; no upkeep; and, where the offer states a battery warranty and a
+battery price, **a battery replaced at the end of its warranty at that price** (both numbers are the document's; how long a battery lasts is not verified, so this is never in the base payback).
+
+### 6.4 Comparing what an offer claims
+
+- **The promised saving** is placed against the **value** the model gives for the promised production (the claimed kWh, else PVGIS's expected year) under the cautious and the generous
+  scenario of the property's kind: *below* (cautious), *within*, or *above* (needs a clarification: it can be right with a higher tariff or VAT, more daytime use than the scenarios,
+  or a surplus credited near the retail price). Every figure is compared at the precision it is shown at. **It is never turned into "the share of energy the installer assumes is used at
+  home"**: a saving mixes the tariff, VAT, price growth, the crediting rule and the installer's own load, so solving it for self-consumption turned unverified rules into a verdict.
+- **The ceiling.** The most a kWh can be worth is the retail price, so the whole production at the highest retail price in play (the supplier's day rate; with no supplier given, the dearest
+  operator's; plus 20 % VAT for a home, because the register does not record whether its rates include it; the person's own price when they gave one) is a bound that no crediting rule
+  paying at most retail can beat. A saving above it is the strongest request. It is the one comparison that can be red, and only when the register is verified (6.5).
+- **The promised payback** is held against the range at the half year: faster than the best case needs a clarification, slower is cautious. There is no percentage of margin.
+- **The proposal's own tariff** is flagged only above that highest retail price; **its self-consumption** is placed in the scenario range and against min(P, C)/P; above what the use allows
+  is a question about how the proposal defines self-consumption (a surplus credited against the bill may be counted as used), not a contradiction.
+
+### 6.5 What may be red
+
+A red outcome says something is demonstrably wrong, so `engine/evidence.js` refuses it on a record that rests on an assumption or on data nobody has verified, and
+`moneyOutcome()` lowers it to "needs clarification" unless the rules it rests on are verified. What can be red today:
+
+| Red finding | Why it is justified |
+|---|---|
+| Line totals, quantity x price, panel and inverter sums, or the stated total contradict each other | the proposal's own numbers disagree; no assumption is involved |
+| A string voltage or current beyond a limit, with a design temperature given | arithmetic on the values from the datasheet or the proposal (screening, never a verdict on the installation) |
+| A saving above the ceiling, **only with a verified register** | no rule that pays at most retail for a kWh can give more; today the register is unverified, so it is a request |
+
+No finding about production, savings, payback, self-consumption or tariff is red on its own, whatever its size.
+
+**The Moldovan crediting mechanism is unverified.** The product assumes net billing with the surplus bought at the operator's published monthly price (as `engine/engine.js` does).
+What was checked, and what was not (2026-11-05): the Ministry of Energy and a press item of 23 April 2025 say net billing replaced net metering on 1 January 2024 for small
+producers who consume their own energy, and that a rise of the residential limit to 7 kW was proposed; they do not say on what price basis a surplus is valued, whether the credit is
+money or kWh, whether it carries over or expires, nor anything about VAT or fixed charges. An older legal commentary (not readable when checked again) describes the surplus as converted into
+money at the wholesale price and redeemable at the regulated retail price. No primary text for the surplus valuation has been read. **The owner or counsel confirms the mechanism
+against the law and ANRE's regulation and decisions** (the Ministry's page names Government Decision 599/2025 on capacity limits and Law 160/2007; Law 10/2016 and ANRE's net-billing
+regulation are the other texts to check), the Official Gazette and the operators' published tables; then `verified_by` and `source_url` are filled in on the rule (`lib/tariffSeed.js`,
+the `tariff_rules` table) and the register reports "verified" with no code change. RED Nord's own buy-back table is not sourced (Premier Energy Distribution's table is applied to it).
+
+### 6.6 Discover
+
+The free estimate sizes a home as before (`lib/leadSizing.js`), takes the cost from the engine's EUR per kW assumption, and for Moldova values the system with `economics()` at
+Premier Energy's register prices (the supplier is not asked): its first year, payback range, the three sizes it compares, the share covered and the surplus all come from the same flows as
+the independent check. Its evidence block states the supplier's rates, the illustrative direct-use shares and the share of the sun put to use at home they give. A monthly bill is turned into
+kWh at the market's default price (3.56 lei for Moldova), the convention the installer app's lead conversion also uses; the quick check and `/verify` use the register's day rate (3.75). Give the
+yearly kWh to avoid the conversion. Estimates are for homes (up to 15 kW); the engine supports the other kinds of property and the quick check and `/verify` ask for it.
+
+## 7. Technical screening (`engine/electrical.js`, `lib/assessTechnical.js`)
+
+From values the person types (module Voc, Vmp, Isc, Imp, Pmax, the temperature coefficients of Voc and Vmp, NOCT, maximum system voltage; the inverter's maximum DC
+voltage, MPPT range, input and short-circuit current per input, maximum DC power; the layout) and, if the installer gave them, design temperatures. Voltage at cell
+temperature T: V(T) = N x V_stc x (1 + tc/100 x (T - 25)). The result is a **margin**, the temperature at which the string reaches each limit:
+T = 25 + (limit / (N x V_stc) - 1) / (tc/100). Checks: the highest open-circuit voltage against the lower of the inverter's maximum DC voltage and the module's
+maximum system voltage; the operating voltage when hot against the bottom of the MPPT range; when cold against its top (a production limit, not a damage limit);
+strings on one input x Isc against the short-circuit limit and x Imp against the operating limit (plain ratios: the installer is asked which factor was applied for extra
+sunlight and cold); array power against the maximum DC power. Layout modules against the panels the offer lists.
+
+- **Temperatures are never silently chosen.** With a design temperature given, a result is ok, attention (within 3 % of a voltage limit, 5 % of a current limit) or problem.
+  Without one, the margin and a ladder of temperatures are shown and the outcome stays attention, with the question "which design temperature was used?". The recorded
+  site extremes are shown beside the margin as context ("not a design temperature: the designer's value governs").
+- **Nothing is defaulted.** A parameter a check needs and lacks makes that check `incomplete` and names it and who can supply it (the datasheet, the installer). A positive
+  temperature coefficient is treated as a missing minus sign and refused, not used. When only the Vmp coefficient is missing, the module's other coefficients give an
+  indicative range, never a verdict.
+- **Not covered:** irradiance enhancement and low-temperature current margins, cable sizing, protection devices, shading, mismatch, the site's design temperatures and any
+  standard. **No standard or clause is cited anywhere**, because none has been verified. Detailed verification is the manufacturer's string-sizing output and the
+  designer's.
+- **Compatibility:** a battery in the offer is never called compatible: the makers' statement and the datasheet limits are what is missing.
+
+## 8. For the reviewers
+
+| Who | What to confirm | Where |
+|---|---|---|
+| Electrical engineer | the formulas in section 7 and the thresholds (3 %, 5 %); that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
+| Owner or counsel | the crediting mechanism and the buy-back price source for Moldova; RED Nord's table; whether the retail rates include VAT; capacity limits, billing period, carry-over, contract term and fixed charges (6.5) | `lib/tariffSeed.js`, section 6 |
+| Counsel | the "preliminary assessment, not a design, certificate or opinion" wording in Romanian, Russian and English; the privacy text | `app/_landing/verify.html` |
+
+## 9. Limitations that remain
+
+Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Session 2C). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. Compatibility stays `estimated` or `incomplete` until the datasheet reader and a
+verified equipment library exist. Scans, photos and 12-month bill grids are not read yet. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
+that produces the offer is unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.

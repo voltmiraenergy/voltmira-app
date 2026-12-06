@@ -5,6 +5,7 @@
 // the moment an installer creates a free Sentry project and that env var is
 // set — see .env.example.
 import * as Sentry from "@sentry/nextjs";
+import { scrubEvent } from "./lib/sentryScrub.js";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -17,4 +18,6 @@ Sentry.init({
   // sendDefaultPii off keeps that scoped to what's explicitly attached, not
   // vacuumed up automatically.
   sendDefaultPii: false,
+  // a report from a consumer route carries no body, query string or caller address (lib/sentryScrub.js)
+  beforeSend: scrubEvent,
 });

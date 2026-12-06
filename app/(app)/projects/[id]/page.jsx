@@ -155,8 +155,9 @@ export default async function ProjectPage(props) {
   // VoltMira's fee for signed jobs (lib/jobFees.js): on a signed job its fee, the statement it is on and whether its
   // paperwork is locked; on a job the client gave up, that nothing is owed; before signing, what it will cost. The
   // tax id is read on its own, so a database without add-job-fees.sql still opens the quote.
+  // VoltMira is free now: with JOB_FEES off none of this is read or shown.
   let jobFee = null;
-  {
+  if (feePaywallOn()) {
     const { data: idRow } = await sb.from("companies").select("idno").single();
     const admin = supabaseAdmin();
     const coFee = { ...co, idno: idRow?.idno || null };

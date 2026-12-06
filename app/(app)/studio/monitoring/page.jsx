@@ -13,6 +13,7 @@
 // in there, or filled every night from a linked inverter-portal station
 // (InverterPortals.jsx). This page keeps no copy of its own.
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { emptyText } from "../../../../lib/emptyValue.js";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PREVIEW_BASE } from "../features.js";
@@ -27,6 +28,7 @@ import { compareUrgency, fleetRatio, THRESH } from "../../../../lib/fleetHealth.
 import { hydrate } from "../studio-sync.js";
 import InverterPortals from "./InverterPortals.jsx";
 import { clientUpdate } from "../../../../lib/clientUpdate.js";
+import { stageClass } from "../stageTone.js";
 
 const MONTHS = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -131,7 +133,7 @@ const STATUS = {
 };
 const NEEDS_ATTENTION = new Set(["critical", "warn", "nodata"]);
 
-const pct = (r) => (r == null ? "—" : Math.round(r * 100) + "%");
+const pct = (r, lang) => (r == null ? emptyText(lang) : Math.round(r * 100) + "%");
 const tone = (r) => (r == null ? "" : r >= THRESH.healthy ? "good" : r >= THRESH.watch ? "mid" : "bad");
 const toneCls = (r) => (r == null ? "" : "mn-t-" + tone(r));
 
@@ -314,7 +316,7 @@ function MonthChart({ row, lang }) {
         const r = row.a.ratios[i];
         const sun = row.a.sun?.[i];
         return (
-          <div key={i} className="mn-col" title={`${m[i]}, ${sun != null ? tx(T.sunMonth, lang).replace("{p}", pct(sun)).replace("{m}", m[i]) + ", " : ""}${NUM(p)} kWh${act != null ? `, ${NUM(act)} kWh (${pct(act / p)})` : ""}`}>
+          <div key={i} className="mn-col" title={`${m[i]}, ${sun != null ? tx(T.sunMonth, lang).replace("{p}", pct(sun, lang)).replace("{m}", m[i]) + ", " : ""}${NUM(p)} kWh${act != null ? `, ${NUM(act)} kWh (${pct(act / p)})` : ""}`}>
             <div className="mn-col-bars">
               <span className="mn-col-p50" style={{ height: (p / max) * 100 + "%" }} />
               {act != null && i <= row.asOf && <span className={"mn-col-act " + (r != null ? tone(r) : "")} style={{ height: (act / max) * 100 + "%" }} />}
@@ -352,7 +354,7 @@ function FleetMonitoring() {
   const now = useMemo(() => new Date(), []);
   const m = MONTHS[lang] || MONTHS.en;
 
-  useEffect(() => { document.title = tx(T.title, lang) + " | VoltMira"; }, [lang]);
+  useEffect(() => { document.title = tx(T.title, lang) + " | VoltMira Studio"; }, [lang]);
 
   // This year's sunshine at each site, so a cloudy month is judged against
   // the sky it had (fleet-data.js). The fleet shows against the plain P50
@@ -479,7 +481,7 @@ function FleetMonitoring() {
           <div className="pv-metrics mn-kpis">
             <div className="pv-metric"><b>{rows.length}</b><span>{t(T.k_systems)}, {NUM(stats.kwp, stats.kwp < 100 ? 1 : 0)} kWp</span></div>
             <div className={"pv-metric" + (stats.ratio == null ? "" : stats.ratio >= THRESH.healthy ? " good" : stats.ratio < 0.9 ? " warn" : "")}>
-              <b>{pct(stats.ratio)}</b><span>{t(stats.weather ? T.k_ratioSun : T.k_ratio)}</span>
+              <b>{pct(stats.ratio, lang)}</b><span>{t(stats.weather ? T.k_ratioSun : T.k_ratio)}</span>
             </div>
             <div className="pv-metric"><b>{NUM(stats.mwh, 1)} MWh</b><span>{t(T.k_energy)}</span></div>
             <div className="pv-metric good"><b>{EUR(stats.saved)}</b><span>{t(T.k_saved)}</span></div>
@@ -500,7 +502,7 @@ function FleetMonitoring() {
                   return (
                     <article key={row.job.id} className="mn-card">
                       <header className="mn-card-top">
-                        <span className={"pv-stage " + st.chip}>{tx(st.label, lang)}</span>
+                        <span className={stageClass(st.chip)}>{tx(st.label, lang)}</span>
                         <span className="mn-card-who"><b>{row.job.name}</b>, {place(row.job)}, {NUM(+row.job.kw, 1)} kW</span>
                         {row.lostEur > 0 && <span className="mn-card-lost">−{EUR(row.lostEur)}</span>}
                       </header>
@@ -564,11 +566,11 @@ function FleetMonitoring() {
                             </div>
                           </td>
                           <td className="num">{NUM(+row.job.kw, 1)}</td>
-                          <td className={"num mn-r " + toneCls(lastR)}>{pct(lastR)}</td>
-                          <td className={"num mn-r " + toneCls(row.a.ratioYtd)}>{pct(row.a.ratioYtd)}</td>
+                          <td className={"num mn-r " + toneCls(lastR)}>{pct(lastR, lang)}</td>
+                          <td className={"num mn-r " + toneCls(row.a.ratioYtd)}>{pct(row.a.ratioYtd, lang)}</td>
                           <td><Trend ratios={row.a.ratios} asOf={asOf} start={start} /></td>
                           <td className="num">{NUM(localLei(row.savedYtdEur, row.job.market))} {localUnit(row.job.market, lang)}</td>
-                          <td><span className={"pv-stage " + st.chip}>{tx(st.label, lang)}</span></td>
+                          <td><span className={stageClass(st.chip)}>{tx(st.label, lang)}</span></td>
                         </tr>
                       );
                     })}
@@ -591,13 +593,13 @@ function FleetMonitoring() {
                         {[sel.job.address, `${NUM(+sel.job.kw, 1)} kWp`, +sel.job.batteryKwh > 0 ? `${sel.job.batteryKwh} kWh` : null].filter(Boolean).join(", ")}
                       </p>
                     </div>
-                    <span className={"pv-stage " + STATUS[sel.a.status].chip}>{tx(STATUS[sel.a.status].label, lang)}</span>
+                    <span className={stageClass(STATUS[sel.a.status].chip)}>{tx(STATUS[sel.a.status].label, lang)}</span>
                   </div>
                   <div className="mn-det-kv">
-                    <div><span>{t(T.c_ytd)}</span><b className={toneCls(sel.a.ratioYtd)}>{pct(sel.a.ratioYtd)}</b></div>
+                    <div><span>{t(T.c_ytd)}</span><b className={toneCls(sel.a.ratioYtd)}>{pct(sel.a.ratioYtd, lang)}</b></div>
                     <div><span>{t(T.k_energy)}</span><b>{NUM(sel.a.ytdActual)} kWh</b></div>
                     <div><span>{t(T.c_saved)}</span><b>{NUM(localLei(sel.savedYtdEur, sel.job.market))} {localUnit(sel.job.market, lang)}</b></div>
-                    <div><span>{t(T.since)}</span><b>{sel.job.commissionedAt ? new Date(sel.job.commissionedAt).toLocaleDateString({ ru: "ru-RU", uk: "uk-UA", en: "en-IE" }[lang] || "ro-RO") : "—"}</b></div>
+                    <div><span>{t(T.since)}</span><b>{sel.job.commissionedAt ? new Date(sel.job.commissionedAt).toLocaleDateString({ ru: "ru-RU", uk: "uk-UA", en: "en-IE" }[lang] || "ro-RO") : emptyText(lang)}</b></div>
                   </div>
                   <h3 className="mn-sub-h">{t(sel.a.weatherAdjusted ? T.chartTitleSun : T.chartTitle)}</h3>
                   <MonthChart row={sel} lang={lang} />
@@ -657,8 +659,6 @@ function FleetMonitoring() {
 }
 
 const CSS = `
-.pv-stage.red{background:var(--red-tint);color:var(--red)}
-.pv-stage.grey{background:var(--paper);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .mn-kpis{margin-bottom:26px}
 .mn-kpis .pv-metric b{font-variant-numeric:tabular-nums}
 .mn-section{margin-bottom:28px;scroll-margin-top:16px}
@@ -667,15 +667,15 @@ const CSS = `
 .mn-allclear{font-size:13.5px;color:var(--muted)}
 
 .mn-queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-.mn-card{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:16px 17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.mn-card{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:16px 17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
 .mn-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mn-card-who{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
 .mn-card-who b{color:var(--ink)}
 .mn-card-lost{font-family:var(--font-m,monospace);font-size:12px;font-weight:700;color:var(--red)}
 .mn-card-head{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:4px 0 0;color:var(--ink);text-wrap:balance}
 .mn-card-detail{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.55;font-variant-numeric:tabular-nums}
-.mn-card-do{font-size:12.5px;line-height:1.55;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.mn-card-do span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.mn-card-do{font-size:12.5px;line-height:1.55;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.mn-card-do span{display:block;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:3px}
 .mn-card-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 
 .mn-fleet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -686,7 +686,7 @@ const CSS = `
 .mn-tbl tbody tr.sel{background:var(--green-tint)}
 .mn-sys{display:flex;flex-direction:column;gap:2px;min-width:170px}
 .mn-sys b{font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:7px}
-.mn-sys b em{font-style:normal;font-family:var(--font-m,monospace);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.mn-sys b em{font-style:normal;font-family:var(--font-m,monospace);font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 .mn-sys span{font-size:11.5px;color:var(--muted)}
 .mn-r{font-weight:700}
 .mn-t-good{color:var(--green)}
@@ -704,11 +704,11 @@ const CSS = `
 .mn-det-name{font-size:17px;font-weight:700;letter-spacing:-.015em;margin:0;color:var(--ink)}
 .mn-det-sub{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 .mn-det-kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
-.mn-det-kv div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.mn-det-kv div{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
 .mn-det-kv span{display:block;font-size:11px;color:var(--muted)}
 .mn-det-kv b{font-size:15px;font-variant-numeric:tabular-nums}
-.mn-sub-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}
-.mn-sun-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);padding:8px 10px;border-radius:9px;background:var(--paper);border:1px solid var(--line)}
+.mn-sub-h{font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);margin:0 0 10px}
+.mn-sun-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);padding:8px 10px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
 .mn-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:150px;align-items:end}
 .mn-col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;min-width:0}
 .mn-col-bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
@@ -729,14 +729,14 @@ const CSS = `
 .mn-det-do span{font-weight:700;color:var(--ink)}
 
 .mn-msg-lang{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--muted)}
-.mn-phone{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 12px 16px}
+.mn-phone{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 12px 16px}
 .mn-phone-bar{display:flex;align-items:center;gap:9px;padding:2px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px;font-size:13px;color:var(--ink)}
 .mn-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green);font-size:11px;font-weight:700}
-.mn-bubble{margin-left:auto;max-width:92%;background:var(--green-tint);color:var(--ink);border-radius:14px 14px 4px 14px;padding:11px 13px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.mn-bubble{margin-left:auto;max-width:92%;background:var(--green-tint);color:var(--ink);border-radius:8px 14px 4px 14px;padding:11px 13px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .mn-why{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 
 .mn-empty{text-align:center;padding:44px 24px}
-.mn-empty-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin:0 auto 14px;background:var(--green-tint);color:var(--green)}
+.mn-empty-ic{width:46px;height:46px;border-radius:6px;display:grid;place-items:center;margin:0 auto 14px;background:var(--green-tint);color:var(--green)}
 .mn-empty h2{font-size:17px;margin:0 0 8px;color:var(--ink)}
 .mn-empty p{max-width:58ch;margin:0 auto 18px;font-size:13.5px;color:var(--muted);line-height:1.6}
 .mn-empty-cta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}

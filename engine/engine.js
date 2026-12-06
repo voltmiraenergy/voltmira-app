@@ -264,17 +264,22 @@ export function simulate(p, E, bandKey) {
 
   let cum = -cost, payback = null, total = 0, year1 = 0;
   const rows = [];
+  // Where each year's value comes from, for the proposal's breakdown (read-only: `val`, and so every figure
+  // above, is computed exactly as before). bill = electricity the client no longer buys (or, in 1:1 net
+  // metering, is credited against their bill at retail); the rest of `val` is what exports are paid.
+  const parts = { year1: { bill: 0, export: 0, opex: 0 }, total: { bill: 0, export: 0, opex: 0 } };
   for (let y = 1; y <= horizon; y++) {
     const prod = solar0 * Math.pow(1 - b.degr / 100, y - 1);
     const priceY = price * Math.pow(1 + b.infl / 100, y - 1);
     const selfPriceY = selfPriceBase * Math.pow(1 + b.infl / 100, y - 1);
     const selfK = Math.min(prod * selfRatio, cons);
     const expK = prod - selfK;
-    let val;
+    let val, billY;
     if (mkt.oneToOne) {
       const imports = Math.max(0, cons - selfK);
       const credited = Math.min(expK, imports);
       val = selfK * priceY + credited * priceY + (expK - credited) * feed;
+      billY = selfK * priceY + credited * priceY;
     } else if (mkt.monthlyNet) {
       // Green tariff: per month, production first cancels consumption (worth
       // retail), and what is left over is sold at the tariff. After the tariff
@@ -294,12 +299,17 @@ export function simulate(p, E, bandKey) {
       const valFit = offset * priceY + surplus * feed;
       const valAfter = selfK * selfPriceY + expK * feedAfter;
       val = fitShare * valFit + (1 - fitShare) * valAfter;
+      billY = fitShare * offset * priceY + (1 - fitShare) * selfK * selfPriceY;
     } else {
       val = selfK * selfPriceY + expK * feed;
+      billY = selfK * selfPriceY;
     }
     const opexY = opexEur0 * Math.pow(1 + b.infl / 100, y - 1);
     const net = val - opexY;
     if (y === 1) year1 = net;
+    for (const k of y === 1 ? ["year1", "total"] : ["total"]) {
+      parts[k].bill += billY; parts[k].export += val - billY; parts[k].opex += opexY;
+    }
     total += net;
     const prev = cum; cum += net;
     if (payback === null && cum >= 0) {
@@ -321,7 +331,7 @@ export function simulate(p, E, bandKey) {
     // the client's own outlay is undefined, and the old 999 rendered as a literal
     // "25-yr ROI 999%" on the proposal PDF. Callers must show "∞" / "—".
     roi: cost > 0 ? ((total - cost) / cost) * 100 : null,
-    self: selfRatioEff, rows, horizon, immediate,
+    self: selfRatioEff, rows, horizon, immediate, parts,
   };
 }
 

@@ -1,0 +1,58 @@
+/* VoltMira brand layer (v14), loaded after site.css on every public page. One system, flat and printed-looking: white paper, forest green, sun yellow.
+   Straight bar navigation, squared buttons, one type family doing all the work (no monospace labels, no uppercase tracking), no pills, glows or gradients.
+   The logo's three leaning strokes are the brand's graphic. */
+:root{
+  --paper:#FFFFFF; --paper-2:#F4F1E8; --sand:#F4F1E8;
+  --ink:#10281D; --ink-2:#34473C; --muted:#5A675F;
+  --forest:#123324; --sunb:#F6B93B;
+  --line:#DDD9CC; --line-2:#C9C4B4;
+  --fm:var(--f);
+  --r-ctl:6px; --r-card:6px; --r-big:8px;
+  --shadow-card:none; --shadow-soft:none;
+}
+body{background:#fff;color:var(--ink);font-size:1.0625rem}
+.d2,.d3,.ph-h,.dc-h{letter-spacing:-.018em !important;line-height:1.08}
+.h-md{letter-spacing:-.01em}
+.label,.kicker{font:600 .9rem/1.3 var(--f) !important;letter-spacing:0 !important;text-transform:none !important;color:var(--green)}
+.kicker::before{display:none}
+.st{border-radius:4px;font:600 .8rem/1.2 var(--f);letter-spacing:0;padding:4px 8px}
+.pill{border-radius:4px}
+
+/* navigation: a plain white bar across the page */
+.nav{top:0 !important;pointer-events:auto;background:#fff !important;box-shadow:0 1px 0 var(--line) !important}
+.nav>.wrap{padding-inline:var(--pad)}
+.nav-in{height:68px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+.nav-links a{font-weight:500;color:var(--ink)}
+.nav-links a::after{background:var(--ink);height:2px;border-radius:0}
+.lang-btn,.burger{border-radius:6px}
+@media (max-width:1019px){.nav.open .nav-links{top:68px;left:0;right:0;border-radius:0;border:0;border-bottom:1px solid var(--line);box-shadow:none;background:#fff}}
+html{scroll-padding-top:84px}
+
+/* buttons: squared, flat */
+.btn{border-radius:6px;box-shadow:none !important;font-weight:600}
+.btn-amber{background:var(--amber);color:var(--amber-ink)}
+.btn-amber:hover{background:#D88A1C;transform:none}
+.btn-light,.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn-light:hover,.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn:active{transform:translateY(1px)}
+.inp{border-radius:6px}
+
+/* pages under the bar */
+.ph{padding-top:calc(68px + clamp(40px,5vw,80px))}
+.dc{padding-top:calc(68px + clamp(36px,4.6vw,72px))}
+.page-sun .sun{padding-top:calc(68px + clamp(40px,5vw,80px))}
+.page-insights .eu-photo{margin-top:68px}
+.next{background:var(--sand)}
+.est,.sheet,.receipt,.dates{border-radius:8px;box-shadow:none}
+.roof{border-radius:8px;box-shadow:none}
+.peek{border-radius:6px;box-shadow:0 10px 30px -18px rgba(16,40,29,.5)}
+.dial{border-radius:8px}
+
+/* footer */
+footer{background:var(--forest)}
+.ft-col h4{font:600 .9rem/1.3 var(--f);letter-spacing:0;text-transform:none;color:#fff}
+
+/* Discover: the example's three figures sit inside the photograph's corner on wide screens (never hanging off its edge), and under it on phones */
+@media (min-width:1000px){.dc-fig .peek{left:16px;right:auto;bottom:16px}}
+.roof-pv{object-position:50% 50%}
+.hero-cap::before{display:none}

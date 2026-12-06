@@ -32,7 +32,7 @@ html.is-standalone .anb{display:flex}
 .anb{position:sticky;top:0;z-index:58;align-items:center;gap:2px;
   padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:#142A21;color:#F6F5F0;
   font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.anb-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:10px;
+.anb-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:6px;
   background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .anb-btn:active{background:rgba(255,255,255,.14)}
 .anb-btn:disabled{opacity:.35}
@@ -45,7 +45,7 @@ html.is-standalone .m-back{display:none!important}
 .pdfv{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#2B302D;color:#F6F5F0;
   font:500 14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .pdfv-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;background:#142A21}
-.pdfv-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:10px;
+.pdfv-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:6px;
   background:rgba(255,255,255,.1);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .pdfv-btn:disabled{opacity:.4}
 .pdfv-btn:focus-visible{outline:2px solid #E89B2D;outline-offset:1px}

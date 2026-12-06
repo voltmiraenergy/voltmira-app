@@ -9,11 +9,11 @@
   background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--dx-radius); box-shadow: var(--shadow); }
 .app .st-nav-i {
   display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 11px; width: 100%;
-  padding: 9px 10px; border-radius: 11px; text-align: left; color: var(--ink); transition: background .15s;
+  padding: 9px 10px; border-radius:6px; text-align: left; color: var(--ink); transition: background .15s;
 }
 .app .st-nav-i:hover { background: var(--dx-hover); }
 .app .st-nav-i.on { background: var(--green-tint); }
-.app .st-nav-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+.app .st-nav-ic { width: 34px; height: 34px; border-radius:6px; display: grid; place-items: center;
   background: var(--paper); border: 1px solid var(--line); color: var(--muted); transition: color .15s, background .15s, border-color .15s; }
 .app .st-nav-i.on .st-nav-ic { background: var(--green); border-color: var(--green); color: var(--dx-on-green); }
 .app .st-nav-tx { display: flex; flex-direction: column; min-width: 0; }
@@ -52,7 +52,7 @@
 /* logo */
 .app .st-logo-field { margin-top: 16px !important; }
 .app .st-logo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.app .st-logo { width: 56px; height: 56px; flex: none; border-radius: 12px; object-fit: contain; border: 1px solid var(--line); background: var(--paper-2); }
+.app .st-logo { width: 56px; height: 56px; flex: none; border-radius:6px; object-fit: contain; border: 1px solid var(--line); background: var(--paper-2); }
 .app .st-logo-ph { display: grid; place-items: center; font-family: var(--dx-d); font-weight: 700; font-size: 22px; color: var(--green); background: var(--green-tint); }
 .app .st-logo-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .app .st-upload { cursor: pointer; }
@@ -60,7 +60,7 @@
 .app .st-logo-url { margin-top: 10px; }
 
 /* documents */
-.app .st-fold { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.app .st-fold { border: 1px solid var(--line); border-radius:6px; background: var(--paper); }
 .app .st-fold + .st-fold { margin-top: 10px; }
 .app .st-fold summary { cursor: pointer; padding: 12px 14px; font-size: 13.5px; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; }
 .app .st-fold summary::-webkit-details-marker { display: none; }
@@ -86,7 +86,7 @@
 .app .st-embed .dx-btn { height: auto; min-height: 36px; }
 
 /* plan */
-.app .st-plan-badge { font-size: 11.5px; font-weight: 700; background: var(--amber-tint); color: var(--amber-ink); border-radius: 99px; padding: 3px 11px; text-transform: capitalize; }
+.app .st-plan-badge { font-size: 11.5px; font-weight: 700; background: var(--amber-tint); color: var(--amber-ink); border-radius:4px; padding: 3px 11px; text-transform: capitalize; }
 .app .st-plan-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .app .st-plan-acts .dx-btn { height: 38px; padding: 0 16px; font-size: 13.5px; }
 .app .cr-wrap { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -94,13 +94,13 @@
 .app .cr-seg { margin: 0 0 12px; max-width: 460px; }
 .app .cr-seg button { font-size: 13px; padding: 8px 10px; }
 .app .cr-dim { color: var(--muted); font-size: 12.5px; }
-.app .cr-banner { margin: 0 0 12px; padding: 11px 14px; border-radius: 12px; background: var(--amber-tint); color: var(--ink); font-size: 13.5px; line-height: 1.5; font-weight: 600; }
+.app .cr-banner { margin: 0 0 12px; padding: 11px 14px; border-radius:6px; background: var(--amber-tint); color: var(--ink); font-size: 13.5px; line-height: 1.5; font-weight: 600; }
 .app .cr-banner.ok { background: var(--green-tint); }
 .app .cr-balance { display: flex; align-items: center; gap: 9px; font-family: var(--dx-d); font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); margin: 6px 0 2px; }
 .app .cr-balance svg { color: var(--green); flex: none; }
 .app .cr-each { display: block; font-size: 11px; font-weight: 500; opacity: .8; line-height: 1.1; margin-top: 2px; }
 .app .st-plan-acts .dx-btn:has(.cr-each) { height: auto; min-height: 44px; padding-top: 6px; padding-bottom: 6px; flex-direction: column; justify-content: center; gap: 0; }
-.app .cr-h { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; }
+.app .cr-h { font-size: 12px; font-weight: 700; letter-spacing:0;  color: var(--muted); margin: 16px 0 4px; }
 .app .cr-hist { list-style: none; display: flex; flex-direction: column; }
 .app .cr-hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto 54px; gap: 12px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .app .cr-hist b { font-variant-numeric: tabular-nums; }
@@ -115,7 +115,7 @@
 .app .st-savebar {
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 45;
   display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px;
-  background: var(--ink); color: var(--paper-2); border-radius: 14px;
+  background: var(--ink); color: var(--paper-2); border-radius:8px;
   box-shadow: 0 18px 44px -14px rgba(10, 22, 16, .55); max-width: calc(100vw - 32px);
   animation: st-bar-in .25s cubic-bezier(.2, .8, .2, 1) both;
 }
@@ -136,10 +136,10 @@
   /* the menu becomes a row of tabs under the title, staying in reach */
   .app .st-nav {
     position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 20; flex-direction: row; gap: 4px;
-    overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: 13px;
+    overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius:6px;
   }
   .app .st-nav::-webkit-scrollbar { display: none; }
-  .app .st-nav-i { grid-template-columns: auto; width: auto; flex: none; padding: 8px 12px; border-radius: 10px; }
+  .app .st-nav-i { grid-template-columns: auto; width: auto; flex: none; padding: 8px 12px; border-radius:6px; }
   .app .st-nav-ic, .app .st-nav-tx small { display: none; }
   .app .st-nav-i.on { background: var(--green); color: var(--dx-on-green); }
   .app .st-nav-tx b { font-size: 13.5px; white-space: nowrap; }
@@ -159,7 +159,7 @@
 /* "Working in Ukraine?" — appears when Ukrainian is picked for a Moldovan workspace */
 .app .st-ua {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 14px; padding: 14px 16px;
-  border-radius: 12px; background: var(--green-tint); border: 1px solid color-mix(in srgb, var(--green) 25%, transparent);
+  border-radius:6px; background: var(--green-tint); border: 1px solid color-mix(in srgb, var(--green) 25%, transparent);
 }
 .app .st-ua-t { flex: 1 1 280px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
 .app .st-ua-t b { font-size: 14.5px; }

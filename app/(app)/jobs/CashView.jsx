@@ -37,11 +37,11 @@ export default function CashView({ cash, lang }) {
   const flash = (s) => { setNote(s); setTimeout(() => setNote(""), 2200); };
   const lateDays = (r) => Math.max(1, Math.round((Date.parse(cash.today + "T12:00:00Z") - Date.parse(r.due_on + "T12:00:00Z")) / 864e5));
   const chip = (r) => {
-    if (r.state === "overdue") return <span className="cs-chip s-late">{P("s_overdue", { n: lateDays(r) })}</span>;
-    if (r.state === "due_soon") return <span className="cs-chip s-soon">{P("s_due_soon")}</span>;
-    if (r.state === "open") return <span className="cs-chip s-open">{r.paid_minor > 0 ? P("s_part", { v: M(r.paid_minor, r.currency) }) : P("s_open")}</span>;
-    if (r.state === "paid") return <span className="cs-chip s-paid">{P("s_paid")}</span>;
-    return <span className="cs-chip">{P("s_planned")}</span>;
+    if (r.state === "overdue") return <span className="vm-tag bad">{P("s_overdue", { n: lateDays(r) })}</span>;
+    if (r.state === "due_soon") return <span className="vm-tag warn">{P("s_due_soon")}</span>;
+    if (r.state === "open") return <span className="vm-tag warn">{r.paid_minor > 0 ? P("s_part", { v: M(r.paid_minor, r.currency) }) : P("s_open")}</span>;
+    if (r.state === "paid") return <span className="vm-tag ok">{P("s_paid")}</span>;
+    return <span className="vm-tag">{P("s_planned")}</span>;
   };
 
   async function copy(r) {
@@ -101,7 +101,7 @@ export default function CashView({ cash, lang }) {
                     <td>{P("tr_" + r.trigger)}<small>{r.seq} / {r.of}, {r.pct}%</small></td>
                     <td className="r cs-nowrap"><b>{M(r.amount_minor, r.currency)}</b></td>
                     <td className="cs-nowrap">{r.due_on ? dayName(r.due_on, lang) : ""}</td>
-                    <td>{chip(r)}{r.proof && r.state !== "paid" ? <span className="cs-chip s-proof">{P("s_proof")}</span> : null}{r.paused && r.state !== "paid" ? <small>{P("paused")}</small> : null}</td>
+                    <td>{chip(r)}{r.proof && r.state !== "paid" ? <span className="vm-tag ok">{P("s_proof")}</span> : null}{r.paused && r.state !== "paid" ? <small>{P("paused")}</small> : null}</td>
                     <td className="cs-acts">
                       {r.invoice_no && r.state !== "paid" && (
                         <>

@@ -77,7 +77,7 @@ export default function WidgetForm({ companyId, lang, market = "MD" }) {
     else setSendErr(t("wg_err", lang));
   }
 
-  const input = { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #E3E1D6",
+  const input = { width: "100%", padding: "10px 12px", borderRadius: 6, border: "1px solid #E4E0D4",
     fontSize: 14, marginBottom: 10, boxSizing: "border-box", fontFamily: "inherit" };
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -108,7 +108,7 @@ export default function WidgetForm({ companyId, lang, market = "MD" }) {
           <input style={input} placeholder={t("wg_bill", lang, { cur: currency })} aria-label={t("wg_bill", lang, { cur: currency })} type="number" min="0"
             value={bill} onChange={(e) => setBill(e.target.value)} />
           {calcErr && <p style={{ color: "#C4543B", fontSize: 13 }}>{calcErr}</p>}
-          <button type="submit" disabled={calcBusy} style={{ width: "100%", padding: 13, borderRadius: 10, border: "none",
+          <button type="submit" disabled={calcBusy} style={{ width: "100%", padding: 13, borderRadius: 6, border: "none",
             background: "#1E6B4E", color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer",
             opacity: calcBusy ? 0.7 : 1 }}>
             {calcBusy ? t("wg_calculating", lang) : t("wg_calc", lang)}
@@ -125,7 +125,7 @@ export default function WidgetForm({ companyId, lang, market = "MD" }) {
             <p style={{ fontSize: 12, color: "#66756C", margin: "0 0 12px" }}>{t("wg_res_loc", lang, { loc: result.location })}</p>
           )}
 
-          <div style={{ border: "1px solid #E3E1D6", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
+          <div style={{ border: "1px solid #E4E0D4", borderRadius: 8, padding: "14px 16px", marginBottom: 16 }}>
             <Row label={t("wg_res_kw", lang)} value={`${num(result.recommendedKw, 1)} ${KW_UNIT[lang] || "kW"}`} />
             <Row label={t("wg_res_prod", lang)} value={`${Math.round(result.prodKwh).toLocaleString(loc)} ${KWH_UNIT[lang] || "kWh"}`} />
             <Row label={t("wg_res_price", lang)} value={moneyFormatter({ currency: result.currency, lang })(result.cost.eur)} />
@@ -134,8 +134,8 @@ export default function WidgetForm({ companyId, lang, market = "MD" }) {
           </div>
           <p style={{ fontSize: 11, color: "#66756C", lineHeight: 1.5, margin: "0 0 16px" }}>{t("wg_disclaimer", lang)}</p>
 
-          <form onSubmit={send} style={{ background: "#E4EFE9", borderRadius: 12, padding: 16 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#142A21", marginBottom: 10 }}>{t("wg_cta_title", lang)}</div>
+          <form onSubmit={send} style={{ background: "#E4EFE9", borderRadius: 8, padding: 16 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#10281D", marginBottom: 10 }}>{t("wg_cta_title", lang)}</div>
             <input style={input} placeholder={t("wg_name", lang)} aria-label={t("wg_name", lang)} value={f.name} onChange={set("name")} required />
             <input style={input} placeholder={t("wg_email", lang)} aria-label={t("wg_email", lang)} type="email" value={f.email} onChange={set("email")} />
             <input style={input} placeholder={t("wg_phone", lang)} aria-label={t("wg_phone", lang)} type="tel" value={f.phone} onChange={set("phone")} />
@@ -144,8 +144,8 @@ export default function WidgetForm({ companyId, lang, market = "MD" }) {
             <input style={{ position: "absolute", left: -9999 }} tabIndex={-1} autoComplete="off"
                    value={f.website} onChange={set("website")} placeholder="website" />
             {sendErr && <p style={{ color: "#C4543B", fontSize: 13 }}>{sendErr}</p>}
-            <button disabled={sendBusy} style={{ width: "100%", padding: 13, borderRadius: 10, border: "none",
-              background: "#E89B2D", color: "#142A21", fontWeight: 700, fontSize: 15, cursor: "pointer",
+            <button disabled={sendBusy} style={{ width: "100%", padding: 13, borderRadius: 6, border: "none",
+              background: "#E89B2D", color: "#10281D", fontWeight: 700, fontSize: 15, cursor: "pointer",
               opacity: sendBusy ? 0.7 : 1 }}>
               {sendBusy ? t("wg_sending", lang) : t("wg_send", lang)}
             </button>
@@ -168,7 +168,7 @@ function Row({ label, value }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, padding: "6px 0", fontSize: 13, color: "#66756C" }}>
       <span>{label}</span>
-      <b style={{ color: "#142A21", fontFamily: "Inter", fontWeight: 700, textAlign: "right" }}>{value}</b>
+      <b style={{ color: "#10281D", fontFamily: "Inter", fontWeight: 700, textAlign: "right" }}>{value}</b>
     </div>
   );
 }

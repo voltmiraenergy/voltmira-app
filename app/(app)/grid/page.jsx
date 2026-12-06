@@ -4,6 +4,7 @@
 // sent and moved from the grid card on each quote (GridSubmit.jsx); this page only reads.
 import "../dx.css";
 import "./grid.css";
+import { tagClass } from "../../../components/ui/tagClass.js";
 import Link from "next/link";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany, currentUser } from "../../../lib/session.js";
@@ -17,6 +18,9 @@ import { OPERATORS } from "../../../lib/mdGrid.js";
 import { mdDayKey, fmtDate } from "../../../lib/tz.js";
 import { dec } from "../../../lib/decimals.js";
 import { appTitle } from "../../../lib/pageTitle.js";
+
+// what each connection status means, as the shared tag's tone (components/ui/Tag.jsx)
+const GRID_TONE = { approved: "ok", meter_installed: "ok", connected: "ok", docs_requested: "warn", rejected: "bad" };
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = appTitle("nav_grid");
@@ -103,7 +107,7 @@ export default async function GridPage(props) {
                   <tr key={r.id} className={r.overdue ? "is-late" : ""}>
                     <td><Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link>{r.exception && <small className="gdx-exc">{G("go_exception")}</small>}</td>
                     <td>{OPERATORS[r.operator]?.short || r.operator}</td>
-                    <td><span className={"gdx-st s-" + r.status}>{xt("gs_st_" + r.status, lang)}</span><small>{day(r.since)}</small></td>
+                    <td><span className={tagClass(GRID_TONE[r.status])}>{xt("gs_st_" + r.status, lang)}</span><small>{day(r.since)}</small></td>
                     <td className="num">
                       {r.expected != null ? G("go_days", { d: r.days ?? 0, e: r.expected }) : r.days}
                       {r.overdue && <small className="gdx-late">{G("go_late", { n: r.late })}</small>}
@@ -126,7 +130,7 @@ export default async function GridPage(props) {
               <li key={r.id}>
                 <Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link>
                 <span>{OPERATORS[r.operator]?.short || r.operator}</span>
-                <span className={"gdx-st s-" + r.status}>{xt("gs_st_" + r.status, lang)}</span>
+                <span className={tagClass(GRID_TONE[r.status])}>{xt("gs_st_" + r.status, lang)}</span>
                 <small>{day(r.since)}</small>
               </li>
             ))}

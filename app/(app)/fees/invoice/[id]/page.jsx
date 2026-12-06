@@ -41,11 +41,11 @@ export default async function FeeInvoicePage(props) {
   return (
     <div className="fee-inv">
       <style>{`
-        .app .fee-inv{max-width:780px;margin:0 auto;background:#fff;color:#142A21;border:1px solid #E3E1D6;border-radius:14px;padding:36px 40px;font-size:14px;line-height:1.5}
+        .app .fee-inv{max-width:780px;margin:0 auto;background:#fff;color:#142A21;border:1px solid #E3E1D6;border-radius:8px;padding:36px 40px;font-size:14px;line-height:1.5}
         .fee-inv h1{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
         .fee-inv .meta{color:#5D6B62;margin:0 0 24px}
         .fee-inv .parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
-        .fee-inv .parties h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5D6B62;margin:0 0 6px}
+        .fee-inv .parties h2{font-size:12px;letter-spacing:0;color:#5D6B62;margin:0 0 6px}
         .fee-inv .parties p{margin:0}
         .fee-inv .tw{overflow-x:auto}
         .fee-inv table{width:100%;border-collapse:collapse;margin-bottom:18px}
@@ -55,10 +55,10 @@ export default async function FeeInvoicePage(props) {
         .fee-inv .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
         .fee-inv .off td{color:#5D6B62}
         .fee-inv .tot td{font-weight:700;border-bottom:0}
-        .fee-inv .pay{padding:14px 16px;border-radius:10px;background:#F6F5F0;margin-top:8px}
+        .fee-inv .pay{padding:14px 16px;border-radius:6px;background:#F6F5F0;margin-top:8px}
         .fee-inv .pay p{margin:0}
         .fee-inv .pay b{font-variant-numeric:tabular-nums}
-        .fee-inv .paid{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#E3F1E8;color:#1E6B4E;font-weight:700;font-size:12.5px}
+        .fee-inv .paid{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:4px;background:#E3F1E8;color:#1E6B4E;font-weight:700;font-size:12.5px}
         @media (max-width:640px){.app .fee-inv{padding:22px 18px}.fee-inv .parties{grid-template-columns:1fr}}
         @media print{.app .fee-inv{border:0;border-radius:0;padding:0;max-width:none}}
       `}</style>

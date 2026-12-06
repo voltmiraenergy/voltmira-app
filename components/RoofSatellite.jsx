@@ -32,7 +32,7 @@ export default function RoofSatellite({ roof, width = 680, height = 380, credit 
   const ring = (r) => r.map(([lat, lon]) => v.xy(lat, lon).map((n) => n.toFixed(1)).join(",")).join(" ");
   return (
     <svg className="roof-sat" viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={credit}
-      style={{ display: "block", maxWidth: width, borderRadius: 10, background: "#20261F" }} xmlns="http://www.w3.org/2000/svg">
+      style={{ display: "block", maxWidth: width, borderRadius: 8, background: "#20261F" }} xmlns="http://www.w3.org/2000/svg">
       <defs><clipPath id="roof-sat-clip"><rect width={width} height={height} rx="10" /></clipPath></defs>
       <g clipPath="url(#roof-sat-clip)">
         {v.tiles.map((t) => (

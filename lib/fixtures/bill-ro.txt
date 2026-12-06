@@ -1,0 +1,10 @@
+FACTURA FISCALA PENTRU ENERGIE ELECTRICA
+Furnizor: Energia Exemplu SA
+Client: Ion Exemplu, str. Exemplului 1, Chisinau
+Perioada de facturare: 01.03.2026 - 31.03.2026
+Index vechi: 12 450    Index nou: 12 870    Coeficient: 1
+Consum facturat: 420 kWh
+din care: zi 300 kWh, noapte 120 kWh
+Tarif: 3,75 lei/kWh
+Total de plata: 1 692,50 lei
+Consum in aceeasi perioada a anului trecut: 395 kWh

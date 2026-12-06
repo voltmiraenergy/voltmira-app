@@ -103,15 +103,15 @@ export default function DesignSuggestions({ lang, bom, kw, battKwh, phases, mark
         .ds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
         .ds-lead{font-size:12px;color:var(--muted);margin:0 0 12px;max-width:74ch;line-height:1.55}
         .ds-empty{font-size:12.5px;color:var(--muted);padding:12px;text-align:center;
-          background:var(--paper);border:1px dashed var(--line);border-radius:10px}
+          background:var(--paper);border:1px dashed var(--line);border-radius:6px}
         .ds-scroll{overflow-x:auto}
         .ds-table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
-        .ds-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+        .ds-table th{text-align:left;font-size:12.5px;letter-spacing:0;
           color:var(--muted);padding:6px 9px;border-bottom:1px solid var(--line)}
         .ds-table td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink)}
         .ds-table tr.warn td{background:var(--amber-tint)}
-        .ds-tag{margin-left:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
-          color:var(--green);background:var(--green-tint);border-radius:99px;padding:2px 6px}
+        .ds-tag{margin-left:6px;font-size:12.5px;font-weight:700;letter-spacing:0;
+          color:var(--green);background:var(--green-tint);border-radius:4px;padding:2px 6px}
         .ds-bar{display:inline-block;width:46px;height:6px;background:var(--line);border-radius:99px;
           overflow:hidden;vertical-align:middle;margin-right:6px}
         .ds-bar i{display:block;height:100%;background:var(--green)}

@@ -4,15 +4,15 @@ import LegalShell from "../LegalShell.jsx";
 export const metadata = {
   title: "Terms of Service | VoltMira",
   description:
-    "The terms for using VoltMira, the quoting and sales software for solar installers: estimates, AI assistants, client acceptance, integrations, plans and liability.",
+    "The terms for using VoltMira, the quoting and sales software for solar installers: estimates, AI assistants, client acceptance, integrations, price and liability.",
   alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {
   return (
-    <LegalShell title="Terms of Service" updated="30 October 2026">
+    <LegalShell title="Terms of Service" updated="5 December 2026">
       <p className="note">
-        In short: use VoltMira for lawful quoting and sales work, you own the data you put in, payback
+        In short: VoltMira is free, use it for lawful quoting and sales work, you own the data you put in, payback
         figures are estimates rather than guarantees, the AI assistants act only within the limits you
         set, and either of us can end the arrangement. The full terms follow.
       </p>
@@ -35,11 +35,11 @@ export default function Terms() {
 
       <h2>3. The Service</h2>
       <p>
-        VoltMira helps renewable-energy installers quote and sell. It calculates production, savings
+        VoltMira Studio, VoltMira&rsquo;s software for renewable-energy installers, helps them quote and sell. It calculates production, savings
         and payback estimates from your inputs and public solar data (PVGIS); produces tracked
         proposals, PDFs, proforma invoices and grid-connection paperwork; keeps your leads, clients and
         pipeline; offers a lead widget and AI assistants; and can read production data from connected
-        inverter portals. Features differ by plan and may change as the product develops.
+        inverter portals. Every feature is free and may change as the product develops.
       </p>
       <p>
         The live demo creates a temporary workspace filled with fictional sample data. It is deleted
@@ -128,40 +128,18 @@ export default function Terms() {
           our written agreement.</li>
       </ul>
 
-      <h2>11. Fees and payment</h2>
+      <h2>11. Price</h2>
       <p>
-        Using VoltMira is free: there is no subscription and no limit on offers, people or features.
-        We charge one thing, a fee for each job your client signs, that is, when your client accepts an
-        offer online or you mark a quote as signed. The fee is 99 lei for each kW of the signed system,
-        rounded to the lei, and at most 2,990 lei a job, as shown in Settings and on our website. A fee
-        is recorded at the price in force when the job is signed and keeps that amount; a price change
-        applies only to jobs signed after it, and jobs signed before we start billing are never billed. Any VAT
-        due is added on our invoice. Your company&rsquo;s first 2 signed jobs, counted by its IDNO across
-        its workspaces, are free. You mark a job signed in VoltMira when your client signs it; its
-        documents, installation steps and crew visits open once it is. If the client gives up the job
-        before any paperwork for it was made in VoltMira (a contract, an invoice, the grid connection
-        file, the commissioning or handover documents), you owe nothing for it; after that, the fee stays
-        and you can ask us to waive it, telling us why.
+        VoltMira is free for everyone: for homeowners, and for installers using VoltMira Studio. There is
+        no subscription, no fee for a signed job, no commission and no limit on offers, people or
+        features, and nothing is sold through the Service. Your clients are never asked to pay us
+        anything. If we ever decide to charge for something, we will tell account owners by email and
+        on our website at least 30 days before; a charge would apply only to use after it takes effect,
+        never to work already done, and you could close your account before then.
       </p>
       <p>
-        The fees for the jobs signed in a month come on one statement, our invoice to your company,
-        issued at the start of the next month and paid by bank transfer by the 15th of that month, with
-        the reference printed on it. If a statement is still unpaid after that, the paperwork of its jobs
-        (contract, invoice, grid connection file, commissioning and handover documents) stays locked
-        until the transfer arrives. 30 days after that date, no new offer can be sent and sent offers
-        cannot be changed; 60 days after it, the workspace is read-only. Nothing is deleted, each step is
-        announced by email 5 days before it starts, everything opens again as soon as the transfer
-        arrives, and your client is never asked to pay us anything. A workspace cannot be deleted while a
-        fee is owed. A fee may rise if the signed system grows before the
-        fee is paid; it never falls. If a job whose fee you already paid is later cancelled, the amount
-        becomes a credit on your next signed job. We give at least 30 days&rsquo; notice of a change to
-        the fees, which applies to jobs signed after it takes effect. The demo workspace is for looking
-        at VoltMira: nothing made in it is sent to anyone, its offers cannot be signed, and its documents
-        are marked DEMO.
-      </p>
-      <p>
-        Developers&rsquo; bank packs, where offered, are billed through Paddle, our merchant of record,
-        at the price shown at checkout. Refunds follow our <a href="/refunds">Refund Policy</a>.
+        The demo workspace is for looking at VoltMira: nothing made in it is sent to anyone, its offers
+        cannot be signed, and its documents are marked DEMO.
       </p>
 
       <h2>12. Intellectual property</h2>

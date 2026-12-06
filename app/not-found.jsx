@@ -34,8 +34,7 @@ export default async function NotFound() {
           <LogoMark size={56} />
         </div>
         <p style={{
-          fontFamily: "'Inter', system-ui, sans-serif", fontSize: 12.5,
-          letterSpacing: ".14em", textTransform: "uppercase",
+          fontFamily: "'Inter', system-ui, sans-serif", fontSize: 13.5, fontWeight: 600,
           color: "var(--app-muted)", margin: "0 0 12px",
         }}>{w.eyebrow}</p>
         <h1 style={{
@@ -52,12 +51,12 @@ export default async function NotFound() {
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
           <Link href="/" style={{
             background: "#1E6B4E", color: "#fff", padding: "12px 20px",
-            borderRadius: 10, fontWeight: 700, fontSize: 14.5, textDecoration: "none",
+            borderRadius: 6, fontWeight: 700, fontSize: 14.5, textDecoration: "none",
           }}>{w.home}</Link>
           <Link href="/demo" style={{
             background: "transparent", color: "var(--app-text)",
             border: "1px solid var(--app-line)", padding: "12px 20px",
-            borderRadius: 10, fontWeight: 600, fontSize: 14.5, textDecoration: "none",
+            borderRadius: 6, fontWeight: 600, fontSize: 14.5, textDecoration: "none",
           }}>{w.demo}</Link>
         </div>
       </main>

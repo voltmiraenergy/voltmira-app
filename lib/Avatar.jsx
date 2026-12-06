@@ -59,7 +59,7 @@ export default function Avatar({ name, size = 38, title, className = "" }) {
   return (
     <span
       className={`av-sq av-c${avatarTone(name)} ${className}`.trim()}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), borderRadius: Math.round(size * 0.28) }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), borderRadius: Math.min(8, Math.round(size * 0.28)) }}
       title={title ?? (name || undefined)}
       aria-hidden="true"
     >

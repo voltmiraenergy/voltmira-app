@@ -11,7 +11,7 @@
 .uap-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; max-width: 70ch; }
 .uap-p { margin: 0; font-size: 13px; line-height: 1.55; max-width: 70ch; }
 
-.uap-verdict { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; border-radius: 10px;
+.uap-verdict { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; border-radius:6px;
   background: var(--amber-tint); color: var(--amber-deep, #8A5A0F); font-size: 12.5px; line-height: 1.5; }
 .uap-verdict b { font-size: 13.5px; }
 .uap-verdict.good { background: var(--green-tint); color: var(--green); }
@@ -19,7 +19,7 @@
 
 .uap-credit { display: grid; grid-template-columns: minmax(120px, 1fr) repeat(3, 1fr); gap: 10px; align-items: end; }
 @media (max-width: 760px) { .uap-credit { grid-template-columns: 1fr 1fr; } }
-.uap-m { background: var(--paper); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; }
+.uap-m { background: var(--paper); border: 1px solid var(--line); border-radius:6px; padding: 9px 12px; }
 .uap-m b { display: block; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .uap-m.good b { color: var(--green); }
 .uap-m span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted); }

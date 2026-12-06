@@ -20,6 +20,7 @@ import { isRateLimited, clientIp } from "../../../../../lib/ratelimit.js";
 import { supabaseAdmin } from "../../../../../lib/supabase.js";
 import { isDemoCompany } from "../../../../../lib/demoServer.js";
 import { proposalFileName } from "../../../../../lib/proposalFileName.js";
+import { isOwnView } from "../../../../../lib/proposalOwnView.js";
 
 // Chromium needs a real filesystem and ~1GB of RAM: Node runtime, never Edge.
 export const runtime = "nodejs";
@@ -52,6 +53,17 @@ export async function GET(req, props) {
       const { data: co } = pr ? await db.from("companies").select("name, plan").eq("id", pr.company_id).maybeSingle() : { data: null };
       if (co) fileName = proposalFileName({ companyName: co.name, code });
     } catch { /* the default name */ }
+    // the client downloaded the PDF (one line in the offer's log; the installer's own downloads are not counted).
+    // Before add-proposal-versions.sql the log refuses the kind: the download is simply not counted.
+    if (owner) {
+      try {
+        const db = supabaseAdmin();
+        if (!(await isOwnView(db, owner.company_id))) {
+          const { error: evErr } = await db.from("proposal_events").insert({ code, company_id: owner.company_id, kind: "pdf", seconds: 0, meta: {} });
+          if (evErr && !/proposal_events_kind_check/.test(evErr.message || "")) console.error("[pdf] download not recorded:", evErr.message);
+        }
+      } catch { /* never in the way of the file */ }
+    }
     return new NextResponse(pdf, {
       headers: {
         "content-type": "application/pdf",

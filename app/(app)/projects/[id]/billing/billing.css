@@ -4,7 +4,7 @@
 .app .bl { max-width: 860px; }
 .app .bl .dx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .app .bl-card { display: grid; gap: 14px; }
-.app .bl-note { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; }
+.app .bl-note { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius:6px; }
 .app .bl-note.warn { background: var(--amber-tint); color: var(--amber-ink); font-weight: 600; }
 .app .bl-note.bad { background: var(--red-tint); color: var(--red); }
 .app .bl-status { font-size: 15px; font-weight: 700; color: var(--ink); }
@@ -12,7 +12,7 @@
 .app .bl-status.s-rejected, .app .bl-status.s-error { color: var(--red); }
 .app .bl-status.s-submitted { color: var(--amber-ink); }
 .app .bl-status.s-none { color: var(--muted); font-weight: 600; }
-.app .bl-ready { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.app .bl-ready { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius:6px; }
 .app .bl-ready h3 { font-size: 13px; font-weight: 700; color: var(--ink); }
 .app .bl-ready ul { padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--ink); }
 .app .bl-ready a { color: var(--green); font-weight: 600; }

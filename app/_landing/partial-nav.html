@@ -1,0 +1,40 @@
+<!-- ============================ NAV: shared by every v12 page ============================ -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-in">
+    <a class="logo" href="__P_home__" aria-label="VoltMira">
+      <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="8" fill="#142A21"/>
+        <path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/>
+      </svg>
+      <span class="wm"><b>Volt</b><span class="wm-2">Mira</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="__P_discover__"__CUR_discover__ data-i18n="v8_nav_discover">Discover</a>
+      <a href="__P_verify__"__CUR_verify__ data-i18n="v8_nav_verify">Verify an offer</a>
+      <a href="__P_home__#pricing" data-i18n="v6_nav_pricing">Free</a>
+      <a href="__P_faq__"__CUR_faq__ data-i18n="v6_nav_faq">FAQ</a>
+      <!--MY_ON--><a class="only-m nav-account" href="/my/login" data-i18n="v9_nav_account">My account</a><!--/MY_ON-->
+    </nav>
+    <div class="nav-tools">
+      <!--MY_ON--><a class="nav-signin nav-account" href="/my/login" data-i18n="v9_nav_account">My account</a><!--/MY_ON-->
+      <div class="lang" id="langWrap">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="lang-flag" id="langFlag"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg></span>
+          <span class="lang-code" id="langCode">EN</span>
+          <span class="sr" data-i18n="v6_sr_lang">Change language</span>
+          <svg class="lang-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="listbox">
+          <button type="button" role="option" class="lang-opt" data-lang="ro" data-path="__SELF_RO__" aria-selected="false"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="7" height="15" fill="#002B7F"/><rect x="7" width="7" height="15" fill="#FCD116"/><rect x="14" width="7" height="15" fill="#CE1126"/></svg><span>Română</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button type="button" role="option" class="lang-opt" data-lang="en" data-path="__SELF_EN__" aria-selected="false"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg><span>English</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button type="button" role="option" class="lang-opt" data-lang="ru" data-path="__SELF_RU__" aria-selected="false"><i class="lf lf-none" aria-hidden="true"></i><span>Русский</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+        </div>
+      </div>
+      <a href="__P_discover__" class="btn btn-amber btn-sm nav-cta"><span class="cta-long" data-i18n="v6_nav_cta">Start free</span><span class="cta-short" data-i18n="v6_nav_cta_short">Start free</span></a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks"><span class="sr" data-i18n="v7_menu">Menu</span><i></i><i></i></button>
+    </div>
+  </div>
+</header>

@@ -202,7 +202,7 @@ export default function BomCard({
         .bom-head{display:flex;align-items:center;gap:10px}
         .bom-lead{font-size:12.5px;color:var(--muted);margin:6px 0 14px;max-width:68ch;line-height:1.55}
         .bom-empty{font-size:12.5px;color:var(--muted);padding:12px;text-align:center;
-          background:var(--paper);border:1px dashed var(--line);border-radius:10px}
+          background:var(--paper);border:1px dashed var(--line);border-radius:6px}
         .bom-table{display:grid}
         .bom-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
         .bom-row:first-child{padding-top:0}
@@ -217,7 +217,7 @@ export default function BomCard({
         .bom-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px;border-radius:6px;flex:none}
         .bom-del:hover{background:var(--red-tint,var(--amber-tint));color:var(--red,#B4472F)}
         .bom-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-        .bom-picker{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px}
+        .bom-picker{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px}
         .bom-pick-list{margin-top:8px;max-height:280px;overflow-y:auto;display:grid;gap:3px}
         .bom-pick{display:grid;grid-template-columns:1fr auto;grid-template-areas:"main price" "spec price" "meta price";
           gap:0 10px;text-align:left;border:0;background:none;cursor:pointer;padding:8px 10px;border-radius:8px;width:100%}
@@ -233,7 +233,7 @@ export default function BomCard({
         .bom-sum-row.margin b{color:var(--green);font-size:16px}
         .bom-sum-row.margin b em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:5px}
         .bom-sum-row.margin.neg b{color:#B4472F}
-        .bom-warn{font-size:12px;line-height:1.5;color:#B4472F;background:var(--amber-tint);border-radius:9px;padding:9px 11px}
+        .bom-warn{font-size:12px;line-height:1.5;color:#B4472F;background:var(--amber-tint);border-radius:6px;padding:9px 11px}
       ` }} />
     </section>
   );

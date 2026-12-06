@@ -23,11 +23,11 @@ export default function TemplateBar({ templates = [], lang }) {
     <div className="tpl-bar">
       <style>{`
         .tpl-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:2px 0 18px}
-        .tpl-bar-lbl{font-family:var(--font-m,monospace);font-size:11px;letter-spacing:.06em;
-          text-transform:uppercase;color:var(--muted);margin-right:2px}
+        .tpl-bar-lbl{font-family:var(--font-m,monospace);font-size:12.5px;letter-spacing:0;
+          color:var(--muted);margin-right:2px}
         .tpl-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line);
-          border-radius:10px;overflow:hidden;background:var(--paper-2);transition:border-color .2s,transform .2s}
-        .tpl-chip:hover{border-color:var(--green);transform:translateY(-1px)}
+          border-radius:6px;overflow:hidden;background:var(--paper-2);transition:border-color .2s,transform .2s}
+        .tpl-chip:hover{border-color:var(--green)}
         .tpl-chip-use{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
           padding:7px 12px;background:none;border:none;cursor:pointer;color:var(--ink);text-align:left}
         .tpl-chip-use b{font-size:13px;font-weight:600;line-height:1.2;max-width:180px;

@@ -1,8 +1,9 @@
 // lib/Logo.jsx — the one VoltMira logo, exactly as on the homepage: the ink
 // tile with its three strokes, ink "Volt" and brand-green "Mira" in Inter
-// Tight. It is never recoloured for a dark background; on one (the app's
-// sidebar) it sits on a small paper plate instead, so it reads as the same
-// logo everywhere. The login, legal pages and homepage follow the same rule.
+// Tight. On a dark page (the app and the sign-in in dark mode) the two words
+// take that page's --logo-volt / --logo-mira (near-white and the logo's own
+// green) directly on the dark ground, with no light plate (decided 2026-12-04).
+// Every other page keeps the exact colours.
 //   <Logo />            → mark + wordmark, for light surfaces
 //   <Logo plate />      → the same on a paper plate, for dark surfaces
 //   <Logo size={32} />  → mark size in px (default 32, as on the homepage)
@@ -31,15 +32,15 @@ export default function Logo({ size = 32, plate = false, markOnly = false }) {
       {!markOnly && (
         // 20px beside a 32px mark, as on the homepage
         <span style={{ fontFamily: "'Inter Tight', Inter, system-ui, sans-serif", fontWeight: 800,
-          fontSize: Math.round(size * 0.625), letterSpacing: "-0.02em", lineHeight: 1, color: LOGO_INK, whiteSpace: "nowrap" }}>
-          Volt<span style={{ color: LOGO_GREEN }}>Mira</span>
+          fontSize: Math.round(size * 0.625), letterSpacing: "-0.02em", lineHeight: 1, color: `var(--logo-volt, ${LOGO_INK})`, whiteSpace: "nowrap" }}>
+          Volt<span style={{ color: `var(--logo-mira, ${LOGO_GREEN})` }}>Mira</span>
         </span>
       )}
     </span>
   );
   if (!plate) return logo;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", background: LOGO_PAPER, borderRadius: 12,
+    <span style={{ display: "inline-flex", alignItems: "center", background: `var(--logo-plate, ${LOGO_PAPER})`, borderRadius: 6,
       padding: markOnly ? 5 : "5px 14px 5px 5px" }}>
       {logo}
     </span>

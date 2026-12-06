@@ -1,0 +1,140 @@
+# Consumer database: My VoltMira
+
+Status on 2026-11-06: **written and tested against a real Postgres in WebAssembly (PGlite), never run on Supabase.** No staging
+project exists yet, so nothing here has touched any hosted database. Until it is run and verified on a staging project, no
+database-backed acceptance criterion of My VoltMira can be called passed.
+
+## The rule
+
+Run `001_my_voltmira.sql` **only in the consumer staging project** (`docs/ENVIRONMENTS.md`). Never in the live installer project
+(reference `grtx...`). The migration creates four tables and two functions of its own, drops and alters nothing else, deletes nothing,
+and is safe to run twice. It needs Postgres 15 or later (Supabase's default).
+
+The application enforces the same rule from its side: `lib/consumerDb.js` refuses any project that is, or may be, the live one, and
+My VoltMira is switched off (sign-in and saving answer "unavailable", the homepage hides its section) until a valid staging project is
+configured.
+
+## What it creates
+
+| Object | Purpose |
+|---|---|
+| `consumer_profiles` | one row per person: their language. The e-mail address stays in Supabase Auth. |
+| `properties` | what a person owns and wants analysed. At most 25 per person (trigger). |
+| `analyses` | a saved, confirmed analysis. The snapshot is immutable: only the title and the property link can change. At most 300 per person. |
+| `reports` | metadata of a professional report. Read-only for the person; nothing can create one yet (no payment exists). |
+| `delete_my_data()` | the caller's properties and analyses (security invoker; the account stays). |
+| `delete_my_account()` | the caller's sign-in (security definer, owner `postgres`); every row goes with it by `on delete cascade`. |
+
+Authorization is the database's, not the app's: every row has `owner_id = auth.uid()`; the `anon` role has no privileges; the
+`authenticated` role has column-level grants (it cannot change `owner_id`, nor an analysis's results); the property and the older
+version an analysis points at must belong to the same person (composite keys include the owner). The application talks to the database
+**as the signed-in person** with that person's own token. It never holds a service-role key.
+
+## Environment variables
+
+| Variable | Needed | Note |
+|---|---|---|
+| `CONSUMER_SUPABASE_URL` | yes | the staging project's URL |
+| `CONSUMER_SUPABASE_ANON_KEY` | yes | the staging project's anon (public) key |
+| `ANALYSIS_SIGNING_SECRET` | yes | random 32-byte hex. Signs engine results so a browser cannot save an invented one. Rotating it only stops saves of results shown before the change |
+| `PRODUCTION_SUPABASE_REF` | recommended | the live project's reference, so the guard can refuse it by name |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | before launch | without them the sign-in limiter counts per server instance only, which is weak |
+| service-role key | **no** | My VoltMira does not use it. Do not add it to the app's environment for this feature |
+| `MY_TEST_INBOX_URL` | **local only** | `http://127.0.0.1:54399/inbox`, the page of the local sign-in look-alike (`scripts/my-fake-supabase.mjs`) that lists the codes it "e-mailed". The sign-in page then shows a "Local test mode" notice. Ignored unless the consumer database is that look-alike, so it does nothing against a staging or production project. Never set it on a deployment |
+
+Set these **before the deployment is built**: the static homepage decides at build time whether to show My VoltMira (on Vercel the
+variables are the same at build and run time; change them, then redeploy).
+
+## Supabase Auth settings (yours to do, on the staging project)
+
+My VoltMira is passwordless: an e-mail code or an e-mail link. No password, no phone number. Dashboard names vary a little between
+versions.
+
+1. **Providers.** Keep Email on. Turn every other provider off (no OAuth, no phone). Turn anonymous sign-ins off. Leave "Allow new
+   users to sign up" on: a first sign-in creates the account.
+2. **E-mail templates.** Both the "Magic Link" template and the "Confirm signup" template (a new person receives the second) must show
+   the code **and** carry a link. The application sends `emailRedirectTo` as `<origin>/my/auth/confirm?next=<path>`, so the link is:
+
+   ```html
+   <h2>Your VoltMira sign-in code</h2>
+   <p>Code: <strong>{{ .Token }}</strong></p>
+   <p>Or open this link on the same device: <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in to My VoltMira</a></p>
+   <p>If you did not ask for this, ignore this message.</p>
+   ```
+
+   The code length is whatever the project's "Email OTP length" says (the app accepts 6 to 10 digits). A shorter expiry (10 to 15
+   minutes) is better than the default hour.
+3. **URL configuration.** Add the exact confirm address of each origin to the redirect allow-list, for example
+   `https://voltmira.com/my/auth/confirm` and the staging or preview origin's. The link carries `?next=`, so **check on staging that
+   the e-mailed link lands on `/my/auth/confirm?next=...`, not on the Site URL**; if Supabase falls back to the Site URL, widen the
+   entry the way its documentation describes for query strings. The application also validates `next` against a strict allow-list of
+   its own paths, so an open redirect through it is not possible whatever the project allows.
+4. **Sending e-mail.** Supabase's built-in sender is for trying things out and is limited to a few messages an hour. Configure custom
+   SMTP before any real person signs in. **Whichever service you pick must also be named in the privacy page's provider table**
+   (`app/(legal)/privacy/page.jsx`): it sees every sign-in address and message.
+5. **Rate limits.** Keep Supabase's own e-mail and verification limits on. The application adds its own (8 sign-in starts per 10
+   minutes per IP and 4 per address; 20 and 10 checks), counted in memory or Upstash and never in the live database.
+6. **CAPTCHA.** Do **not** turn on Supabase's CAPTCHA protection yet: the application does not send a CAPTCHA token (planned), so
+   every sign-in would fail. Note that anyone holding the public anon key can still call Supabase's sign-up endpoint with a password
+   and make an account; such an account can only ever read and write its own rows (and the row caps apply), but it is a way to create
+   accounts that bypasses the app's limits. Supabase's Auth rate limits are the control until CAPTCHA is wired.
+7. **Sessions.** The cookie lasts 30 days and is renewed while the workspace is in use. Supabase's access token lifetime (default one
+   hour) and refresh-token rotation can stay at their defaults.
+
+## Run the migration
+
+1. Open the **staging** project's SQL editor.
+2. Paste the whole of `001_my_voltmira.sql` and run it. It is one transaction: it completes or leaves nothing behind.
+3. Run it a second time: it must complete without error (it is idempotent).
+
+## Verify on staging (not done yet)
+
+The PGlite suite (`lib/my/rls.test.js`, 22 checks) is strong evidence, because it is a real Postgres with the same policies, but
+Supabase adds its own roles, PostgREST, JWT handling and Auth. Repeat the essentials there. Create two people, A and B, by signing in
+twice through the app (two addresses you control), then:
+
+**1. Structure, in the SQL editor** (each query's expected result is in the comment):
+
+```sql
+-- RLS on for all four: expect four rows, rls_on = true
+select c.relname, c.relrowsecurity as rls_on
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname in ('consumer_profiles','properties','analyses','reports')
+order by 1;
+
+-- policies: expect profiles x4, properties x4, analyses x4, reports x1 (select only), all "to authenticated"
+select tablename, policyname, cmd, roles from pg_policies
+where schemaname = 'public' and tablename in ('consumer_profiles','properties','analyses','reports')
+order by 1, 2;
+
+-- anon and public hold nothing on these tables: expect ZERO rows
+select grantee, table_name, privilege_type from information_schema.role_table_grants
+where table_schema = 'public' and table_name in ('consumer_profiles','properties','analyses','reports') and grantee in ('anon','public');
+
+-- the account-deletion function: expect prosecdef = true, owner postgres, and no EXECUTE for anon or public in the ACL
+select proname, prosecdef, proowner::regrole as owner, proacl from pg_proc
+where pronamespace = 'public'::regnamespace and proname in ('delete_my_account','delete_my_data');
+```
+
+**2. Isolation over the real API** (use each person's access token; the browser never holds one in this app, so take them from a test
+script or the Auth API, never from a shared document):
+
+- B reads `properties` and `analyses` (`GET /rest/v1/...`): expect `[]`; with `?id=eq.<A's id>`: still `[]`.
+- B sends `PATCH` and `DELETE` for A's row ids: expect no row changed (empty result with `Prefer: return=representation`).
+- B inserts a property with `owner_id` set to A's id: expect a refusal.
+- A sends `PATCH` of `owner_id` on a property, or of `results` on an analysis: expect `permission denied for table`/column.
+- The anon key with no person's token reads any of the four tables: expect a permission error.
+- A calls `rpc/delete_my_data`: A's rows are gone, B's are untouched. A calls `rpc/delete_my_account`: A disappears from
+  Authentication, B does not.
+- Insert 26 properties as one person: the 26th is refused (`limit_reached`).
+
+**3. The whole product.** Run the walkthrough in `docs/features/my-voltmira.md` against the staging project with real e-mail delivery,
+including: the code works, the link works from a phone, a link opened a second time is refused, a stale code is refused, and a link
+from an e-mail scanner (which opens the link before the person does) does not consume the code (the confirm page asks for one click).
+
+Record the date, the project reference (not a key) and the result of each item in `docs/features/my-voltmira.md` when done.
+
+## Reaching production
+
+Not before the staging checks pass and the privacy page lists the real mail provider. A production consumer project is a separate third
+project: never the installer project, even for My VoltMira. The migration is run there by hand after review, not as part of a deploy.

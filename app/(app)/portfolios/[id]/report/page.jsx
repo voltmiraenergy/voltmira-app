@@ -25,7 +25,7 @@ import { currentUser } from "../../../../../lib/session.js";
 const todayKey = () => mdDayKey(Date.now());
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Bankability report | VoltMira" };
+export const metadata = { title: "Bankability report | VoltMira Studio" };
 
 export default async function ReportPage(props) {
   const { id } = await props.params;

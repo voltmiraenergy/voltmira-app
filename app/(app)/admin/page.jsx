@@ -20,7 +20,7 @@ import { relTime } from "../../../lib/relTime.js";
 import AdminNav, { ADMIN_CSS } from "./AdminNav.jsx";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Overview | VoltMira", robots: { index: false } };
+export const metadata = { title: "Overview | VoltMira Studio", robots: { index: false } };
 
 const INT = (n) => Math.round(n || 0).toLocaleString("en-GB");
 const EUR = (n) => "€" + Math.round(n || 0).toLocaleString("en-GB");

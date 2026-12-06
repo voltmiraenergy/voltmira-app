@@ -147,12 +147,12 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
         .sp-src b{font-weight:700;color:var(--ink)}
         .sp-lead{font-size:12.5px;color:var(--muted);margin:6px 0 14px;max-width:72ch;line-height:1.55}
         .sp-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-        .sp-m{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+        .sp-m{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 13px}
         .sp-m b{display:block;font-family:var(--font-d,inherit);font-size:18px;font-weight:700;letter-spacing:-.01em;
           font-variant-numeric:tabular-nums;color:var(--ink)}
         .sp-m.good b{color:var(--green)}
         .sp-m span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.35}
-        .sp-spread{margin-top:14px;padding:12px 14px;background:var(--amber-tint);border-radius:10px;
+        .sp-spread{margin-top:14px;padding:12px 14px;background:var(--amber-tint);border-radius:6px;
           display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
         .sp-spread b{font-family:var(--font-d,inherit);font-size:20px;font-weight:700;color:var(--amber-ink);
           letter-spacing:-.01em;flex:none}
@@ -160,7 +160,7 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
         .sp-yoy{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
         .sp-yoy > div{padding:9px 12px;border-left:2px solid var(--line)}
         .sp-yoy b{display:block;font-family:var(--font-d,inherit);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-        .sp-yoy span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+        .sp-yoy span{font-size:12.5px;color:var(--muted);letter-spacing:0}
       ` }} />
     </section>
   );

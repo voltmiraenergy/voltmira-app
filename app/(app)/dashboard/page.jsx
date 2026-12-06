@@ -24,7 +24,7 @@ import { companyEngine } from "../../../lib/engineSettings.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { proposalStatsByProject } from "../../../lib/proposalStats.js";
 import { rowToQuoteInput } from "../../../lib/quoteInput.js";
-import { activityHtml } from "../../../lib/activity.js";
+import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime, APP_TZ } from "../../../lib/tz.js";
 import { dec } from "../../../lib/decimals.js";
 import { kwUnit } from "../../p/[code]/text.js";
@@ -51,7 +51,7 @@ import LoanApps from "./LoanApps.jsx";
 import { moneyFormatter, rateFor } from "../../../lib/money.js";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Dashboard | VoltMira" };
+export const metadata = { title: "Dashboard | VoltMira Studio" };
 
 async function newQuote() {
   "use server";
@@ -646,7 +646,7 @@ export default async function Dashboard() {
                 lastDay = dl;
                 const rowInner = (<>
                   <div className={`f-ic ${ic.cls}`}>{ic.svg}</div>
-                  <div className="f-tx" dangerouslySetInnerHTML={{ __html: activityHtml(a, lang) }} />
+                  <ActivityText as="div" className="f-tx" a={a} lang={lang} />
                   <time>{ago(a.created_at, lang)}</time>
                 </>);
                 return (

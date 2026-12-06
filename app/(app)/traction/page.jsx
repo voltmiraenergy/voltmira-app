@@ -19,15 +19,15 @@ import { feeRevenue, statementsFor } from "../../../lib/feeRevenue.js";
 import { feePaywallOn, FEE_PER_KW_MINOR, FEE_CAP_MINOR, FREE_JOBS } from "../../../lib/jobFees.js";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Traction | VoltMira", robots: { index: false } };
+export const metadata = { title: "Traction | VoltMira Studio", robots: { index: false } };
 
 const EUR = (n) => "€" + Math.round(n || 0).toLocaleString("en-IE");
 const KWP = (n) => (n || 0).toLocaleString("en-IE", { maximumFractionDigits: n >= 100 ? 0 : 1 }) + " kWp";
-const PCT = (x) => (x == null ? "—" : Math.round(x * 100) + "%");
+const PCT = (x) => (x == null ? "none" : Math.round(x * 100) + "%");
 const INT = (n) => Math.round(n || 0).toLocaleString("en-IE");
 
 function hours(h) {
-  if (h == null) return "—";
+  if (h == null) return "none";
   if (h < 1) return Math.max(1, Math.round(h * 60)) + " min";
   if (h < 48) return (h < 10 ? h.toFixed(1) : Math.round(h)) + " h";
   return (h / 24).toFixed(1) + " days";
@@ -248,7 +248,7 @@ export default async function TractionPage(props) {
                     <td className="tr-name" title={`Workspace id: ${w.id}`}>{w.name || "Unnamed"}</td>
                     <td><span className={"tr-plan " + (feesBy.get(w.id)?.paid ? "paid" : "")}>{LEI(feesBy.get(w.id)?.paid || 0)}{feesBy.get(w.id)?.due ? `, ${LEI(feesBy.get(w.id).due)} due` : ""}</span></td>
                     <td>{fmtDate(w.createdAt, "en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
-                    <td>{w.lastActive ? relTime(w.lastActive, "en-GB") : "—"}</td>
+                    <td>{w.lastActive ? relTime(w.lastActive, "en-GB") : "never"}</td>
                     <td className="n">{w.members}</td><td className="n">{w.quotes}</td><td className="n">{w.sent}</td><td className="n">{w.won}</td>
                     <td className="n">{KWP(w.kwpQuoted)}</td><td className="n">{EUR(w.eurQuoted)}</td><td className="n">{w.leads}</td>
                   </tr>

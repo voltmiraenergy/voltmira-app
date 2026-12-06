@@ -12,8 +12,8 @@ export const metadata = {
   // same page reached on app.voltmira.com or *.vercel.app still names
   // voltmira.com as the copy to index.
   metadataBase: new URL("https://voltmira.com"),
-  title: "VoltMira: Solar quoting your clients can fact-check",
-  description: "Honest three-band payback estimates, tracked proposals, and real PVGIS data for solar installers.",
+  title: "VoltMira Studio: solar quotes your clients can fact-check",
+  description: "Free software for solar installers: honest three-band payback estimates, tracked proposals and real PVGIS data.",
   appleWebApp: {
     capable: true, statusBarStyle: "default", title: "VoltMira",
     // the iPhone's own launch picture while the installed app starts: the same screen components/BootSplash.jsx
@@ -45,8 +45,8 @@ export const viewport = {
 // ("voltmira_theme"), so a visitor's preference carries across the whole site.
 const THEME_VARS = `
   :root{
-    --app-bg:#F6F5F0; --app-surface:#FFFFFF; --app-text:#142A21;
-    --app-muted:#66756C; --app-line:#E3E1D6; --app-brand:#142A21;
+    --app-bg:#FFFFFF; --app-surface:#FFFFFF; --app-text:#10281D;
+    --app-muted:#5A675F; --app-line:#E4E0D4; --app-brand:#123324;
     --app-ok:#1E6B4E; --app-ok-tint:#E4EFE9;
     --app-warn-ink:#8A5A0F; --app-warn-tint:#FBF0DD;
     --app-bad:#C4543B; --app-bad-tint:#F7E6E1;
@@ -55,12 +55,12 @@ const THEME_VARS = `
   html{color-scheme:light}
   html[data-theme="dark"]{
     color-scheme:dark;
-    --app-bg:#0F1310; --app-surface:#171B16; --app-text:#EEF1EA;
-    --app-muted:#8E998F; --app-line:#28302A; --app-brand:#0A0D0B;
+    --app-bg:#0B1510; --app-surface:#101C16; --app-text:#EDF2EC;
+    --app-muted:#93A399; --app-line:#22332A; --app-brand:#08100C;
     --app-ok:#4FB584; --app-ok-tint:rgba(79,181,132,.16);
     --app-warn-ink:#F2B85F; --app-warn-tint:rgba(232,155,45,.14);
     --app-bad:#E0725A; --app-bad-tint:rgba(196,84,59,.18);
-    --logo-plate:#F6F5F0;
+    --logo-plate:transparent;
   }
   body{background:var(--app-bg);transition:background .2s}
 
@@ -70,11 +70,11 @@ const THEME_VARS = `
   @media (prefers-reduced-motion: reduce){.page-enter{animation:none}}
 
   /* ---- authenticated app shell (responsive) ---- */
-  .app-shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh;font-family:Inter,system-ui,sans-serif}
+  .app-shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh;font-family:'Inter',system-ui,sans-serif}
   .app-side{background:var(--app-brand);color:#fff;padding:22px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
   .app-main{background:var(--app-bg);color:var(--app-text);min-width:0}
   .app-nav{display:grid;gap:4px}
-  .app-navlink{color:rgba(255,255,255,.72);text-decoration:none;padding:10px 12px;border-radius:10px;
+  .app-navlink{color:rgba(255,255,255,.72);text-decoration:none;padding:10px 12px;border-radius:6px;
     font-size:14px;font-weight:500;transition:background .15s,color .15s;display:block;white-space:nowrap}
   .app-navlink:hover{background:rgba(255,255,255,.08);color:#fff}
   .app-navlink.active{background:rgba(255,255,255,.12);color:#fff}
@@ -84,8 +84,8 @@ const THEME_VARS = `
   @media (max-width:860px){
     .editor-grid,.app-cols2{grid-template-columns:1fr}
   }
-  .status-pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;
-    font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  .status-pill{display:inline-block;padding:3px 9px;border-radius:4px;font-size:12.5px;
+    font-weight:600;white-space:nowrap}
 
   @media (max-width:760px){
     .app-shell{grid-template-columns:1fr}
@@ -131,14 +131,12 @@ export default async function RootLayout({ children }) {
     // It applies to this element's own attributes only, not to the tree below.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#142A21" />
+        <meta name="theme-color" content="#FFFFFF" />
         <style dangerouslySetInnerHTML={{ __html: THEME_VARS }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Inter Tight is the display face on /login and the legal pages; Google
-            only ships the woff2 for faces a page actually renders, so pages that
-            never use it pay nothing beyond a slightly longer stylesheet URL. */}
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet" />
+        {/* VoltMira's two faces, Inter Tight for headings and Inter for text, served by this site (the same files as the
+            consumer pages): no page asks another host for a font, so no visitor's address reaches a font provider. */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/app/fonts.css?v=1" />
       </head>
       {/* Vercel Analytics only in production: in development it loads a debug
           script from another host, which the CSP rightly blocks on every page */}

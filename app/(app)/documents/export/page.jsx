@@ -13,7 +13,7 @@ import "../../dx.css";
 import "../../projects/[id]/billing/billing.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "1C | VoltMira" };
+export const metadata = { title: "1C | VoltMira Studio" };
 
 export default async function ExportPage() {
   const co = await currentCompany();

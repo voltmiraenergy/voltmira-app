@@ -14,6 +14,7 @@ import {
 } from "../../studio-kit.jsx";
 import { NEW_JOB } from "../../jobs-data.js";
 import QuoteLink from "./QuoteLink.jsx";
+import { stageClass } from "../../stageTone.js";
 
 const T = {
   back: { en: "All jobs", ro: "Toate lucrările", ru: "Все объекты", uk: "Усі об’єкти" },
@@ -47,7 +48,7 @@ export default function JobHub() {
   const { jobs, activeId, selectJob, hydrated, updateJob } = useStudioJobs();
   const job = jobs.find((j) => j.id === params.id);
 
-  useEffect(() => { document.title = job ? `${job.name || t(NEW_JOB)} | VoltMira Studio` : "Studio"; }, [job]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.title = job ? `${job.name || t(NEW_JOB)} | VoltMira Studio` : "VoltMira Studio"; }, [job]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (job && activeId !== job.id) selectJob(job.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,7 +90,7 @@ export default function JobHub() {
         <div className="pv-head-tx">
           <div className="pv-head-t">
             <h1>{job.name || t(NEW_JOB)}</h1>
-            <span className={"pv-stage " + progress.meta.chip}>{progress.meta.label[lang] || progress.meta.label.en}</span>
+            <span className={stageClass(progress.meta.chip)}>{progress.meta.label[lang] || progress.meta.label.en}</span>
           </div>
           <p>{[job.address, `${(+job.kw || 0).toFixed(1)} kW`, job.market, +job.batteryKwh > 0 ? `${job.batteryKwh} kWh` : null].filter(Boolean).join(", ")}</p>
         </div>

@@ -1,0 +1,374 @@
+/* /verify: the offer check, one of the site's pages. site.css, brand.css and tools.css carry the navigation, the footer, the buttons, the
+   boxes and the kWh/bill switch; label.css draws the offer label. This file adds only what the check needs. The brand's rules hold: white
+   paper and forest green, sun yellow for the one key action, 6 to 8 px corners, flat, no pills and no capitals, and a state is a coloured word
+   with a thin rule beside it, never a dot or a check mark. */
+/* the one warm fill of the check (notes, the typed numbers, the questions), the same on the site and in My VoltMira, whose tokens differ */
+:root{--vfill:#F4F1E8}
+.vp{background:#fff;color:var(--ink)}
+.skip:not(:focus){position:absolute;left:-9999px}
+.skip:focus{position:fixed;z-index:60;top:10px;left:10px;padding:10px 14px;border:2px solid var(--green);border-radius:6px;background:#fff;color:var(--ink);font-weight:600}
+
+/* ---------- the first screen: what the check gives, beside a real label the engine made for an invented offer */
+.vx-hero{padding:calc(68px + clamp(30px,4.4vw,64px)) 0 clamp(26px,3.4vw,44px);background:#fff}
+.vx-hero-in{display:grid;gap:clamp(30px,4vw,52px);align-items:center}
+@media (min-width:1000px){.vx-hero-in{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,5vw,80px)}}
+.vx-hero-text{display:grid;gap:clamp(14px,1.6vw,20px);align-content:start;min-width:0}
+.vx-kicker{margin:0;font:600 .95rem/1.3 var(--f);color:var(--green)}
+.vh1{margin:0;font:600 clamp(2.1rem,4.2vw,3.5rem)/1.04 var(--fd);letter-spacing:-.034em;color:var(--ink);text-wrap:balance}
+html[lang="ru"] .vh1{font-size:clamp(1.95rem,3.8vw,3.1rem);letter-spacing:-.026em}
+.vlead{margin:0;max-width:36rem}
+/* three plain facts, each marked by one leaning stroke of the logo (never a dot or a tick) */
+.vx-facts{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:9px;max-width:36rem}
+.vx-facts li{position:relative;padding-left:22px;font-size:.98rem;line-height:1.5;color:var(--ink-2)}
+.vx-facts li::before{content:"";position:absolute;left:5px;top:.3em;width:3px;height:1em;border-radius:2px;background:var(--amber);transform:skewX(-20deg)}
+.vx-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.vx-cta .btn{cursor:pointer}
+/* the label stands in front of the photograph of the homes the homepage's card shows: the card opens onto this page */
+.vx-fig{position:relative;margin:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;width:100%;max-width:580px;justify-self:end}
+.vx-fig picture{grid-column:5 / -1;grid-row:1;display:block;aspect-ratio:4 / 5;border-radius:8px;overflow:hidden;background:var(--paper-2)}
+.vx-fig img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.vx-peek{grid-column:1 / span 9;grid-row:1;z-index:2;min-width:0}
+.vx-peek .lb{max-width:380px}
+@media (max-width:999px){
+  .vx-fig{display:block;max-width:620px;justify-self:start}
+  .vx-fig picture{aspect-ratio:16 / 9}
+  .vx-peek{position:relative;margin:-56px 0 0 14px;width:min(calc(100% - 28px),380px)}
+}
+@media (max-width:480px){.vx-peek{margin:-40px 0 0 10px;width:calc(100% - 20px)}}
+
+/* ---------- the four steps: a rail of four segments, the one in hand in sun yellow, the ones done in green */
+.vmain{padding-block:clamp(6px,1.2vw,14px) clamp(64px,7vw,104px)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;margin:0 0 16px;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 8px 0 0;border-top:3px solid var(--line);font:600 .92rem/1.25 var(--f);color:var(--muted)}
+.steps li span:not(.n){min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.steps .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--line-2);font:600 .8rem/1 var(--f);font-variant-numeric:tabular-nums}
+.steps li.on{border-top-color:var(--amber);color:var(--ink)}
+.steps li.on .n{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.steps li.done{border-top-color:var(--green);color:var(--ink-2)}
+.steps li.done .n{background:var(--green);border-color:var(--green);color:#fff}
+@media (max-width:640px){
+  .steps{gap:0 8px}
+  /* a long name (Предложение) stays one word: a smaller size, never broken mid-word */
+  .steps li{flex-direction:column;align-items:flex-start;gap:6px;padding-right:0;font-size:.74rem}
+  .steps li span:not(.n){overflow-wrap:normal;hyphens:manual}
+  .steps .n{width:24px;height:24px}
+  /* kWh or the bill: the switch goes under its question, each choice on one line */
+  .field-top{flex-direction:column;align-items:flex-start;gap:8px}
+  .field-top .seg button{white-space:nowrap}
+}
+
+/* ---------- a step */
+.vstep{padding:clamp(20px,3vw,40px);background:#fff;border:1px solid var(--line);border-radius:8px}
+.vstep[hidden]{display:none}
+/* the step's heading takes focus when the step changes (so a screen reader starts there); it is not in the tab order, so it gets no ring */
+.vstep [tabindex="-1"]:focus,.vstep [tabindex="-1"]:focus-visible{outline:none}
+.vh2{margin:0 0 8px;font:600 clamp(1.4rem,2.2vw,1.9rem)/1.15 var(--fd);letter-spacing:-.022em;text-wrap:balance}
+.vh3{margin:0 0 8px;font:600 1.06rem/1.3 var(--fd);letter-spacing:-.01em}
+.vtext{margin:0 0 18px;max-width:62ch;color:var(--ink-2);line-height:1.6}
+.fine{font-size:.84rem;line-height:1.5;color:var(--muted);max-width:62ch}
+.vnote{margin:0 0 16px;padding:12px 16px;border-radius:6px;background:var(--vfill);color:var(--ink-2);font-size:.92rem;line-height:1.5;max-width:62ch}
+.vnote-warn{background:var(--amber-tint);color:var(--expc-ink)}
+.vnote[hidden]{display:none}
+.verr{margin:10px 0 0;font-size:.92rem;font-weight:500;color:var(--pess-ink);max-width:62ch}
+.verr:empty{display:none}
+.vact{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:20px}
+.vact .btn{white-space:normal;text-align:center;line-height:1.25}
+.vact .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.blink{padding:2px 0;border:0;background:none;font:600 .84rem/1.3 var(--f);color:var(--green);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.blink:hover{color:var(--ink)}
+
+/* ---------- step 1: two ways in, then the typed numbers, then the invented offers to try */
+.ways{display:grid;gap:14px;margin-top:16px}
+@media (min-width:860px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* each way is a column whose action sits at its foot, so the drop zone and the "type" button line up side by side */
+.way{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:clamp(18px,2.4vw,28px);border:1px solid var(--line);border-radius:8px;background:#fff;transition:border-color .2s}
+.way>*{max-width:100%}
+.way:hover{border-color:var(--line-2)}
+.way.on{border-color:var(--ink)}
+.way-ic{width:40px;height:40px;flex:none;color:var(--green)}
+.way .vh3{margin:0;font-size:1.25rem}
+.way .vtext,.way .vnote{margin:0}
+.way .drop{align-self:stretch;margin-top:auto}
+.way-type .btn{margin-top:auto}
+.ways-notes{display:grid;gap:10px;margin-top:14px}
+.ways-notes .fine{margin:0}
+.drop{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:20px;border:1.5px dashed var(--line-2);border-radius:8px;background:var(--vfill);transition:border-color .2s,background .2s}
+.drop[hidden]{display:none}
+.drop.over{border-color:var(--green);background:var(--green-tint)}
+.drop .btn{cursor:pointer}
+.drop:focus-within .btn{outline:2px solid var(--green);outline-offset:3px}
+.drop-or{color:var(--muted);font-size:.95rem}
+details.flow>summary{cursor:pointer;font-size:.92rem;font-weight:600;color:var(--green)}
+details.flow[open]>summary{margin-bottom:12px}
+/* what happens next is a real sequence, so it is numbered */
+.flow ol{margin:0;padding:0;list-style:none;color:var(--ink-2);display:grid;gap:12px;max-width:62ch;line-height:1.5;counter-reset:fl;font-size:.95rem}
+.flow ol li{counter-increment:fl;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start}
+.flow ol li::before{content:counter(fl);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--line-2);font:600 .74rem/1 var(--f);color:var(--muted);font-variant-numeric:tabular-nums}
+.way-quick{margin-top:14px;padding:clamp(18px,2.4vw,28px);border:1px solid var(--ink);border-radius:8px;background:var(--vfill)}
+.way-quick[hidden]{display:none}
+.way-quick .vh3{font-size:1.25rem;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 16px}
+.qgrid{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.fld{display:grid;gap:6px;align-content:start;min-width:0}
+.fld>label,.fld>span.lbl{font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.fld .inp{min-height:46px;padding:0 12px;font-size:.95rem}
+.fld .fine{display:block}
+/* one chevron of the site's own on every drop-down, not each browser's */
+select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6A61' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center / 15px;cursor:pointer;text-overflow:ellipsis}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
+.demo{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.demo-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.demo-card{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:14px 16px;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:border-color .2s}
+.demo-card b{font:600 .98rem/1.3 var(--fd);letter-spacing:-.01em}
+.demo-card span{color:var(--ink-2);font-size:.86rem;line-height:1.5}
+.demo-card:hover{border-color:var(--ink)}
+.demo-card:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* ---------- the text that would be sent (a file's preview) */
+.pvp{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pvp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pvp-head .chk{font-weight:600}
+.pvp-chars{font:500 .78rem/1 var(--f);color:var(--muted);font-variant-numeric:tabular-nums}
+.pvp textarea{display:block;width:100%;min-height:160px;max-height:420px;padding:14px 16px;border:0;border-radius:0 0 8px 8px;background:#fff;font:500 .82rem/1.55 ui-monospace,Consolas,monospace;color:var(--ink);resize:vertical}
+.pvp textarea:focus{outline:2px solid var(--green);outline-offset:-2px}
+.pvp.off textarea{background:var(--vfill);color:var(--muted)}
+.pvp-hint{padding:8px 16px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line)}
+.masked{margin-top:18px}
+.masked-h{margin:0 0 8px;font:600 .86rem/1.4 var(--f);color:var(--ink-2)}
+.mk-list{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.mk-list li{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;border-radius:6px;background:var(--vfill);font-size:.84rem}
+.mk-list code{font:500 .8rem/1.2 ui-monospace,Consolas,monospace;color:var(--ink)}
+.mk-list .tok{color:var(--green)}
+.mk-list button{margin-left:auto}
+.pv-total{margin:18px 0 0;font-weight:600}
+.pv-total.bad{color:var(--pess-ink)}
+.sendbox{margin:20px 0 14px;padding:16px 18px;border-radius:8px;background:var(--vfill)}
+.sendbox ul{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--ink-2);font-size:.92rem;line-height:1.5}
+#stepPreview .chk,#stepReview .chk{align-items:flex-start;line-height:1.5}
+#stepPreview .chk input,#stepReview .chk input{margin-top:.2em}
+
+/* ---------- step 2: the numbers that matter as cards, the whole offer below them */
+.keycards{margin:6px 0 18px}
+.kc-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+@media (min-width:900px){.kc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kc{display:grid;gap:4px;align-content:start;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:0}
+.kc-l{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.kc-v{font:600 1.22rem/1.2 var(--fd);letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kc-v.kc-none{font:500 .92rem/1.3 var(--f);color:var(--muted)}
+.kc-s{font-size:.76rem;color:var(--muted)}
+.kc-q{margin-top:2px;padding:6px 8px;border-radius:6px;background:var(--vfill);font:500 .76rem/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.kc-fix{margin-top:10px}
+.rv-more{margin-top:8px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.rv-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 1rem/1.3 var(--fd)}
+.rv-more>summary::-webkit-details-marker{display:none}
+.rv-more>summary::after{content:"+";flex:none;font:600 1.2rem/1 var(--f);color:var(--green)}
+.rv-more[open]>summary::after{content:"-"}
+#rvConfirmBox[hidden]{display:none}
+.rsec{margin-top:28px}
+.rsec>h3{margin-bottom:12px}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:.76rem;line-height:1.4;color:var(--muted)}
+.src .ck{font-weight:600}
+.ck-verified{color:var(--v-green-ink)}
+.ck-quote_only{color:var(--expc-ink)}
+.ck-unverified,.ck-scan{color:var(--pess-ink)}
+.ck-user{color:var(--muted)}
+.src .blink{font-size:.76rem}
+.srcq{margin:2px 0 0;padding:8px 10px;border-radius:6px;background:var(--vfill);font:500 .78rem/1.5 var(--f);color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.srcq[hidden]{display:none}
+.src .srcq{flex:1 0 100%}
+.ln{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ln-head{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:10px 12px;align-items:end;margin-bottom:12px}
+.ln-owned{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink-2);white-space:nowrap}
+.ln-hints{display:grid;gap:6px;margin-top:10px}
+.ln-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.rflags{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.rflags li,.hint{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;line-height:1.45;color:var(--ink-2)}
+.rflags li .vm,.hint .vm{color:var(--vink);font-size:.9rem}
+.rbox{margin:0 0 20px;padding:16px 18px;border-radius:8px;background:var(--vfill)}
+.rbox-h{margin:0 0 10px;font:600 .86rem/1.4 var(--f);color:var(--ink-2)}
+.pay{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:8px}
+.sums{display:grid;gap:8px;margin:0}
+.sums>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.sums>div:first-child{border-top:0}
+.sums dt{color:var(--ink-2)}
+.sums dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.sums dd small{display:block;font-weight:400;font-size:.76rem;color:var(--muted)}
+.confirm{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.confirm .btn{margin-top:14px}
+
+/* ---------- step 3: your home, answered with tiles. Each tile is a real radio button inside a label (pickers.js) */
+.ck-intro[hidden]{display:none}
+.ckset{margin:26px 0 0;padding:0;border:0;min-width:0}
+.ckset>legend{padding:0;margin:0 0 14px}
+.ck-addr{max-width:640px;margin-bottom:24px}
+.ck-addr .inp{min-height:52px}
+.ck-addr>label,.field-top .fl{font-size:.86rem;font-weight:600;color:var(--ink-2)}
+.pick{margin:0;padding:0;border:0;min-width:0}
+.pick>legend{padding:0;margin:0 0 8px;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+.pick-h{margin:0 0 10px;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.ckset>.pick{margin-top:24px}
+.pick-row{display:grid;gap:24px 36px}
+@media (min-width:900px){.pick-row{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.pk{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 12px;border:1px solid var(--line-2);border-radius:6px;background:#fff;font:500 .9rem/1.25 var(--f);color:var(--ink);text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;hyphens:auto;transition:border-color .15s,background .15s,color .15s}
+.pk:hover{border-color:var(--ink)}
+.pk:has(input:checked){background:var(--forest);border-color:var(--forest);color:#fff}
+.pk:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.pk-unknown,.pk-mid{border-style:dashed;color:var(--muted)}
+.pk-unknown:has(input:checked),.pk-mid:has(input:checked){border-style:solid;color:#fff}
+/* the compass: north at the top, the roof's direction around "I do not know" */
+.compass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:372px;padding:8px;border-radius:8px;background:var(--vfill)}
+.compass .pk{min-height:62px;font-size:.86rem}
+/* the roof tilts: each tile shows its pitch */
+.tilts{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr))}
+.pk-tilt{flex-direction:column;gap:6px;min-height:100px;padding:12px 8px}
+.pk-ic{width:56px;height:35px;flex:none;color:var(--green)}
+.pk-tilt:has(input:checked) .pk-ic{color:var(--sunb)}
+.pk-extra{margin-top:6px;max-width:372px;justify-content:flex-start}
+.tiles3,.tiles4{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.tiles3+.pick-h,.tiles4+.pick-h{margin:8px 0 0}
+.ckset>.field{max-width:640px}
+#useKwhFld,#useBillFld{max-width:380px}
+#useKwhFld[hidden],#useBillFld[hidden],#ckProfileFld[hidden]{display:none}
+.cktech{margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.cktech>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.cktech>summary::-webkit-details-marker{display:none}
+.cktech>summary::after{content:"+";flex:none;font:600 1.2rem/1 var(--f);color:var(--green)}
+.cktech[open]>summary::after{content:"-"}
+.cktech[open]>summary{margin-bottom:12px}
+.cktech .masked-h{margin-top:16px}
+#ckForm>.fine{margin-top:22px}
+#ckBusy{margin-top:16px}
+
+/* ---------- step 4: the label and the offer sheet */
+.rs{margin:0}
+.rs-top{display:grid;gap:8px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.rs-top>*{margin:0}
+.rs-kicker{font:600 .95rem/1.3 var(--f);color:var(--green)}
+.rs-headline{font:600 clamp(1.5rem,2.8vw,2.3rem)/1.14 var(--fd);letter-spacing:-.024em;max-width:30ch;text-wrap:balance}
+.rs-meta{font-size:.88rem;line-height:1.5;color:var(--ink-2)}
+.rs-top .vnote{margin:4px 0 0}
+/* the label beside the questions: the two things to read first */
+.rs-duo{display:grid;gap:24px;margin-top:28px;align-items:start}
+@media (min-width:1000px){.rs-duo{grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:36px}}
+.rs-label{display:grid;gap:10px;justify-items:start;min-width:0}
+.rs-label .lb{max-width:460px}
+.rs-label-note{margin:0;max-width:44ch}
+.rs-panel{margin-top:32px;padding:18px 20px;border-radius:8px;background:var(--vfill)}
+.rs-panel .vh3{margin-bottom:10px}
+.rs-panel .vh3:not(:first-child){margin-top:20px}
+.rs-questions{margin-top:0;padding:clamp(18px,2.4vw,26px);background:var(--vfill);border:1px solid var(--line)}
+.rs-questions .vh3{font-size:1.3rem}
+.rs-questions>.fine{margin:0 0 16px}
+.qlist{margin:0;padding-left:1.4em;display:grid;gap:14px;list-style:decimal}
+.qlist li{display:list-item;padding-left:4px;line-height:1.5}
+.qlist li::marker{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.q-t{display:block;font-weight:500;color:var(--ink)}
+.q-why{display:block;margin-top:3px;font-size:.82rem;line-height:1.45;color:var(--muted)}
+.q-more{margin-top:14px}
+.q-more>summary{cursor:pointer;font-size:.92rem;font-weight:600;color:var(--green);margin-bottom:10px}
+.rs-actions{margin-top:18px}
+.rs-actions a.btn{text-decoration:none}
+.rs-diff{margin-top:24px;background:#fff;border:1.5px solid var(--green)}
+/* the six parts at a glance: each a link to its section, with its state as a coloured word beside a thin rule */
+.rs-tiles{display:grid;gap:8px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+@media (min-width:1000px){.rs-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rs-tile{display:grid;gap:6px;align-content:start;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .15s}
+.rs-tile:hover{border-color:var(--ink)}
+.rs-tile:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.rs-tile-t{font:600 1rem/1.25 var(--fd);letter-spacing:-.01em}
+.rs-tile-s{justify-self:start;padding-left:9px;border-left:3px solid currentColor;font-size:.86rem;font-weight:600;color:var(--vink)}
+.rs-tile-n{font-size:.8rem;color:var(--muted)}
+/* a state in words: the colour is the word's, the rule beside it repeats it */
+.verdict,.rec-v{display:inline-block;padding:2px 0 2px 9px;border-left:3px solid currentColor;font-size:.86rem;font-weight:600;white-space:nowrap}
+.v-green.verdict,.v-green.rec-v,.v-green .rs-tile-s,.rs-tile.v-green .rs-tile-s{color:var(--v-green-ink)}
+.v-orange.verdict,.v-orange.rec-v,.rs-tile.v-orange .rs-tile-s{color:var(--expc-ink)}
+.v-red.verdict,.v-red.rec-v,.rs-tile.v-red .rs-tile-s{color:var(--pess-ink)}
+.v-gray.verdict,.v-gray.rec-v,.rs-tile.v-gray .rs-tile-s{color:var(--muted)}
+.rgrp{margin-top:36px;scroll-margin-top:88px}
+.rgrp-h{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.rgrp-h .vh3{margin:0;font-size:1.2rem}
+.rgrp-lead{margin:10px 0 2px;font-size:.92rem;line-height:1.5;color:var(--ink-2);max-width:62ch}
+.rgrp-folded{padding:0;border:0}
+.rgrp-folded>summary{cursor:pointer;list-style:none}
+.rgrp-folded>summary::-webkit-details-marker{display:none}
+.rec{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+.rec-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.rec-main .vm{color:var(--vink);font-size:1rem}
+.rec-s{margin:0;line-height:1.5;color:var(--ink)}
+.rec-link{display:inline-block;margin:8px 0 0;font-size:.88rem;font-weight:600;color:var(--green);text-underline-offset:3px}
+.chain{margin:8px 0 0}
+.chain>summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--green)}
+.chain h4{margin:16px 0 6px;font:600 .84rem/1.4 var(--f);color:var(--ink-2)}
+.chain-status{margin:10px 0 0;font-size:.88rem;line-height:1.5;color:var(--ink-2)}
+.chain-rule{margin:0;font-size:.86rem;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+.chain-list{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:.86rem;line-height:1.5;color:var(--ink-2)}
+.figs{display:grid;gap:0;margin:12px 0 0}
+.figs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+.figs dt{color:var(--ink-2)}
+.figs dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mini-wrap,.cp-wrap{overflow-x:auto;margin-top:12px}
+.mini{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.mini caption{caption-side:top;padding-bottom:4px;text-align:left;font-size:.8rem;color:var(--muted)}
+.mini th,.mini td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini thead th{border-top:0;font-weight:600;color:var(--muted)}
+.mini tbody th{font-weight:500;color:var(--ink-2)}
+.intable th,.intable td{text-align:left}
+.intable td .srcq{display:block;margin-top:4px}
+/* what the offer says it includes, item by item, in words */
+.scope{margin-top:16px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.scope-h{margin:0 0 8px;font:600 .94rem/1.3 var(--fd);color:var(--ink)}
+.scope-grid{list-style:none;margin:0;padding:0;display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.scope-i{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.scope-n{min-width:0;color:var(--ink)}
+.scope-s{flex:none;font-weight:600}
+.scope-included .scope-s{color:var(--v-green-ink)}
+.scope-excluded .scope-s{color:var(--muted)}
+.scope-not_stated .scope-s{color:var(--expc-ink)}
+.miss-more{margin-top:20px}
+.miss-more>summary{cursor:pointer;color:var(--ink)}
+.rs-paid{background:#fff;border:1px dashed var(--line-2)}
+.rs-keep{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.cp{min-width:560px}
+.cp thead th{vertical-align:bottom;text-align:left}
+.cp td{text-align:left}
+.cp-name{display:block;font-weight:600;color:var(--ink)}
+.cp-rm{font-size:.78rem}
+#stepCompare[hidden]{display:none}
+
+@media (max-width:640px){
+  .ln-head{grid-template-columns:minmax(0,1fr)}
+  .pay{grid-template-columns:minmax(0,1fr) auto}
+  .pay .fld:nth-child(2){grid-column:1 / -1;order:3}
+  .drop{padding:16px}
+  .vstep{padding:18px 16px}
+  .rate{grid-template-columns:minmax(0,1fr) 84px}
+  .rec-main{grid-template-columns:minmax(0,1fr)}
+  .rec-v{justify-self:start}
+  .rs-panel{padding:16px}
+  .compass{max-width:none}
+  .compass .pk{min-height:56px;font-size:.8rem;padding:8px 6px}
+  /* the inputs a finding rests on: a list on a phone, not three narrow columns */
+  .intable thead{display:none}
+  .intable,.intable tbody{display:block}
+  .intable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-top:1px solid var(--line)}
+  .intable th,.intable td{display:block;padding:0;border:0;text-align:left}
+  .intable td:nth-child(2){text-align:right;font-weight:600}
+  .intable td:nth-child(3){grid-column:1 / -1;color:var(--muted);font-size:.78rem}
+}
+/* on a small phone the step needs every pixel: no frame around it, the rail above already says where you are */
+@media (max-width:480px){.vstep{padding:14px 0 0;border:0;border-radius:0}}
+@media (max-width:400px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.pk,.way,.demo-card,.rs-tile,.drop{transition:none}}
+
+/* printing the sheet: only the label and the findings, every fold-out open */
+@media print{
+  .nav,footer,.skip,.vx-hero,.steps,#stepAdd,#stepPreview,#stepReview,#stepCompare,#ckIntro,#ckForm,#ckBusy,.rs-actions,.rs-keep,.rs-tiles,.rs-paid,.kc-fix{display:none!important}
+  .vmain{padding:0}
+  .vstep{border:0;padding:0}
+  .rs-panel,.rs-questions{background:none;border:1px solid var(--line)}
+  .rec,.rgrp-h,.lb{break-inside:avoid}
+}
+/* the questions are a real sequence and keep their numbers wherever the sheet is shown (My VoltMira resets every list on its pages) */
+.rs ol.qlist{list-style:decimal;padding-left:1.4em}
+.rs ul.chain-list{list-style:disc;padding-left:1.2em}

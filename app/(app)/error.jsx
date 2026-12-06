@@ -51,7 +51,7 @@ export default function AppError({ error, reset }) {
         <button
           onClick={() => reset()}
           style={{
-            padding: "11px 20px", borderRadius: 11, border: "none", cursor: "pointer",
+            padding: "11px 20px", borderRadius: 6, border: "none", cursor: "pointer",
             background: "var(--ink)", color: "var(--paper)", fontWeight: 700,
             fontFamily: "var(--font-d, inherit)", fontSize: 14.5,
           }}>
@@ -60,7 +60,7 @@ export default function AppError({ error, reset }) {
         <a
           href="/dashboard"
           style={{
-            padding: "11px 20px", borderRadius: 11, cursor: "pointer", textDecoration: "none",
+            padding: "11px 20px", borderRadius: 6, cursor: "pointer", textDecoration: "none",
             background: "var(--paper-2)", color: "var(--ink)", fontWeight: 600,
             border: "1px solid var(--line)", fontFamily: "var(--font-d, inherit)", fontSize: 14.5,
           }}>

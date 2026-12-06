@@ -1,0 +1,25 @@
+{
+  "_readme": "Copy this file next to a proposal as <name>.truth.json and fill it in from the proposal by hand, never from the reader's output. A number or text where the document states it, null where it does not. Units: kWp, kW, kWh, years, the document's own currency. See eval/README.md.",
+  "format": "pdf",
+  "language": "ro",
+  "hasBattery": true,
+  "topology": "hybrid",
+  "currency": "MDL",
+  "vatIncluded": true,
+  "stated": { "dcKwp": 6.6, "acKw": null, "batteryKwhUsable": null, "priceTotal": 72967.2 },
+  "claims": { "annualKwh": 8300, "annualSavings": 24900, "paybackYears": 4.9 },
+  "terms": {
+    "warrantyPanelProductYears": 12,
+    "warrantyPanelPerformanceYears": 30,
+    "warrantyInverterYears": 10,
+    "warrantyBatteryYears": 10,
+    "payment": [{ "pct": 50 }, { "pct": 40 }, { "pct": 10 }]
+  },
+  "lines": [
+    { "category": "panel", "quantity": 12, "unitRating": 550, "ratingUnit": "Wp", "unitPrice": 1150.5, "lineTotal": 13806 },
+    { "category": "inverter", "quantity": 1, "unitRating": 6, "ratingUnit": "kW", "unitPrice": 14200, "lineTotal": 14200 },
+    { "category": "battery", "quantity": 1, "unitRating": 10.24, "ratingUnit": "kWh", "unitPrice": 21500, "lineTotal": 21500 },
+    { "category": "mounting", "quantity": 1, "unitRating": null, "ratingUnit": "none", "unitPrice": 6300, "lineTotal": 6300 },
+    { "category": "installation", "quantity": 1, "unitRating": null, "ratingUnit": "none", "unitPrice": 5000, "lineTotal": 5000 }
+  ]
+}

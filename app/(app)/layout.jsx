@@ -8,6 +8,7 @@ import SignOut from "./signout.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import SideNav from "./SideNav.jsx";
 import AppTheme from "./AppTheme.jsx";
+import { PRO_BRAND, PRO_NAME } from "../../lib/brand.js";
 import OfflineReady from "./OfflineReady.jsx";
 import MobileBack from "../../components/MobileBack.jsx";
 import KeepSignedIn from "../../components/KeepSignedIn.jsx";
@@ -22,6 +23,7 @@ import { supabaseAdmin } from "../../lib/supabase.js";
 import { isDemoEmail } from "../../lib/demo.js";
 import { isPlatformAdmin } from "../../lib/platformAdmin.js";
 import { holdFor } from "../../lib/feeHold.js";
+import { feePaywallOn } from "../../lib/jobFees.js";
 import { monthName } from "../../lib/feeText.js";
 import FeeHoldBanner from "../../components/FeeHoldBanner.jsx";
 import DemoChip from "../../components/DemoChip.jsx";
@@ -34,7 +36,7 @@ import { createProject } from "../../lib/actions.js";
 // first two characters of an email local-part. Matches the demo's initialsOf().
 function initialsOf(name) {
   const s = (name || "").trim();
-  if (!s) return "—";
+  if (!s) return "?";
   if (s.includes("@")) return s.slice(0, 2).toUpperCase();
   const parts = s.split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || s.slice(0, 2).toUpperCase();
@@ -103,7 +105,8 @@ export default async function AppLayout({ children }) {
       <HtmlLang lang={lang} persist />
       <a className="skip-link" href="#main">{lang === "ro" ? "Sari la conținut" : lang === "ru" ? "К содержимому" : lang === "uk" ? "До вмісту" : "Skip to content"}</a>
       <aside className="sidebar">
-        <Link className="logo" href="/dashboard" aria-label="VoltMira"><Logo size={32} /></Link>
+        {/* the one VoltMira logo, and the product's name beside it as plain text (lib/brand.js) */}
+        <Link className="logo" href="/dashboard" aria-label={PRO_BRAND}><Logo size={32} /><span className="logo-sub" aria-hidden="true">{PRO_NAME}</span></Link>
         <SearchButton className="side-search side-search-desk" label={t("dx_search_short", lang)} />
         <SideNav items={items} moreLabel={t("nav_more", lang)}
           sheetSearch={<SearchButton className="side-search" label={t("dx_search_short", lang)} kbd={false} />}
@@ -131,15 +134,15 @@ export default async function AppLayout({ children }) {
                 : <div className="avatar">{initialsOf(who)}</div>}
               <div className="who"><b>{who}</b><span>{co?.name}</span></div>
             </Link>
-            {/* VoltMira is free; the one charge is a fee per won project (lib/jobFees.js), explained in Settings */}
-            <Link className="side-plan" href="/settings?tab=fees">
+            {/* VoltMira is free. The fee per won project (lib/jobFees.js) is dormant: its card shows only with JOB_FEES on */}
+            {feePaywallOn() && <Link className="side-plan" href="/settings?tab=fees">
               <i className="sp-ico"><Receipt size={15} strokeWidth={2} aria-hidden="true" /></i>
               <span className="sp-tx">
                 <b>{t("side_fees", lang)}</b>
                 <small>{t("side_fees_sub", lang)}</small>
               </span>
               <ChevronRight className="sp-go" size={15} strokeWidth={2} aria-hidden="true" />
-            </Link>
+            </Link>}
             {/* VoltMira's own team (PLATFORM_ADMIN_EMAILS): the admin screens, starting with who signs up */}
             {isPlatformAdmin(user.email) && (
               <Link className="side-admin" href="/admin">{t("side_admin", lang)}</Link>

@@ -12,7 +12,7 @@ import { FileText, Send, Eye, UserPlus, Trophy, Settings2, Link2, Landmark, Chev
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
 import { currentCompany } from "../../../lib/session.js";
 import { t, normLang } from "../../../lib/i18n.js";
-import { activityHtml } from "../../../lib/activity.js";
+import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime } from "../../../lib/tz.js";
 import { initials } from "../../../lib/Avatar.jsx";
 import ActivityFilters from "./ActivityFilters.jsx";
@@ -178,7 +178,7 @@ export default async function ActivityPage(props) {
                         <>
                           <span className={"ax-ic c-" + k.c} aria-hidden="true"><k.Icon size={17} strokeWidth={2} /></span>
                           <span className="ax-body">
-                            <span className="ax-text" dangerouslySetInnerHTML={{ __html: activityHtml(r, lang) }} />
+                            <ActivityText className="ax-text" a={r} lang={lang} />
                             <span className="ax-meta">
                               {r.actor_name
                                 ? <span className="ax-who"><i aria-hidden="true">{initials(r.actor_name)}</i>{r.actor_name}</span>

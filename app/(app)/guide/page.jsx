@@ -17,7 +17,7 @@ export const generateMetadata = appTitle("nav_guide");
 const CSS = `
 .gx-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
 .gx-toc{position:sticky;top:22px}
-.gx-toc-h{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px 12px}
+.gx-toc-h{font-size:12.5px;font-weight:650;letter-spacing:0;color:var(--muted);margin:6px 0 10px 12px}
 .gx-toc ol{list-style:none;display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
 .gx-toc a{display:flex;align-items:baseline;gap:9px;padding:7px 12px;margin-left:-1px;border-left:2px solid transparent;
   font-size:13px;font-weight:500;line-height:1.35;color:var(--muted);text-decoration:none;transition:color .15s,border-color .15s,background .15s}
@@ -29,10 +29,10 @@ const CSS = `
 .guide .g-sub{color:var(--muted);font-size:15px;line-height:1.55;max-width:60ch;margin:0 0 30px}
 .guide section{margin:0 0 38px;scroll-margin-top:22px}
 .guide .g-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.guide .g-n{font-size:12.5px;font-weight:700;color:var(--green);background:var(--green-tint);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none}
+.guide .g-n{font-size:12.5px;font-weight:700;color:var(--green);background:var(--green-tint);width:28px;height:28px;border-radius:6px;display:grid;place-items:center;flex:none}
 .guide h2{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.2}
 .guide .g-lede{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 16px 40px;max-width:62ch}
-.guide .g-card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:12px;box-shadow:var(--shadow)}
+.guide .g-card{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin-bottom:12px;box-shadow:var(--shadow)}
 .guide .g-card p{margin:0 0 10px;font-size:14.5px;color:var(--ink);opacity:.86;line-height:1.65}
 .guide .g-card p:last-child{margin-bottom:0}
 .guide .g-card b{color:var(--ink)}
@@ -40,7 +40,7 @@ const CSS = `
 .guide .step:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
 .guide .step .sn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;
   color:var(--green);background:var(--paper-2);border:2px solid var(--green);position:relative;z-index:1}
-.guide .step > div{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;flex:1;min-width:0;box-shadow:var(--shadow)}
+.guide .step > div{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:13px 16px;flex:1;min-width:0;box-shadow:var(--shadow)}
 .guide .step h3{font-family:'Inter Tight','Inter',system-ui,sans-serif;margin:0 0 3px;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
 .guide .step p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
 .guide .row{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
@@ -48,14 +48,14 @@ const CSS = `
 .guide .row .k{font-weight:650;font-size:14px}
 .guide .row .k small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
 .guide .row .v{font-size:14px;color:var(--ink);opacity:.86;line-height:1.55}
-.guide .g-tip{display:flex;gap:11px;background:var(--amber-tint);border-radius:14px;padding:14px 16px;margin-top:12px;border:1px solid color-mix(in srgb,var(--amber) 35%,transparent)}
+.guide .g-tip{display:flex;gap:11px;background:var(--amber-tint);border-radius:8px;padding:14px 16px;margin-top:12px;border:1px solid color-mix(in srgb,var(--amber) 35%,transparent)}
 .guide .g-tip::before{content:"";flex:none;width:4px;border-radius:99px;background:var(--amber)}
 .guide .g-tip p{margin:0;font-size:14px;color:var(--ink);line-height:1.55}
 .guide .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 4px}
-.guide .num-c{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 14px;border-top:3px solid var(--bc)}
-.guide .num-c .t{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink);font-weight:700}
+.guide .num-c{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:13px 14px;border-top:3px solid var(--bc)}
+.guide .num-c .t{font-size:12.5px;letter-spacing:0;color:var(--ink);font-weight:700}
 .guide .num-c p{margin:5px 0 0;font-size:13px;color:var(--ink);opacity:.8;line-height:1.45}
-.guide details{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:0 18px;margin-bottom:9px;transition:border-color .15s}
+.guide details{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:0 18px;margin-bottom:9px;transition:border-color .15s}
 .guide details[open]{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
 .guide summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:650;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .guide summary::-webkit-details-marker{display:none}
@@ -63,7 +63,7 @@ const CSS = `
 .guide details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .guide details p{margin:0 0 16px;font-size:14px;color:var(--ink);opacity:.86;line-height:1.6}
 .guide .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.guide .plan{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.guide .plan{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow)}
 .guide .plan.hot{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber),var(--shadow)}
 .guide .plan .pn{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-weight:700;font-size:15px}
 .guide .plan .pd{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:4px}
@@ -162,14 +162,12 @@ const HTML = {
 
 <section>
   <div class="g-h"><span class="g-n">6</span><h2>What it costs</h2></div>
-  <p class="g-lede">VoltMira is free for every installer, with every feature and no limit on offers or people. 0 lei a month, unlimited quotes and projects, a free CRM. You pay only when you win a job: 99 lei for each kW of the signed system, at most 2,990 lei a job. Your first 2 signed jobs are free, a job the client gives up costs nothing, and the month's fees come on one statement at the start of the next, paid by bank transfer by the 15th.</p>
+  <p class="g-lede">VoltMira Studio is free for every installer, with every feature and no limit on offers, projects or people. There is no subscription, no fee per job and no commission on what you sell.</p>
   <div class="plans">
-    <div class="plan hot"><div class="pn">99 lei</div><div class="pd">per kW of each won job</div></div>
-    <div class="plan"><div class="pn">2,990 lei</div><div class="pd">the most a job costs</div></div>
-    <div class="plan"><div class="pn">2 jobs</div><div class="pd">your first signed jobs, free</div></div>
-    <div class="plan"><div class="pn">0 lei</div><div class="pd">when the client gives up</div></div>
+    <div class="plan hot"><div class="pn">0 lei</div><div class="pd">a month</div></div>
+    <div class="plan"><div class="pn">0 lei</div><div class="pd">per won job</div></div>
+    <div class="plan"><div class="pn">Unlimited</div><div class="pd">offers, projects and colleagues</div></div>
   </div>
-  <p class="g-lede" style="margin-top:12px">Settings, Pay per job, shows this month's signed jobs, VoltMira's statements and your company IDNO.</p>
 </section>
 
 <section>
@@ -273,14 +271,12 @@ const HTML = {
 
 <section>
   <div class="g-h"><span class="g-n">6</span><h2>Cât costă</h2></div>
-  <p class="g-lede">VoltMira este gratuit pentru orice instalator, cu toate funcțiile și fără limită de oferte sau oameni. 0 lei pe lună, oferte și proiecte nelimitate, CRM gratuit. Plătești doar când câștigi o lucrare: 99 lei pentru fiecare kW al sistemului semnat, maximum 2.990 lei pe lucrare. Primele 2 lucrări semnate sunt gratuite, o lucrare la care clientul renunță nu costă nimic, iar taxele lunii vin pe un singur extras la începutul lunii următoare, plătit prin transfer până pe 15.</p>
+  <p class="g-lede">VoltMira Studio este gratuit pentru orice instalator, cu toate funcțiile și fără limită de oferte, proiecte sau oameni. Nu există abonament, taxă pe lucrare sau comision din ce vinzi.</p>
   <div class="plans">
-    <div class="plan hot"><div class="pn">99 lei</div><div class="pd">pe kW din fiecare lucrare câștigată</div></div>
-    <div class="plan"><div class="pn">2.990 lei</div><div class="pd">maximum pe o lucrare</div></div>
-    <div class="plan"><div class="pn">2 lucrări</div><div class="pd">primele semnate, gratuite</div></div>
-    <div class="plan"><div class="pn">0 lei</div><div class="pd">când clientul renunță</div></div>
+    <div class="plan hot"><div class="pn">0 lei</div><div class="pd">pe lună</div></div>
+    <div class="plan"><div class="pn">0 lei</div><div class="pd">pe lucrare câștigată</div></div>
+    <div class="plan"><div class="pn">Nelimitat</div><div class="pd">oferte, proiecte și colegi</div></div>
   </div>
-  <p class="g-lede" style="margin-top:12px">În Setări, Plată per lucrare, vezi lucrările semnate luna aceasta, extrasele VoltMira și IDNO-ul companiei.</p>
 </section>
 
 <section>
@@ -385,14 +381,12 @@ const HTML = {
 
 <section>
   <div class="g-h"><span class="g-n">6</span><h2>Сколько стоит</h2></div>
-  <p class="g-lede">VoltMira бесплатна для любого монтажника, со всеми функциями и без ограничений на предложения или людей. 0 лей в месяц, неограниченные оферты и проекты, бесплатная CRM. Вы платите, только когда выигрываете объект: 99 лей за каждый кВт подписанной системы, не больше 2 990 лей за объект. Первые 2 подписанных объекта бесплатны, объект, от которого клиент отказался, ничего не стоит, а плата за месяц приходит одной выпиской в начале следующего, оплата переводом до 15-го.</p>
+  <p class="g-lede">VoltMira Studio бесплатна для любого монтажника, со всеми функциями и без ограничений на предложения, проекты или людей. Нет подписки, платы за объект и комиссии с ваших продаж.</p>
   <div class="plans">
-    <div class="plan hot"><div class="pn">99 лей</div><div class="pd">за кВт каждого выигранного объекта</div></div>
-    <div class="plan"><div class="pn">2 990 лей</div><div class="pd">максимум за объект</div></div>
-    <div class="plan"><div class="pn">2 объекта</div><div class="pd">первые подписанные, бесплатно</div></div>
-    <div class="plan"><div class="pn">0 лей</div><div class="pd">если клиент отказался</div></div>
+    <div class="plan hot"><div class="pn">0 лей</div><div class="pd">в месяц</div></div>
+    <div class="plan"><div class="pn">0 лей</div><div class="pd">за выигранный объект</div></div>
+    <div class="plan"><div class="pn">Без ограничений</div><div class="pd">предложения, проекты и коллеги</div></div>
   </div>
-  <p class="g-lede" style="margin-top:12px">В Настройках, Оплата за объект, видны подписанные в этом месяце объекты, выписки VoltMira и IDNO компании.</p>
 </section>
 
 <section>
@@ -496,14 +490,12 @@ const HTML = {
 
 <section>
   <div class="g-h"><span class="g-n">6</span><h2>Скільки коштує</h2></div>
-  <p class="g-lede">VoltMira безкоштовна для будь-якого монтажника, з усіма функціями й без обмежень на пропозиції чи людей. 0 лей на місяць, необмежені розрахунки й проєкти, безкоштовна CRM. Ви платите, лише коли виграєте об’єкт: 99 лей за кожен кВт підписаної системи, не більше 2 990 лей за об’єкт. Перші 2 підписані об’єкти безкоштовні, об’єкт, від якого клієнт відмовився, нічого не коштує, а плата за місяць надходить однією випискою на початку наступного, оплата переказом до 15-го.</p>
+  <p class="g-lede">VoltMira Studio безкоштовна для будь-якого монтажника, з усіма функціями й без обмежень на пропозиції, проєкти чи людей. Немає підписки, плати за об’єкт і комісії з ваших продажів.</p>
   <div class="plans">
-    <div class="plan hot"><div class="pn">99 лей</div><div class="pd">за кВт кожного виграного об’єкта</div></div>
-    <div class="plan"><div class="pn">2 990 лей</div><div class="pd">максимум за об’єкт</div></div>
-    <div class="plan"><div class="pn">2 об’єкти</div><div class="pd">перші підписані, безкоштовно</div></div>
-    <div class="plan"><div class="pn">0 лей</div><div class="pd">якщо клієнт відмовився</div></div>
+    <div class="plan hot"><div class="pn">0 лей</div><div class="pd">на місяць</div></div>
+    <div class="plan"><div class="pn">0 лей</div><div class="pd">за виграний об’єкт</div></div>
+    <div class="plan"><div class="pn">Без обмежень</div><div class="pd">пропозиції, проєкти й колеги</div></div>
   </div>
-  <p class="g-lede" style="margin-top:12px">У Налаштуваннях, Оплата за об’єкт, видно підписані цього місяця об’єкти, виписки VoltMira та IDNO компанії.</p>
 </section>
 
 <section>

@@ -43,6 +43,18 @@ const nextConfig = {
     "/ro": ["./app/_landing/**"],
     "/ru": ["./app/_landing/**"],
     "/uk": ["./app/_landing/**"],
+    // the v17 demo (Batch 6)
+    "/preview": ["./app/_landing/**"],
+    "/en/preview": ["./app/_landing/**"],
+    "/ru/preview": ["./app/_landing/**"],
+    "/uk/preview": ["./app/_landing/**"],
+    // My VoltMira words the Verify results of a saved analysis from the verify page's own text (lib/my/verifyStrings.js reads
+    // app/_landing/verify.html with fs), so every My VoltMira page that does so must have that file in its function. The keys are globs
+    // and a dynamic segment is written "*" (see below): one key for each depth of the workspace.
+    "/my": ["./app/_landing/verify.html"],
+    "/my/*": ["./app/_landing/verify.html"],
+    "/my/*/*": ["./app/_landing/verify.html"],
+    "/my/*/*/*": ["./app/_landing/verify.html"],
     // Every route that launches Chromium needs its binary, which ships brotli-
     // compressed inside the package's bin/ directory. Nothing imports those
     // files, so the tracer has no reason to keep them and a function deploys
@@ -56,7 +68,10 @@ const nextConfig = {
     // silently matched nothing, so even the proposal PDF shipped without the
     // binary. Each dynamic segment is written as "*" instead (checked against
     // .next/server/app/**/route.js.nft.json after a build).
-    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**"]])),
+    //
+    // The consumer offer report is worded on the server from the offer check's own text (lib/verifyWords.js reads app/_landing/verify.html
+    // with fs), so that file goes with it as well.
+    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**", ...(r === "/api/offer-report" ? ["./app/_landing/verify.html"] : [])]])),
   },
   // Leave these two unbundled: the bundler relocates the package and then
   // chromium can no longer find its own binary relative to __dirname.
@@ -85,6 +100,9 @@ const nextConfig = {
 
       // Auth surfaces and the signed-in app: thin, duplicate, or private.
       { source: "/login", headers: noIndexHeaders },
+      // the v17 demo: a preview of the homepage, never indexed
+      { source: "/preview", headers: noIndexHeaders },
+      { source: "/:lang(en|ru|uk)/preview", headers: noIndexHeaders },
       { source: "/reset-password", headers: noIndexHeaders },
       { source: "/dashboard/:path*", headers: noIndexHeaders },
       { source: "/projects/:path*", headers: noIndexHeaders },
@@ -102,6 +120,11 @@ const nextConfig = {
       { source: "/energy/:path*", headers: noIndexHeaders },
       { source: "/admin/:path*", headers: noIndexHeaders },
       { source: "/auth/:path*", headers: noIndexHeaders },
+      // My VoltMira: a person's own e-mail address, properties and saved analyses. Never indexed, never cached by anything that could share it
+      // (the proxy sets the same on every response; this is the second, static, line of defence), and an e-mailed sign-in link sends no referrer.
+      { source: "/my/:path*", headers: [...noIndexHeaders, { key: "Cache-Control", value: "private, no-store, max-age=0" }] },
+      { source: "/my", headers: [...noIndexHeaders, { key: "Cache-Control", value: "private, no-store, max-age=0" }] },
+      { source: "/api/my/:path*", headers: [...noIndexHeaders, { key: "Cache-Control", value: "private, no-store, max-age=0" }] },
       // /demo used to be a robots.txt Disallow, which Search Console reports as
       // "Blocked by robots.txt" for every page that links to it. It is now
       // crawlable but served noindex, and app/demo/route.js answers known
@@ -132,7 +155,6 @@ const nextConfig = {
       // URLs Google still requests from older versions of the site. Each one
       // used to answer 404 or bounce through /login; now each lands on the page
       // that replaced it.
-      { source: "/en", destination: "/", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/pricing", destination: "/#pricing", permanent: true },
       // The referral programme was retired; its page now only bounced to /login.
@@ -153,6 +175,11 @@ const nextConfig = {
       { source: "/studio/survey", destination: "/studio", permanent: false },
       { source: "/studio/annex", destination: "/studio", permanent: false },
       { source: "/studio/schedule", destination: "/studio", permanent: false },
+      // My VoltMira lives under /my because /login, /dashboard and /settings belong to the installer app. These three names are free, and a link
+      // written from the product brief ("My Properties", "My Analyses", "My Reports") lands on the right page (a sign-in first, if needed).
+      { source: "/properties", destination: "/my/properties", permanent: false },
+      { source: "/analyses", destination: "/my/analyses", permanent: false },
+      { source: "/reports", destination: "/my/reports", permanent: false },
     ];
   },
 };

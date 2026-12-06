@@ -8,6 +8,7 @@
 // technical adviser; RO so a Romanian installer can present the same report). The
 // surrounding chrome follows the app language like every other surface.
 import { useEffect, useMemo, useState } from "react";
+import { emptyText } from "../../../../lib/emptyValue.js";
 import {
   useLang, makeT, PreviewHeader, MockNote, engineSettings, downloadStudioDoc,
   useStudioClient, ClientBar, systemFor, DocReveal, useFmt,
@@ -98,7 +99,7 @@ export default function BankabilityPreview() {
   const lang = useLang();
   const t = makeT(TX, lang);
   const { client } = useStudioClient();
-  useEffect(() => { document.title = `${TX.title[lang] || TX.title.en} | VoltMira`; }, [lang]);
+  useEffect(() => { document.title = `${TX.title[lang] || TX.title.en} | VoltMira Studio`; }, [lang]);
 
   const [gearing, setGearing] = useState(70);
   const [rate, setRate] = useState(6.5);
@@ -306,7 +307,7 @@ export default function BankabilityPreview() {
       </div>
 
       <div className="pv-metrics" style={{ marginBottom: 16 }}>
-        <div className="pv-metric"><b>{model.paybackP50 == null ? "—" : `${model.paybackP50.toFixed(1)} ${t("m_years")}`}</b><span>{t("m_payback")}</span></div>
+        <div className="pv-metric"><b>{model.paybackP50 == null ? emptyText(lang) : `${model.paybackP50.toFixed(1)} ${t("m_years")}`}</b><span>{t("m_payback")}</span></div>
         <div className={"pv-metric" + (model.dscrMinP90 < 1.2 ? " warn" : " good")}><b>{model.dscrMinP90.toFixed(2)}×</b><span>{t("m_dscr")}</span></div>
         <div className={"pv-metric" + (model.npv >= 0 ? " good" : " warn")}><b>{EUR(model.npv)}</b><span>{t("m_npv")}</span></div>
         <div className="pv-metric"><b>{model.irr == null ? "n/a" : `${(model.irr * 100).toFixed(1)}%`}</b><span>{t("m_irr")}</span></div>
@@ -341,7 +342,7 @@ export default function BankabilityPreview() {
                   <td>{NUM(v.annual / 1000, 1)} MWh</td>
                   <td>{v.spec.toFixed(0)} kWh/kWp</td>
                   <td>{(v.cf * 100).toFixed(1)}%</td>
-                  <td>{L === "P50" ? "—" : "−" + (Z[L] * model.cv * 100).toFixed(1) + "%"}</td>
+                  <td>{L === "P50" ? "0%" : "−" + (Z[L] * model.cv * 100).toFixed(1) + "%"}</td>
                 </tr>
               );
             })}
@@ -425,8 +426,8 @@ export default function BankabilityPreview() {
         <div className="doc-grid">
           <div className="doc-kv"><span>{d("Discount rate (real)", "Rată de actualizare (reală)")}</span><b>{disc.toFixed(1)}%</b></div>
           <div className="doc-kv"><span>{d("Net present value (NPV)", "Valoare actualizată netă (VAN)")}</span><b>{EUR(model.npv)}</b></div>
-          <div className="doc-kv"><span>{d("Internal rate of return (IRR)", "Rata internă de rentabilitate (RIR)")}</span><b>{model.irr == null ? "—" : (model.irr * 100).toFixed(1) + "%"}</b></div>
-          <div className="doc-kv"><span>{d("LCOE: levelised cost of energy", "LCOE: cost nivelat al energiei")}</span><b>{model.lcoe == null ? "—" : "€" + model.lcoe.toFixed(3) + "/kWh"}</b></div>
+          <div className="doc-kv"><span>{d("Internal rate of return (IRR)", "Rata internă de rentabilitate (RIR)")}</span><b>{model.irr == null ? emptyText(docLang) : (model.irr * 100).toFixed(1) + "%"}</b></div>
+          <div className="doc-kv"><span>{d("LCOE: levelised cost of energy", "LCOE: cost nivelat al energiei")}</span><b>{model.lcoe == null ? emptyText(docLang) : "€" + model.lcoe.toFixed(3) + "/kWh"}</b></div>
         </div>
         <p className="doc-note" style={{ marginTop: 8 }}>
           {d(

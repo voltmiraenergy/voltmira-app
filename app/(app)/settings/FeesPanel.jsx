@@ -24,7 +24,8 @@ export default function FeesPanel({ lang }) {
   useEffect(() => {
     loadFeeOverview().then((r) => { setD(r); setIdno(r?.idno || ""); }).catch(() => setD({ error: "load" }));
   }, []);
-  if (!d) return <section className="dx-card st-card" aria-busy="true" />;
+  if (!d) return null;
+  if (!d.on) return null; // VoltMira is free: nothing about fees while JOB_FEES is off
   const kwTxt = (k) => Number(k || 0).toLocaleString(LOCS[lang] || "ro-RO", { maximumFractionDigits: 1 });
   const mName = (m) => monthName(m, lang);
   const err = (e) => setMsg({ ok: false, text: F("fp_e_" + e) !== "fp_e_" + e ? F("fp_e_" + e) : e === "needs_db" ? F("e_needs_db") : F("e_save") });
@@ -47,12 +48,12 @@ export default function FeesPanel({ lang }) {
   ];
   const included = ["inc_quotes", "inc_projects", "inc_crm", "inc_lost"];
   const stateChip = (m) => {
-    if (m.state === "paid") return <span className="fp-chip s-paid">{F("s_paid", { d: feeDay(m.statement.paid_at, lang) })}</span>;
-    if (m.state === "late") return <span className="fp-chip s-late">{F("s_late")}</span>;
-    if (m.state === "open") return <span className="fp-chip s-due">{F("s_open", { d: feeDay(Date.parse(m.statement.due_at) - 1, lang) })}</span>;
-    if (m.state === "settled") return <span className="fp-chip s-paid">{F("s_settled")}</span>;
-    if (m.state === "coming") return <span className="fp-chip s-due">{F("s_coming", { d: feeDay(m.comesOn + "T12:00:00Z", lang) })}</span>;
-    return <span className="fp-chip">{F("s_none")}</span>;
+    if (m.state === "paid") return <span className="vm-tag ok">{F("s_paid", { d: feeDay(m.statement.paid_at, lang) })}</span>;
+    if (m.state === "late") return <span className="vm-tag bad">{F("s_late")}</span>;
+    if (m.state === "open") return <span className="vm-tag warn">{F("s_open", { d: feeDay(Date.parse(m.statement.due_at) - 1, lang) })}</span>;
+    if (m.state === "settled") return <span className="vm-tag ok">{F("s_settled")}</span>;
+    if (m.state === "coming") return <span className="vm-tag warn">{F("s_coming", { d: feeDay(m.comesOn + "T12:00:00Z", lang) })}</span>;
+    return <span className="vm-tag">{F("s_none")}</span>;
   };
 
   return (
@@ -116,8 +117,8 @@ export default function FeesPanel({ lang }) {
                       <td className="r">{kwTxt(f.kw)}</td>
                       <td className="r fp-fee">
                         {f.status === "free" ? <><b className="fp-free">{F("st_free")}</b><small>{F("sub_free", { n: f.free_slot, t: FREE_JOBS })}</small></>
-                          : f.status === "void" ? <><s>{feeLei(feeFor(f.kw).minorMdl, lang)}</s><span className="fp-chip s-void">{F("st_void")}</span></>
-                          : f.status === "waived" ? <><s>{feeLei(f.amount_minor, lang)}</s><span className="fp-chip s-paid">{F("st_waived")}</span></>
+                          : f.status === "void" ? <><s>{feeLei(feeFor(f.kw).minorMdl, lang)}</s><span className="vm-tag bad">{F("st_void")}</span></>
+                          : f.status === "waived" ? <><s>{feeLei(f.amount_minor, lang)}</s><span className="vm-tag ok">{F("st_waived")}</span></>
                           : <><b>{feeLei(f.amount_minor, lang)}</b>{f.capped ? <small>{F("calc_capped")}</small> : f.payment_method === "credit" ? <small>{F("paid_credit")}</small> : null}</>}
                       </td>
                     </tr>
@@ -170,18 +171,18 @@ export default function FeesPanel({ lang }) {
 
       <style>{`
         .app .fp-hero{display:grid;gap:10px}
-        .app .fp-kicker{justify-self:start;padding:4px 11px;border-radius:999px;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700}
+        .app .fp-kicker{justify-self:start;padding:4px 11px;border-radius:4px;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700}
         .app .fp-hero h3{margin:0;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:clamp(21px,2.4vw,27px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
         .app .fp-lead{margin:0;max-width:64ch;color:var(--muted);line-height:1.55}
         .app .fp-rules{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-        .app .fp-rules li{display:grid;gap:3px;align-content:start;padding:14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);min-width:0}
-        .app .fp-rule-i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--green-tint);color:var(--green);margin-bottom:4px}
+        .app .fp-rules li{display:grid;gap:3px;align-content:start;padding:14px;border-radius:8px;background:var(--paper);border:1px solid var(--line);min-width:0}
+        .app .fp-rule-i{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--green-tint);color:var(--green);margin-bottom:4px}
         .app .fp-rules b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
         .app .fp-rules li>span:last-child{font-size:12.5px;line-height:1.4;color:var(--muted)}
         .app .fp-inc{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-        .app .fp-inc li{padding:5px 11px;border-radius:999px;background:var(--green-tint);color:var(--green);font-size:12.5px;font-weight:650}
-        .app .fp-calc{display:grid;grid-template-columns:auto auto 96px minmax(100px,1fr) auto;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
-        .app .fp-calc-i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--paper-2);color:var(--green);border:1px solid var(--line);flex:none}
+        .app .fp-inc li{padding:5px 11px;border-radius:4px;background:var(--green-tint);color:var(--green);font-size:12.5px;font-weight:650}
+        .app .fp-calc{display:grid;grid-template-columns:auto auto 96px minmax(100px,1fr) auto;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
+        .app .fp-calc-i{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--paper-2);color:var(--green);border:1px solid var(--line);flex:none}
         .app .fp-calc label{font-size:13.5px;font-weight:650;color:var(--ink)}
         .app .fp-range{width:100%;margin:0}
         .app .fp-calc-out{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
@@ -189,9 +190,9 @@ export default function FeesPanel({ lang }) {
         .app .fp-calc-out b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:20px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
         .app .fp-month{display:grid;gap:10px}
         .app .fp-month>h3{margin:6px 0 0;font-size:16px;font-weight:750}
-        .app .fp-month>h3::first-letter,.app .fp-cap::first-letter{text-transform:uppercase}
+        .app .fp-month>h3::first-letter,.app .fp-cap::first-letter{}
         .app .fp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
-        .app .fp-tiles>div{padding:14px 15px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);min-width:0}
+        .app .fp-tiles>div{padding:14px 15px;border-radius:8px;background:var(--paper-2);border:1px solid var(--line);min-width:0}
         .app .fp-tiles dt{font-size:12.5px;font-weight:650;color:var(--muted)}
         .app .fp-tiles dd{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
         .app .fp-tiles dd.fp-big{margin:4px 0 2px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -206,7 +207,7 @@ export default function FeesPanel({ lang }) {
         .app .fp-bad{color:var(--red);font-weight:600}
         .app .fp-scroll{overflow-x:auto;position:relative}
         .app .fp-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-        .app .fp-table th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+        .app .fp-table th{text-align:left;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
         .app .fp-table td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
         .app .fp-table tr:last-child td{border-bottom:0}
         .app .fp-table td small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -219,10 +220,6 @@ export default function FeesPanel({ lang }) {
         .app .fp-job:hover{text-decoration:underline}
         .app .fp-doc{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink);text-decoration:none;font-size:12.5px}
         .app .fp-doc:hover{text-decoration:underline}
-        .app .fp-chip{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
-        .app .fp-chip.s-paid{background:var(--green-tint);border-color:transparent;color:var(--green)}
-        .app .fp-chip.s-due{background:var(--amber-tint);border-color:transparent;color:var(--amber-ink)}
-        .app .fp-chip.s-void,.app .fp-chip.s-late{background:var(--red-tint);border-color:transparent;color:var(--red)}
         .app .fp-howpay{display:flex;gap:12px;align-items:flex-start}
         .app .fp-howpay h3{margin:0 0 3px;font-size:15px}
         .app .fp-howpay p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted);max-width:70ch}

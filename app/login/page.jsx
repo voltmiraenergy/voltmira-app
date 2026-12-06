@@ -1,6 +1,6 @@
 // app/login/page.jsx — the sign-in / create-account page, in the homepage's
 // design language (landing v6): the same rooftop photograph and overlay, the
-// same type (Manrope for the headline, Inter Tight for display, Inter for
+// same type (Inter Tight for the headline and display, Inter for
 // reading) and the amber call to action.
 //
 // Split in two. This SERVER component owns the static half: language choice,
@@ -37,35 +37,25 @@ export async function generateMetadata(props) {
 
 const CSS = `
 :root{
-  --paper:#F6F5F0; --paper-2:#FFFFFF; --paper-3:#EEECE4;
-  --ink:#142A21; --ink-2:#2E473B; --muted:#66756C;
-  --line:#E3E1D6; --line-2:#D3D0C3;
+  --paper:#F7F4ED; --paper-2:#FFFFFF; --paper-3:#F1EDE2;
+  --ink:#10281D; --ink-2:#34473C; --muted:#5A675F;
+  --line:#E4E0D4; --line-2:#D2CDBE;
   --green:#1E6B4E; --green-tint:#E4EFE9;
   --logo-plate:transparent;
   --amber:#E89B2D; --amber-hover:#F0A945; --amber-tint:#FBF0DD; --on-amber:#1B1305;
   --pess:#C4543B; --expc:#E89B2D; --opti:#2E9A5E;
   --f-d:'Inter Tight',Inter,system-ui,sans-serif;
   --f-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-h:'Manrope','Inter Tight',Inter,system-ui,sans-serif;
+  --f-h:'Inter Tight',Inter,system-ui,sans-serif;
   --ease:cubic-bezier(.22,.9,.28,1); --ease-out:cubic-bezier(.16,1,.3,1);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0F1310; --paper-2:#161B16; --paper-3:#121712;
-    --ink:#EEF1EA; --ink-2:#C7D0C8; --muted:#8E998F;
-    --line:#26302A; --line-2:#34403A;
-    --green:#4FB584; --green-tint:rgba(79,181,132,.14);
-    --logo-plate:#F6F5F0;
-    --amber:#EBA542; --amber-hover:#F2B85F; --amber-tint:rgba(232,155,45,.14);
-    --pess:#E0725A; --expc:#EBA542; --opti:#4FB584;
-  }
-}
+/* light unless the person chose dark (the sun/moon button), as in the app itself */
 :root[data-theme="dark"]{
-  --paper:#0F1310; --paper-2:#161B16; --paper-3:#121712;
-  --ink:#EEF1EA; --ink-2:#C7D0C8; --muted:#8E998F;
-  --line:#26302A; --line-2:#34403A;
+  --paper:#0B1510; --paper-2:#101C16; --paper-3:#14211B;
+  --ink:#EDF2EC; --ink-2:#C2CDC4; --muted:#93A399;
+  --line:#22332A; --line-2:#2E4236;
   --green:#4FB584; --green-tint:rgba(79,181,132,.14);
-  --logo-plate:#F6F5F0;
+  --logo-plate:transparent;
   --amber:#EBA542; --amber-hover:#F2B85F; --amber-tint:rgba(232,155,45,.14);
   --pess:#E0725A; --expc:#EBA542; --opti:#4FB584;
 }
@@ -108,16 +98,19 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
    (--logo-plate), as in the app's sidebar; the negative margin keeps it lined
    up with the form either way. */
 .fp-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin:0 auto 0 -5px;min-height:40px;
-  padding:4px 14px 4px 5px;border-radius:12px;background:var(--logo-plate);
+  padding:4px 14px 4px 5px;border-radius:6px;background:var(--logo-plate);
   font-family:var(--f-d);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1}
-.fp-logo b{color:#142A21;font-weight:800}
-.fp-logo i{color:#1E6B4E;font-style:normal}
-.langs{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.fp-logo b{color:var(--logo-volt,#142A21);font-weight:800}
+.fp-logo i{color:var(--logo-mira,#1E6B4E);font-style:normal}
+:root[data-theme="dark"] .fp-logo{--logo-volt:#EDF2EC;--logo-mira:#3FAE6A}
+/* "Studio" beside the logo (lib/brand.js): the same face, lighter and quieter than the wordmark */
+.fp-sub{margin-left:-2px;font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink-2)}
+.langs{display:flex;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
 .langs a{min-width:36px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:12px;font-weight:700;letter-spacing:.04em;
   color:var(--muted);text-decoration:none;transition:color .2s,background-color .2s}
 .langs a:hover{color:var(--ink)}
 .langs a[aria-current="true"]{background:var(--paper-2);color:var(--ink);box-shadow:0 1px 3px rgba(20,42,33,.14)}
-.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2);
+.icon-btn{width:40px;height:40px;border-radius:6px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2);
   display:grid;place-items:center;cursor:pointer;padding:0;transition:border-color .2s,color .2s}
 .icon-btn:hover{border-color:var(--ink);color:var(--ink)}
 .icon-btn svg{width:18px;height:18px}
@@ -130,17 +123,17 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
 .form-h{font-family:var(--f-d);font-weight:800;font-size:clamp(30px,2.6vw,38px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
 .form-sub{font-size:15.5px;line-height:1.5;color:var(--muted);margin:0 0 26px}
 
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:24px}
-.seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--ink);
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px;margin-bottom:24px}
+.seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:6px;background:var(--ink);
   box-shadow:0 4px 12px rgba(20,42,33,.22);transition:transform .35s var(--ease)}
 .seg.up .seg-thumb{transform:translateX(100%)}
 .seg button{position:relative;z-index:1;border:0;background:transparent;min-height:40px;padding:0 8px;cursor:pointer;
-  font:600 14.5px var(--f-b);color:var(--muted);border-radius:9px;transition:color .25s}
+  font:600 14.5px var(--f-b);color:var(--muted);border-radius:6px;transition:color .25s}
 .seg button[aria-selected="true"]{color:var(--paper)}
 
 .field{margin-bottom:16px}
-.field label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
-.field input{width:100%;height:50px;padding:0 14px;border-radius:12px;font:500 15.5px var(--f-b);color:var(--ink);
+.field label{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-bottom:7px}
+.field input{width:100%;height:50px;padding:0 14px;border-radius:6px;font:500 15.5px var(--f-b);color:var(--ink);
   border:1.5px solid var(--line-2);background:var(--paper);outline:none;transition:border-color .2s,box-shadow .2s,background-color .2s}
 .field input::placeholder{color:var(--muted);opacity:.7}
 .field input:hover{border-color:var(--muted)}
@@ -162,7 +155,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
 .strength.s2 i:nth-child(-n+2){background:var(--expc)}
 .strength.s3 i{background:var(--opti)}
 
-.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:6px;
   font:700 16px var(--f-h);cursor:pointer;border:1px solid transparent;text-decoration:none;
   transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .2s,border-color .2s}
 .btn:active:not(:disabled){transform:translateY(1px) scale(.985)}
@@ -173,7 +166,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
 .btn-line:hover{border-color:var(--ink);transform:translateY(-1px)}
 .btn-line svg{width:18px;height:18px}
 
-.or-row{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.or-row{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:0;}
 .or-row::before,.or-row::after{content:"";flex:1;height:1px;background:var(--line)}
 .switch-line{font-size:14.5px;color:var(--muted);margin:22px 0 0;text-align:center}
 .switch-line .link-btn{font-size:14.5px;font-weight:700}
@@ -182,7 +175,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
 .fine a:hover{color:var(--ink)}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#142A21;color:#fff;font-size:14px;font-weight:500;
-  padding:13px 18px;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.28);z-index:600;transition:transform .32s var(--ease-out);
+  padding:13px 18px;border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.28);z-index:600;transition:transform .32s var(--ease-out);
   max-width:calc(100vw - 32px);width:max-content}
 .toast.show{transform:translate(-50%,0)}
 
@@ -203,6 +196,38 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper-2);
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------------- December 2026: the structure of the consumer sign-in (/my/login) ----------------
+   A bar with the logo across the top, the photograph on the left, the form as a card on warm paper. The form's own markup is
+   unchanged: its pane steps out of the way (display:contents) so the bar and the form take their places in the page's grid. */
+.auth{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
+.fp{display:contents}
+.fp-bar{grid-column:1 / -1;grid-row:1;min-height:68px;padding:0 clamp(20px,3vw,40px);background:var(--paper-2);border-bottom:1px solid var(--line)}
+.lp{grid-column:1;grid-row:2;min-height:calc(100dvh - 69px)}
+.fp-main{grid-column:2;grid-row:2;padding:clamp(24px,4vw,48px) clamp(20px,5vw,64px);background:var(--paper)}
+.form{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:clamp(26px,3.4vw,40px);width:min(460px,100%)}
+.lp-h{font-weight:700;letter-spacing:-.03em}
+.btn-amber{box-shadow:none}
+.btn-amber:hover:not(:disabled){transform:none;box-shadow:none}
+.btn-line:hover{transform:none}
+.seg-thumb{box-shadow:none}
+.langs a[aria-current="true"]{background:var(--ink);color:var(--paper-2);box-shadow:none}
+.toast{border-radius:6px}
+@media (max-width:900px){
+  .auth{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+  .lp{grid-column:1;grid-row:2;min-height:0}
+  .fp-main{grid-column:1;grid-row:3;padding:20px 16px 28px}
+  .fp-bar{padding:0 16px}
+  .form{padding:22px 18px}
+}
+
+/* dark mode without light patches: the chosen tab is a raised dark tile, not a light one; a field the browser filled in keeps the page's
+   colours instead of the browser's blue */
+:root[data-theme="dark"] .seg-thumb{background:#22352B}
+:root[data-theme="dark"] .seg button[aria-selected="true"]{color:#fff}
+:root[data-theme="dark"] .langs a[aria-current="true"]{background:#22352B;color:#fff}
+.field input:-webkit-autofill,.field input:-webkit-autofill:hover,.field input:-webkit-autofill:focus{
+  -webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--paper) inset;caret-color:var(--ink);transition:background-color 9999s}
 `;
 
 export default async function LoginPage(props) {
@@ -227,12 +252,7 @@ export default async function LoginPage(props) {
           children, which turned the quotes inside font-family into entities and
           broke those declarations (and tripped a hydration mismatch). */}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Manrope:wght@500;700;800&display=swap"
-      />
+      {/* the fonts (Inter Tight, Inter) come from the root layout's /app/fonts.css, served by this site */}
 
       <main className={`auth lang-${lang}`}>
         <section className="lp" aria-label="VoltMira">

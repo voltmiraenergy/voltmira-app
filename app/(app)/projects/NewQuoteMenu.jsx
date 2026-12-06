@@ -25,19 +25,19 @@ export default function NewQuoteMenu({ templates = [], lang }) {
 
   return (
     <div style={{ position: "relative", display: "inline-flex" }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-      <button className="btn primary" disabled={pending} style={{ borderRadius: templates.length ? "11px 0 0 11px" : 11 }}
+      <button className="btn amber" disabled={pending} style={{ borderRadius: templates.length ? "6px 0 0 6px" : 6 }}
         onClick={() => go(() => createProject())}>{plus}{t("btn_new_quote", lang)}</button>
       {templates.length > 0 && (
-        <button className="btn primary" disabled={pending} aria-label={t("tpl_from", lang)} aria-expanded={open}
+        <button className="btn amber" disabled={pending} aria-label={t("tpl_from", lang)} aria-expanded={open}
           onClick={() => setOpen(o => !o)}
-          style={{ borderRadius: "0 11px 11px 0", borderLeft: "1px solid rgba(255,255,255,.25)", padding: "10.5px 11px" }}>
+          style={{ borderRadius: "0 6px 6px 0", borderLeft: "1px solid rgba(27,19,5,.18)", padding: "10.5px 11px" }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </button>
       )}
       {open && templates.length > 0 && (
         <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, zIndex: 30, minWidth: 240,
-          background: "var(--paper-2)", border: "1px solid var(--line)", borderRadius: 12, boxShadow: "var(--shadow-lg)", padding: 6 }}>
-          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--muted)", padding: "6px 10px 4px", fontWeight: 700 }}>{t("tpl_from", lang)}</div>
+          background: "var(--paper-2)", border: "1px solid var(--line)", borderRadius: 8, boxShadow: "var(--shadow-lg)", padding: 6 }}>
+          <div style={{ fontSize: 12.5, color: "var(--ink-soft)", padding: "6px 10px 4px", fontWeight: 600 }}>{t("tpl_from", lang)}</div>
           {templates.map(tp => (
             <button key={tp.id} className="tpl-item" disabled={pending}
               onClick={() => { setOpen(false); go(() => createProjectFromTemplate(tp.id)); }}

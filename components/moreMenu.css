@@ -2,7 +2,7 @@
 .app .mm { position: relative; display: inline-flex; }
 .app .mm-list {
   position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 200px; padding: 5px;
-  display: flex; flex-direction: column; gap: 1px; border-radius: 12px; background: var(--paper-2);
+  display: flex; flex-direction: column; gap: 1px; border-radius:6px; background: var(--paper-2);
   border: 1px solid var(--line); box-shadow: var(--shadow-lg, 0 18px 40px -16px rgba(20, 42, 33, .35));
 }
 .app .mm-list.up { top: auto; bottom: calc(100% + 6px); }

@@ -7,6 +7,7 @@
 // installation, balance of system and margin), and a real string-voltage
 // check against the chosen inverter.
 import { AlertTriangle, XCircle, ShieldCheck } from "lucide-react";
+import { emptyText } from "../../../../../../lib/emptyValue.js";
 import { tx, useFmt } from "../../../studio-kit.jsx";
 
 export default function LiveEngineSidebar({ job, derived, lang }) {
@@ -48,7 +49,7 @@ export default function LiveEngineSidebar({ job, derived, lang }) {
         <p>{t({ en: "Recomputed from this job each time you change it.", ro: "Recalculate din lucrare la fiecare modificare.", ru: "Пересчитываются при каждом изменении объекта.", uk: "Перераховуються за кожної зміни об’єкта." })}</p>
         <div className="ws-hero">
           <span>{t({ en: "Payback, expected", ro: "Amortizare, așteptată", ru: "Окупаемость, ожидаемая", uk: "Окупність, очікувана" })}</span>
-          <b>{exp == null ? "—" : exp.toFixed(1)}<small>{yrs}</small></b>
+          <b>{exp == null ? emptyText(lang) : exp.toFixed(1)}<small>{yrs}</small></b>
         </div>
         <div className="ws-bands">
           {bands.map(([k, label, c]) => {
@@ -57,7 +58,7 @@ export default function LiveEngineSidebar({ job, derived, lang }) {
               <div key={k} className="ws-band" style={{ "--c": c }}>
                 <span>{label}</span>
                 <i aria-hidden="true">{v != null && <s style={{ width: Math.max(4, Math.min(100, (v / max) * 100)) + "%" }} />}</i>
-                <b>{v == null ? "—" : `${v.toFixed(1)} ${yrs}`}</b>
+                <b>{v == null ? emptyText(lang) : `${v.toFixed(1)} ${yrs}`}</b>
               </div>
             );
           })}
@@ -65,7 +66,7 @@ export default function LiveEngineSidebar({ job, derived, lang }) {
         <div className="ws-facts">
           <div><span>{t({ en: "System", ro: "Sistem", ru: "Система", uk: "Система" })}</span><b>{(+job.kw || 0).toFixed(1)} kWp{hasBattery ? ` + ${job.batteryKwh} kWh` : ""}</b></div>
           <div><span>{t({ en: "Production a year", ro: "Producție pe an", ru: "Выработка в год", uk: "Генерація за рік" })}</span><b>{NUM(annualKwh || 0)} kWh</b></div>
-          <div><span>{t({ en: "Savings, first year", ro: "Economie, primul an", ru: "Экономия, первый год", uk: "Економія, перший рік" })}</span><b>{savings == null ? "—" : EUR(savings)}</b></div>
+          <div><span>{t({ en: "Savings, first year", ro: "Economie, primul an", ru: "Экономия, первый год", uk: "Економія, перший рік" })}</span><b>{savings == null ? emptyText(lang) : EUR(savings)}</b></div>
         </div>
       </section>
 
