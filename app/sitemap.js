@@ -10,18 +10,19 @@ const SITE = "https://voltmira.com";
 
 /** When each page last changed in substance (update the date when a page's content changes, not on every deploy). */
 export const LAST_CHANGED = {
-  home: "2026-12-06",
-  discover: "2026-12-06",
-  verify: "2026-12-06",
+  home: "2026-12-07",
+  discover: "2026-12-07",
+  verify: "2026-12-07",
   sun: "2026-12-06",
   insights: "2026-12-06",
   faq: "2026-12-06",
   methodology: "2026-12-06",
   about: "2026-12-06",
+  sitemap: "2026-12-07",
 };
-const PRIORITY = { home: 1, discover: 0.9, verify: 0.9, about: 0.6 };
+const PRIORITY = { home: 1, discover: 0.9, verify: 0.9, about: 0.6, sitemap: 0.4 };
 /** The legal pages: one address each, their language chosen on the page. */
-const LEGAL = { "/privacy": "2026-12-06", "/terms": "2026-12-06", "/cookies": "2026-12-06", "/refunds": "2026-12-06", "/credits": "2026-12-06" };
+const LEGAL = { "/privacy": "2026-12-07", "/terms": "2026-12-06", "/cookies": "2026-12-06", "/refunds": "2026-12-06", "/credits": "2026-12-07" };
 
 export default function sitemap() {
   const out = [];

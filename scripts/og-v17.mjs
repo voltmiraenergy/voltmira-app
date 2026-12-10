@@ -5,8 +5,10 @@
 //   node scripts/og-v17.mjs            needs the app running on BASE (default http://localhost:3000) for the photo and the fonts
 //
 // Each card says what its page says: the headline is read from the page as it is rendered in that language (its <h1>), with the page's own
-// small line above it and one short line under it, so a card cannot drift from its page. The photograph is the homepage's (Molgreen, Wikimedia
-// Commons, CC BY-SA 3.0) and its credit stays on the card, as the licence asks. Re-run it when a headline changes, and commit the JPEGs.
+// small line above it and one short line under it, so a card cannot drift from its page. The picture is the first frame of the homepage's
+// video (Batch 14, 2026-12-07: wind turbines by D-Kuru, Wikimedia Commons, CC BY-SA 4.0), and its credit stays on the card, as the licence asks.
+// The logo is the one the site's footer shows on dark ground, straight on the picture: no white box behind it. Re-run it when a headline
+// changes, and commit the JPEGs.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -24,7 +26,7 @@ const { renderVerify } = await import("../lib/toolPage.js");
 const BASE = process.env.BASE || "http://localhost:3000";
 const OUT = path.join(ROOT, "public", "landing", "v17", "og");
 const LANGS = ["ro", "en", "ru"];
-const CREDIT = { ro: "Foto: Molgreen, CC BY-SA 3.0", en: "Photo: Molgreen, CC BY-SA 3.0", ru: "Фото: Molgreen, CC BY-SA 3.0" };
+const CREDIT = { ro: "Cadru video: D-Kuru, CC BY-SA 4.0", en: "Video still: D-Kuru, CC BY-SA 4.0", ru: "Кадр видео: D-Kuru, CC BY-SA 4.0" };
 // the site's own two faces (public/landing/v8/fonts), declared here so no stylesheet of the site can reach into the card
 const FACES = [["Inter", "inter", "400 700"], ["Inter Tight", "inter-tight", "500 800"]];
 const RANGES = { latin: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2212", cyrillic: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116", ro: "U+0102-0103, U+0218-021B" };
@@ -74,12 +76,13 @@ function cardHtml({ kicker, head, sub }, lang) {
 ${FONT_FACES}
   html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0d2118}
   .card{position:relative;width:1200px;height:630px;overflow:hidden;font-family:'Inter',system-ui,sans-serif}
-  /* the photo is 4:3: anchored at its foot, the card shows the four turbines and the panel rows under them */
-  .ph{position:absolute;left:0;top:0;width:1200px;height:630px;max-width:none;object-fit:cover;object-position:50% 100%}
+  /* the frame is 16:9, nearly the card's own shape: the turbines stand in its lower half, the sky above takes the words */
+  .ph{position:absolute;left:0;top:0;width:1200px;height:630px;max-width:none;object-fit:cover;object-position:50% 60%}
   .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,26,18,.88) 0%,rgba(9,26,18,.7) 40%,rgba(9,26,18,.12) 74%,rgba(9,26,18,0) 100%),linear-gradient(0deg,rgba(9,26,18,.72) 0%,rgba(9,26,18,0) 40%)}
-  .plate{position:absolute;left:56px;top:48px;display:inline-flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;background:#fff;border-radius:8px}
-  .plate b,.plate i{font-family:'Inter Tight','Inter',sans-serif;font-size:27px;font-weight:700;letter-spacing:-.02em;font-style:normal}
-  .plate b{color:#10281D}.plate i{color:#1E6B4E}
+  /* the logo as the footer shows it on dark ground (public/landing/v12/site.css: footer .logo), with no box behind it */
+  .logo{position:absolute;left:56px;top:50px;display:inline-flex;align-items:center;gap:12px}
+  .logo b,.logo i{font-family:'Inter Tight','Inter',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;font-style:normal}
+  .logo b{color:#fff}.logo i{color:#5FCB8B}
   .copy{position:absolute;left:56px;bottom:84px;width:760px}
   .k{margin:0 0 16px;font-size:24px;font-weight:600;color:#F2B544}
   h1{margin:0;font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:${size}px;line-height:1.04;letter-spacing:-.035em;color:#fff;text-wrap:balance}
@@ -87,9 +90,9 @@ ${FONT_FACES}
   .foot{position:absolute;left:56px;right:56px;bottom:32px;display:flex;justify-content:space-between;align-items:baseline;font-size:17px;color:rgba(255,255,255,.72)}
   .foot .site{font-size:21px;font-weight:600;color:#fff}
 </style></head><body><div class="card">
-<img class="ph" src="/landing/v17/photo/fields-1800.webp" alt="">
+<img class="ph" src="/landing/v17/video/poster-1920.webp" alt="">
 <div class="shade"></div>
-<div class="plate"><svg width="40" height="40" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#142A21"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/></svg><span><b>Volt</b><i>Mira</i></span></div>
+<div class="logo"><svg width="42" height="42" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#142A21"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/></svg><span><b>Volt</b><i>Mira</i></span></div>
 <div class="copy">${kicker ? `<p class="k">${esc(kicker)}</p>` : ""}<h1>${esc(head)}</h1>${sub ? `<p class="s">${esc(sub)}</p>` : ""}</div>
 <div class="foot"><span class="site">voltmira.com</span><span>${esc(CREDIT[lang])}</span></div>
 </div></body></html>`;

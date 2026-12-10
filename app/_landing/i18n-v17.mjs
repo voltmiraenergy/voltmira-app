@@ -11,6 +11,15 @@ export const I18N_V17 = {
     og_title: "The sun is free, and so is VoltMira.",
   },
   ro: {
+    // the first screen's video and address (Batch 14, 2026-12-07)
+    v18_alt_video: "Turbine eoliene care se rotesc deasupra câmpurilor verzi, apoi șiruri de panouri solare peste un lan de grâu, văzute de sus",
+    v18_addr_label: "Adresa casei tale",
+    v18_addr_ph: "Strada, numărul, localitatea",
+    v18_go: "Vezi acoperișul tău",
+    v18_note: "Gratuit, fără cont. Urmează factura ta și estimarea pentru acoperișul tău exact.",
+    v18_offer: "Ai deja o ofertă? Verific-o gratuit",
+    v18_pro: "Instalezi panouri? VoltMira Studio",
+    v18_pause: "Pauză video",
     meta_title: "Panouri solare în Moldova: calculează și verifică oferta | VoltMira",
     meta_desc: "Gratuit și independent: vezi ce ar produce panourile solare pe acoperișul tău, din date PVGIS reale, și verifică oferta instalatorului înainte să semnezi. Instalatorii au VoltMira Studio, tot gratuit.",
     og_title: "Soarele e gratuit, VoltMira la fel.",
@@ -67,6 +76,15 @@ export const I18N_V17 = {
     v17_a4: "Nu. Analizele pe care le salvezi în My VoltMira se păstrează într-o bază de date separată de VoltMira Studio și doar tu le poți citi.",
   },
   ru: {
+    // the first screen's video and address (Batch 14, 2026-12-07)
+    v18_alt_video: "Ветряные турбины вращаются над зелёными полями, затем ряды солнечных панелей над пшеничным полем, вид сверху",
+    v18_addr_label: "Адрес вашего дома",
+    v18_addr_ph: "Улица, номер, населённый пункт",
+    v18_go: "Посмотреть вашу крышу",
+    v18_note: "Бесплатно, без аккаунта. Дальше: ваш счёт и расчёт для вашей крыши.",
+    v18_offer: "Уже есть предложение? Проверьте его бесплатно",
+    v18_pro: "Устанавливаете панели? VoltMira Studio",
+    v18_pause: "Пауза видео",
     meta_title: "Солнечные панели в Молдове: расчёт и проверка предложения | VoltMira",
     meta_desc: "Бесплатно и независимо: узнайте, сколько солнечные панели выработают на вашей крыше по реальным данным PVGIS, и проверьте предложение монтажника до подписания. Для монтажников есть VoltMira Studio, тоже бесплатно.",
     og_title: "Солнце бесплатно, VoltMira тоже.",

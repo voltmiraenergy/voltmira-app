@@ -73,6 +73,8 @@ export async function GET(req) {
       road: r.address?.road || "",
       houseNumber: r.address?.house_number || "",
       country: r.address?.country || "",
+      // "MD" or "RO": the homepage's address field hands it to Discover, which then starts in that country
+      countryCode: String(r.address?.country_code || "").toUpperCase(),
       // the second line of a suggestion: a Romanian county, a Moldovan raion, or a Chișinău sector
       region: r.address?.county || r.address?.district || r.address?.suburb || r.address?.state || "",
     })).filter((r) => !Number.isNaN(r.lat) && !Number.isNaN(r.lon));

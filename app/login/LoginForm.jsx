@@ -35,6 +35,47 @@ function rememberLang(l) {
   document.cookie = `voltmira_lang=${l}; path=/; max-age=31536000; samesite=lax`;
 }
 
+// The three languages with their flags, as in the site's own language menu (app/_landing/partial-nav.html).
+const FLAGS = {
+  ro: <svg viewBox="0 0 21 15" className="lf" aria-hidden="true"><rect width="7" height="15" fill="#002B7F" /><rect x="7" width="7" height="15" fill="#FCD116" /><rect x="14" width="7" height="15" fill="#CE1126" /></svg>,
+  en: <svg viewBox="0 0 21 15" className="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169" /><path d="M0 0l21 15M21 0L0 15" stroke="#fff" strokeWidth="3" /><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" strokeWidth="1.6" /><path d="M10.5 0v15M0 7.5h21" stroke="#fff" strokeWidth="5" /><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" strokeWidth="3" /></svg>,
+  ru: <svg viewBox="0 0 21 15" className="lf" aria-hidden="true"><rect width="21" height="5" fill="#fff" /><rect y="5" width="21" height="5" fill="#0039A6" /><rect y="10" width="21" height="5" fill="#D52B1E" /></svg>,
+};
+const LANG_NAME = { ro: "Română", en: "English", ru: "Русский" };
+
+// The language menu: the flag and code of the page's language; open, the three languages, each a link to this page in it.
+// Escape, a click outside or tabbing out closes it.
+function LangMenu({ lang, label, dev }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") { setOpen(false); wrap.current?.querySelector("button")?.focus(); } };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className={"lng" + (open ? " open" : "")} ref={wrap}
+      onBlur={(e) => { if (!wrap.current?.contains(e.relatedTarget)) setOpen(false); }}>
+      <button type="button" className="lng-btn" aria-expanded={open} aria-controls="lngMenu" aria-label={`${label}: ${LANG_NAME[lang]}`}
+        onClick={() => setOpen((o) => !o)}>
+        {FLAGS[lang]}<span>{lang.toUpperCase()}</span>
+        <svg className="lng-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <ul className="lng-menu" id="lngMenu" hidden={!open}>
+        {LOGIN_LANGS.map((l) => (
+          <li key={l}>
+            <a href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
+              onClick={() => rememberLang(l)}>{FLAGS[l]}<span>{LANG_NAME[l]}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // dev: the "I'm developing a plant" path (/login?for=developer): it opens on
 // "Create account" and lands on the guided start of a plant, not the dashboard
 // Keep this device signed in for 30 days (app/api/auth/keep): the server
@@ -238,12 +279,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
           </a>
           <div className="fp-bar-r">
             <a className="fp-back" href={SITE_PATH[lang]}>{c.back}</a>
-            <nav className="langs" aria-label={c.lang}>
-              {LOGIN_LANGS.map((l) => (
-                <a key={l} href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
-                   onClick={() => rememberLang(l)}>{l.toUpperCase()}</a>
-              ))}
-            </nav>
+            <LangMenu lang={lang} label={c.lang} dev={dev} />
             <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={c.theme} title={c.theme}>
               <svg className="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />

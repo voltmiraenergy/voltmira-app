@@ -122,6 +122,24 @@
       });
     });
 
+    /* the homepage's address field (landing-v17.html, hero.js) sends the place it picked in the #fragment of the link, which never reaches a
+       server log or the analytics: the field starts with it, the map opens on it, and the person goes on to the bill. The fragment is then
+       cleared, so a copied link does not carry a home address. */
+    (function(){
+      var h = String(location.hash || "");
+      if (h.indexOf("addr=") < 0 || !window.URLSearchParams) return;
+      var q = new URLSearchParams(h.slice(1));
+      var a = String(q.get("addr") || "").trim().slice(0, 200);
+      var lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon")), cc = String(q.get("c") || "").toUpperCase();
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the fragment stays; harmless */ }
+      if (!a) return;
+      if (cc === "RO" || cc === "MD") setCountry(cc);   // before the address: a country change swaps the example address
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && window.VMAddr) window.VMAddr.set({ lat: lat, lon: lon, label: a, cc: cc });
+      else addr.value = a;
+      // the next thing to fill is the bill; on a phone the keyboard would cover the map, so only a mouse gets the focus moved
+      if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) try { bill.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
+    })();
+
     var scale = $("#shScale");
     function renderScale(pb){
       var vals = [pb.pess, pb.expc, pb.opti].filter(function(v){ return v != null; });

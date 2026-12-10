@@ -19,13 +19,72 @@
     setTimeout(revealAll, 4000);
   }
 
-  /* ---------- the phone menu ---------- */
+  /* ---------- the header's three menus (Batch 14): a click, Enter or Space opens one; Escape, a click outside or tabbing out closes it;
+     the arrow keys move between its entries. With a mouse, resting on a name opens it too. ---------- */
+  var groups = $$(".nv-group");
+  var hoverable = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var wide = function(){ return !window.matchMedia || window.matchMedia("(min-width: 1020px)").matches; };
+  function setGroup(g, on){
+    var b = $(".nv-btn", g);
+    g.classList.toggle("open", on);
+    if (b) b.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  function closeGroups(except){ groups.forEach(function(g){ if (g !== except && g.classList.contains("open")) setGroup(g, false); }); }
+  groups.forEach(function(g){
+    var b = $(".nv-btn", g), items = $$(".nv-item", g), opened = 0, hoverT = 0;
+    if (!b) return;
+    if ($('.nv-item[aria-current="page"]', g)) g.classList.add("has-cur");   // the menu that holds this page shows it
+    b.addEventListener("click", function(){
+      if (g.classList.contains("open") && Date.now() - opened < 450) return;   // just opened by the pointer resting on it: a click keeps it open
+      var on = !g.classList.contains("open");
+      closeGroups(g); setGroup(g, on);
+    });
+    b.addEventListener("keydown", function(e){
+      // stopPropagation: the group's own handler below would see the first entry focused and move on to the second
+      if (e.key === "ArrowDown" && items.length) { e.preventDefault(); e.stopPropagation(); closeGroups(g); setGroup(g, true); items[0].focus(); }
+    });
+    g.addEventListener("keydown", function(e){
+      var i = items.indexOf(document.activeElement);
+      if (e.key === "Escape" && g.classList.contains("open")) { e.preventDefault(); setGroup(g, false); b.focus(); return; }
+      if (i < 0) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (i === 0) b.focus(); else items[i - 1].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+    });
+    g.addEventListener("focusout", function(e){ if (wide() && (!e.relatedTarget || !g.contains(e.relatedTarget))) setGroup(g, false); });
+    if (hoverable) {
+      g.addEventListener("mouseenter", function(){ if (!wide()) return; clearTimeout(hoverT); hoverT = setTimeout(function(){ if (!g.classList.contains("open")) { closeGroups(g); setGroup(g, true); opened = Date.now(); } }, 90); });
+      g.addEventListener("mouseleave", function(){ if (!wide()) return; clearTimeout(hoverT); hoverT = setTimeout(function(){ if (!g.contains(document.activeElement)) setGroup(g, false); }, 260); });
+    }
+  });
+  document.addEventListener("click", function(e){ if (wide() && !(e.target.closest && e.target.closest(".nv-group"))) closeGroups(null); });
+
+  /* ---------- the phone menu: a sheet with the three groups open; the page behind it does not scroll, and Tab stays inside ---------- */
   var nav = $("#siteNav"), burger = $("#burger");
   if (nav && burger) {
-    var shut = function(){ nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); };
-    burger.addEventListener("click", function(){ var o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o ? "true" : "false"); });
-    $$("#navLinks a").forEach(function(a){ a.addEventListener("click", shut); });
-    document.addEventListener("keydown", function(e){ if (e.key === "Escape") shut(); });
+    var shut = function(back){
+      if (!nav.classList.contains("open")) return;
+      nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("nav-lock");
+      if (back) burger.focus();
+    };
+    burger.addEventListener("click", function(){
+      var o = nav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", o ? "true" : "false");
+      document.documentElement.classList.toggle("nav-lock", o);
+    });
+    $$("#navLinks a").forEach(function(a){ a.addEventListener("click", function(){ shut(false); closeGroups(null); }); });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") { shut(true); closeGroups(null); return; }
+      if (e.key !== "Tab" || !nav.classList.contains("open") || wide()) return;
+      var f = [burger].concat($$("#navLinks a")).filter(function(x){ return x.offsetParent !== null; });
+      var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+    });
+    // turning a phone sideways past the desktop width leaves no sheet behind
+    window.addEventListener("resize", function(){ if (wide()) shut(false); });
   }
 
   /* ---------- the language menu: every language is its own server-rendered page, so the control only navigates ---------- */

@@ -27,13 +27,14 @@
 <meta name="twitter:image" content="https://voltmira.com/og.png">
 <!--FONT_PRELOAD-->
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
-<link rel="preload" as="image" type="image/avif" href="/landing/v17/photo/fields-1800.avif" imagesrcset="/landing/v17/photo/fields-1000.avif 1000w, /landing/v17/photo/fields-1800.avif 1800w, /landing/v17/photo/fields-2800.avif 2800w" imagesizes="(min-width:900px) and (max-width:1759px) 125vw, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="/landing/v12/site.css?v=1">
-<link rel="stylesheet" href="/landing/v14/brand.css?v=1">
+<link rel="preload" as="image" type="image/avif" href="/landing/v17/video/poster-1600.avif" imagesrcset="/landing/v17/video/poster-960.avif 960w, /landing/v17/video/poster-1600.avif 1600w, /landing/v17/video/poster-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="/landing/v12/site.css?v=2">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=2">
 <link rel="stylesheet" href="/landing/v14/day.css?v=1">
 <link rel="stylesheet" href="/landing/v15/photo.css?v=5">
 <link rel="stylesheet" href="/landing/v16/home16.css?v=5">
-<link rel="stylesheet" href="/landing/v17/home17.css?v=14">
+<link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
+<link rel="stylesheet" href="/landing/v17/home17.css?v=15">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
@@ -42,14 +43,38 @@
 
 <main id="main">
 
-<section class="hero ph-hero h17" id="hero" aria-labelledby="h1">
+<!-- the first screen (Batch 14, 2026-12-07): a silent 15-second loop, wind turbines turning, then solar panels over a wheat field, under the
+     user's own headline, with the one thing to do here: the address of your home. The still frame is the first frame of the video, so a visitor
+     who asked for less motion, or saves data, sees the same picture standing still (public/landing/v17/hero.js adds the video only when it may).
+     Clips: D-Kuru, CC BY-SA 4.0, and Tobi Kellner, CC0, both on Wikimedia Commons, listed on /credits. -->
+<section class="hero ph-hero h17 h18" id="hero" aria-labelledby="h1">
     <picture class="ph-bg">
-      <source type="image/avif" srcset="/landing/v17/photo/fields-1000.avif 1000w, /landing/v17/photo/fields-1800.avif 1800w, /landing/v17/photo/fields-2800.avif 2800w" sizes="(min-width:900px) and (max-width:1759px) 125vw, 100vw">
-      <source type="image/webp" srcset="/landing/v17/photo/fields-1000.webp 1000w, /landing/v17/photo/fields-1800.webp 1800w, /landing/v17/photo/fields-2800.webp 2800w" sizes="(min-width:900px) and (max-width:1759px) 125vw, 100vw">
-      <img src="/landing/v17/photo/fields-1800.webp" width="2800" height="2100" alt="Four wind turbines above a field of solar panels under a clear blue sky" data-i18n-alt="v17_alt_fields" fetchpriority="high" decoding="async">
+      <source type="image/avif" srcset="/landing/v17/video/poster-960.avif 960w, /landing/v17/video/poster-1600.avif 1600w, /landing/v17/video/poster-1920.avif 1920w" sizes="100vw">
+      <source type="image/webp" srcset="/landing/v17/video/poster-960.webp 960w, /landing/v17/video/poster-1600.webp 1600w, /landing/v17/video/poster-1920.webp 1920w" sizes="100vw">
+      <img src="/landing/v17/video/poster-1600.webp" width="1920" height="1080" alt="Wind turbines turning above green fields, then rows of solar panels over a wheat field, seen from above" data-i18n-alt="v18_alt_video" fetchpriority="high" decoding="async">
     </picture>
+    <video class="h18-video" id="heroVideo" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture data-wide="/landing/v17/video/hero-1280" data-narrow="/landing/v17/video/hero-960"></video>
   <div class="wrap hero-in h17-in">
     <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">The sun is free,</span> <span class="h17-l">and so is VoltMira.</span> <span class="h17-d">For your home and for the people who install the panels.</span></h1>
+    <form class="h18-form" id="heroForm" action="__P_discover__" method="get" novalidate>
+      <label class="h18-label" for="heroAddr" data-i18n="v18_addr_label">The address of your home</label>
+      <div class="h18-row">
+        <input class="h18-input" id="heroAddr" name="addr" type="text" autocomplete="street-address" maxlength="200" placeholder="Street, number, town" data-i18n-ph="v18_addr_ph" data-addrpick="nomap">
+        <button class="btn btn-amber h18-go" type="submit" data-i18n="v18_go">See your roof</button>
+      </div>
+      <p class="h18-note" id="heroNote" data-i18n="v18_note">Free, no account. Next: your bill, and the estimate for your exact roof.</p>
+      <p class="h18-links">
+        <a href="__P_verify__" data-i18n="v18_offer">Already have an offer? Check it for free</a>
+        <a href="#studio" data-i18n="v18_pro">Install panels? VoltMira Studio</a>
+      </p>
+    </form>
+  </div>
+  <div class="h18-foot">
+    <button type="button" class="h18-pause" id="heroPause" aria-pressed="false" hidden>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+      <span class="sr" data-i18n="v18_pause">Pause the video</span>
+    </button>
   </div>
 </section>
 
@@ -230,6 +255,8 @@
 
 <!--INCLUDE:footer-->
 
-<script src="/landing/v12/site.js?v=1" defer></script>
+<script src="/landing/v12/site.js?v=2" defer></script>
+<script src="/landing/v12/addrpick.js?v=2" defer></script>
+<script src="/landing/v17/hero.js?v=1" defer></script>
 </body>
 </html>

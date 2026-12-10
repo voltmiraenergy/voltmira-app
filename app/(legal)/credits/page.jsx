@@ -1,4 +1,4 @@
-// app/(legal)/credits/page.jsx — the photographs on the homepage and sign-in page.
+// app/(legal)/credits/page.jsx — the photographs and videos on the homepage and sign-in page.
 //
 // All three come from Unsplash or Pexels, whose licences allow commercial use
 // without attribution; they are credited anyway. When a photo is swapped for
@@ -122,7 +122,24 @@ const PHOTOS = [
     source: "Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:20131002_xl_wiki_5191.JPG",
     licence: CCBYSA3,
-    where: "Preview of My VoltMira and VoltMira Studio, first screen (resized and converted to modern image formats; the adapted image is shared under the same licence)",
+    where: "The homepage's first screen until 7 December 2026, and the link previews shared before then (resized and converted to modern image formats; the adapted image is shared under the same licence)",
+  },
+  // the homepage's first screen as video (Batch 14, 2026-12-07): two clips cut into one silent loop
+  {
+    title: "Wind farms Tattendorf and Pottendorf in Lower Austria, Austria-hover VNr°0012 (video)",
+    author: "D-Kuru",
+    source: "Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:Wind_farms_Tattendorf_and_Pottendorf_in_Lower_Austria,_Austria-hover_VNr%C2%B00012.webm",
+    licence: CCBYSA4,
+    where: "Homepage, first screen video, and the link previews of every page (a 7.8 second cut, resized, without sound, joined to the clip below with crossfades; one frame is the still picture; the adapted video and pictures are shared under the same licence)",
+  },
+  {
+    title: "Agrivoltaics pilot plant at Heggelbach Farm in Germany 05 (video)",
+    author: "Tobi Kellner",
+    source: "Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:Agrivoltaics_pilot_plant_at_Heggelbach_Farm_in_Germany_05.webm",
+    licence: CC0,
+    where: "Homepage, first screen video, the solar panels over a wheat field (a 7.8 second cut, resized, without sound)",
   },
 ];
 
@@ -159,7 +176,7 @@ export default function Credits() {
         The adapted images are shared under the same licence.
       </p>
 
-      <h2>Other photographs used</h2>
+      <h2>Other photographs and videos used</h2>
       <ul>
         {PHOTOS.map((p) => (
           <li key={p.href}>

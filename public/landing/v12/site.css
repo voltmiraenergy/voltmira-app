@@ -114,28 +114,57 @@ html[lang="ru"] .d2,html[lang="uk"] .d2{letter-spacing:-.024em}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1;flex:none}
 .logo b{font-weight:800;color:#142A21}
 .logo .wm-2{color:#1E6B4E}
-.nav-links{display:none;gap:clamp(18px,2.2vw,34px);margin-left:clamp(12px,3vw,44px)}
-.nav-links a{position:relative;text-decoration:none;font-size:.95rem;font-weight:500;color:var(--ink-2);padding:6px 0;white-space:nowrap;transition:color .2s}
-.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
-.nav-links a:hover{color:var(--ink)}
-.nav-links a:hover::after,.nav-links a[aria-current="true"]::after{transform:scaleX(1)}
+.nav-links{display:none;align-items:center;gap:clamp(14px,1.9vw,30px);margin-left:clamp(12px,3vw,44px)}
+.nav-links>a,.nv-btn{position:relative;display:inline-flex;align-items:center;gap:5px;text-decoration:none;font:500 .95rem/1.2 var(--f);color:var(--ink-2);padding:6px 0;white-space:nowrap;transition:color .2s}
+.nv-btn{border:0;background:none;cursor:pointer}
+.nav-links>a::after,.nv-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.nav-links>a:hover,.nv-btn:hover,.nv-btn[aria-expanded="true"]{color:var(--ink)}
+.nav-links>a:hover::after,.nav-links>a[aria-current="true"]::after,.nv-btn[aria-expanded="true"]::after,.nv-group.has-cur .nv-btn::after{transform:scaleX(1)}
+/* the header's three menus (Batch 14): a flat white panel under each name, every entry a name and one line about it */
+.nv-group{position:relative}
+.nv-chev{width:14px;height:14px;opacity:.6;transition:transform .25s var(--ease)}
+.nv-btn[aria-expanded="true"] .nv-chev{transform:rotate(180deg)}
+.nv-h{display:none}
+.nv-panel{display:none;position:absolute;top:calc(100% + 16px);left:-14px;z-index:60;width:min(380px,calc(100vw - 32px));margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:8px;box-shadow:0 18px 36px -22px rgba(15,36,27,.45)}
+.nv-group.open .nv-panel{display:grid;gap:2px}
+.nv-item{display:grid;gap:3px;padding:10px 12px;border-radius:4px;text-decoration:none;color:var(--ink)}
+.nv-item b{font-weight:600;font-size:.95rem;line-height:1.3}
+.nv-item span{font-size:.84rem;line-height:1.4;color:var(--muted)}
+.nv-item:hover,.nv-item:focus-visible{background:var(--paper-2)}
+.nv-item[aria-current="page"] b{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:4px}
+html.nav-lock{overflow:hidden}
+.nav-links>a.only-m{display:none}
 .only-m{display:none}
 .nav-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .cta-short{display:none}
 .nav-signin{display:none;text-decoration:none;font-size:.95rem;font-weight:600;color:var(--ink-2);margin-right:8px}
 .nav-signin:hover{color:var(--ink)}
 .nav-account{font-weight:600}
+/* "My account" (2026-12-08): a menu like the three, asking which sign-in; it opens leftwards from the right edge */
+.nv-acct{display:none;margin-right:6px}
+.nv-acct-btn{font-weight:600}
+.nv-acct .nv-panel{left:auto;right:-14px;width:min(340px,calc(100vw - 32px))}
+.nv-acct-m .nv-item.nav-account{font-weight:inherit}
 .burger{flex:none;width:40px;height:40px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:#fff;display:inline-grid;place-content:center;gap:6px;cursor:pointer;padding:0}
 .burger i{display:block;width:18px;height:1.8px;background:var(--ink);border-radius:2px;transition:transform .25s var(--ease)}
 .nav.open .burger i:first-of-type{transform:translateY(3.9px) rotate(45deg)}
 .nav.open .burger i:last-of-type{transform:translateY(-3.9px) rotate(-45deg)}
-@media (min-width:1020px){.nav-links{display:flex}.nav-signin{display:inline}.burger{display:none}}
+@media (min-width:1020px){.nav-links{display:flex}.nav-signin{display:inline}.nv-acct{display:block}.burger{display:none}}
 @media (max-width:1019px){
+  /* the phone menu: a sheet from under the bar to the bottom of the screen, with the three groups open */
   .nav.open{background:var(--paper);box-shadow:0 1px 0 var(--line)}
-  .nav.open .nav-links{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;gap:0;margin:0;padding:6px var(--pad) 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 34px 44px -34px rgba(15,36,27,.35)}
-  .nav.open .nav-links a{padding:15px 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
-  .nav.open .nav-links a::after{display:none}
-  .nav.open .only-m{display:block}
+  .nav.open .nav-links{display:flex;flex-direction:column;align-items:stretch;position:fixed;top:72px;left:0;right:0;bottom:0;gap:0;margin:0;padding:4px var(--pad) calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border-top:1px solid var(--line)}
+  .nav.open .nv-btn{display:none}
+  .nav.open .nv-h{display:block;margin:20px 0 2px;font:600 .82rem/1.3 var(--f);color:var(--muted)}
+  .nav.open .nv-panel{display:grid;gap:0;position:static;width:auto;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+  .nav.open .nv-item{min-height:50px;align-content:center;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0}
+  .nav.open .nv-item:hover{background:transparent}
+  .nav.open .nv-item span{display:none}
+  .nav.open .nv-item b{font-size:1.05rem;font-weight:500}
+  .nav.open .nav-links>a{padding:15px 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
+  .nav.open .nav-links>a:first-of-type{margin-top:16px;border-top:1px solid var(--line)}
+  .nav.open .nav-links>a::after{display:none}
+  .nav.open .only-m,.nav.open .nav-links>a.only-m{display:block}
 }
 .lang{position:relative;flex:none}
 .lang-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:#fff;cursor:pointer;font:600 .84rem/1 var(--f);color:var(--ink-2);transition:border-color .2s}
@@ -220,8 +249,8 @@ html[lang="ru"] .d2,html[lang="uk"] .d2{font-size:clamp(1.95rem,3.9vw,3.3rem);le
    v12: shared rules for every page. One system: cream paper, white working surfaces, deep green, a single amber for the one action of a view.
    Fonts are the product's own (Inter Tight, Inter, JetBrains Mono), served from this site. No dots, check marks or em dashes anywhere.
    ========================================================================== */
-.nav-links a[aria-current="page"]{color:var(--ink)}
-.nav-links a[aria-current="page"]::after{transform:scaleX(1)}
+.nav-links>a[aria-current="page"]{color:var(--ink)}
+.nav-links>a[aria-current="page"]::after{transform:scaleX(1)}
 .nav-cta{white-space:nowrap}
 
 /* a page that is not the homepage opens with its own header, clear of the floating navigation */

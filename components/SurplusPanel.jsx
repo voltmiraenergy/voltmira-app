@@ -94,7 +94,8 @@ function BuybackChart({ seasonal, weights, weighted, months, lang }) {
  * @param {(e:number)=>string} money  the host's own EUR formatter
  * @param {(n:number)=>string} num    the host's own integer formatter
  */
-export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card" }) {
+// showSpread: the stored-versus-sold line; the offer editor leaves it out (Batch 14), because its battery panel already says it
+export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card", showSpread = true }) {
   const surplus = useMemo(
     () => surplusRevenue(prodKwh, selfRatio, mdlPerEur),
     [prodKwh, selfRatio, mdlPerEur]);
@@ -121,6 +122,7 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
         <div className="sp-m good"><b>{num(surplus.mdl)} lei</b><span>{t3(lang, "venit din surplus / an", "surplus revenue / yr", "доход с излишка / год", "дохід із надлишку / рік")}</span></div>
       </div>
 
+      {showSpread && (
       <div className="sp-spread">
         <b>{dec(buyback.spread.spreadMdl, 2, lang)} lei</b>
         <span>
@@ -130,6 +132,7 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
             `— столько стоит кВт·ч, ОСТАВЛЕННЫЙ в батарее, а не проданный: ${dec(buyback.spread.retailMdl, 2, lang)} лей тариф − ${dec(buyback.spread.buybackMdl, 2, lang)} лей выкуп = ${dec(buyback.spread.spreadMdl, 2, lang)} лей (${dec(buyback.spread.sharePct, 0, lang)}% тарифа).`, `це вартість кВт·год, ЗАЛИШЕНОЇ в батареї, а не проданої: ${dec(buyback.spread.retailMdl, 2, lang)} лей тариф − ${dec(buyback.spread.buybackMdl, 2, lang)} лей викуп = ${dec(buyback.spread.spreadMdl, 2, lang)} лей (${dec(buyback.spread.sharePct, 0, lang)}% тарифу). Саме це заробляє батарея на кожній циклованій кВт·год, а не весь тариф, як часто стверджують пропозиції.`)}
         </span>
       </div>
+      )}
 
       <div className="sp-yoy">
         {buyback.years.map((r) => (

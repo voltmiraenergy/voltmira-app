@@ -11,15 +11,57 @@
       </svg>
       <span class="wm"><b>Volt</b><span class="wm-2">Mira</span></span>
     </a>
+    <!-- the whole site from the top of every page (Batch 14, 2026-12-07): three menus and the price. On a phone the burger opens a sheet with
+         the three groups already open (public/landing/v12/site.js). Every public page is reachable from here (lib/nav.test.js). -->
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a href="__P_discover__"__CUR_discover__ data-i18n="v8_nav_discover">Discover</a>
-      <a href="__P_verify__"__CUR_verify__ data-i18n="v8_nav_verify">Verify an offer</a>
-      <a href="__P_home__#pricing" data-i18n="v6_nav_pricing">Free</a>
-      <a href="__P_faq__"__CUR_faq__ data-i18n="v6_nav_faq">FAQ</a>
-      <!--MY_ON--><a class="only-m nav-account" href="/my/login" data-i18n="v9_nav_account">My account</a><!--/MY_ON-->
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvHome"><span data-i18n="nv_home">For your home</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_home">For your home</p>
+        <ul class="nv-panel" id="nvHome">
+          <li><a class="nv-item" href="__P_discover__"__CUR_discover__><b data-i18n="nv_disc_t">Find the right system</b><span data-i18n="nv_disc_d">What fits your roof and your bill, from real sun data for your address</span></a></li>
+          <li><a class="nv-item" href="__P_verify__"__CUR_verify__><b data-i18n="nv_verify_t">Check an offer you received</b><span data-i18n="nv_verify_d">We check the offer's figures against public data, before you sign</span></a></li>
+          <li><a class="nv-item" href="__P_sun__"__CUR_sun__><b data-i18n="nv_sun_t">The sun over Moldova</b><span data-i18n="nv_sun_d">Move the sun and see what a panel makes, hour by hour</span></a></li>
+        </ul>
+      </div>
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvPro"><span data-i18n="nv_pro">For installers</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_pro">For installers</p>
+        <ul class="nv-panel" id="nvPro">
+          <li><a class="nv-item" href="__P_home__#studio"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_studio_d">Offers, projects and jobs in one place, free</span></a></li>
+          <li><a class="nv-item" href="/login"><b data-i18n="nv_login_t">Sign in to Studio</b><span data-i18n="nv_login_d">For installers who already have an account</span></a></li>
+          <li><a class="nv-item" href="/demo"><b data-i18n="nv_demo_t">Try the demo</b><span data-i18n="nv_demo_d">A practice account with example projects, no sign-up</span></a></li>
+        </ul>
+      </div>
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvLearn"><span data-i18n="nv_learn">Learn</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_learn">Learn</p>
+        <ul class="nv-panel" id="nvLearn">
+          <li><a class="nv-item" href="__P_insights__"__CUR_insights__><b data-i18n="nv_ins_t">Solar in numbers</b><span data-i18n="nv_ins_d">What a panel makes in Moldova and how the market has grown</span></a></li>
+          <li><a class="nv-item" href="__P_faq__"__CUR_faq__><b data-i18n="nv_faq_t">Questions</b><span data-i18n="nv_faq_d">Who pays VoltMira, where the numbers come from, what happens to your data</span></a></li>
+          <li><a class="nv-item" href="__P_methodology__"__CUR_methodology__><b data-i18n="nv_mth_t">How we check</b><span data-i18n="nv_mth_d">The method and the sources behind every figure</span></a></li>
+          <li><a class="nv-item" href="__P_about__"__CUR_about__><b data-i18n="nv_about_t">About us</b><span data-i18n="nv_about_d">Who makes VoltMira and how to reach us</span></a></li>
+          <li><a class="nv-item" href="__P_sitemap__"__CUR_sitemap__><b data-i18n="nv_map_t">Site map</b><span data-i18n="nv_map_d">Every page, in three languages</span></a></li>
+        </ul>
+      </div>
+      <a class="nv-top" href="__P_home__#pricing" data-i18n="v6_nav_pricing">Free</a>
+      <!-- the two sign-ins, on a phone: under the menus, already open like them -->
+      <!--MY_ON--><div class="nv-group only-m nv-acct-m">
+        <p class="nv-h" data-i18n="v9_nav_account">My account</p>
+        <ul class="nv-panel">
+          <li><a class="nv-item" href="/login"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_acc_studio_d">Sign in as an installer: offers, projects and jobs</span></a></li>
+          <li><a class="nv-item nav-account" href="/my/login"><b data-i18n="nv_acc_my_t">My VoltMira</b><span data-i18n="nv_acc_my_d">Sign in for your home: saved analyses and the offers you checked</span></a></li>
+        </ul>
+      </div><!--/MY_ON-->
     </nav>
     <div class="nav-tools">
-      <!--MY_ON--><a class="nav-signin nav-account" href="/my/login" data-i18n="v9_nav_account">My account</a><!--/MY_ON-->
+      <!-- "My account" asks which one (2026-12-08): VoltMira Studio for installers, My VoltMira for a home -->
+      <!--MY_ON--><div class="nv-group nv-acct">
+        <button type="button" class="nv-btn nv-acct-btn" aria-expanded="false" aria-controls="nvAcct"><span data-i18n="v9_nav_account">My account</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="nv-panel" id="nvAcct">
+          <li><a class="nv-item" href="/login"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_acc_studio_d">Sign in as an installer: offers, projects and jobs</span></a></li>
+          <li><a class="nv-item nav-account" href="/my/login"><b data-i18n="nv_acc_my_t">My VoltMira</b><span data-i18n="nv_acc_my_d">Sign in for your home: saved analyses and the offers you checked</span></a></li>
+        </ul>
+      </div><!--/MY_ON-->
       <div class="lang" id="langWrap">
         <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
           <span class="lang-flag" id="langFlag"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg></span>

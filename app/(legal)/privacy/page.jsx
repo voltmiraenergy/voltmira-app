@@ -22,7 +22,8 @@ const PROVIDERS = [
   ["Upstash", "Rate limiting, to stop abuse of public forms and the demo"],
   ["Sentry", "Error reports: what broke and on which page, when enabled"],
   ["Google", "Sign in with Google, if you choose it, and map imagery in the roof designer when enabled"],
-  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer and the portfolio maps (map requests only)"],
+  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer, the portfolio maps, and the address map of the homepage, Discover and the offer check (map requests only)"],
+  ["OpenStreetMap tile server", "The street map of the address map on Discover and the offer check, when you switch to it (map requests only)"],
   ["OpenStreetMap Nominatim", "Turning an address or a place name into map coordinates, and a point into a village name (the text or the coordinates only)"],
   ["OpenStreetMap Overpass API", "Where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent"],
   ["NASA POWER", "Wind data for a plant's site, for the wind screening, and recorded temperatures for the proposal check when technical details are entered (coordinates only)"],
@@ -37,7 +38,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="5 December 2026">
+    <LegalShell title="Privacy Policy" updated="7 December 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no

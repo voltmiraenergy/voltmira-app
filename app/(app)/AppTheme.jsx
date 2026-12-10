@@ -115,8 +115,9 @@ const CSS = `
   .logo{display:flex;align-items:center;flex:none;height:72px;margin:0 -14px 18px;padding:0 24px;
     background:#E4EFE9;border-bottom:1px solid rgba(20,42,33,.12);text-decoration:none}
   .logo:focus-visible{outline-offset:-4px}
-  /* "Studio" beside the logo (lib/brand.js): the same face, lighter and quieter than the wordmark */
-  .logo-sub{margin-left:8px;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:-.01em;line-height:1;color:var(--ink-soft);white-space:nowrap}
+  /* "Studio" beside the logo (lib/brand.js): the wordmark's own face, size, weight and height (2026-12-08), in its ink, one word space
+     apart; "VoltMira Studio" is 184 px, inside the sidebar's 188 */
+  .logo-sub{margin-left:6px;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1;color:var(--logo-volt,#142A21);white-space:nowrap}
   .nav{display:flex;flex-direction:column;gap:3px}
   .nav a{
     display:flex;align-items:center;gap:11px;text-decoration:none;

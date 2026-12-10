@@ -46,6 +46,9 @@ voltmira-source-download.html
 # the /verify page's browser files, built by scripts/vendor-verify.mjs
 public/verify/vendor/
 
+# Leaflet for the public pages' address map, copied by scripts/vendor-leaflet.mjs
+public/landing/vendor/
+
 # real proposals and results for the reader's evaluation: never committed (eval/README.md)
 eval/samples/
 eval/results/
