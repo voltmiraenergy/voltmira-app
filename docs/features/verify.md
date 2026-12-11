@@ -116,6 +116,8 @@ The check: `engine/evidence.js` (statuses, grades, the ceiling rules, the rule f
 financial calculation shared with Discover and the quick check: scenarios by kind of property, ranges, comparison of a claim, sensitivities), `engine/electrical.js`
 (string screening), `lib/tariffRegister.js`, `lib/economicsPrices.js`, `lib/assess{Common,Arith,Scope,Energy,Financial,Technical,Questions,Codes,Offer}.js`, `lib/assessRoute.js`, `app/api/offer-assess/route.js`,
 and the page side `app/_verify/{check,results,facts}.js`.
+Traceability (Phase 1, 2026-12-11): `lib/findingFields.js` (what each check observed and expected, and how), `lib/fieldState.js` (one plain state per value, and the
+corrections the person made), `lib/runManifest.js` (what a check ran on, and a rerun from it). See `docs/engineering/methods.md`, sections 1.1 to 1.3.
 Evaluation: `scripts/eval-offers.mjs`, `lib/evalOffers.js`, `eval/`.
 Libraries: `unpdf` 2.1.0 (PDF.js 6.4.299, which closes the advisory GHSA-hq66-cqwq-w95j that affected 6.1.200), `read-excel-file` (maintained,
 MIT, no formula engine) and `fflate` (an explicit dependency, used only to check declared archive sizes before parsing).
@@ -129,6 +131,8 @@ every string the scripts ask for present, the design rules, no claim of certific
 The browser flow (PDF, workbook, refusals, manual entry, Russian, 320 to 1440 px) is exercised against a running server in `OFFER_READ=mock`
 mode; it proves the page and the plumbing, **not** the model's reading. The My VoltMira journeys 2 and 3 (`scripts/my-e2e/`) run a demo and a
 mock-read offer through the four steps and save the result; they were repointed to the four-step page on 2026-12-11.
+`lib/runManifest.test.js` runs a check through the route, signs it, saves it as a row and runs it again from its manifest: the same assessment
+comes back. `lib/findingFields.test.js` checks every finding of 300 random offers against the written confidence, severity and review rules.
 
 ## Not yet
 

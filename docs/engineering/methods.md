@@ -34,6 +34,52 @@ manufacturer data.
 nobody confirmed) or on data marked unverified cannot carry it: `validateRecord` refuses it, and such a finding can at most ask for clarification ("attention"). A contradiction shown only by
 values nobody confirmed is a request to confirm them. Section 6.5 lists what can be red and why.
 
+### 1.1 Finding fields (`engine/evidence.js`, `lib/findingFields.js`, since 2026-12-11)
+
+Every record also carries six fields. The first three describe the check. The other three come from written rules and are recomputed by
+`validateRecord`, so a check cannot set them itself and an edited record is refused. Records saved before these fields existed still validate.
+
+| Field | Holds | Set by |
+|---|---|---|
+| `observed` | the offer's figure, or VoltMira's computed figure for this offer: `{ value or range, unit, from }`; `from` is `offer`, `you`, `voltmira`, `public_data`, `datasheet` or `rule` | the check's entry in `lib/findingFields.js` |
+| `expected` | VoltMira's own figure or the reference limit, with `max`/`min` for a limit | the same entry |
+| `method` | `read`, `recalculated`, `compared_public_data`, `compared_limit`, `modelled`, `public_register`, or `not_checked` for an empty check | the same entry |
+| `confidence` | `none` if nothing was concluded; `low` if it rests on unverified data (a tariff rule not yet confirmed) or on an assumption about this offer; `high` if it is stated, validated or incompatible and rests only on document or datasheet figures; else `medium` | `confidenceOf` |
+| `severity` | `info` when fine or empty; `critical` for a red technical finding (an electrical limit exceeded); `major` for any other red, or a clarification on the list `MAJOR_WHEN_ATTENTION` (arithmetic that does not add up, production far above PVGIS, a payback faster than ours, a saving above every scenario or above the ceiling, a layout that does not match the panel count); `minor` for any other clarification | `severityOf` |
+| `review` | an engineer should look: anything critical, and any technical finding that is not fine and not empty | `reviewOf` |
+
+A check that compares no single figure (the register entry, the money flows) has `null` for both `observed` and `expected` and says so; nothing
+is invented to fill the pair. The method's own named assumptions (the planning band, the direct-use scenarios: `basis: "method"`) do not lower
+the confidence, because every estimate has them; they stay listed on the record. A test runs 300 random offers and checks every record against
+these rules (`lib/findingFields.test.js`). The result page shows the confidence and the review line inside "How we got this".
+
+### 1.2 Field states (`lib/fieldState.js`)
+
+Each value of the offer gets one plain state, built from what it already carries (its source, whether its words were found on the page,
+whether the person confirmed it). This is not a second model:
+
+`extracted` (read, found on the page, confirmed), `needs_confirmation` (read but not confirmed, not found on the page, or read from an image),
+`unreadable`, `provided_by_you`, `official` (a datasheet: Phase 3), `external`, `calculated`, `estimated`, `not_provided`, and `conflicting`
+(two documents disagree: Phase 2). The assessment carries a small summary (`assessment.fields`): counts by state, and the paths that need
+confirmation, that the person corrected, or that conflict.
+
+**Corrections are kept.** When the person changes a value that was read from the document, the reading stays beside it as `_orig`
+(`lib/offerModel.js`). It is kept only when the new value is the person's and the original was read from a document, so a typed value can never
+pose as a reading. It is signed with the check.
+
+### 1.3 What a check ran on (`lib/runManifest.js`)
+
+Every assessment from the route carries `manifest`, inside the signed result, so a saved check keeps it in `analyses.results` with no database
+change:
+
+- `inputHash`: sha-256 of the canonical inputs (the confirmed offer with its corrections, the answers about the home, the technical values, the assumptions). The address as typed is not in the manifest; the geocoder's place name is, inside the PVGIS data, as the result itself already shows it. (A saved check also keeps its inputs, the address included, as before.)
+- `versions`: the assessment, the finding rules, the evidence rules, the money model (`ECON_VERSION`), the electrical formulas (`ELEC_VERSION`), the offer model, the tariff rules in play (the supplier's, or every supplier's when none was given) with what of each is verified, the equipment register (none yet), and the model and prompt version that read the offer. A test pins a fingerprint of the reader's prompt to `OFFER_PROMPT_VERSION`.
+- `external`: the PVGIS yield and monthly shape, the NASA POWER temperatures and the PVGIS clipping curve exactly as used, with the time of use.
+
+`rerunFromManifest` runs the same engine on the saved inputs and saved outside data, with no network. With unchanged versions it gives the same
+assessment (`lib/runManifest.test.js`, including from a saved row). `compareToNow` names every part of the method that has changed since, so a
+rerun under a newer method is reported as a new check, not a reproduction.
+
 ## 2. Sources
 
 | Source | Used for | Notes |
@@ -192,7 +238,7 @@ sunlight and cold); array power against the maximum DC power. Layout modules aga
 
 | Who | What to confirm | Where |
 |---|---|---|
-| Electrical engineer | the formulas in section 7 and the thresholds (3 %, 5 %); that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
+| Electrical engineer | the severity and review rules (1.1) and which findings are on `MAJOR_WHEN_ATTENTION`; the formulas in section 7 and the thresholds (3 %, 5 %); that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
 | Owner or counsel | the crediting mechanism and the buy-back price source for Moldova; RED Nord's table; whether the retail rates include VAT; capacity limits, billing period, carry-over, contract term and fixed charges (6.5) | `lib/tariffSeed.js`, section 6 |
 | Counsel | the "preliminary assessment, not a design, certificate or opinion" wording in Romanian, Russian and English; the privacy text | `app/_landing/verify.html` |
 

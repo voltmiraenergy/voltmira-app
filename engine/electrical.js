@@ -21,6 +21,8 @@
  * Pure; no I/O.
  */
 
+/** The version of these formulas and limits, recorded in every run manifest. Move it with any change to a formula, a threshold or a ladder. */
+export const ELEC_VERSION = "2026-12-11.1";
 export const T_STC = 25;
 export const LADDER_COLD = [-30, -25, -20, -15, -10, 0];
 export const LADDER_HOT = [50, 60, 70, 80];

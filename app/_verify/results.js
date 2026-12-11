@@ -134,6 +134,13 @@ function chain(parent, rec, ctx) {
   const st = el("p", "chain-status", d);
   el("b", "", st, `${t("as_status")}: ${t("ss_" + rec.status)}. `);
   st.append(t("stm_" + rec.status));
+  // how sure the finding is and whether an engineer should look, from the written rules (engine/evidence.js); a check saved before they existed shows neither
+  if (rec.confidence && rec.confidence !== "none") {
+    const cf = el("p", "chain-status", d);
+    el("b", "", cf, `${t("ch_conf")}: `);
+    cf.append(t("sure_" + rec.confidence));
+  }
+  if (rec.review === true) el("p", "chain-status", d, t("ch_review"));
   figures(d, rec, ctx);
   if (rec.inputs.length) {
     el("h4", "", d, t("ch_inputs"));
