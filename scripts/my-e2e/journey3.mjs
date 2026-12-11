@@ -22,9 +22,14 @@ try {
 
   await page.goto(BASE + "/en/verify", { waitUntil: "networkidle2" });
   if (READER === "manual") {
+    // the main numbers typed in the quick form ("Type the numbers"), which goes straight to "Your home"
     console.log("(reader mode: manual entry. The simulated reader is development-only, so this run does not exercise file reading.)");
-    await page.waitForSelector("#manualBtn", { timeout: 20000 });
-    await click(page, "#manualBtn");
+    await click(page, "#typeBtn");
+    await page.waitForSelector("#qPrice", { visible: true, timeout: 20000 });
+    await type(page, "#qPrice", "72967");
+    await type(page, "#qKwp", "6.6");
+    await type(page, "#qKwh", "8300");
+    await click(page, "#qGo");
   } else {
     // (development reading is a simulation: any small file goes through the whole preview, consent, read and review steps and the mock invents the offer)
     await page.waitForSelector("#fileIn", { timeout: 20000 });
@@ -32,20 +37,21 @@ try {
     await page.waitForSelector("#pvConsent", { visible: true, timeout: 30000 });
     await click(page, "#pvConsent");
     await click(page, "#pvGo");
+    await page.waitForSelector("#rvConfirm", { visible: true, timeout: 60000 });
+    await click(page, "#rvConfirm");
+    await click(page, "#rvDone");
   }
-  await page.waitForSelector("#rvConfirm", { visible: true, timeout: 60000 });
-  await click(page, "#rvConfirm");
-  await click(page, "#rvDone");
-  await page.waitForSelector("#dnCheck", { visible: true, timeout: 20000 });
-  await click(page, "#dnCheck");
-  await page.waitForSelector("#ckForm", { visible: true });
+  // "Your home" follows the numbers directly (the step between was removed)
+  await page.waitForSelector("#ckForm", { visible: true, timeout: 20000 });
   await type(page, "#ckAddr", "Strada Alexandru cel Bun 1, Chisinau");
   await type(page, "#ckUse", "7000");
   await click(page, "#ckGo");
   await page.waitForSelector("#ckResult .rs", { visible: true, timeout: 90000 });
   const groupsShown = await page.$$eval("#ckResult .rgrp-h h3", (h) => h.map((x) => x.textContent.trim()));
-  ok("Verify: the five questions are shown", groupsShown.length === 5, groupsShown.join(" | "));
-  const pillsShown = await page.$$eval("#ckResult .rgrp-h .pill", (p) => p.map((x) => x.textContent.trim()));
+  ok("Verify: the six parts are shown", groupsShown.length === 6, groupsShown.join(" | "));
+  const pillsShown = await page.$$eval("#ckResult .rgrp-h .verdict", (p) => p.map((x) => x.textContent.trim()));
+  // (an empty list would make the saved-page comparison below pass without comparing anything)
+  ok("Verify: every part has its verdict in words", pillsShown.length === groupsShown.length && pillsShown.every(Boolean), pillsShown.join(" | "));
   await page.waitForSelector("#ckResult .vms-box button.vms-btn", { visible: true, timeout: 20000 });
   ok("Verify: 'Save this analysis' appears after the result", /Save this analysis/.test(await text(page, "#ckResult .vms-h")));
   await page.evaluate(() => document.querySelector("#ckResult .vms-box").scrollIntoView({ block: "center" }));
@@ -59,8 +65,8 @@ try {
   await page.goto(BASE + vUrl, { waitUntil: "networkidle2" });
   await page.waitForSelector("#vm-viewer .rs", { visible: true, timeout: 20000 });
   const groupsSaved = await page.$$eval("#vm-viewer .rgrp-h h3", (h) => h.map((x) => x.textContent.trim()));
-  const pillsSaved = await page.$$eval("#vm-viewer .rgrp-h .pill", (p) => p.map((x) => x.textContent.trim()));
-  ok("saved Verify page: the same five questions as when it was run", JSON.stringify(groupsSaved) === JSON.stringify(groupsShown), groupsSaved.join(" | "));
+  const pillsSaved = await page.$$eval("#vm-viewer .rgrp-h .verdict", (p) => p.map((x) => x.textContent.trim()));
+  ok("saved Verify page: the same six parts as when it was run", JSON.stringify(groupsSaved) === JSON.stringify(groupsShown), groupsSaved.join(" | "));
   ok("saved Verify page: the same verdicts, word for word", JSON.stringify(pillsSaved) === JSON.stringify(pillsShown), pillsSaved.join(" | "));
   ok("saved Verify page: evidence chains, the questions for the installer and what is not covered are there", (await page.$$("#vm-viewer details")).length > 3 && !!(await page.$("#vm-viewer .qlist")) && !!(await page.$("#vm-viewer .rs-panel")));
   ok("saved Verify page: no 'check again' button (nothing to re-run on a saved result)", !(await page.$$eval("#vm-viewer .rs-actions button", (b) => b.map((x) => x.textContent)).then((t) => t.some((s) => /another|again/i.test(s)))));
@@ -74,18 +80,20 @@ try {
   await page.reload({ waitUntil: "networkidle2" });
   ok("renamed analysis keeps its new name", (await text(page, "h1")) === "Oferta de la Energo Test");
   await page.waitForSelector("#vm-viewer .rs", { visible: true });
-  ok("and its result is unchanged", JSON.stringify(await page.$$eval("#vm-viewer .rgrp-h .pill", (p) => p.map((x) => x.textContent.trim()))) === JSON.stringify(pillsShown));
+  ok("and its result is unchanged", JSON.stringify(await page.$$eval("#vm-viewer .rgrp-h .verdict", (p) => p.map((x) => x.textContent.trim()))) === JSON.stringify(pillsShown));
 
   // the dashboard and the list know about it
   await page.goto(BASE + "/my", { waitUntil: "networkidle2" });
-  ok("dashboard: counts and latest analysis are real", (await page.$$eval(".kpi-n", (n) => n.map((x) => x.textContent))).join(",") === "0,1,0" && /Oferta de la Energo Test/.test(await text(page, "#latest-h")), (await page.$$eval(".kpi-n", (n) => n.map((x) => x.textContent))).join(","));
-  ok("dashboard: the latest analysis shows its five states", (await page.$$("#latest-h ~ .states li")).length === 5);
+  // (the December dashboard: the label of the last offer checked, and what happened recently; no counters)
+  ok("dashboard: the label of the last offer checked, with a link to its saved result", !!(await page.$("#lbl-h")) && !!(await page.$(`.dash-label a[href="${vUrl}"]`)));
+  ok("dashboard: the recent list names the renamed analysis", /Oferta de la Energo Test/.test((await text(page, "ul.act")) || ""), (await text(page, "ul.act")) || "");
   await shot(page, "j3_dashboard_with_data");
   await page.goto(BASE + "/my/analyses", { waitUntil: "networkidle2" });
   ok("analyses list: the saved analysis with its summary line", /Oferta de la Energo Test/.test(await text(page, ".rows")) && /Most important finding/.test(await text(page, ".rows")));
   await shot(page, "j3_analyses_list");
   await page.goto(BASE + "/my/reports", { waitUntil: "networkidle2" });
-  ok("reports: an honest 'opening soon' and the planned prices, nothing for sale", /opening soon/i.test(await text(page, ".empty h2")) && /299 MDL/.test(await text(page, "main")) && /499 MDL/.test(await text(page, "main")) && !(await page.$("main button.btn-amber")));
+  // everything is free since 2026-12-05: no prices, nothing for sale
+  ok("reports: an honest 'come later', every plan free, nothing for sale", /come later/i.test(await text(page, ".empty h2")) && /Free/.test(await text(page, "main")) && !/\d\s?MDL/.test(await text(page, "main")) && !(await page.$("main button.btn-amber")), (await text(page, ".empty h2")) || "");
   await shot(page, "j3_reports");
 
   // ---------------- the SIGNED-OUT path in a clean browsing context
@@ -96,8 +104,10 @@ try {
   const anonProblems = [];
   anon.on("pageerror", (e) => anonProblems.push(String(e.message)));
   await anon.evaluateOnNewDocument(() => { window.__csp = []; document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(e.violatedDirective + " " + e.blockedURI)); });
-  await anon.goto(BASE + "/en", { waitUntil: "networkidle2", timeout: 90000 });
-  ok("signed out: the account link says My account", (await text(anon, "a.nav-signin.nav-account")) === "My account");
+  await anon.goto(BASE + "/en/discover", { waitUntil: "networkidle2", timeout: 90000 });
+  // the "My account" menu offers My VoltMira, which leads to its sign-in while nobody is signed in
+  const accHref = () => anon.$$eval("a.nav-account", (a) => [...new Set(a.map((x) => x.getAttribute("href")))].join(","));
+  ok("signed out: My VoltMira in the account menu leads to its sign-in", (await accHref()) === "/my/login", await accHref());
   await click(anon, "#ckRun");
   await anon.waitForFunction(() => document.querySelector("#shTag") && document.querySelector("#shTag").classList.contains("live"), { timeout: 90000 });
   await anon.waitForSelector("#saveBox .vms-box button.vms-btn", { visible: true, timeout: 20000 });
@@ -117,7 +127,8 @@ try {
   const href = await anon.$eval("#saveBox a.vms-btn", (a) => a.getAttribute("href"));
   await anon.goto(BASE + href, { waitUntil: "networkidle2" });
   ok("signed out then signed in: the saved analysis opens in that browser", /Discover/.test((await text(anon, ".ad-head .chip-green")) || ""), href);
-  ok("the account link on the homepage now says My VoltMira", await (async () => { await anon.goto(BASE + "/en", { waitUntil: "domcontentloaded" }); await sleep(800); return (await text(anon, "a.nav-signin.nav-account")) === "My VoltMira"; })());
+  await anon.goto(BASE + "/en", { waitUntil: "domcontentloaded" }); await sleep(800);
+  ok("signed in: My VoltMira in the homepage's account menu now leads to the workspace", (await accHref()) === "/my", await accHref());
   const csp = await cspViolations(anon);
   ok("no CSP violation on the signed-out path", csp.length === 0, csp.join(" | "));
   ok("no page error on the signed-out path", anonProblems.length === 0, anonProblems.join(" | "));

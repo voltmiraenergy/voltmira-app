@@ -1,16 +1,25 @@
 # The proposal check (`/verify`) - Sessions 2A and 2B: document understanding and the independent check
 
 A consumer adds an installer's proposal, sees exactly what would be sent, lets an AI model read it, and then reviews and corrects every
-value before anything counts. The page is `/verify` (Romanian), `/en/verify`, `/ru/verify`. It is **out of search** (`noindex`) and linked once
-from the homepage's Verify section. It stores nothing.
+value before anything counts. The page is `/verify` (Romanian), `/en/verify`, `/ru/verify`. It is **indexable**: in the sitemap (`app/sitemap.js`,
+priority 0.9), with a canonical link and no `noindex`, and reached from the header's menu ("Check an offer you received") and the homepage. It stores nothing.
 
 Scanned documents and 12-month bills (Session 2C) are not built. What exists is the document side (turning a file into a structured, source-backed,
-confirmed offer) and the independent check of that offer (step 5). The methods behind the check, with every formula, source and limit, are in
-`docs/engineering/methods.md`. Everything below describes what the code does today.
+confirmed offer) and the independent check of that offer. The methods behind the check, with every formula, source and limit, are in
+`docs/engineering/methods.md`. Everything below describes what the code does today (updated 2026-12-11; the audit of what is missing is
+`docs/engineering/verify-audit-2026-12.md`).
 
 ## The flow
 
-1. **Add.** A PDF with text, an `.xlsx` workbook or a CSV, or "enter it by hand", or one of three **invented demonstration proposals** (below). The file is read **in the browser**, in a Worker
+The step bar shows **four steps**: *The offer*, *The numbers*, *Your home*, *The label* (`app/_verify/main.js`). The preview of what is sent
+belongs to the first step; reading, review and confirmation belong to the second.
+
+**Step 1, the offer.** Three ways in: *I have the file* (a file, below), *I will type the numbers* (`#typeBtn`, or `/verify#quick`: price, kWp, inverter kW,
+usable battery kWh, kind of system, promised production, saving and payback, installer; it goes **straight to step 3**, every value marked as the
+person's own), or one of three invented demonstration proposals. Under the quick form, *Enter every line of the offer* (`#manualBtn`) opens the full
+form of step 2 with whatever the quick form already holds.
+
+1. **Add a file.** A PDF with text, an `.xlsx` workbook or a CSV. **One file per check.** The file is read **in the browser**, in a Worker
    (`lib/readerWorker.js`), which has no page, no cookies and no storage and is stopped after 20 seconds. A PDF's rows are rebuilt from the
    positions of its text (`lib/pdfRows.js`), a workbook's visible sheets become `R<row>: a | b` lines (`lib/sheetRows.js`; hidden sheets are
    skipped and named), a CSV's delimiter is detected (`lib/csvRead.js`).
@@ -24,10 +33,19 @@ confirmed offer) and the independent check of that offer (step 5). The methods b
    but not this number", "Not found in the text"), every value editable, lines addable and removable. A value the person changes becomes
    theirs and keeps the original reading beside it. Problems are listed first, with the fix that would make the arithmetic work when there
    is exactly one.
-5. **Confirm.** Nothing counts until the person ticks the box and confirms. The confirmed offer (`voltmira-offer`, version 1) can be downloaded
-   or copied as JSON. It exists only in the page.
+5. **Confirm.** Nothing counts until the person ticks the box (`#rvConfirm`) and continues (`#rvDone`), which goes **straight to step 3** (the
+   separate "ready to check" screen of November is gone). The confirmed offer (`voltmira-offer`, version 1) can be downloaded or copied as JSON.
+   It exists only in the page. Above the full form, the numbers that matter are shown as cards (`app/_verify/keycards.js`).
 
-Manual entry gives the same structure; every typed value is marked as the person's own (`kind: "user"`), never as read from a document.
+Manual entry gives the same structure; every typed value is marked as the person's own (`kind: "user"`), never as read from a document, and
+needs no confirmation box.
+
+**The scope of the offer** (what the price includes: mounting, cabling, DC and AC protection, earthing, monitoring, meter, grid application,
+permits, commissioning, documents, maintenance). The model answers each item as `{ value, page, quote }` like every other field of
+`OFFER_SCHEMA`, and `checkOffer` keeps "included" or "excluded" only when its quote is on its page. Until 2026-12-11 the code read a
+`status` key that the schema does not have, so a real reading reported every item as not stated; the development mock and the demos used
+the same wrong key, which hid it. Both now follow the schema, and `lib/offerReader.test.js` checks the mock and every demo against
+`OFFER_SCHEMA` itself.
 
 **The demonstration proposals** (`lib/offerDemos.js`, written to `app/_verify/demoData.json` by `scripts/build-demos.mjs`, which the page imports; `lib/offerDemos.test.js` fails while the two
 disagree) are for seeing how a check looks without a file: *a home with a battery* (Romanian; one value is misread on purpose, so the review has a flag to show), *a workshop that works in
@@ -36,11 +54,12 @@ above the sun data, and the equipment, warranty and scope are not stated). They 
 exported JSON (`origin: "demo"`). Each is passed through the same checks as a real reading, so its values, quotes and flags are real; each suggests the answers of the last step (a public
 street, the supplier, the kind of property, the year's use), which the person can change. Nothing is read from a file and no model is called, so they work in production with reading off.
 
-6. **Check** (step 5, `app/_verify/check.js`, `results.js`, `facts.js`). The person gives the roof's address, direction and tilt, their supplier, their yearly use
-   (or a month's bill), optionally their own price per kWh, **the kind of property** (home, business, farm, commercial: it sets the illustrative direct-use scenarios), for a home how it is used by day, and optionally datasheet values. `POST /api/offer-assess`
+**Step 3, your home, and step 4, the label** (`app/_verify/check.js`, `pickers.js`, `results.js`, `label.js`, `facts.js`). The person gives the roof's address, its direction and tilt (tiles, with "I do not know"),
+   their supplier, their yearly use (or a month's bill), optionally their own price per kWh, **the kind of property** (home, business, farm, commercial: it sets the illustrative direct-use scenarios), for a home how it is used by day, and, folded under "technical" (`#ckMore`), datasheet values typed by hand. `POST /api/offer-assess`
    (`lib/assessRoute.js`) fetches the sun for the roof (an address to coordinates, then PVGIS; the recorded temperatures from NASA POWER only if technical values were typed;
-   PVGIS's clipping curve when the offer states both sizes), then `lib/assessOffer.js` returns **evidence records** (`engine/evidence.js`): five questions kept apart
-   (does the proposal agree with itself, energy, money, technical fit, what the proposal states), never one score. Each finding has a status in words (stated, re-calculated,
+   PVGIS's clipping curve when the offer states both sizes), then `lib/assessOffer.js` returns **evidence records** (`engine/evidence.js`). The result opens with the offer label ("Eticheta ofertei"), then **six parts** kept apart,
+   never one score: *The offer's numbers*, *Production on your roof*, *The money*, *Power cut: what keeps working*, *What the offer leaves out*, *The technical side* (`GROUPS` in `results.js`; the
+   technical part stays folded when nothing technical could be checked). The My VoltMira dashboard shows the label of the last offer checked. Each finding has a status in words (stated, re-calculated,
    estimated, incomplete, contradiction), its inputs with where each came from, its rule, assumptions, limits and what is missing; then what the check does not cover and
    the questions to ask the installer (copy, print, download as JSON). When the sun cannot be had (address not found, PVGIS down) the assessment still comes back with what
    depends on it incomplete and a notice saying why.
@@ -108,7 +127,8 @@ answers that must give valid, finite, serialisable records, and a render of 70 f
 `lib/xlsxFixtures.testutil.js`). `lib/verifyPage.test.js` covers the page's copy in three languages (every string worded, none left in English,
 every string the scripts ask for present, the design rules, no claim of certification or anonymity, the privacy statements, the policy).
 The browser flow (PDF, workbook, refusals, manual entry, Russian, 320 to 1440 px) is exercised against a running server in `OFFER_READ=mock`
-mode; it proves the page and the plumbing, **not** the model's reading.
+mode; it proves the page and the plumbing, **not** the model's reading. The My VoltMira journeys 2 and 3 (`scripts/my-e2e/`) run a demo and a
+mock-read offer through the four steps and save the result; they were repointed to the four-step page on 2026-12-11.
 
 ## Not yet
 
