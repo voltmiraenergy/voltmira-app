@@ -406,7 +406,7 @@ function FleetMonitoring() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows]);
   const sel = rows.find((r) => r.job.id === selId) || null;
-  const selLang = msgLang || sel?.job.clientLang || (lang === "ru" || lang === "uk" ? lang : "ro");
+  const selLang = msgLang || sel?.job.clientLang || (lang === "ru" ? lang : "ro");
 
   const hasSample = jobs.some(isSample);
 
@@ -630,7 +630,7 @@ function FleetMonitoring() {
                   <div className="mn-msg-lang">
                     <span>{t(T.msgLang)}</span>
                     <div className="pv-seg">
-                      {[["ro", "RO"], ["uk", "UK"], ["ru", "RU"], ["en", "EN"]].map(([k, l]) => (
+                      {[["ro", "RO"], ["ru", "RU"], ["en", "EN"]].map(([k, l]) => (
                         <button key={k} className={selLang === k ? "on" : ""} onClick={() => setMsgLang(k)}>{l}</button>
                       ))}
                     </div>

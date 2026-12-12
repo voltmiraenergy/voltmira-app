@@ -5,8 +5,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { isRateLimited } from "../../../lib/ratelimit.js";
 import { publicProposalResponse } from "../../../lib/proposalPublic.js";
-import { normLang } from "../../../lib/i18n.js";
-import { ppt } from "./text.js";
+import { previewText } from "./linkPreview.js";
 import OfferView from "./OfferView.jsx";
 import "./proposal.css";
 
@@ -30,14 +29,22 @@ export const dynamic = "force-dynamic";
 // Second layer behind the X-Robots-Tag header in next.config.mjs. These pages
 // hold a named homeowner's address, consumption and price; they are reachable
 // by anyone with the capability link, which is exactly why they must never be
-// indexed. The title is deliberately generic so a leaked SERP entry (or a
-// browser-history sync) cannot expose the client's name. Generic, but in the
-// client's own language: the same request-memoized fetch the page makes.
+// indexed. The title never carries the client's name (a leaked SERP entry or a
+// browser-history sync cannot expose it): the size of the system and the
+// installer's name, in the client's own language (linkPreview.js), from the
+// same request-memoized fetch the page makes. The same title, a line under it
+// and the picture (opengraph-image.jsx) are what a chat app shows when the link
+// is sent; before 2026-12-06 it showed the app's own "Free software for solar
+// installers" under every offer.
 export async function generateMetadata(props) {
   const params = await props.params;
   const data = await getProposal(params.code).catch(() => null);
+  const { title, description, lang } = previewText(data);
   return {
-    title: ppt("doc_title", normLang(data?.company?.lang)),
+    title: { absolute: title },
+    description,
+    openGraph: { type: "website", title, description, locale: { ro: "ro_RO", en: "en_GB", ru: "ru_RU" }[lang], siteName: "VoltMira Studio" },
+    twitter: { card: "summary_large_image", title, description },
     robots: { index: false, follow: false, nocache: true },
   };
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STATUSES, OUTCOMES, GRADES, effectiveGrade, input, derived, note, missing, capStatus, record, validateRecord, validateRecords, tally, FORBIDDEN_CLAIMS } from "./evidence.js";
+import { STATUSES, OUTCOMES, GRADES, effectiveGrade, input, derived, note, missing, capStatus, record, validateRecord, validateRecords, tally, FORBIDDEN_CLAIMS, METHODS, CONFIDENCES, SEVERITIES, MAJOR_WHEN_ATTENTION, confidenceOf, severityOf, reviewOf, findingFieldProblems, withFindingFields } from "./evidence.js";
 
 const good = () => record({
   id: "doc.arith.total", dimension: "document", code: "arith_total_ok", status: "validated", outcome: "ok",
@@ -163,4 +163,69 @@ test("the claims no result may make are caught in English, Romanian and Russian,
   for (const s of ["Instalația este certificată", "Aprobat de operator", "Economie garantată"]) assert.match(s, FORBIDDEN_CLAIMS.ro, s);
   for (const s of ["Система сертифицирована", "Одобрено оператором", "Гарантированная экономия", "Это безопасно"]) assert.match(s, FORBIDDEN_CLAIMS.ru, s);
   for (const s of ["Warranty: 12 years", "Garanție: 12 ani", "Гарантия: 12 лет", "validated sums"]) for (const re of Object.values(FORBIDDEN_CLAIMS)) assert.doesNotMatch(s, re, s);
+});
+
+// ---------------------------------------------------------------- finding fields (Phase 1)
+
+test("the finding vocabularies are the plan's", () => {
+  assert.deepEqual(CONFIDENCES, ["high", "medium", "low", "none"]);
+  assert.deepEqual(SEVERITIES, ["critical", "major", "minor", "info"]);
+  assert.ok(METHODS.includes("not_checked") && METHODS.includes("recalculated") && METHODS.includes("compared_limit"));
+});
+
+test("confidence comes from the record: none when empty, low on an assumption or unverified data, high on re-checked document figures", () => {
+  assert.equal(confidenceOf(good()), "high", "two document figures, re-added");
+  assert.equal(confidenceOf({ ...good(), status: "incomplete", outcome: "attention" }), "none");
+  const typed = record({ ...good(), inputs: [input("t", 1, "", "user_entered")] });
+  assert.equal(confidenceOf(typed), "medium", "a typed value is neither high nor low");
+  const pub = record({ id: "e", dimension: "energy", code: "c", status: "estimated", outcome: "ok", inputs: [input("yield", 1200, "kWh/kWp", "public_data"), input("p", 6.6, "kWp", "proposal")], rule: { id: "r" } });
+  assert.equal(confidenceOf(pub), "medium", "an estimate on public data");
+  const asm = record({ ...pub, inputs: [input("guess", 1, "", "assumption"), input("p", 6.6, "kWp", "proposal")] });
+  assert.equal(confidenceOf(asm), "low", "an estimate resting on an assumption about this offer");
+  const method = record({ ...pub, inputs: [input("band", 0.1, "", "assumption", { basis: "method" }), input("p", 6.6, "kWp", "proposal")] });
+  assert.equal(confidenceOf(method), "medium", "the method's own band does not lower it");
+  const unverified = record({ ...pub, inputs: [input("tariff", 2.5, "MDL/kWh", "public_data", { verification: "unverified" })] });
+  assert.equal(confidenceOf(unverified), "low", "a rule nobody verified");
+  const deep = record({ ...pub, inputs: [derived("x", 1, "", [input("p", 1, "", "proposal"), input("tariff", 2.5, "", "public_data", { verification: "unverified" })])] });
+  assert.equal(confidenceOf(deep), "low", "found inside a derived input too");
+});
+
+test("severity follows the written table, and only an engineer-grade finding asks for review", () => {
+  const base = { id: "x", dimension: "financial", code: "anything", status: "estimated", inputs: [] };
+  assert.equal(severityOf({ ...base, outcome: "ok" }), "info");
+  assert.equal(severityOf({ ...base, outcome: "attention", status: "incomplete" }), "info");
+  assert.equal(severityOf({ ...base, outcome: "attention" }), "minor");
+  for (const code of MAJOR_WHEN_ATTENTION) assert.equal(severityOf({ ...base, code, outcome: "attention" }), "major", code);
+  assert.equal(severityOf({ ...base, outcome: "problem" }), "major");
+  assert.equal(severityOf({ ...base, dimension: "technical", outcome: "problem", status: "incompatible" }), "critical");
+  assert.equal(reviewOf({ ...base, dimension: "technical", outcome: "problem", status: "incompatible" }), true);
+  assert.equal(reviewOf({ ...base, dimension: "technical", outcome: "attention" }), true, "a technical doubt goes to an engineer");
+  assert.equal(reviewOf({ ...base, dimension: "technical", outcome: "attention", status: "incomplete" }), false, "an empty check asks the person, not an engineer");
+  assert.equal(reviewOf({ ...base, dimension: "technical", outcome: "ok" }), false);
+  assert.equal(reviewOf({ ...base, outcome: "problem" }), false, "a red money finding is major, not an engineering question");
+});
+
+test("finding fields: a record without them (saved before) still validates; with them they must be the rules' own", () => {
+  assert.deepEqual(validateRecord(good()), [], "old shape");
+  const f = withFindingFields(good(), { observed: { value: 60806, unit: "MDL", from: "offer" }, expected: { value: 60806, unit: "MDL", from: "voltmira" }, method: "recalculated" });
+  assert.deepEqual(validateRecord(f), []);
+  assert.equal(f.confidence, "high"); assert.equal(f.severity, "info"); assert.equal(f.review, false);
+  assert.match(validateRecord({ ...f, severity: "critical" }).join(";"), /severity critical is not what the rule gives/);
+  assert.match(validateRecord({ ...f, confidence: "low" }).join(";"), /confidence low is not what the rule gives/);
+  assert.match(validateRecord({ ...f, review: true }).join(";"), /review true is not what the rule gives/);
+  assert.match(validateRecord({ ...f, method: "guessed" }).join(";"), /method is not one of the methods/);
+  assert.match(findingFieldProblems({ ...f, observed: { value: "60806", unit: "MDL", from: "offer" } }).join(";"), /observed.value is not a number/);
+  assert.match(findingFieldProblems({ ...f, observed: { unit: "MDL", from: "offer" } }).join(";"), /observed holds no figure/);
+  assert.match(findingFieldProblems({ ...f, expected: { value: 1, unit: "MDL", from: "somewhere" } }).join(";"), /expected.from/);
+  assert.match(findingFieldProblems({ ...f, expected: { range: [1], unit: "MDL", from: "rule" } }).join(";"), /expected.range is not two numbers/);
+  assert.deepEqual(findingFieldProblems({ ...f, expected: { max: 600, unit: "V", from: "rule" } }), [], "a limit is a figure for expected");
+  assert.match(findingFieldProblems({ ...f, observed: { max: 600, unit: "V", from: "rule" } }).join(";"), /observed holds no figure/, "but not for observed");
+  assert.deepEqual(findingFieldProblems({ ...f, observed: null, expected: null }), [], "a check that compares no figure says so with null");
+});
+
+test("a check cannot set its own confidence, severity or review: withFindingFields recomputes them", () => {
+  const forged = { ...good(), confidence: "high", severity: "info", review: false, status: "incomplete", outcome: "attention" };
+  const f = withFindingFields(forged, {});
+  assert.equal(f.confidence, "none"); assert.equal(f.method, "not_checked");
+  assert.equal(withFindingFields(good(), { method: "made_up" }).method, "modelled", "an unknown method is not kept");
 });

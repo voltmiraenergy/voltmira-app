@@ -4,11 +4,12 @@
 // closes and gives focus back; a click outside closes it. Near the bottom of the screen it opens upward.
 //   items  [{ label, onClick, danger?, disabled? }]  (falsy entries are skipped)
 //   label  the button's accessible name ("More actions")
+//   text   optional: the button shows this word beside the dots ("Mai mult"), for a header where an icon alone is too quiet
 import { useEffect, useId, useRef, useState } from "react";
 import { Ellipsis } from "lucide-react";
 import "./moreMenu.css";
 
-export default function MoreMenu({ items, label, disabled = false }) {
+export default function MoreMenu({ items, label, disabled = false, text = null }) {
   const list = (items || []).filter(Boolean);
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
@@ -44,9 +45,9 @@ export default function MoreMenu({ items, label, disabled = false }) {
   if (!list.length) return null;
   return (
     <div className="mm" ref={wrap} onKeyDown={onKey}>
-      <button ref={btn} type="button" className="dx-btn icon mm-btn" disabled={disabled} onClick={toggle}
-        aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={label} title={label}>
-        <Ellipsis size={16} aria-hidden="true" />
+      <button ref={btn} type="button" className={text ? "btn ghost mm-btn mm-text" : "dx-btn icon mm-btn"} disabled={disabled} onClick={toggle}
+        aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={text ? undefined : label} title={text ? undefined : label}>
+        <Ellipsis size={16} aria-hidden="true" />{text}
       </button>
       {open && (
         <div id={id} className={"mm-list" + (up ? " up" : "")} role="menu" aria-label={label}>

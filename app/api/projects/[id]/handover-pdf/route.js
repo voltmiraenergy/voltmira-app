@@ -37,7 +37,7 @@ export async function GET(req, props) {
   const gate = await jobGate(supabaseAdmin(), { project, co, user, produce: "handover" });
   if (gate.locked) return NextResponse.redirect(new URL(`/projects/${id}?fee=${feeParam(gate.error)}`, req.url));
 
-  const lang = ["en", "ro", "ru", "uk"].includes(project.client_lang) ? project.client_lang : co.lang || "ro";
+  const lang = ["en", "ro", "ru"].includes(project.client_lang) ? project.client_lang : co.lang || "ro";
   const J = (k, v) => jt(k, lang, v);
   const loc = LOCS[lang] || "ro-RO";
   const { data: site } = await sb.from("job_site").select("record").eq("project_id", id).maybeSingle();

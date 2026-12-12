@@ -11,7 +11,7 @@ import { gt } from "../../../../lib/gridText.js";
 import { xt } from "../../../../lib/integrationText.js";
 import { at } from "../../../../lib/adminText.js";
 
-const LANGS = ["ro", "ru", "en", "uk"];
+const LANGS = ["ro", "ru", "en"];
 const fresh = (r) => ({
   docs: { person: [...r.docs.person], company: [...r.docs.company] },
   custom: structuredClone(r.custom || {}),

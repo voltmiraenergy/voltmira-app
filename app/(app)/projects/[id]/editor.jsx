@@ -4,11 +4,11 @@
 // for the address. Proposal button creates the tracked link. Visual language
 // matches the live demo (editor grid, cards, bands, financing, modal).
 //
-// A summary bar under the header stays pinned while the inputs scroll, so the
-// numbers the client will see (price, payback, savings) and the margin behind
-// them update in view as each input changes.
+// Batch 14 (2026-12-07): the quote is filled in five steps (steps/EditorSteps.jsx: client and home, consumption, system,
+// price, offer), each input in one place, and every figure the inputs produce (price, system, production, payback,
+// saving, the installer's margin) in one summary beside them (steps/SummaryPanel.jsx), once. This file keeps the
+// quote's state, its saving and the actions; the steps only lay the inputs out.
 import "../../dx.css";
-import { emptyText } from "../../../../lib/emptyValue.js";
 import "./builder.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "../../../../lib/supabase-browser.js";
@@ -17,31 +17,17 @@ import { regenerateProposal, saveQuoteTemplate, markProjectWon, offerPhone, issu
 import { sendOffer, feeHoldAnswer } from "../../../../lib/sendOffer.js";
 import { isStandalone, openPdfInApp } from "../../../../lib/openPdf.js";
 import { aiOn } from "../../../../lib/featureFlags.js";
-import AddressField from "../../../../components/AddressField.jsx";
 import SiteDesigner from "../../../../components/SiteDesigner.jsx";
 import BackLink from "../../../../components/BackLink.jsx";
-import NumInput from "../../../../components/NumInput.jsx";
 import { productionPower } from "../../../../lib/gridPower.js";
-import BomCard from "../../../../components/BomCard.jsx";
 import MoreMenu from "../../../../components/MoreMenu.jsx";
-import DesignChecks from "../../../../components/DesignChecks.jsx";
-import StructuralLoads from "../../../../components/StructuralLoads.jsx";
-import DesignSuggestions from "../../../../components/DesignSuggestions.jsx";
-import BatterySizingPanel from "../../../../components/BatterySizingPanel.jsx";
-import EditorGroup from "../../../../components/EditorGroup.jsx";
-import SurplusPanel, { useBuyback } from "../../../../components/SurplusPanel.jsx";
-import UaPanel from "../../../../components/UaPanel.jsx";
+import { useBuyback } from "../../../../components/SurplusPanel.jsx";
 import InstallChecklist from "./InstallChecklist.jsx";
 import GridFile from "./GridFile.jsx";
-import RoofPhoto from "./RoofPhoto.jsx";
-import OfferInsights from "./OfferInsights.jsx";
 import FoldColumn from "../../../../components/FoldColumn.jsx";
 import StudioJobLine from "./StudioJobLine.jsx";
 import WorkflowRail from "../../../../components/WorkflowRail.jsx";
 import AddToPortfolio from "../../../../components/AddToPortfolio.jsx";
-import SupportCard from "../../../../components/SupportCard.jsx";
-import RaionCard from "../../../../components/RaionCard.jsx";
-import { batteryEur } from "../../../../lib/greenSupport.js";
 import SignedContract from "./SignedContract.jsx";
 import ShareCard from "./ShareCard.jsx";
 import LegalDocsModal from "./LegalDocsModal.jsx";
@@ -61,7 +47,6 @@ import { financials, bomTotal } from "../../../../lib/quoteAnalysis.js";
 import { startYearOf, mdFeedFor } from "../../../../lib/quoteInput.js";
 import { t } from "../../../../lib/i18n.js";
 import { dec } from "../../../../lib/decimals.js";
-import { kwUnit } from "../../../p/[code]/text.js";
 import { xt } from "../../../../lib/integrationText.js";
 import { autoBom, recommendMount, findPanel } from "../../../../lib/supplierCatalog.js";
 import { catalogBom } from "../../../../lib/quoteOptions.js";
@@ -71,151 +56,24 @@ import { moneyFormatter, numFor } from "../../../../lib/money.js";
 import { effectiveOfferCurrency, currencyOnMarketChange, betterCurrencyFor, normCurrency } from "../../../../lib/offerCurrency.js";
 import { saveOutbox, readOutbox, clearOutbox, isNetworkError } from "../../../../lib/offline.js";
 import LinkLabels from "../../../../components/LinkLabels.jsx";
-import OfferHistory from "./OfferHistory.jsx";
 import { ovt } from "../../../../lib/offerVersionText.js";
 import { isPlaceholderTitle, nextAutoTitle } from "../../../../lib/quoteTitle.js";
+import { panelPower, powerAgrees, powerPatch, sizeToTarget } from "../../../../lib/panelSizing.js";
+import EditorSteps, { StepPane, StepFoot, useEditorStep } from "./steps/EditorSteps.jsx";
+import SummaryPanel from "./steps/SummaryPanel.jsx";
+import JobSummary from "./steps/JobSummary.jsx";
+import ClientStep from "./steps/ClientStep.jsx";
+import ConsumptionStep from "./steps/ConsumptionStep.jsx";
+import SystemStep from "./steps/SystemStep.jsx";
+import PriceStep from "./steps/PriceStep.jsx";
+import OfferStep from "./steps/OfferStep.jsx";
+import { Qi, t3 } from "./steps/shared.jsx";
+import { st } from "./steps/text.js";
 
 // System-size slider range — raised to 500 kW: Site Designer's own real,
 // drawn-roof panel counts can land well past a "residential" size for a large
 // commercial roof, and the slider must be able to show whatever it applied.
 const KW_MIN = 2, KW_MAX = 500;
-
-// Short month labels in the app's language, via Intl — no extra i18n keys needed.
-function monthLabels(lang) {
-  const loc = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
-  const fmt = new Intl.DateTimeFormat(loc, { month: "short" });
-  return Array.from({ length: 12 }, (_, i) => fmt.format(new Date(2021, i, 1)));
-}
-
-/* ---------- small SVG helpers ---------- */
-// Line icons for the header actions and tool buttons (Lucide geometry).
-const QI = {
-  pdf: <><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></>,
-  receipt: <><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></>,
-  scale: <><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></>,
-  bookmark: <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />,
-  link: <><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></>,
-  roof: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9v11h14V9" /><path d="M9 20v-6h6v6" /></>,
-  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></>,
-  upload: <><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></>,
-  chev: <path d="m9 18 6-6-6-6" />,
-  check: <path d="M20 6 9 17l-5-5" />,
-  eye: <><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></>,
-};
-const Qi = ({ d, size = 15, w = 2 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QI[d]}</svg>
-);
-
-function Chart({ q, lang }) {
-  const W = 560, H = 170, PAD = 8, years = q.e.horizon;
-  const all = [...q.p.rows, ...q.e.rows, ...q.o.rows, 0, -q.e.cost];
-  const min = Math.min(...all), max = Math.max(...all), span = (max - min) || 1;
-  const X = i => PAD + (i / (years - 1)) * (W - 2 * PAD);
-  const Y = v => PAD + (1 - (v - min) / span) * (H - 2 * PAD);
-  const line = rows => rows.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
-  const zero = Y(0), be = q.e.payback;
-  const bx = be !== null && be > 0 ? PAD + ((be - 1) / (years - 1)) * (W - 2 * PAD) : null;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label={t("aria_cashflow", lang)}>
-      <line x1={PAD} y1={zero} x2={W - PAD} y2={zero} stroke="#B9B5A6" strokeWidth="1.5" strokeDasharray="2 4" />
-      <path d={line(q.p.rows)} fill="none" stroke="#C4543B" strokeWidth="1.6" strokeDasharray="5 4" opacity=".55" />
-      <path d={line(q.o.rows)} fill="none" stroke="#1E6B4E" strokeWidth="1.6" strokeDasharray="5 4" opacity=".55" />
-      <path d={line(q.e.rows)} fill="none" stroke="#1E6B4E" strokeWidth="2.8" strokeLinecap="round" />
-      {bx !== null && bx <= W - PAD && <>
-        <line x1={bx} y1={PAD} x2={bx} y2={H - PAD} stroke="#E89B2D" strokeWidth="2" strokeDasharray="4 4" />
-        <circle cx={bx} cy={zero} r="4.5" fill="#E89B2D" />
-      </>}
-    </svg>
-  );
-}
-
-function Donut({ self, prod0, cons, lang }) {
-  const r = 42, c = 2 * Math.PI * r, sc = Math.max(0, Math.min(1, self));
-  // Two different questions, and the ring only ever answered the first:
-  //   sc       = share of PRODUCTION consumed on site
-  //   coverage = share of the CLIENT'S OWN USE the system covers
-  // On an oversized system sc reads alarmingly low (8%) while coverage is 100%,
-  // so showing the ring alone invited exactly the wrong conclusion.
-  const consN = Number(cons) || 0;
-  const coverage = consN > 0 ? Math.min(1, (sc * (Number(prod0) || 0)) / consN) : 0;
-  // The ring is SVG only. The caption used to live inside this component,
-  // centred under a 110px box, so "of production — covers 79% of the client's
-  // own use" wrapped into four ragged lines. It now renders as a legend beside
-  // the ring, where it has the width to read as one sentence.
-  return (
-    <svg viewBox="0 0 100 100" width="96" height="96" className="ss-ring" role="img"
-      aria-label={t("ss_ring_aria", lang, { s: Math.round(sc * 100), c: Math.round(coverage * 100) })}>
-      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="12" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#E89B2D" strokeWidth="12" opacity=".65"
-        strokeDasharray={`${c * (1 - sc)} ${c}`} transform="rotate(-90 50 50)" strokeLinecap="round" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#1E6B4E" strokeWidth="12"
-        strokeDasharray={`${c * sc} ${c}`} strokeDashoffset={-(c * (1 - sc))}
-        transform="rotate(-90 50 50)" strokeLinecap="round" />
-      <text x="50" y="47" textAnchor="middle" fontFamily="Inter" fontSize="17" fontWeight="700" fill="var(--ink)">
-        {Math.round(sc * 100)}%</text>
-      <text x="50" y="60" textAnchor="middle" fontFamily="Inter" fontSize="7.5" fill="var(--muted)">{t("self_consumed", lang)}</text>
-    </svg>
-  );
-}
-
-/* ---------- the offer's currency ---------- */
-// Copy for the currency choice, in the four languages, kept beside the one
-// place that uses it rather than in lib/i18n.js (same helper as UaPanel).
-const t3 = (lang, ro, en, ru, uk) => (lang === "en" ? en : lang === "ru" ? ru : lang === "uk" ? (uk ?? en) : ro);
-// Each currency as an option, as the object of "switch the offer to ...", and
-// the client it suits ("for a client in Ukraine").
-const CUR_TXT = {
-  MDL: { opt: ["Lei moldovenești (MDL)", "Moldovan lei (MDL)", "Молдавские леи (MDL)", "Молдовські леї (MDL)"],
-    short: ["lei, MDL", "lei, MDL", "леи, MDL", "леї, MDL"],
-    acc: ["lei moldovenești (MDL)", "Moldovan lei (MDL)", "молдавские леи (MDL)", "молдовські леї (MDL)"],
-    who: ["un client din Moldova", "a client in Moldova", "клиента из Молдовы", "клієнта з Молдови"] },
-  UAH: { opt: ["Grivne ucrainene (UAH)", "Ukrainian hryvnia (UAH)", "Украинские гривны (UAH)", "Українські гривні (UAH)"],
-    short: ["grivne, UAH", "hryvnia, UAH", "гривны, UAH", "гривні, UAH"],
-    acc: ["grivne (UAH)", "hryvnia (UAH)", "гривны (UAH)", "гривні (UAH)"],
-    who: ["un client din Ucraina", "a client in Ukraine", "клиента из Украины", "клієнта з України"] },
-  EUR: { opt: ["Euro (EUR)", "Euro (EUR)", "Евро (EUR)", "Євро (EUR)"],
-    short: ["euro, EUR", "euro, EUR", "евро, EUR", "євро, EUR"],
-    acc: ["euro (EUR)", "euro (EUR)", "евро (EUR)", "євро (EUR)"],
-    who: ["", "", "", ""] },
-  RON: { opt: ["Lei românești (RON)", "Romanian lei (RON)", "Румынские леи (RON)", "Румунські леї (RON)"],
-    short: ["lei, RON", "lei, RON", "леи, RON", "леї, RON"],
-    acc: ["lei românești (RON)", "Romanian lei (RON)", "румынские леи (RON)", "румунські леї (RON)"],
-    who: ["un client din România", "a client in Romania", "клиента из Румынии", "клієнта з Румунії"] },
-};
-const curTxt = (lang, cur, k) => t3(lang, ...(CUR_TXT[cur] || CUR_TXT.EUR)[k]);
-
-/* ---------- editor ---------- */
-// A labelled switch. A component of its own (not a helper called while the page renders), so the handler it is
-// given is never taken for something that runs during render.
-function CheckRow({ on, label, sub, onChange }) {
-  return (
-    <label className="check" style={{ marginTop: 10 }}>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <span className="toggle-pill" />
-      <span className="txt">{label}<small>{sub}</small></span>
-    </label>
-  );
-}
-
-// A money field typed in the offer's own currency (lei, hryvnia), for the
-// electricity price and the monthly loan payment. The quote stores EUR, so the
-// field keeps the text being typed ("3," then "3,4") and only converts what it
-// hands on; it shows the stored amount, in the offer's currency, again once it
-// loses focus. allowZero: an empty or 0 field means 0 (a loan), not "ignore".
-function LocalMoneyInput({ eur, fmt, onEur, dec = 2, allowZero = false, className = "input" }) {
-  const [draft, setDraft] = useState(null);
-  const f = 10 ** dec;
-  const shown = draft ?? String(Math.round(fmt.toLocal(eur) * f) / f);
-  return (
-    <input className={className} type="number" step={dec > 0 ? 1 / f : 1} min="0" value={shown}
-      onFocus={() => setDraft(shown)} onBlur={() => setDraft(null)}
-      onChange={(e) => {
-        setDraft(e.target.value);
-        const v = e.target.value === "" ? 0 : +e.target.value;
-        if (allowZero ? v >= 0 : v > 0) onEur(fmt.fromLocal(v));
-      }} />
-  );
-}
 
 // `currency` is the WORKSPACE's (companies.currency); the offer may name its
 // own (p.offerCurrency, null = follow the workspace), see lib/offerCurrency.js.
@@ -297,7 +155,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setView(v);
     try { sessionStorage.setItem(viewKey, v); } catch { /* not remembered, still switches */ }
     // switched from far down the page: back to the top of the new tab (the switch itself stays pinned)
-    const panel = document.getElementById("workflow");
+    const panel = document.querySelector(".qb-pin");
     if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: "start" });
   };
   useEffect(() => {
@@ -350,6 +208,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const [tplBusy, setTplBusy] = useState(false);
   const [disc, setDisc] = useState(6);   // % real discount rate, for NPV/LCOE
   const timer = useRef(null);
+  // the open step, kept in the address (#sistem); a link into a step opens it (steps/EditorSteps.jsx)
+  const [step, goStep] = useEditorStep("client");
+  // The power follows the panels (lib/panelSizing.js). An older quote whose typed power and panels disagreed when it was
+  // opened is never moved on its own: the notice under the header asks which one stands.
+  const [follow, setFollow] = useState(() => powerAgrees(+initial.kw, panelPower(initial.bom)));
+  const [mmAnswered, setMmAnswered] = useState(false);
+  // the client's own loan: on only when they take one (a quote no longer starts with an invented monthly payment)
+  const [loanOn, setLoanOn] = useState(() => Number(initial.loan_monthly) > 0);
 
   function openTemplate() { setTplName(p.title || "Template"); setTplOpen(true); }
   async function saveTemplate() {
@@ -423,7 +289,6 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const lifetime = netProfit + q.e.cost;
   // What the grant knocked off: grossCost is the invoice, cost is out-of-pocket.
   const grants = Math.max(0, q.e.grossCost - q.e.cost);
-  const cbMax = Math.max(q.e.cost, lifetime, 1);
 
   /* ---- commercial metrics: what payback alone doesn't answer ---- */
   const fin = useMemo(() => financials(q.e, q.e.grossCost, disc, E), [q.e, disc, E]);
@@ -664,6 +529,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         : bomArr.length === 0
           ? autoBom(layout.kw, p.battKwh, roofType).map((l) => l.kind === "panel" ? { ...l, qty: layout.totalCount } : l)
           : bomArr; // has other lines but no panel line, an unusual manual BOM; leave it rather than guess
+      // the power is the panels the designer placed, read the same way as everywhere else (lib/panelSizing.js)
+      Object.assign(patch, powerPatch(patch.bom, { follow }));
       update(patch);
       setSiteDesignerOpen(false);
     } finally {
@@ -680,7 +547,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     const battKwh = cur.batt ? Number(cur.battKwh) || 0 : 0;
     const bom = catalogBom(Number(cur.kw) || 0, battKwh, catalog) || autoBom(Number(cur.kw) || 0, battKwh);
     if (!bom?.length) return;
-    const next = { ...cur, bom };
+    const next = { ...cur, bom, ...powerPatch(bom, { follow }) };
     pRef.current = next; setP(next);
     await persist(next);
     setEquipNote(true);
@@ -884,10 +751,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     } finally { setEmailBusy(false); }
   }
 
-  const mSave = q.e.year1 / 12, net = mSave - (p.loan || 0);
   const mkt = MARKETS[p.market] || MARKETS.RO;
   const prosumerWarn = mkt.prosumer && p.kw > prosumerLimitKw;
-  const kwFill = ((p.kw - KW_MIN) / (KW_MAX - KW_MIN)) * 100;
 
   // Proposal validity: a sent quote is valid for `quoteValidityDays` from when the
   // link was created; older = stale (panel/inverter prices drift — flag it).
@@ -936,22 +801,24 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // own tab once the job is signed or its grid file is under way; under the results before that.
   const gridShown = (isMD || isUA) && (p.status !== "draft" || !!initial.install_progress?.gridFile);
   const jobTab = p.status === "won" || gridShown;
+  // each card that always draws something sits in a section with its own id, so the job's summary can lead to it (#job-grid ...)
+  const signedShown = !!(signed && (signed.signature || signed.signerName));
   const jobCards = [
-    signed && <SignedContract key="signed" signed={signed} lang={lang} />,
+    signedShown && <div key="signed" id="job-signed" className="qj-sec"><SignedContract signed={signed} lang={lang} /></div>,
     /* VoltMira's fee for this job: what it will cost, free, on a statement, paid, or nothing when the client gave up (lib/jobFees.js) */
-    jobFee && <FeeCard key="fee" projectId={initial.id} lang={lang} status={p.status} state={jobFee} open={feeOpen}
-      onGaveUp={() => { const next = { ...pRef.current, status: "lost" }; pRef.current = next; statusRef.current = "lost"; setP(next); }} />,
-    p.status === "won" && <InstallChecklist key={"steps" + (railProg ? JSON.stringify(railProg) : "init")} projectId={initial.id}
-      initial={railProg || initial.install_progress} lang={lang} />,
+    jobFee && <div key="fee" id="job-fee" className="qj-sec"><FeeCard projectId={initial.id} lang={lang} status={p.status} state={jobFee} open={feeOpen}
+      onGaveUp={() => { const next = { ...pRef.current, status: "lost" }; pRef.current = next; statusRef.current = "lost"; setP(next); }} /></div>,
+    p.status === "won" && <div key="steps" id="job-steps" className="qj-sec"><InstallChecklist key={"steps" + (railProg ? JSON.stringify(railProg) : "init")} projectId={initial.id}
+      initial={railProg || initial.install_progress} lang={lang} /></div>,
     /* The grid-connection file, Moldova's or Ukraine's: from the moment the offer is out (some installers apply
        for the approval before the client signs). */
-    gridShown && <GridFile key={"grid" + p.market + (railProg?.gridFile ? JSON.stringify(railProg.gridFile) : "")} projectId={initial.id}
+    gridShown && <div key="grid" id="job-grid" className="qj-sec"><GridFile key={"grid" + p.market + (railProg?.gridFile ? JSON.stringify(railProg.gridFile) : "")} projectId={initial.id}
       market={p.market} address={[p.address, p.title].filter(Boolean).join(", ")}
       initial={(railProg || initial.install_progress)?.gridFile} lang={lang}
-      client={{ client_name: p.client || "", client_email: p.clientEmail || "", address: p.address || "", client_kind: initial.client_kind || null }} submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }} />,
+      client={{ client_name: p.client || "", client_email: p.clientEmail || "", address: p.address || "", client_kind: initial.client_kind || null }} submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }} /></div>,
     /* on site: checklist, serial numbers, photos and the client's signature, with no signal too (Phase 3) */
-    p.status === "won" && <SiteRecord key="site" projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName}
-      clientName={p.client || ""} clientLang={initial.client_lang || null} quoteCounts={quoteCounts(p.bom)} />,
+    p.status === "won" && <div key="site" id="job-site" className="qj-sec"><SiteRecord projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName}
+      clientName={p.client || ""} clientLang={initial.client_lang || null} quoteCounts={quoteCounts(p.bom)} /></div>,
     /* A signed job in Moldova or Ukraine goes into a portfolio for a lender (renders nothing otherwise). */
     <AddToPortfolio key="portfolio" projectId={initial.id} lang={lang} status={p.status} market={p.market} />,
     /* the Studio job this quote belongs to, when one is linked */
@@ -960,9 +827,80 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // on a phone these job cards stay open (the fee, the install steps, the grid file, the on-site record); the
   // contract details, the portfolio and the Studio line fold (components/FoldColumn.jsx)
   const keepJobCard = (c) => /^(fee|steps|grid|site)/.test(String(c.key || ""));
-  // the left column ends after the grid file: papers and fee there, the work on site and the rest on the right
-  // A signed job (or one whose grid file is under way) has two pages: the quote, and the job itself, each in two
-  // columns of about the same height. The switch between them is pinned at the top with the summary bar.
+  // A signed job (or one whose grid file is under way) has two pages, the quote and the job, laid out alike (2026-12-08): the cards
+  // in the wide column, the summary beside them. The switch between them is pinned at the top.
+  const jobSections = [
+    signedShown && ["job-signed", st("js_signed", lang)],
+    jobFee && ["job-fee", st("js_fee", lang)],
+    p.status === "won" && ["job-steps", st("js_steps", lang)],
+    gridShown && ["job-grid", st("js_grid", lang)],
+    p.status === "won" && ["job-site", st("js_site", lang)],
+  ].filter(Boolean);
+  /* ---- the power from the panels (lib/panelSizing.js) ---- */
+  const pp = useMemo(() => panelPower(p.bom), [p.bom]);
+  const fromPanels = !!(pp && pp.known && pp.kwp > 0 && follow);
+  // the equipment list changed: the power follows its panels
+  const setBom = (bom) => update({ bom, ...powerPatch(bom, { follow }) });
+  // "Putere țintă": the panel count for the power asked
+  const setTarget = (v) => { const r = sizeToTarget(pRef.current.bom, v); if (r) update({ bom: r.bom, kw: r.kw }); };
+  const setTypedKw = (v) => update({ kw: v });
+  const takePanels = () => {
+    const cur = panelPower(pRef.current.bom);
+    setFollow(true); setMmAnswered(true);
+    if (cur?.known && cur.kwp > 0) update({ kw: cur.kwp });
+  };
+  const keepTyped = () => setMmAnswered(true);
+  const mismatch = !mmAnswered && !follow && pp?.known && pp.kwp > 0 && !powerAgrees(p.kw, pp);
+  const mainPanel = pp?.lines?.length ? pp.lines.reduce((a, b) => (b.qty * b.watt > a.qty * a.watt ? b : a), pp.lines[0]) : null;
+
+  // what each step needs before it counts as filled: its number turns green (no tick)
+  const sent = !!(proposalSentAt || propUrl || p.status !== "draft");
+  const done = {
+    client: !!String(p.client || "").trim() && (p.lat != null || !!String(p.address || "").trim()),
+    consum: consEff > 0 && Number(p.price) > 0,
+    sistem: !!(pp?.known && pp.count > 0) && (Array.isArray(p.bom) ? p.bom : []).some((l) => l?.kind === "inverter"),
+    pret: materials > 0,
+    oferta: sent,
+  };
+  const openHistory = () => {
+    goStep("oferta", { scroll: false });
+    setTimeout(() => document.getElementById("offer-history")?.scrollIntoView({ block: "start" }), 30);
+  };
+  const toCosts = () => {
+    goStep("sistem", { scroll: false });
+    setTimeout(() => document.getElementById("bom")?.scrollIntoView({ block: "start" }), 30);
+  };
+
+  // where the job is in the workflow and the one next thing to do (lib/workflow.js): in the Offer step while the offer is
+  // out, at the head of the Job tab once the job is signed; one instance, so #workflow always finds it
+  const rail = (
+    <WorkflowRail projectId={initial.id} lang={lang} status={p.status}
+      onAction={async (a) => {
+        if (a.type === "send" || a.type === "copy_link") { makeProposal(); return true; }
+        if (a.type === "invoice") { openInvoice(); return true; }
+        if (a.type === "won") { await markSigned(); return true; }
+        return false;
+      }}
+      onChange={({ installProgress, gridFile }) => {
+        if (installProgress || gridFile) setRailProg((cur) => ({
+          ...(cur || initial.install_progress || {}),
+          ...(installProgress || {}),
+          ...(gridFile ? { gridFile } : {}),
+        }));
+      }} />
+  );
+
+  // what every step reads: the quote, its money format and the editor's own handlers
+  const c = {
+    lang, tr, p, pRef, update, fmt, nf, num, yrs, E, q, initial, team, catalog, canEditTechnical,
+    clientRef, pickAddress, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
+    prosumerWarn, prosumerLimitKw,
+    consEff, mkt, isMD, isUA, buyback, sweepBase, applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh,
+    pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX,
+    fin, disc, setDisc, lifetime, netProfit, grants, vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn,
+    cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia, sendingVia, histTick, rail, jobTab, jobCards, sent,
+  };
+
   const viewTabs = jobTab ? (
     <div className="qb-switch" role="tablist" aria-label={tr("q_views_label")}>
       {[["offer", tr("q_view_offer")], ["job", tr("q_view_job")]].map(([id, label]) => (
@@ -971,8 +909,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       ))}
     </div>
   ) : null;
-  const siteAt = jobCards.findIndex((c) => c.key === "site");
-  const jobSplit = siteAt > 0 ? siteAt : 1;
+  // the job's summary: what it is worth, the system, the client and where, and when it was signed or sent
+  const dateLoc = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
+  const jobWhen = signed?.acceptedAt ? { signed: true, date: fmtDate(signed.acceptedAt, dateLoc) }
+    : proposalSentAt ? { signed: false, date: fmtDate(proposalSentAt, dateLoc),
+      valid: p.status !== "won" && p.status !== "lost" && validUntilStr ? tr("q_valid_until", { d: validUntilStr }) + (quoteStale ? ", " + tr("q_stale").toLowerCase() : "") : "" }
+    : null;
+  const jobValue = fmt(q.e.cost);
+  const jobValueSub = grants > 0 ? st("sum_grant", lang, { v: fmt(q.e.grossCost) }) : costPerW > 0 ? perW(costPerW) : "";
 
   return (
     <div className="qb">
@@ -1012,39 +956,28 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
               <p className="qb-loans">{loans.map((l) => <span key={l.id} className={"qb-loan s-" + l.status}>{l.text}</span>)}</p>
             )}
           </div>
+          {/* two actions and one menu: preview, send, and the rest (template, PDF, invoice, documents, history); Viber and WhatsApp
+              are in the Offer step and in the window sending opens */}
           <div className="qb-actions">
-            {/* on a phone the four document buttons fold into the "more" menu next to the send buttons (builder.css) */}
-            {tplOpen ? (
+            {tplOpen && (
               <span className="qb-tpl">
                 <input autoFocus className="input" value={tplName} maxLength={40}
                   onChange={e => setTplName(e.target.value)}
                   onKeyDown={e => { if (e.key === "Enter") saveTemplate(); if (e.key === "Escape") setTplOpen(false); }}
-                  placeholder={tr("tpl_name_ph")} />
+                  placeholder={tr("tpl_name_ph")} aria-label={tr("tpl_save")} />
                 <button className="btn primary sm" disabled={tplBusy || !tplName.trim()} onClick={saveTemplate}>{tr("tpl_save_confirm")}</button>
                 <button className="btn ghost sm" onClick={() => setTplOpen(false)} aria-label={tr("tpl_cancel")}>✕</button>
               </span>
-            ) : (
-              <button className="btn ghost qb-sec" onClick={openTemplate}><Qi d={tplSaved ? "check" : "bookmark"} />{tplSaved ? tr("tpl_saved") : tr("tpl_save")}</button>
             )}
-            <button className="btn ghost qb-sec" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
-            <button className="btn ghost qb-sec" onClick={downloadPdf}><Qi d="pdf" />{tr("dl_pdf")}</button>
-            <button className="btn ghost qb-sec" onClick={openInvoice}><Qi d="receipt" />{tr("inv_button")}</button>
-            <button className="btn ghost qb-sec" onClick={() => { setLegalTab("contract"); setLegalDocsOpen(true); }}><Qi d="scale" />{tr("ld_open")}</button>
-            {/* the three ways to send, kept together when the row wraps */}
-            <span className="qb-sendgrp">
-              <button className="btn ghost qb-send qb-send-viber" disabled={!!sendingVia} onClick={() => sendVia("viber")} title={tr("send_viber_t")}>{sendingVia === "viber" ? "..." : "Viber"}</button>
-              <button className="btn ghost qb-send qb-send-wa" disabled={!!sendingVia} onClick={() => sendVia("wa")} title={tr("send_wa_t")}>{sendingVia === "wa" ? "..." : "WhatsApp"}</button>
-              <button className="dx-new" onClick={makeProposal}><Qi d="link" w={2.2} />{tr("gen_proposal")}</button>
-              <span className="qb-more-m">
-                <MoreMenu label={tr("more_actions")} items={[
-                  { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
-                  { label: ovt("btn_preview", lang), onClick: openPreview },
-                  { label: tr("dl_pdf"), onClick: downloadPdf },
-                  { label: tr("inv_button"), onClick: openInvoice },
-                  { label: tr("ld_open"), onClick: () => { setLegalTab("contract"); setLegalDocsOpen(true); } },
-                ]} />
-              </span>
-            </span>
+            <button type="button" className="btn ghost qb-prev" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
+            <button type="button" className="btn amber qb-go" onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
+            <MoreMenu text={st("more", lang)} label={tr("more_actions")} items={[
+              { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
+              { label: tr("dl_pdf"), onClick: downloadPdf },
+              { label: tr("inv_button"), onClick: openInvoice },
+              { label: tr("ld_open"), onClick: () => { setLegalTab("contract"); setLegalDocsOpen(true); } },
+              { label: st("m_hist", lang), onClick: openHistory },
+            ]} />
           </div>
           {flowMsg && (
             <p className="qb-flow-msg" role="alert">
@@ -1056,557 +989,53 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         </div>
       </header>
 
-      {/* The Quote / Job switch, and what the client will see and what it leaves you, pinned while you edit. */}
-      <div className={"qb-pin" + (viewTabs ? " has-switch" : "")}>
-      {viewTabs}
-      <dl className="qb-bar" aria-live="polite">
-        <div><dt>{tr("qb_pays")}</dt><dd>{fmt(q.e.cost)}</dd>
-          <dd className="qb-bar-sub">{grants > 0 ? tr("qb_pays_grant", { v: fmt(grants) }) : costPerW > 0 ? perW(costPerW) : ""}</dd></div>
-        <div className="hi"><dt>{tr("qb_payback")}</dt><dd>{yrs(q.e.payback)} <small>{tr("yrs")}</small></dd>
-          <dd className="qb-bar-sub">{tr("qb_range", { a: yrs(q.o.payback), b: yrs(q.p.payback) })}</dd></div>
-        <div><dt>{tr("savings_y1")}</dt><dd>{fmt(q.e.year1)}</dd>
-          <dd className="qb-bar-sub">{tr("qb_month", { v: fmt(mSave) })}</dd></div>
-        <div><dt>{tr("qb_prod")}</dt><dd>{num(q.e.prod0)} <small>kWh</small></dd>
-          <dd className="qb-bar-sub">{p.yieldOverride ? tr("qb_prod_pvgis") : tr("qb_prod_default")}</dd></div>
-        <div><dt>{tr("qb_self")}</dt><dd>{Math.round(q.e.self * 100)}%</dd>
-          <dd className="qb-bar-sub">{consEff > 0 ? tr("qb_cover", { n: Math.round(coverage * 100) }) : ""}</dd></div>
-        {/* the margin is always here: on the equipment's cost once it has one, else one tap to add the costs */}
-        <div className={"qb-margin " + (materials > 0 ? (margin < 0 ? "neg" : "pos") : "")}><dt>{tr("qb_margin")}</dt>
-          {materials > 0 ? (
-            <>
-              <dd>{fmt(margin)}</dd>
-              <dd className="qb-bar-sub">{tr("qb_margin_sub", { p: marginPct, v: fmt(q.e.grossCost) })}</dd>
-              <dd className="qb-margin-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, marginPct))}%` }} /></dd>
-            </>
-          ) : (
-            <>
-              <dd><a className="qb-margin-add" href="#bom" onClick={(e) => { e.preventDefault(); document.getElementById("bom")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{tr("qb_margin_add")}</a></dd>
-              <dd className="qb-bar-sub">{tr("qb_margin_price", { v: fmt(q.e.grossCost) })}</dd>
-            </>
-          )}</div>
-      </dl>
+      {/* an older quote whose power and panels disagree: the installer says which one stands, once */}
+      {mismatch && (
+        <div className="qs-mm" role="status">
+          <div>
+            <b>{st("mm_h", lang)}</b>
+            <p>{st("mm_p", lang, { kw: dec(p.kw, 2, lang), n: pp.count, w: mainPanel?.watt || "", kwp: dec(pp.kwp, 2, lang) })}</p>
+          </div>
+          <div className="qs-mm-acts">
+            <button type="button" className="btn amber sm" onClick={takePanels}>{st("mm_use", lang, { kwp: dec(pp.kwp, 2, lang) })}</button>
+            <button type="button" className="btn ghost sm" onClick={keepTyped}>{st("mm_keep", lang, { kw: dec(p.kw, 2, lang) })}</button>
+          </div>
+        </div>
+      )}
+
+      {/* a signed job has two pages, the quote and the job itself: the switch stays pinned */}
+      {viewTabs && <div className="qb-pin has-switch">{viewTabs}</div>}
+
+      <LinkLabels root="#q-offer" />
+      <div className="qb-flow q-pane" id="q-offer" hidden={jobTab && view !== "offer"} role={jobTab ? "tabpanel" : undefined} aria-labelledby={jobTab ? "q-tab-offer" : undefined}>
+        <div className="qb-main">
+          <EditorSteps step={step} onStep={goStep} done={done} lang={lang} />
+          <StepPane id="client" step={step}><ClientStep c={c} /><StepFoot id="client" onStep={goStep} lang={lang} /></StepPane>
+          <StepPane id="consum" step={step}><ConsumptionStep c={c} /><StepFoot id="consum" onStep={goStep} lang={lang} /></StepPane>
+          <StepPane id="sistem" step={step}><SystemStep c={c} /><StepFoot id="sistem" onStep={goStep} lang={lang} /></StepPane>
+          <StepPane id="pret" step={step}><PriceStep c={c} /><StepFoot id="pret" onStep={goStep} lang={lang} /></StepPane>
+          <StepPane id="oferta" step={step}><OfferStep c={c} /><StepFoot id="oferta" onStep={goStep} lang={lang} /></StepPane>
+        </div>
+        <SummaryPanel lang={lang} yearsWord={tr("yrs")} fmt={fmt} num={num} nf={nf} yrs={yrs} q={q}
+          kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
+          batt={!!p.batt} battKwh={Number(p.battKwh) || 0} consEff={consEff} coverage={coverage}
+          perW={costPerW > 0 ? perW(costPerW) : ""} grants={grants} materials={materials} margin={margin} marginPct={marginPct}
+          yieldFromPvgis={!!p.yieldOverride} onAddCosts={toCosts} />
       </div>
 
-      {/* Where this job is in the workflow, and the one next thing to do
-          (lib/workflow.js). The dashboard and the quotes list link here (#workflow). */}
-      <WorkflowRail projectId={initial.id} lang={lang} status={p.status}
-        onAction={async (a) => {
-          if (a.type === "send" || a.type === "copy_link") { makeProposal(); return true; }
-          if (a.type === "invoice") { openInvoice(); return true; }
-          if (a.type === "won") { await markSigned(); return true; }
-          return false;
-        }}
-        onChange={({ installProgress, gridFile }) => {
-          if (installProgress || gridFile) setRailProg((cur) => ({
-            ...(cur || initial.install_progress || {}),
-            ...(installProgress || {}),
-            ...(gridFile ? { gridFile } : {}),
-          }));
-        }} />
-
-      <LinkLabels root=".editor" />
-      <div className="editor q-pane" id="q-offer" hidden={jobTab && view !== "offer"} role={jobTab ? "tabpanel" : undefined} aria-labelledby={jobTab ? "q-tab-offer" : undefined}>
-        {/* left: inputs, and whether the design is buildable */}
-        <FoldColumn className="stack" lang={lang}>
-          <section className="card" data-keep>
-            <h3>{tr("client_site")}</h3>
-            <div className="field"><label>{tr("client_name")}</label>
-              <input ref={clientRef} className="input" value={p.client} onChange={e => update({ client: e.target.value })} /></div>
-            {/* Real prerequisite for the follow-up nudge automation (if
-                enabled in Settings) — without a stored address there's
-                nowhere to send a reminder. Optional: nudges just skip a
-                proposal that has none. */}
-            <div className="field"><label>{tr("client_email")}</label>
-              <input type="email" className="input" value={p.clientEmail || ""} placeholder={tr("client_email_ph")}
-                onChange={e => update({ clientEmail: e.target.value })} /></div>
-            <div className="field"><label>{tr("address")}</label>
-              <AddressField
-                lang={lang}
-                value={p.address}
-                lat={p.lat}
-                lng={p.lon}
-                mapSize={260}
-                onText={(s) => update({ address: s, lat: null, lon: null })}
-                onPick={pickAddress}
-              />
-            </div>
-
-            {/* Draw the roof on real satellite imagery instead of assuming one
-                flat 35°-south plane — see components/SiteDesigner.jsx. Needs a
-                resolved pin, same requirement as the PVGIS fetch below. */}
-            <div className="qb-tools">
-              <button type="button" className={"qb-tool" + (Array.isArray(p.siteDesign?.planes) && p.siteDesign.planes.length ? " done" : "")}
-                disabled={p.lat == null || p.lon == null}
-                title={p.lat == null || p.lon == null ? tr("site_designer_need_address") : undefined}
-                onClick={() => setSiteDesignerOpen(true)}>
-                <span className="qb-tool-ic"><Qi d="roof" size={17} /></span>
-                <span className="qb-tool-tx"><b>{tr("site_designer_open")}</b><small>{p.lat == null || p.lon == null ? tr("site_designer_need_address") : tr("qb_tool_roof_sub")}</small></span>
-                <Qi d="chev" size={15} />
-              </button>
-              <button type="button" className={"qb-tool" + (p.yieldOverride ? " done" : "")} onClick={fetchPVGIS} disabled={pvgisBusy} aria-busy={pvgisBusy}>
-                <span className="qb-tool-ic"><Qi d={p.yieldOverride ? "check" : "sun"} size={17} /></span>
-                <span className="qb-tool-tx">
-                  <b>{pvgisBusy ? tr("pvgis_fetching") : p.yieldOverride ? tr("qb_pvgis_done", { n: Math.round(p.yieldOverride) }) : tr("pvgis_use")}</b>
-                  <small>{p.yieldOverride ? tr("qb_pvgis_again") : tr("qb_tool_pvgis_sub")}</small>
-                </span>
-                <Qi d="chev" size={15} />
-              </button>
-              {/* the installer's own roof photo, the offer's picture */}
-              <RoofPhoto projectId={initial.id} url={p.siteDesign?.photoUrl || null} lang={lang}
-                onChange={(url) => { const sd = { ...(p.siteDesign || {}) }; delete sd.photoPlace; if (url) sd.photoUrl = url; else delete sd.photoUrl; update({ siteDesign: sd }); }} />
-            </div>
-            {p.yieldOverride && (
-              <div className="pvgis-data">
-                <span className="pvg-k">{Math.round(p.yieldOverride)}</span> {tr("unit_kwp_yr")}
-                {Array.isArray(p.monthlyYieldShape) && p.monthlyYieldShape.length === 12 && <>, {tr("pvgis_monthly")}</>}
-                {/* Sunny Design names a "site for meteorological data" and a
-                    distance to it — SMA runs on a network of physical
-                    stations, so that number means something for them. PVGIS is
-                    gridded satellite irradiance, not station lookups, so a
-                    fabricated "X km away" would be a made-up number wearing
-                    their UI's clothes. This states what the source actually is. */}
-                <div className="pvgis-src">{tr("pvgis_src")}</div>
-              </div>
-            )}
-
-            {team.length >= 1 && (
-              <div className="field" style={{ marginTop: 15 }}><label>{tr("proj_owner")}</label>
-                <select className="input" value={p.ownerId || ""} onChange={e => update({ ownerId: e.target.value || null })}>
-                  <option value="">{tr("proj_owner_none")}</option>
-                  {team.map(m => <option key={m.id} value={m.id}>{m.name || m.email}</option>)}
-                </select>
-              </div>
-            )}
-            {/* The market and the currency the offer is written in, side by side:
-                the second is what the client reads every amount in (proposal,
-                PDF, proforma). They wrap one under the other on a phone. */}
-            <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12 }}>
-              <div className="field" style={{ flex: "1 1 190px", minWidth: 0 }}><label>{tr("market")}</label>
-                <select className="input" value={p.market} onChange={e => changeMarket(e.target.value)}>
-                  <option value="MD">{tr("market_md")}</option>
-                  <option value="UA">{tr("market_ua")}</option>
-                  <option value="RO">{tr("market_ro")}</option>
-                </select></div>
-              {/* explicit margin: as the wrapper's last child, .field:last-child would drop it */}
-              <div className="field" style={{ flex: "1 1 190px", minWidth: 0, marginBottom: 15 }}>
-                <label htmlFor="offer-currency">{t3(lang, "Moneda ofertei", "Currency of the offer", "Валюта оферты", "Валюта пропозиції")}</label>
-                <select id="offer-currency" className="input" value={p.offerCurrency || ""} onChange={e => changeOfferCurrency(e.target.value)}>
-                  <option value="">{t3(lang, "Ca în setări", "Workspace default", "Как в настройках", "Як у налаштуваннях")} ({curTxt(lang, normCurrency(workspaceCurrency) || "EUR", "short")})</option>
-                  {["MDL", "UAH", "EUR", "RON"].map(c => <option key={c} value={c}>{curTxt(lang, c, "opt")}</option>)}
-                </select></div>
-            </div>
-            {curHint && (
-              <div className="cal-note" style={{ marginTop: -4, marginBottom: 15 }} role="status">
-                <div className="cal-h" style={{ fontWeight: 500 }}>
-                  {curHint.kind === "switched"
-                    ? t3(lang,
-                      `Am trecut oferta pe ${curTxt(lang, curHint.currency, "acc")}, pentru ${curTxt(lang, curHint.currency, "who")}. Poți alege altă monedă oricând.`,
-                      `Switched the offer to ${curTxt(lang, curHint.currency, "acc")} for ${curTxt(lang, curHint.currency, "who")}. You can pick another currency any time.`,
-                      `Оферта переведена в ${curTxt(lang, curHint.currency, "acc")} для ${curTxt(lang, curHint.currency, "who")}. Валюту можно сменить в любой момент.`,
-                      `Пропозицію переведено в ${curTxt(lang, curHint.currency, "acc")} для ${curTxt(lang, curHint.currency, "who")}. Валюту можна змінити будь-коли.`)
-                    : curHint.kind === "suggest"
-                      ? t3(lang,
-                        `Oferta e în euro, ca în setări. Pentru ${curTxt(lang, curHint.currency, "who")} o poți trece pe ${curTxt(lang, curHint.currency, "acc")}.`,
-                        `The offer is in euro, as in your settings. For ${curTxt(lang, curHint.currency, "who")} you can switch it to ${curTxt(lang, curHint.currency, "acc")}.`,
-                        `Оферта в евро, как в настройках. Для ${curTxt(lang, curHint.currency, "who")} её можно перевести в ${curTxt(lang, curHint.currency, "acc")}.`,
-                        `Пропозиція в євро, як у налаштуваннях. Для ${curTxt(lang, curHint.currency, "who")} її можна перевести в ${curTxt(lang, curHint.currency, "acc")}.`)
-                      : t3(lang,
-                        `Oferta e în ${offerCur}, pentru ${curTxt(lang, curHint.currency, "who")}.`,
-                        `This offer is in ${offerCur}, for ${curTxt(lang, curHint.currency, "who")}.`,
-                        `Оферта в ${offerCur} для ${curTxt(lang, curHint.currency, "who")}.`,
-                        `Пропозиція в ${offerCur} для ${curTxt(lang, curHint.currency, "who")}.`)}
-                </div>
-                {curHint.kind !== "switched" && (
-                  <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => changeOfferCurrency(curHint.currency)}>
-                    {t3(lang, `Treci pe ${curHint.currency}`, `Switch to ${curHint.currency}`, `Перевести в ${curHint.currency}`, `Перевести в ${curHint.currency}`)}
-                  </button>
-                )}
-              </div>
-            )}
-            <div className="field"><label>{tr("next_followup")}</label>
-              <input className="input" type="date" value={p.nextFollowUp || ""}
-                onChange={e => update({ nextFollowUp: e.target.value })} /></div>
-            <div className="field"><label>{tr("notes_label")}</label>
-              <textarea className="input" rows={3} value={p.notes} placeholder={tr("notes_ph")}
-                onChange={e => update({ notes: e.target.value })} /></div>
-            {initial.referral_source && (
-              <div className="field" style={{ marginBottom: 0 }}><label>{tr("ref_source_label")}</label>
-                <div style={{ fontSize: 13.5, color: "var(--ink)", background: "var(--green-tint)", borderRadius: 8, padding: "8px 11px", fontWeight: 600 }}>
-                  {tr("ref_opt_" + initial.referral_source)}
-                </div></div>
-            )}
-            {prosumerWarn && <div className="warn-card" style={{ marginTop: 15 }}>{tr("prosumer_warn", { n: prosumerLimitKw })}</div>}
-          </section>
-
-          <section className="card" data-keep>
-            <h3>{tr("system")}</h3>
-            <div className="field">
-              <label>{tr("system_size")}<output>{dec(p.kw, 1, lang)} {kwUnit(lang)}</output></label>
-              <div className="slider-row">
-                <input type="range" min={KW_MIN} max={KW_MAX} step="0.5" value={p.kw} style={{ "--fill": kwFill + "%" }}
-                  aria-valuemin={KW_MIN} aria-valuemax={KW_MAX} aria-valuenow={p.kw}
-                  onChange={e => update({ kw: +e.target.value })} />
-                {/* A drag is imprecise once the range spans 2-500 kW — this
-                    lets an exact figure (from a real design, a client ask) be
-                    typed directly instead of hunted for on the slider. */}
-                <NumInput className="slider-num" inputMode="decimal" step="0.1" min={KW_MIN} max={KW_MAX}
-                  aria-label={tr("system_size")} value={p.kw}
-                  onValue={(v) => update({ kw: v })} />
-              </div>
-            </div>
-            {/* Typed in the offer's currency (lei, hryvnia or euro); stored in EUR. */}
-            <div className="field"><label>{fmt.local ? tr("elec_price_local", { u: fmt.unit }) : tr("elec_price")}</label>
-              {fmt.local
-                ? <LocalMoneyInput eur={p.price} fmt={fmt} onEur={(v) => update({ price: v })} />
-                : <NumInput className="input" step="0.01" min="0.01" max="5" value={p.price}
-                    onValue={(v) => update({ price: v })} />}</div>
-            {/* Only Moldova has this plan (Premier Energy/RED Nord, ANRE-
-                approved) — real self-consumption is ~entirely daytime, so a
-                differentiated plan makes solar worth more than the flat
-                price above implies. Defaults off: every existing/new project
-                keeps computing against the flat price unless explicitly
-                switched. */}
-            {p.market === "MD" && <CheckRow on={p.tariffMode === "differentiated"} label={tr("md_tariff_diff")} sub={tr("md_tariff_diff_sub")}
-              onChange={(v) => update({ tariffMode: v ? "differentiated" : "flat" })} />}
-            {!p.useMonthly && (
-              <div className="field"><label>{tr("annual_cons")}</label>
-                <NumInput className="input" step="100" min="1" max="50000000" value={p.cons}
-                  onValue={(v) => update({ cons: v })} /></div>
-            )}
-            <CheckRow on={p.useMonthly} label={tr("use_monthly")} sub={tr("use_monthly_sub")}
-              onChange={(v) => update(v
-                ? { useMonthly: true, consMonthly: (Array.isArray(p.consMonthly) && p.consMonthly.length === 12)
-                    ? p.consMonthly : Array(12).fill(Math.round((p.cons || 5000) / 12)) }
-                : { useMonthly: false })} />
-            {p.useMonthly && (
-              <div style={{ marginTop: 12 }}>
-                <div className="mo-grid">
-                  {monthLabels(lang).map((m, i) => (
-                    <div className="mo-cell" key={i}>
-                      <label>{m}</label>
-                      <NumInput className="input mo-in" min="0" max="5000000" step="10"
-                        value={(p.consMonthly && p.consMonthly[i]) ?? 0}
-                        onValue={(v) => {
-                          const cur = pRef.current.consMonthly;
-                          const arr = (Array.isArray(cur) && cur.length === 12) ? cur.slice() : Array(12).fill(0);
-                          arr[i] = v;
-                          update({ consMonthly: arr });
-                        }} />
-                    </div>
-                  ))}
-                </div>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, textAlign: "right" }}>
-                  {tr("mo_total_yr", { v: num((p.consMonthly || []).reduce((a, b) => a + (+b || 0), 0)) })}
-                </div>
-              </div>
-            )}
-            {/* System type as a real, first-class choice — grid-tied and
-                hybrid are different products (different pitch: bill savings
-                vs. bill savings + backup resilience), not one checkbox among
-                many sizing inputs. Still just p.batt underneath, so the
-                capacity input below and the rest of the app (engine, PDF,
-                design checks) are unchanged. */}
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label>{tr("sys_type_label")}</label>
-              <div className="seg2">
-                <button type="button" className={!p.batt ? "on" : ""} onClick={() => update({ batt: false })}>
-                  {tr("sys_type_grid")}
-                </button>
-                <button type="button" className={p.batt ? "on" : ""} onClick={() => update({ batt: true })}>
-                  {tr("sys_type_hybrid")}
-                </button>
-              </div>
-            </div>
-            {p.batt && (() => {
-              const battCost = (Number(p.battKwh) || 0) * (Number(E.batteryCostPerKwh) || 500);
-              return (
-                <div className="field" style={{ margin: "2px 0 4px 30px" }}>
-                  <label>{tr("battery_cap")}</label>
-                  <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                    <NumInput className="input" min="0" max="5000" step="0.5" style={{ width: 120 }}
-                      value={p.battKwh} onValue={(v) => update({ battKwh: v })} />
-                    <span style={{ color: "var(--muted)", fontSize: 13 }}>kWh, {fmt(battCost)}</span>
-                  </div>
-                </div>
-              );
-            })()}
-          </section>
-
-          {/* optional engineering, folded behind one line until used (components/EditorGroup.jsx) */}
-          <EditorGroup data-keep id="tech" title={tr("grp_tech")} summary={tr("grp_tech_s")} used={(p.bom?.length || 0) > 0}>
-            {/* RBAC (lib/rbac.js): the real backstop is the enforce_project_rbac
-                DB trigger (add-rbac.sql) — this is just the UX signal, so a
-                Sales-titled member on a workspace that's turned RBAC on isn't
-                left guessing why their BOM edit didn't stick. Soft-disabled
-                rather than unmounted: still visible so they can read the
-                current config, just not interactive. */}
-            {canEditTechnical ? (
-              <BomCard
-                lang={lang}
-                bom={p.bom}
-                onChange={(bom) => update({ bom })}
-                catalog={catalog}
-                kw={p.kw}
-                battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-                quotePrice={q.e.grossCost}
-                money={fmt}
-              />
-            ) : (
-              <div style={{ position: "relative" }}>
-                <div style={{ position: "absolute", inset: 0, zIndex: 1, cursor: "not-allowed" }} title={tr("ed_readonly_bom")} />
-                <div style={{ opacity: .55, pointerEvents: "none" }}>
-                  <BomCard lang={lang} bom={p.bom} onChange={() => {}} catalog={catalog} kw={p.kw}
-                    battKwh={p.batt ? (Number(p.battKwh) || 0) : 0} quotePrice={q.e.grossCost} money={fmt} />
-                </div>
-                <div className="set-note" style={{ marginTop: -6 }}>{tr("ed_readonly_bom")}</div>
-              </div>
-            )}
-
-            {/* Whether the thing is buildable, before whether it's profitable —
-                run against the equipment actually picked in the bill of materials. */}
-            <DesignChecks
-              lang={lang}
-              bom={p.bom}
-              kw={p.kw}
-              battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-              consKwh={consEff}
-              market={p.market}
-            />
-
-            <StructuralLoads lang={lang} roofPitchDeg={mainPlane?.tiltDeg} />
-          </EditorGroup>
-
-        </FoldColumn>
-
-        {/* right: results */}
-        <FoldColumn className="stack" lang={lang}>
-          <section className="card" data-keep>
-            <h3>{tr("sys_investment")}</h3>
-            <div className="cost-line">
-              <div className="k"><b>{fmt(q.e.cost)}</b>
-                <span>{tr("total_invest")}</span></div>
-              <div className="k"><b>{num(q.e.prod0)} kWh</b>
-                <span>{tr("prod_year")}{p.yieldOverride ? " " + tr("tag_pvgis") : " " + tr("tag_default")}</span></div>
-              <div className="k"><b>{fmt(q.e.year1)}</b><span>{tr("savings_y1")}</span></div>
-            </div>
-            {/* Cost per watt is how installers sanity-check a price against the
-                market in one glance. In the offer's currency, like every other
-                figure on this screen (see fmt above): €/W for a euro offer,
-                lei/W or грн/W otherwise. */}
-            {costPerW > 0 && (
-              <div className="cost-spec">{tr("cost_per_w")}: <b>{perW(costPerW)}</b></div>
-            )}
-            {/* Ring + legend side by side. Previously a spacer shoved the ring to
-                the far right of the number row, leaving a dead gap across the
-                card and squeezing the caption into four wrapped lines. */}
-            <div className="self-split">
-              <Donut self={q.e.self} prod0={q.e.prod0} cons={consEff} lang={lang} />
-              <div className="ss-legend">
-                <div className="ss-item"><i style={{ background: "var(--green)" }} />
-                  {tr("self_consumed")}<b>{Math.round(q.e.self * 100)}%</b></div>
-                <div className="ss-item"><i style={{ background: "var(--amber)", opacity: .65 }} />
-                  {tr("exported")}<b>{Math.round((1 - q.e.self) * 100)}%</b></div>
-                {consEff > 0 && (
-                  <div className="ss-cov">{tr("donut_covers", { n: Math.round(coverage * 100) })}</div>
-                )}
-              </div>
-            </div>
-            {/* Installer-side only (never reaches the client). An array that dwarfs the
-                household's use looks fine on every headline number except payback —
-                because the surplus earns the export tariff, not the retail price. */}
-            {oversize > 1.8 && (
-              <div className="warn-card">
-                {tr("oversize_warn", {
-                  x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize),
-                  p: Math.round((1 - q.e.self) * 100),
-                  fe: eurKwh(mkt.feed), pr: eurKwh(Number(p.price) || 0),
-                })}
-                {suggestKw > 0 ? " " + tr("oversize_hint", { kw: dec(suggestKw, 1, lang) }) : ""}
-              </div>
-            )}
-
-            {/* Investment vs lifetime return: two proportional bars and the net.
-                The engine returns neither `lifetime` nor `netProfit`, but `rows`
-                is the cumulative cashflow starting at -cost, so its last element
-                IS the net profit and lifetime = net + cost. Derived that way
-                rather than from `roi`, which is null when a grant covers the
-                whole system and would drop the block exactly when it matters. */}
-            <div className="cost-break">
-              <div className="cb-t">{tr("cb_title", { h: E.horizon })}</div>
-              {[[tr("cb_cost"), q.e.cost, "cb-cost"], [tr("cb_life"), lifetime, "cb-life"]].map(([lbl, val, cls]) => (
-                <div className="cb-row" key={cls}>
-                  <span className="cb-lbl">{lbl}</span>
-                  <span className="cb-track">
-                    <i className={cls} style={{ width: Math.max(3, (val / cbMax) * 100).toFixed(1) + "%" }} />
-                  </span>
-                  <b className="cb-val">{fmt(val)}</b>
-                </div>
-              ))}
-              {grants > 0 && <div className="cb-grant">{tr("cb_grants")}: −{fmt(grants)}</div>}
-              <div className="cb-net">
-                <span>{tr("cb_net")}</span>
-                <b className={netProfit >= 0 ? "" : "neg"}>{fmt(netProfit)}</b>
-              </div>
-            </div>
-          </section>
-
-          <section className="card" data-keep>
-            <h3>{tr("payback_title")}</h3>
-            <div className="bands">
-              {[["pess", tr("pessimistic"), q.p], ["expc", tr("expected"), q.e], ["opti", tr("optimistic"), q.o]]
-                .map(([cls, l, b]) => (
-                <div key={cls} className={`band ${cls}`}>
-                  <div className="tag">{l}</div>
-                  <div className="yrs">{yrs(b.payback)} <small>{tr("yrs")}</small></div>
-                  {/* roi is null when a grant covers the whole system — return on a
-                      zero outlay is undefined, so show ∞ rather than a made-up number. */}
-                  <div className="roi">{tr("roi_line", { h: E.horizon, n: b.roi == null ? "∞" : Math.round(b.roi) })}</div>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: 14 }}><Chart q={q} lang={lang} /></div>
-
-            {/* NPV / IRR / LCOE — what a commercial client or a lender asks for
-                once payback alone stops being the whole question. */}
-            <div className="fin-metrics">
-              <div className="fm"><b>{fmt(fin.npv)}</b><span>{tr("m_npv")} @ {dec(disc, 0, lang)}%</span></div>
-              <div className="fm"><b>{fin.irr == null ? emptyText(lang) : dec(fin.irr * 100, 1, lang) + "%"}</b><span>{tr("m_irr")}</span></div>
-              <div className="fm"><b>{eurKwh(fin.lcoe)}</b>
-                <span>{tr("m_lcoe")}, {tr("m_vs_price")} {eurKwh(Number(p.price) || 0)}</span></div>
-            </div>
-            <label className="disc-row">
-              {tr("m_disc")}<output>{dec(disc, 1, lang)}%</output>
-              <input type="range" min="3" max="12" step="0.5" value={disc}
-                style={{ "--fill": ((disc - 3) / 9) * 100 + "%" }}
-                onChange={e => setDisc(+e.target.value)} />
-            </label>
-          </section>
-
-          <EditorGroup data-keep id="energy" title={tr("grp_energy")} summary={tr("grp_energy_s")} used={!!p.batt || isUA}>
-            {/* Compare every inverter that could serve this array, not just the
-                one in the BOM — applying a row swaps the BOM's inverter line. */}
-            <DesignSuggestions
-              lang={lang}
-              bom={p.bom}
-              kw={p.kw}
-              battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-              market={p.market}
-              onApply={applyInverterChoice}
-            />
-
-            {/* Battery sizing and the surplus price: the two questions an offer in
-                Moldova actually turns on. Both computed by the engine for THIS
-                client — the same panels Studio shows, not a second implementation. */}
-            <BatterySizingPanel
-              lang={lang}
-              base={sweepBase}
-              E={E}
-              battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-              onApply={(kwh) => update({ batt: kwh > 0, battKwh: kwh })}
-              money={fmt}
-              spread={isMD ? buyback.spread : null}
-              netMetering={mkt.oneToOne}
-            />
-
-            {isUA && (
-              <UaPanel
-                lang={lang}
-                kw={Number(p.kw) || 0}
-                battKwh={p.batt ? (Number(p.battKwh) || 0) : 0}
-                plan={p.uaPlan}
-                onPlan={(uaPlan) => update({ uaPlan })}
-                onApplyBattery={(kwh) => update({ batt: true, battKwh: kwh })}
-                costEur={q.e.cost}
-                fxUah={Number(E?.fx?.UAH) || FX.UAH}
-                fitUah={Number(E?.uaFitUah) || 6.1331}
-                afterUah={Number(E?.uaFeedAfterUah) || 2.5}
-                money={fmt}
-              />
-            )}
-
-            {isMD && (
-              <SurplusPanel
-                lang={lang}
-                buyback={buyback}
-                prodKwh={q.e.prod0}
-                selfRatio={q.e.self}
-                mdlPerEur={FX.MDL}
-                money={fmt}
-                num={num}
-              />
-            )}
-          </EditorGroup>
-
-          <EditorGroup data-keep id="money" title={tr("grp_money")} summary={tr("grp_money_s")} used={p.options.length > 0 || Number(p.loan) > 0}>
-            <section className="card">
-              <h3>{tr("opt_title")}</h3>
-              <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--muted)" }}>{tr("opt_sub")}</p>
-              {p.options.map((o, i) => (
-                <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-end", marginBottom: 10, flexWrap: "wrap" }}>
-                  <div className="field" style={{ flex: "1 1 120px" }}><label>{tr("opt_label")}</label>
-                    <input className="input" value={o.label} maxLength={40} placeholder={`${tr("pp_option")} ${i + 2}`}
-                      onChange={e => setOption(i, { label: e.target.value })} /></div>
-                  <div className="field" style={{ width: 74 }}><label>kW</label>
-                    <input className="input" type="number" min="0" step="0.5" value={o.kw}
-                      onChange={e => setOption(i, { kw: +e.target.value || 0 })} /></div>
-                  <div className="field" style={{ width: 84 }}><label>{tr("opt_batt")}</label>
-                    <input className="input" type="number" min="0" step="0.5" value={o.battKwh}
-                      onChange={e => setOption(i, { battKwh: +e.target.value || 0 })} /></div>
-                  <button className="btn ghost" style={{ padding: "9px 12px" }} onClick={() => removeOption(i)}
-                    aria-label={tr("opt_remove")}>✕</button>
-                </div>
-              ))}
-              {p.options.length < 2 && (
-                <button className="btn ghost" onClick={addOption}>+ {tr("opt_add")}</button>
-              )}
-            </section>
-            <section className="card">
-              <h3>{tr("financing")}</h3>
-              <div className="fin-split">
-                {/* The repayment is typed in the offer's currency too, so it sits
-                    beside the savings it is compared with in the same unit. */}
-                <div className="fin-box">
-                  <div className="lbl">{tr("monthly_loan")} ({fmt.local ? fmt.unit : "€"})</div>
-                  {fmt.local
-                    ? <LocalMoneyInput eur={p.loan || 0} fmt={fmt} dec={0} allowZero className=""
-                        onEur={(v) => update({ loan: v })} />
-                    : <NumInput min="0" max="1000000" value={p.loan} onValue={(v) => update({ loan: v })} />}
-                </div>
-                <div className="fin-box">
-                  <div className="lbl">{tr("est_savings")}</div>
-                  <div className="big">{fmt(mSave)}</div>
-                </div>
-              </div>
-              <div className={`verdict ${net >= 0 ? "good" : "bad"}`}>
-                {net >= 0 ? tr("save_pos", { x: fmt(net) }) : tr("save_neg")}
-              </div>
-            </section>
-          </EditorGroup>
-
-          {/* What programmes may pay for part of this job (Moldova). The offer
-              shows the same, frozen on the day it is sent (SupportOffer.jsx). */}
-          {isMD && (
-            <SupportCard projectId={initial.id} lang={lang} market={p.market} costEur={q.e.grossCost}
-              batteryEur={batteryEur({ batt: p.batt, battKwh: p.battKwh, batteryCostPerKwh: E.batteryCostPerKwh })}
-              vatRatePct={vatRatePct} fx={E.fx} initialKind={initial.client_kind ?? null} initialProfile={initial.client_profile ?? null} />
-          )}
-
-          {/* The job's area from CNED's register: a local preview while
-              CNED_DATA is on, until CNED confirms its reuse (lib/cnedData.js). */}
-          {isMD && cnedOn && (
-            <RaionCard projectId={initial.id} lang={lang} lat={p.lat} lon={p.lon} initialShow={!!initial.show_raion} />
-          )}
-
-          {/* a quote with no job yet: what it will cost to sign stays under the results */}
-          {!jobTab && jobCards}
-        </FoldColumn>
-      </div>
-
-      {/* the job: the papers and the fee on the left, the work on site on the right */}
+      {/* the job: where it is first, then its cards in the wide column and its summary beside them, as on the offer */}
       {jobTab && (
-        <div className="editor q-pane q-job" id="q-job" hidden={view !== "job"} role="tabpanel" aria-labelledby="q-tab-job">
-          <FoldColumn className="stack" lang={lang} keep={keepJobCard}>{jobCards.slice(0, jobSplit)}</FoldColumn>
-          <FoldColumn className="stack" lang={lang} keep={keepJobCard}>{jobCards.slice(jobSplit)}</FoldColumn>
+        <div className="q-pane q-job-wrap" id="q-job" hidden={view !== "job"} role="tabpanel" aria-labelledby="q-tab-job">
+          {rail}
+          <div className="qb-flow q-job-flow">
+            <div className="qb-main">
+              <FoldColumn className="qs-cards" lang={lang} keep={keepJobCard}>{jobCards}</FoldColumn>
+            </div>
+            <JobSummary lang={lang} nf={nf} num={num} value={jobValue} valueSub={jobValueSub}
+              kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
+              batt={!!p.batt} battKwh={Number(p.battKwh) || 0} client={p.client} email={p.clientEmail}
+              address={String(p.address || "").trim()} when={jobWhen} sections={jobSections} />
+          </div>
         </div>
       )}
 
@@ -1715,10 +1144,6 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
                 setCopied(true); setTimeout(() => setCopied(false), 1800);
               }}>{copied ? tr("t_copied") : tr("copy")}</button>
             </div>
-            {/* this offer's reminders, and what the client read (lib/offerInsights.js) */}
-            <OfferInsights projectId={initial.id} lang={lang} />
-            {/* the versions sent, and what the client did with the offer (lib/offerPreviewActions.js) */}
-            <OfferHistory projectId={initial.id} lang={lang} tick={histTick} />
             {/* a quote with no address shows the client no picture of their house from above */}
             {!String(p.address || "").trim() && p.lat == null && <p className="sub" role="note">{tr("offer_site_hint")}</p>}
             {/* The link stays the same; this refreshes what it SHOWS from the

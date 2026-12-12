@@ -44,7 +44,8 @@ export async function GET(req, props) {
   // the draft says so on every page; a sent version is printed as it was sent (a demo workspace says DEMO)
   const watermark = !version ? ovt("watermark", normLang(co.lang)) : isDemoEmail(user.email) ? "DEMO" : null;
   try {
-    const { pdf } = await renderPdf(target, { cookies: authCookies(req), ready: ".pv-top", watermark });
+    // the pages filled like the client's own PDF (lib/fitPages.js), so the preview is what the client will get
+    const { pdf } = await renderPdf(target, { cookies: authCookies(req), ready: ".pv-top", fit: {}, watermark });
     const base = proposalFileName({ companyName: co.name, code: version ? `v${version}` : "draft" });
     return new NextResponse(pdf, {
       headers: {

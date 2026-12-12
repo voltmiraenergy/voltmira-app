@@ -86,7 +86,7 @@ export default function LeadWidgetPreview() {
   const T = (o) => tx(o, lang);
   useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
 
-  const pickWl = (l) => (l === "ru" || l === "uk" ? l : "ro");
+  const pickWl = (l) => (l === "ru" ? l : "ro");
   const [wl, setWl] = useState(pickWl(lang));
   useEffect(() => { setWl(pickWl(lang)); }, [lang]);
   const w = W[wl];
@@ -148,7 +148,6 @@ export default function LeadWidgetPreview() {
             </span>
             <div className="pv-seg lw-lang">
               <button className={wl === "ro" ? "on" : ""} onClick={() => setWl("ro")}>RO</button>
-              <button className={wl === "uk" ? "on" : ""} onClick={() => setWl("uk")}>UK</button>
               <button className={wl === "ru" ? "on" : ""} onClick={() => setWl("ru")}>RU</button>
             </div>
           </div>

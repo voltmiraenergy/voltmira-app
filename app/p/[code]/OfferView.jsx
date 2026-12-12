@@ -479,7 +479,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                           <tr><th scope="row">{p("pv_opex")}</th><td className="r num">{fmt(-parts.year1.opex)}</td><td className="r num">{fmt(-parts.total.opex)}</td></tr>
                         )}
                         <tr><th scope="row">{p("pv_invest")}</th><td className="r num" /><td className="r num">{fmt(-q.cost)}</td></tr>
-                        <tr className="tot"><th scope="row">{p("pv_net1")} / {p("pv_netlife")}</th><td className="r num">{fmt(q.year1)}</td><td className="r num">{fmt(lifeNet)}</td></tr>
+                        <tr className="tot"><th scope="row">{p("pv_net_row")}</th><td className="r num">{fmt(q.year1)}</td><td className="r num">{fmt(lifeNet)}</td></tr>
                       </tbody>
                     </table>
                   </div>

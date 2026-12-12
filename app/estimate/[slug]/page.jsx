@@ -19,7 +19,7 @@ import "./estimate.css";
 
 export const dynamic = "force-dynamic";
 
-const LANGS = ["ro", "ru", "en", "uk"];
+const LANGS = ["ro", "ru", "en"];
 
 // the page's own address, or the workspace id (which also works before add-quote-fast.sql has run)
 const companyBySlug = cache((slug) => companyForPage(supabaseAdmin(), slug));

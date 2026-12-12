@@ -293,6 +293,19 @@ function css({ headL, headR, footL, pageParts }) {
   .q-lines div{border-top:1px solid ${INK};padding-top:1mm;font-size:9px;color:${MUTED}}
   .q-signed{margin-top:3mm!important;padding:3mm 4mm;background:${SOFT};border-radius:3px;font-size:11px}
 
+  /* a page the PDF enlarges by more than a fifth to fill its sheet (lib/fitPages.js marks it fit-big) is laid out narrower
+     before it is zoomed: there the lists that sit two to a row (the system's figures beside the map, the three production
+     figures) take one column, never a label broken over two lines */
+  .p-page.fit-big .q-spec{grid-template-columns:minmax(0,1fr)}
+  .p-page.fit-big .q-spec > div{padding:1.2mm 0}
+  .p-page.fit-big .q-prod.wide .q-side{grid-template-columns:minmax(0,1fr)}
+  /* the system page: the property from above a little wider, its figures one to a row beside it (the satellite picture is
+     only so sharp: across the whole page it went soft) */
+  .p-page.fit-big .q-site{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5mm}
+  /* and its equipment rows get more air and larger photographs of the products, not larger type */
+  .p-page.fit-big .q-spec > div{padding:1.8mm 0}
+  .p-page.fit-big .q-eq:not(.compact) > div{grid-template-columns:14mm minmax(0,1fr) 26mm 11mm;padding:1.7mm 0}
+  .p-page.fit-big .q-eq:not(.compact) .q-img{width:14mm;height:14mm}
   @media print{
     .print-sheet{padding:0;width:auto}
     .p-page{break-after:page;page-break-after:always}
@@ -576,7 +589,7 @@ export default function PrintSheet({ code = "", company, inputs, quote: q, lang,
                 <td className="num na"></td><td className="num">{fmt(-q.cost)}</td>
               </tr>
               <tr className="tot">
-                <td>{p("pv_net1")} / {p("pv_netlife")}</td>
+                <td>{p("pv_net_row")}</td>
                 <td className="num">{fmt(q.year1)}</td><td className="num">{fmt(lifeNet)}</td>
               </tr>
             </tbody></table>

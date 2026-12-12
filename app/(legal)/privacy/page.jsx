@@ -22,7 +22,8 @@ const PROVIDERS = [
   ["Upstash", "Rate limiting, to stop abuse of public forms and the demo"],
   ["Sentry", "Error reports: what broke and on which page, when enabled"],
   ["Google", "Sign in with Google, if you choose it, and map imagery in the roof designer when enabled"],
-  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer and the portfolio maps (map requests only)"],
+  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer, the portfolio maps, and the address map of the homepage, Discover and the offer check (map requests only)"],
+  ["OpenStreetMap tile server", "The street map of the address map on Discover and the offer check, when you switch to it (map requests only)"],
   ["OpenStreetMap Nominatim", "Turning an address or a place name into map coordinates, and a point into a village name (the text or the coordinates only)"],
   ["OpenStreetMap Overpass API", "Where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent"],
   ["NASA POWER", "Wind data for a plant's site, for the wind screening, and recorded temperatures for the proposal check when technical details are entered (coordinates only)"],
@@ -37,7 +38,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="5 December 2026">
+    <LegalShell title="Privacy Policy" updated="12 December 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -170,19 +171,29 @@ export default function Privacy() {
           instructions.
         </li>
         <li>
-          <b>Proposal reading</b>: on the proposal check page, a solar proposal as a PDF, an Excel
-          workbook or a CSV file is opened in your browser, and the file itself never leaves your
+          <b>Proposal reading</b>: on the proposal check page, a solar proposal and the documents that
+          go with it (an annex, equipment datasheets), up to six at a time, as PDFs, Excel workbooks,
+          CSV files or photos, are opened in your browser, and each file itself never leaves your
           device. Email addresses, phone numbers, IBANs, identifiers that follow a label such as
           &ldquo;IDNO&rdquo;, and the name or address that follows a label such as &ldquo;Client&rdquo;
           or &ldquo;Address&rdquo; are replaced with placeholders where we can find them, and you see
           the exact text that would be sent, in a box you can edit. Names and addresses that carry no
           label cannot be found reliably, so personal details can remain: check the text before you tick
-          the box that sends it. Only that text goes to our server and on to Anthropic, which reads it
-          with an AI model and sends the reading back. VoltMira does not store the text or the reading
-          and keeps no part of it in its logs; our hosting provider&rsquo;s request log records that a
-          request was made, not what it contained. How long Anthropic keeps what it receives is set by
-          its own terms. You see every value beside the words it was read from and correct it before
-          anything is used. This reader is experimental: it has not yet been tested on real proposals.
+          the box that sends it. A scanned PDF or a photo has no text to mask: your browser turns each
+          page into a picture (a photo is re-saved, which drops the camera&rsquo;s location and device
+          details), you see every picture and can black out any part of it, and the picture with your
+          black-out is what is sent. Pictures can show names, addresses, signatures and account
+          numbers. Only that text and those pictures go to our server and on to Anthropic, which reads
+          them with an AI model and sends the reading back. VoltMira does not store the text, the
+          pictures or the reading and keeps no part of them in its logs; our hosting provider&rsquo;s
+          request log records that a request was made, not what it contained. How long Anthropic keeps
+          what it receives is set by its own terms. To notice the same file added twice, your browser
+          computes a fingerprint of each file (a SHA-256 hash, from which the file cannot be rebuilt);
+          the check then records, for each document, its file name, what it is, its page count and that
+          fingerprint, never its contents, and they are kept only if you save the check to your account.
+          You see every value beside the words it was read from, or marked as read from a picture, and
+          correct it before anything is used. This reader is experimental: it has not yet been tested
+          on real proposals, and reading pictures has not been tested either.
         </li>
         <li>
           <b>Energy yield studies</b>: when a user reads a wind or solar study from its PDF, the

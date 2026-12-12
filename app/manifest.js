@@ -7,7 +7,7 @@ export default function manifest() {
   return {
     name: "VoltMira Studio",
     short_name: "VoltMira",
-    description: "Free software for solar installers: honest three-band payback estimates, tracked proposals and real PVGIS data.",
+    description: "Solar offers with real sun data, an honest payback range and a clear price.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#F6F5F0",

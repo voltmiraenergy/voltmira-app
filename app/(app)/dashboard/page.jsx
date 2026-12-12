@@ -427,7 +427,7 @@ export default async function Dashboard() {
         </div>
         <div className="dx-head-tools">
           {/* the search itself is on every page (components/CommandPalette.jsx, in the app layout) */}
-          <SearchButton label={t("dx_search", lang)} />
+          <SearchButton label={t("dx_search", lang)} short={t("dx_search_phone", lang)} />
           {/* with no signal it starts a draft on the device instead */}
           <NewQuoteOffline action={newQuote} lang={lang} className="dx-new">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>

@@ -458,6 +458,8 @@ const T = {
   pv_gross: { en: "Gross savings", ro: "Economii brute", ru: "Валовая экономия", uk: "Валова економія" },
   pv_gross_s: { en: "lower bills and payments for exported energy", ro: "facturi mai mici și plata energiei exportate", ru: "меньшие счета и оплата отданной энергии", uk: "менші рахунки та оплата відданої енергії" },
   pv_invest: { en: "Initial investment", ro: "Investiția inițială", ru: "Начальные вложения", uk: "Початкові вкладення" },
+  // the totals row of "where the saving comes from": one label over both columns (first year, the whole period), not two joined by a slash
+  pv_net_row: { en: "Net result", ro: "Rezultat net", ru: "Чистый результат", uk: "Чистий результат" },
   pv_netlife: { en: "Net financial benefit", ro: "Beneficiu financiar net", ru: "Чистая финансовая выгода", uk: "Чиста фінансова вигода" },
   pv_import: { en: "Still bought from the grid: {k}, {p}% of what you use.", ro: "Cumpărați în continuare din rețea: {k}, {p}% din ce consumați.", ru: "Ещё покупается из сети: {k}, {p}% вашего потребления.", uk: "Ще купується з мережі: {k}, {p}% вашого споживання." },
   pv_nothing: { en: "Without solar, the same electricity would cost about {v} over {y}.", ro: "Fără sistem solar, aceeași energie ar costa circa {v} în {y}.", ru: "Без солнечной станции то же электричество обошлось бы примерно в {v} за {y}.", uk: "Без сонячної станції та сама електроенергія коштувала б приблизно {v} за {y}." },

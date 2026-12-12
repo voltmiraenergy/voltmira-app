@@ -438,7 +438,7 @@ function Warranties({ data, S, day, flash, onSaved }) {
 function UpdateDialog({ sys, lang, S, onClose }) {
   const h = sys.health || {};
   const m = h.month || null;
-  const [msgLang, setMsgLang] = useState(["ro", "ru", "uk", "en"].includes(sys.clientLang) ? sys.clientLang : lang);
+  const [msgLang, setMsgLang] = useState(["ro", "ru", "en"].includes(sys.clientLang) ? sys.clientLang : lang);
   const canSun = m && h.status !== "pending" && sys.lat != null && sys.lon != null;
   const [sun, setSun] = useState(canSun ? undefined : null);   // undefined while looking it up
   const [text, setText] = useState(null);                        // the installer's own edit, once they type
@@ -465,7 +465,7 @@ function UpdateDialog({ sys, lang, S, onClose }) {
       <div className="sv-upd">
         <div className="sv-upd-top">
           <span className="sv-muted">{S("u_lang")}</span>
-          <Pills value={msgLang} options={[["ro", "RO"], ["ru", "RU"], ["uk", "UK"], ["en", "EN"]]} onChange={(v) => { setMsgLang(v); setText(null); }} />
+          <Pills value={msgLang} options={[["ro", "RO"], ["ru", "RU"], ["en", "EN"]]} onChange={(v) => { setMsgLang(v); setText(null); }} />
         </div>
         <p className="sv-upd-sun" role="status">
           {sun === undefined ? S("u_sun_wait") : sun == null ? (h.status === "pending" ? "" : S("u_sun_none")) : S("u_sun_tx", { m: monthName, p: Math.round(sun * 100) })}

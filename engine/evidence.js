@@ -24,13 +24,27 @@
  * "estimated". A RED outcome ("problem") says something is demonstrably wrong, so it may not rest on an assumption or on data nobody has
  * verified: validateRecord refuses it, and a finding that depends on one can at most ask for clarification ("attention"). Records carry CODES and numbers, never prose, so every language words one finding the same way and a test can pin it.
  *
+ * FINDING FIELDS (since 2026-12-11, EVIDENCE_VERSION below). A record may also carry what was found and what was expected, and five
+ * judgements that are never free-hand: each comes from a written rule here, so the same record always gets the same answer.
+ *   observed     { value | range, unit, from }   what the offer (or the person) says          null when the check compares no single figure
+ *   expected     { value | range | max | min, unit, from }   VoltMira's figure or the reference limit
+ *   method       how it was checked: read, recalculated, compared_public_data, compared_limit, modelled, public_register, not_checked
+ *   confidence   how sure the finding is, in words: high, medium, low, none (confidenceOf)
+ *   severity     how much it matters: critical, major, minor, info (severityOf)
+ *   review       true when an engineer should look at it (reviewOf)
+ * Records saved before these fields existed have none of them and stay valid.
+ *
  * Pure; no I/O. Runs in Node and in the browser.
  */
 
+export const EVIDENCE_VERSION = "2026-12-11.1";
 export const STATUSES = ["stated", "validated", "estimated", "incomplete", "incompatible"];
 export const OUTCOMES = ["ok", "attention", "problem"];
 export const GRADES = ["datasheet", "proposal", "public_data", "user_entered", "assumption", "derived"];
 export const LEVELS = ["screening", "detailed"];
+export const METHODS = ["read", "recalculated", "compared_public_data", "compared_limit", "modelled", "public_register", "not_checked"];
+export const CONFIDENCES = ["high", "medium", "low", "none"];
+export const SEVERITIES = ["critical", "major", "minor", "info"];
 
 /** Strongest first. A derived input has no strength of its own. */
 const STRENGTH = { datasheet: 0, proposal: 1, public_data: 2, user_entered: 3, assumption: 4 };
@@ -165,6 +179,7 @@ export function validateRecord(r) {
   if (r.status === "incomplete" && !(Array.isArray(r.missing) && r.missing.length)) p.push("an incomplete record must list what is missing");
   if (r.status === "incompatible" && !(Array.isArray(r.result && r.result.values) && r.result.values.length >= 2)) p.push("an incompatible record must show both numbers (result.values)");
   if (r.status === "estimated" && !(Array.isArray(r.assumptions) && r.assumptions.length) && !(r.result && (Array.isArray(r.result.range) || Array.isArray(r.result.scenarios)))) p.push("an estimate must carry its assumptions or a range");
+  p.push(...findingFieldProblems(r));
   return p;
 }
 
@@ -177,6 +192,103 @@ export function validateRecords(records) {
     if (r && seen.has(r.id)) out.push(`${r.id}: duplicate id`);
     if (r) seen.add(r.id);
   }
+  return out;
+}
+
+// ---------------------------------------------------------------- finding fields: the written rules
+
+/** An input that is part of the method (a planning band, the direct-use scenarios), not a value about this offer: `basis: "method"`. */
+const isMethodInput = (i) => !!i && i.grade === "assumption" && i.basis === "method";
+const restsOnUnverified = (i) => !!i && (i.verification === "unverified" || (Array.isArray(i.from) && i.from.some(restsOnUnverified)));
+
+/**
+ * How sure a finding is, from what it holds (never chosen by hand):
+ *   none    nothing was concluded (status incomplete)
+ *   low     it rests on data nobody has verified (a tariff rule not yet confirmed), or on a value about this offer that nobody confirmed
+ *   high    a figure read from the document or a datasheet, re-checked (stated, validated, incompatible) and resting only on such figures
+ *   medium  everything else: estimates on public data and figures the person typed
+ * The method's own named assumptions (`basis: "method"`) do not lower it: every estimate has them, and they are listed on the record.
+ */
+export function confidenceOf(r) {
+  if (!r || r.status === "incomplete") return "none";
+  const inputs = Array.isArray(r.inputs) ? r.inputs : [];
+  if (inputs.some(restsOnUnverified)) return "low";
+  const w = weakest(inputs.filter((i) => !isMethodInput(i)));
+  if (w === "assumption") return "low";
+  if (["stated", "validated", "incompatible"].includes(r.status) && (w === "datasheet" || w === "proposal")) return "high";
+  return "medium";
+}
+
+/**
+ * Findings that matter more than their colour alone says: asked about first. A finding on this list that asks for clarification is
+ * "major"; any other request for clarification is "minor".
+ */
+export const MAJOR_WHEN_ATTENTION = [
+  "arith_lines_off", "arith_total_off", "arith_dc_off", "arith_ac_off", "arith_battery_off", "prod_far_above", "payback_faster", "claim_above_scenarios", "ceiling_exceeded", "layout_count_off",
+];
+
+/**
+ * How much a finding matters:
+ *   info      nothing wrong was found (outcome ok), or nothing could be concluded (status incomplete: it becomes a question instead)
+ *   critical  a red finding about the technical side: an electrical limit of the equipment is exceeded
+ *   major     any other red finding, or a request for clarification on MAJOR_WHEN_ATTENTION
+ *   minor     any other request for clarification
+ */
+export function severityOf(r) {
+  if (!r || r.outcome === "ok" || r.status === "incomplete") return "info";
+  if (r.outcome === "problem") return r.dimension === "technical" ? "critical" : "major";
+  return MAJOR_WHEN_ATTENTION.includes(r.code) ? "major" : "minor";
+}
+
+/** An engineer should look at it: any technical finding that is not fine and not empty, and anything critical. */
+export function reviewOf(r) {
+  if (!r) return false;
+  return severityOf(r) === "critical" || (r.dimension === "technical" && r.status !== "incomplete" && r.outcome !== "ok");
+}
+
+const FROM = ["offer", "you", "voltmira", "public_data", "datasheet", "rule"];
+function figureProblems(f, name, { limits = false } = {}) {
+  if (f == null) return [];
+  if (!isObj(f)) return [`${name} is not an object`];
+  const p = [];
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+  const has = ["value", "range", ...(limits ? ["max", "min"] : [])].filter((k) => f[k] != null);
+  if (!has.length) p.push(`${name} holds no figure`);
+  if (f.value != null && !isNum(f.value)) p.push(`${name}.value is not a number`);
+  if (f.range != null && !(Array.isArray(f.range) && f.range.length === 2 && f.range.every((x) => x == null || isNum(x)))) p.push(`${name}.range is not two numbers`);
+  for (const k of ["max", "min"]) if (f[k] != null && !isNum(f[k])) p.push(`${name}.${k} is not a number`);
+  if (typeof f.unit !== "string") p.push(`${name}.unit is not text`);
+  if (!FROM.includes(f.from)) p.push(`${name}.from is not one of ${FROM.join(", ")}`);
+  return p;
+}
+
+/** Problems with the finding fields of a record that has them (a record without them, saved before they existed, has none). */
+export function findingFieldProblems(r) {
+  if (!isObj(r)) return [];
+  const p = [];
+  if ("method" in r && !METHODS.includes(r.method)) p.push("method is not one of the methods");
+  if ("confidence" in r) {
+    if (!CONFIDENCES.includes(r.confidence)) p.push("confidence is not high, medium, low or none");
+    else if (r.confidence !== confidenceOf(r)) p.push(`confidence ${r.confidence} is not what the rule gives (${confidenceOf(r)})`);
+  }
+  if ("severity" in r) {
+    if (!SEVERITIES.includes(r.severity)) p.push("severity is not critical, major, minor or info");
+    else if (r.severity !== severityOf(r)) p.push(`severity ${r.severity} is not what the rule gives (${severityOf(r)})`);
+  }
+  if ("review" in r && r.review !== reviewOf(r)) p.push(`review ${r.review} is not what the rule gives`);
+  p.push(...figureProblems(r.observed, "observed"), ...figureProblems(r.expected, "expected", { limits: true }));
+  return p;
+}
+
+/**
+ * The record with its finding fields: observed, expected and method as the check describes them, and confidence, severity and review
+ * from the rules above (a check cannot set those three itself).
+ */
+export function withFindingFields(r, { observed = null, expected = null, method } = {}) {
+  const out = { ...r, observed, expected, method: METHODS.includes(method) ? method : r.status === "incomplete" ? "not_checked" : "modelled" };
+  out.confidence = confidenceOf(out);
+  out.severity = severityOf(out);
+  out.review = reviewOf(out);
   return out;
 }
 

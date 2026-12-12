@@ -26,8 +26,8 @@ try {
   ok("a property was created", created.status === 201, JSON.stringify(created.body));
   const pid = created.body.id;
 
-  // ---- Discover, for that property
-  await page.goto(`${BASE}/en?property=${pid}`, { waitUntil: "networkidle2", timeout: 90000 });
+  // ---- Discover, for that property (its own page since the homepage became v17)
+  await page.goto(`${BASE}/en/discover?property=${pid}`, { waitUntil: "networkidle2", timeout: 90000 });
   await page.waitForFunction(() => document.querySelector("#ckAddr") && document.querySelector("#ckAddr").value.includes("Stefan cel Mare"), { timeout: 20000 }).catch(() => {});
   ok("Discover: the saved property filled the address", (await page.$eval("#ckAddr", (n) => n.value)).includes("Stefan cel Mare"));
   ok("Discover: and the roof", (await page.$eval("#ckDir", (n) => n.value)) === "0" && (await page.$eval("#ckTilt", (n) => n.value)) === "35");
@@ -74,9 +74,8 @@ try {
   await page.waitForSelector("#rvConfirm", { visible: true, timeout: 20000 });
   await click(page, "#rvConfirm");
   await click(page, "#rvDone");
-  await page.waitForSelector("#dnCheck", { visible: true, timeout: 20000 });
-  await click(page, "#dnCheck");
-  await page.waitForSelector("#ckForm", { visible: true });
+  // "Continue" on the numbers goes straight to "Your home" (the step between was removed)
+  await page.waitForSelector("#ckForm", { visible: true, timeout: 20000 });
   await sleep(1500);
   await click(page, "#ckGo");
   await page.waitForSelector("#ckResult .rs", { visible: true, timeout: 90000 });
@@ -87,6 +86,9 @@ try {
 
   // ---- a real-shaped proposal: manual entry (an offer typed in by hand is a real confirmed offer)
   await page.goto(`${BASE}/en/verify?property=${pid}`, { waitUntil: "networkidle2" });
+  // "Enter every line of the offer" sits under the quick form, which opens on "Type the numbers"
+  await click(page, "#typeBtn");
+  await page.waitForSelector("#manualBtn", { visible: true, timeout: 20000 });
   await click(page, "#manualBtn");
   await page.waitForSelector("#rvForm", { visible: true });
   const filled = await page.evaluate(() => {

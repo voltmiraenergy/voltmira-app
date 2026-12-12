@@ -13,7 +13,8 @@ export const metadata = {
   // voltmira.com as the copy to index.
   metadataBase: new URL("https://voltmira.com"),
   title: "VoltMira Studio: solar quotes your clients can fact-check",
-  description: "Free software for solar installers: honest three-band payback estimates, tracked proposals and real PVGIS data.",
+  // no "free" here (2026-12-06): this line is what a chat app shows under any page that has none of its own
+  description: "Solar offers with real sun data, an honest payback range and a clear price.",
   appleWebApp: {
     capable: true, statusBarStyle: "default", title: "VoltMira",
     // the iPhone's own launch picture while the installed app starts: the same screen components/BootSplash.jsx

@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Check a solar proposal | VoltMira</title>
-<meta name="description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
-<meta name="robots" content="noindex, follow">
+<title>Check a solar panel offer before you sign | VoltMira</title>
+<meta name="description" content="Enter the figures of the solar offer you received and see whether the price, production and payback make sense for your roof. Independent and free. Nothing is stored.">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
@@ -13,14 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VoltMira">
 <meta property="og:url" content="https://voltmira.com/en/verify">
-<meta property="og:title" content="Check a solar proposal | VoltMira">
-<meta property="og:description" content="Add the proposal you received, check what was read from it, and get an independent, preliminary assessment. Nothing is stored.">
+<meta property="og:title" content="Check a solar panel offer before you sign | VoltMira">
+<meta property="og:description" content="Enter the figures of the solar offer you received and see whether the price, production and payback make sense for your roof. Independent and free. Nothing is stored.">
 <meta property="og:locale" content="en_US">
 <!--FONT_PRELOAD-->
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
-<link rel="stylesheet" href="/landing/v12/site.css?v=1">
-<link rel="stylesheet" href="/landing/v14/brand.css?v=1">
-<link rel="stylesheet" href="/landing/v12/tools.css?v=1">
+<link rel="stylesheet" href="/landing/v12/site.css?v=2">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=2">
+<link rel="stylesheet" href="/landing/v12/tools.css?v=2">
+<link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
 <link rel="stylesheet" href="/verify/label.css?v=3">
 <link rel="stylesheet" href="/verify/verify.css?v=8">
 </head>
@@ -42,7 +42,7 @@
           <li data-i18n="vf_fact3">Your file is read in your browser, and we keep nothing unless you save it.</li>
         </ul>
         <div class="vx-cta">
-          <label class="btn btn-amber btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose a file</span></label>
+          <label class="btn btn-amber btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose files</span></label>
           <a class="btn btn-ghost btn-lg" href="#quick" id="vxType" data-i18n="vf_type_go">Type the numbers</a>
         </div>
         <noscript><p class="vnote vnote-warn" data-i18n="vf_noscript">Turn on JavaScript to use this page. Nothing here works without it.</p></noscript>
@@ -71,12 +71,12 @@
         <div class="way way-file" id="wayFile">
           <svg class="way-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5 H30 L38 13 V43 H12 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5 V13 H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 22 H32 M18 28 H32 M18 34 H26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           <h3 class="vh3" data-i18n="vf_way_file_h">I have the file</h3>
-          <p class="vtext" data-i18n="vf_add_p">A PDF with text, an Excel file (.xlsx) or a CSV. The file is read in your browser; it is not uploaded.</p>
+          <p class="vtext" data-i18n="vf_add_p">A PDF, an Excel file (.xlsx), a CSV or photos of the pages. Add the datasheets too, if you have them. Everything is read in your browser; nothing is uploaded.</p>
           <p class="vnote vnote-warn" id="addOff" hidden data-i18n="vf_add_off">Automatic reading is not switched on here. You can enter the offer by hand.</p>
           <p class="vnote" id="addMock" hidden data-i18n="vf_add_mock">Development preview: the answer will be an invented proposal. Nothing you choose is read.</p>
           <div class="drop" id="drop">
             <label class="btn btn-amber btn-lg" for="fileIn"><span data-i18n="vf_add_pick">Choose a file</span></label>
-            <input class="sr" type="file" id="fileIn" accept=".pdf,.xlsx,.csv,.tsv,application/pdf,text/csv">
+            <input class="sr" type="file" id="fileIn" multiple accept=".pdf,.xlsx,.csv,.tsv,.jpg,.jpeg,.png,.webp,application/pdf,text/csv,image/jpeg,image/png,image/webp">
             <span class="drop-or" data-i18n="vf_add_drop">or drop it here</span>
           </div>
           <p class="verr" id="addErr" role="alert"></p>
@@ -89,13 +89,13 @@
         </div>
       </div>
       <div class="ways-notes">
-        <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files, scans and photos. Export to .xlsx, CSV or a PDF with text.</p>
+        <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files and HEIC pictures. Export to .xlsx, CSV or PDF, or save the photo as JPEG.</p>
         <details class="flow">
           <summary data-i18n="vf_add_flow_h">What happens next</summary>
           <ol>
-            <li data-i18n="vf_flow_1">The file is read in your browser. It is not uploaded.</li>
-            <li data-i18n="vf_flow_2">You see the text that would be sent, with phone numbers, emails, bank accounts and identifiers masked. You can edit or delete anything.</li>
-            <li data-i18n="vf_flow_3">Only that text goes to VoltMira's server and from there to Anthropic, an AI service, which reads it. VoltMira stores nothing and keeps no copy.</li>
+            <li data-i18n="vf_flow_1">The files are read in your browser. They are not uploaded.</li>
+            <li data-i18n="vf_flow_2">You see what would be sent: the text, with phone numbers, emails, bank accounts and identifiers masked, or pictures of the pages, on which you black out what you want hidden. You can edit or delete anything.</li>
+            <li data-i18n="vf_flow_3">Only that goes to VoltMira's server and from there to Anthropic, an AI service, which reads it. VoltMira stores nothing and keeps no copy.</li>
           </ol>
         </details>
       </div>
@@ -134,25 +134,32 @@
 
     <section class="vstep" id="stepPreview" aria-labelledby="pvH" hidden>
       <h2 class="vh2" id="pvH" data-i18n="vf_pv_h">Check what will be sent</h2>
-      <p class="vtext" data-i18n="vf_pv_p">This is the text of the pages you chose, exactly as it will leave your browser. We masked what we could recognise. Check the rest yourself and delete anything you do not want sent.</p>
-      <p class="fine" id="pvFile"></p>
-      <div id="pvNotes"></div>
+      <p class="vtext" data-i18n="vf_pv_p">This is what will leave your browser, document by document. We masked what we could recognise in the text. Check the rest yourself and delete anything you do not want sent.</p>
+      <div id="pvDocs"></div>
+      <div class="pv-add" id="pvAddMore">
+        <label class="btn btn-ghost" for="pvAddIn"><span data-i18n="vf_pv_add">Add another document</span></label>
+        <input class="sr" type="file" id="pvAddIn" multiple accept=".pdf,.xlsx,.csv,.tsv,.jpg,.jpeg,.png,.webp,application/pdf,text/csv,image/jpeg,image/png,image/webp">
+        <p class="fine" data-i18n="vf_pv_add_p">Up to 6 documents: the offer and its annexes, and the datasheets of the panels, the inverter and the battery.</p>
+      </div>
+      <p class="verr" id="pvDocErr" role="alert"></p>
+      <p class="vnote vnote-warn" id="pvImgNote" hidden data-i18n="vf_pv_img_note">Pictures are sent exactly as you see them here. They can show names, addresses, signatures and account numbers: black those out first.</p>
       <div id="pvPages"></div>
       <div class="masked" id="pvMasked"></div>
       <p class="pv-total" id="pvTotal" aria-live="polite"></p>
       <div class="sendbox">
         <h3 class="vh3" data-i18n="vf_pv_send_h">What leaves your device</h3>
         <ul>
-          <li data-i18n="vf_pv_send_1">To VoltMira's server: the text below, your language and the file name.</li>
-          <li data-i18n="vf_pv_send_2">From there to Anthropic, which reads the text with an AI model and sends the reading back. How long Anthropic keeps what it receives is set by its own terms.</li>
+          <li data-i18n="vf_pv_send_1">To VoltMira's server: the text and pictures below, your language and the file names.</li>
+          <li data-i18n="vf_pv_send_2">From there to Anthropic, which reads it with an AI model and sends the reading back. How long Anthropic keeps what it receives is set by its own terms.</li>
+          <li id="pvSendImg" hidden data-i18n="vf_pv_send_img">For pictures: each page as you see it here, after your black-outs. Not the file itself, and nothing the camera recorded with it, such as the place or the date.</li>
           <li data-i18n="vf_pv_send_3">Not sent: the file itself, any page you leave out and anything you delete here. VoltMira stores nothing and writes no copy to its logs.</li>
         </ul>
       </div>
-      <label class="chk"><input type="checkbox" id="pvConsent"><span data-i18n="vf_pv_consent">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span></label>
+      <label class="chk"><input type="checkbox" id="pvConsent"><span id="pvConsentText" data-i18n="vf_pv_consent">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span></label>
       <p class="verr" id="pvErr" role="alert"></p>
       <div class="vact">
         <button class="btn btn-amber btn-lg" id="pvGo" type="button" disabled data-i18n="vf_pv_go">Read the offer</button>
-        <button class="btn btn-ghost" id="pvBack" type="button" data-i18n="vf_pv_back">Choose another file</button>
+        <button class="btn btn-ghost" id="pvBack" type="button" data-i18n="vf_pv_back">Start again</button>
       </div>
     </section>
 
@@ -183,6 +190,7 @@
         <p class="vtext" data-i18n="vf_ck_p">Where the roof is and how you use electricity. We compare the offer with sun data for that roof and the published tariff. This is a preliminary check, not an engineering design or a formal opinion.</p>
       </div>
       <form id="ckForm" novalidate>
+        <p class="vnote" id="ckFilled" role="status" hidden></p>
         <fieldset class="ckset">
           <legend class="vh3" data-i18n="vf_ck_g1">Your roof and your supplier</legend>
           <div class="field ck-addr"><label for="ckAddr" data-i18n="vf_ck_addr">Address of the roof</label>
@@ -346,7 +354,7 @@
   <span data-k="lb_rel_slower" data-i18n="vf_js_lb_rel_slower">slower than our scenarios</span>
   <span data-k="sh_label_note" data-i18n="vf_js_sh_label_note">The same label, with the same rows, for every offer you check: put two side by side and you see where they differ.</span>
   <span data-k="sh_scope_h" data-i18n="vf_js_sh_scope_h">What the offer says it includes</span>
-  <span data-k="sh_findings" data-i18n="vf_js_sh_findings">{n} findings</span>
+  <span data-k="sh_findings" data-i18n="vf_js_sh_findings">{n#finding|findings}</span>
   <span data-k="sh_nav" data-i18n="vf_js_sh_nav">The six parts of the check</span>
   <span data-k="lb_foot_example" data-i18n="vf_js_lb_foot_example">An invented demonstration offer, checked by the real engine.</span>
   <span data-k="lb_foot" data-i18n="vf_js_lb_foot">Facts from the offer and VoltMira's checks. The ranges are estimates from public data, not promises.</span>
@@ -445,6 +453,8 @@
   <span data-k="q_need" data-i18n="vf_js_q_need">Type at least the total price or the panels' power.</span>
   <span data-k="q_er_number" data-i18n="vf_js_q_er_number">"{field}" is not a number.</span>
   <span data-k="kc_fix" data-i18n="vf_js_kc_fix">Correct a value in the whole offer</span>
+  <span data-k="kc_read_doc" data-i18n="vf_js_kc_read_doc">read in {doc}, page {n}</span>
+  <span data-k="kc_read_doc_file" data-i18n="vf_js_kc_read_doc_file">read in {doc}</span>
   <span data-k="kc_missing" data-i18n="vf_js_kc_missing">not in the offer</span>
   <span data-k="kc_set" data-i18n="vf_js_kc_set">as set in the offer</span>
   <span data-k="kc_lines" data-i18n="vf_js_kc_lines">added up from the lines</span>
@@ -515,8 +525,8 @@
   <span data-k="nt_caution_rule" data-i18n="vf_js_nt_caution_rule">VoltMira's rule of caution, not a legal limit.</span>
   <span data-k="nt_outage_general_rule" data-i18n="vf_js_nt_outage_general_rule">This is how such systems usually behave; the datasheet of the inverter offered says what yours does.</span>
   <span data-k="rc_installer_register" data-i18n="vf_js_rc_installer_register">Look the installer ({name}) up in CNED's public register of solar installers before you sign. We cannot confirm the list is up to date.</span>
-  <span data-k="rc_validity_short" data-i18n="vf_js_rc_validity_short">The offer is valid for only {days} days. A short deadline leaves little time to compare: ask for longer.</span>
-  <span data-k="rc_validity_ok" data-i18n="vf_js_rc_validity_ok">The offer is valid for {days} days, enough time to compare.</span>
+  <span data-k="rc_validity_short" data-i18n="vf_js_rc_validity_short">The offer is valid for only {days#day|days}. A short deadline leaves little time to compare: ask for longer.</span>
+  <span data-k="rc_validity_ok" data-i18n="vf_js_rc_validity_ok">The offer is valid for {days#day|days}, enough time to compare.</span>
   <span data-k="rc_advance_high" data-i18n="vf_js_rc_advance_high">The first instalment is {pct} % of the price, more than {threshold} %. Ask what protects you if the equipment arrives late.</span>
   <span data-k="rc_advance_ok" data-i18n="vf_js_rc_advance_ok">The first instalment is {pct} % of the price.</span>
   <span data-k="rc_outage_unknown" data-i18n="vf_js_rc_outage_unknown">The offer does not say whether the system is grid-connected, hybrid or off-grid, so we cannot tell what happens in a power cut.</span>
@@ -534,14 +544,13 @@
   <span data-k="er_too_large" data-i18n="vf_js_er_too_large">That file is too large. The limits are 15 MB, and 5 MB for a workbook.</span>
   <span data-k="er_unsupported_format" data-i18n="vf_js_er_unsupported_format">Files of type {format} are not supported. Export the proposal to .xlsx, CSV or a PDF with text.</span>
   <span data-k="er_encrypted_or_old" data-i18n="vf_js_er_encrypted_or_old">That is an old Excel file or a password-protected one. Save it as .xlsx without a password, or export it to PDF.</span>
-  <span data-k="er_image_later" data-i18n="vf_js_er_image_later">Photos and scans cannot be read yet. Use a PDF with text, an .xlsx or a CSV, or enter the offer by hand.</span>
   <span data-k="er_unreadable_type" data-i18n="vf_js_er_unreadable_type">This does not look like a PDF, an .xlsx or a CSV.</span>
   <span data-k="er_not_xlsx" data-i18n="vf_js_er_not_xlsx">This is not a valid .xlsx workbook.</span>
   <span data-k="er_too_large_inflated" data-i18n="vf_js_er_too_large_inflated">This workbook expands to far more data than a proposal holds, so it was not opened.</span>
   <span data-k="er_too_many_parts" data-i18n="vf_js_er_too_many_parts">This workbook has far more parts than a proposal needs, so it was not opened.</span>
   <span data-k="er_has_macros" data-i18n="vf_js_er_has_macros">This workbook contains macros. Macros are never run here, and workbooks with them are not opened. Save a copy without macros.</span>
   <span data-k="er_no_text" data-i18n="vf_js_er_no_text">Nothing readable was found in this file.</span>
-  <span data-k="er_scan_pdf" data-i18n="vf_js_er_scan_pdf">This PDF has no text: it looks like a scan. Scans cannot be read yet. Use a PDF with text, or enter the offer by hand.</span>
+  <span data-k="er_scan_pdf" data-i18n="vf_js_er_scan_pdf">This PDF has no text (it looks like a scan), and this browser cannot turn its pages into pictures. Try a current Chrome, Edge, Firefox or Safari, or enter the offer by hand.</span>
   <span data-k="er_encrypted_pdf" data-i18n="vf_js_er_encrypted_pdf">This PDF is password-protected. Remove the password and try again.</span>
   <span data-k="er_unreadable_pdf" data-i18n="vf_js_er_unreadable_pdf">This PDF could not be read.</span>
   <span data-k="er_too_many_pages" data-i18n="vf_js_er_too_many_pages">This PDF has too many pages for a proposal.</span>
@@ -563,19 +572,19 @@
   <span data-k="pv_kind_xlsx" data-i18n="vf_js_pv_kind_xlsx">Excel</span>
   <span data-k="pv_kind_csv" data-i18n="vf_js_pv_kind_csv">CSV</span>
   <span data-k="pv_file" data-i18n="vf_js_pv_file">{name} ({kind}), {pages} read</span>
-  <span data-k="pv_pages_n" data-i18n="vf_js_pv_pages_n">{n} pages</span>
-  <span data-k="pv_sheets_n" data-i18n="vf_js_pv_sheets_n">{n} sheets</span>
+  <span data-k="pv_pages_n" data-i18n="vf_js_pv_pages_n">{n#page|pages}</span>
+  <span data-k="pv_sheets_n" data-i18n="vf_js_pv_sheets_n">{n#sheet|sheets}</span>
   <span data-k="pv_page" data-i18n="vf_js_pv_page">Page {n}</span>
   <span data-k="pv_sheet" data-i18n="vf_js_pv_sheet">Sheet {name}</span>
   <span data-k="pv_send_page" data-i18n="vf_js_pv_send_page">Send this page</span>
-  <span data-k="pv_chars" data-i18n="vf_js_pv_chars">{n} characters</span>
-  <span data-k="pv_total" data-i18n="vf_js_pv_total">{pages} pages and {chars} characters will be sent (the limit is {max} characters).</span>
+  <span data-k="pv_chars" data-i18n="vf_js_pv_chars">{n#character|characters}</span>
+  <span data-k="pv_total" data-i18n="vf_js_pv_total">{pages#page|pages} and {chars#character|characters} will be sent (the limit is {max} characters).</span>
   <span data-k="pv_over" data-i18n="vf_js_pv_over">That is over the limit. Leave out pages or delete text.</span>
   <span data-k="pv_none" data-i18n="vf_js_pv_none">Choose at least one page to send.</span>
   <span data-k="pv_skipped_hidden" data-i18n="vf_js_pv_skipped_hidden">Hidden sheets were left out: {names}.</span>
   <span data-k="pv_skipped_empty" data-i18n="vf_js_pv_skipped_empty">Empty sheets were left out: {names}.</span>
   <span data-k="pv_skipped_many" data-i18n="vf_js_pv_skipped_many">Sheets beyond the first 20 were left out: {names}.</span>
-  <span data-k="pv_more_pages" data-i18n="vf_js_pv_more_pages">The file has {total} pages. The first {read} were read.</span>
+  <span data-k="pv_more_pages" data-i18n="vf_js_pv_more_pages">The file has {total#page|pages}. The first {read} were read.</span>
   <span data-k="pv_unselected" data-i18n="vf_js_pv_unselected">Not selected: pages without figures such as prices, equipment or warranty. Tick them if you want them sent.</span>
   <span data-k="pv_masked_h" data-i18n="vf_js_pv_masked_h">Masked before sending</span>
   <span data-k="pv_masked_none" data-i18n="vf_js_pv_masked_none">Nothing was recognised to mask. Check the text yourself.</span>
@@ -694,13 +703,13 @@
   <span data-k="sm_total" data-i18n="vf_js_sm_total">Lines added up</span>
   <span data-k="sm_stated" data-i18n="vf_js_sm_stated">the proposal states</span>
   <span data-k="sm_incomplete" data-i18n="vf_js_sm_incomplete">Some lines lack a quantity or a rating, so this is incomplete.</span>
-  <span data-k="cf_notice" data-i18n="vf_js_cf_notice">{n} values are not backed by the text of the document. They are marked.</span>
+  <span data-k="cf_notice" data-i18n="vf_js_cf_notice">{n#value is not backed by the text of the document. It is marked|values are not backed by the text of the document. They are marked}.</span>
   <span data-k="cf_need" data-i18n="vf_js_cf_need">Tick the box to confirm.</span>
   <span data-k="cf_download" data-i18n="vf_js_cf_download">Download as JSON</span>
   <span data-k="cf_copy" data-i18n="vf_js_cf_copy">Copy</span>
   <span data-k="cf_copied" data-i18n="vf_js_cf_copied">Copied</span>
   <span data-k="cf_edit" data-i18n="vf_js_cf_edit">Back to editing</span>
-  <span data-k="cf_summary" data-i18n="vf_js_cf_summary">{lines} lines, total {price}, {kwp} kWp</span>
+  <span data-k="cf_summary" data-i18n="vf_js_cf_summary">{lines#line|lines}, total {price}, {kwp} kWp</span>
   <span data-k="none" data-i18n="vf_js_none">not given</span>
   <span data-k="reading_file" data-i18n="vf_js_reading_file">Reading the file in your browser...</span>
   <span data-k="ln_cat" data-i18n="vf_js_ln_cat">Category</span>
@@ -715,7 +724,7 @@
   <span data-k="as_conf_low" data-i18n="vf_js_as_conf_low">Limited</span>
   <span data-k="as_conf_moderate" data-i18n="vf_js_as_conf_moderate">Moderate</span>
   <span data-k="as_conf_high" data-i18n="vf_js_as_conf_high">Good</span>
-  <span data-k="as_tally" data-i18n="vf_js_as_tally">{ok} supported, {attention} need clarification, {problem} potential issues, {incomplete} without enough data</span>
+  <span data-k="as_tally" data-i18n="vf_js_as_tally">{ok} supported, {attention#needs clarification|need clarification}, {problem#potential issue|potential issues}, {incomplete} without enough data</span>
   <span data-k="as_notice_not_found" data-i18n="vf_js_as_notice_not_found">We could not find that address, so the checks that need the roof's sun are incomplete.</span>
   <span data-k="as_notice_upstream" data-i18n="vf_js_as_notice_upstream">The sun data service did not answer, so the checks that need it are incomplete. Try again in a minute.</span>
   <span data-k="as_notice_no_address" data-i18n="vf_js_as_notice_no_address">No address was given, so the checks that need the roof's sun are incomplete.</span>
@@ -746,6 +755,11 @@
   <span data-k="gr_assumption" data-i18n="vf_js_gr_assumption">assumption</span>
   <span data-k="gr_derived" data-i18n="vf_js_gr_derived">derived</span>
   <span data-k="ch_how" data-i18n="vf_js_ch_how">How we got this</span>
+  <span data-k="ch_conf" data-i18n="vf_js_ch_conf">How sure we are</span>
+  <span data-k="sure_high" data-i18n="vf_js_sure_high">High. The figures were read from the offer and checked again.</span>
+  <span data-k="sure_medium" data-i18n="vf_js_sure_medium">Medium. It is an estimate from public data, or from values you typed.</span>
+  <span data-k="sure_low" data-i18n="vf_js_sure_low">Low. It rests on an assumption, or on a rule nobody has verified yet.</span>
+  <span data-k="ch_review" data-i18n="vf_js_ch_review">An engineer should look at this before you sign.</span>
   <span data-k="ch_inputs" data-i18n="vf_js_ch_inputs">What it rests on</span>
   <span data-k="ch_c_name" data-i18n="vf_js_ch_c_name">What</span>
   <span data-k="ch_c_value" data-i18n="vf_js_ch_c_value">Value</span>
@@ -814,8 +828,8 @@
   <span data-k="na_design_verification" data-i18n="vf_js_na_design_verification">A detailed engineering check of the design: string sizing with the maker's tool, cables, protection, shading and the site's design temperatures.</span>
   <span data-k="na_price_market" data-i18n="vf_js_na_price_market">Whether the price is fair for the market: there are no sourced market prices to compare with.</span>
   <span data-k="na_compatibility" data-i18n="vf_js_na_compatibility">Whether the panels, inverter and battery work together: that needs the datasheets and the makers' statements.</span>
-  <span data-k="rc_arith_lines_ok" data-i18n="vf_js_rc_arith_lines_ok">Quantity times unit price gives the line total on all {checked} priced lines.</span>
-  <span data-k="rc_arith_lines_off" data-i18n="vf_js_rc_arith_lines_off">On {off} of {checked} priced lines, quantity times unit price does not give the line total (for example {expected} {cur} against {stated} {cur} stated).</span>
+  <span data-k="rc_arith_lines_ok" data-i18n="vf_js_rc_arith_lines_ok">Quantity times unit price gives the line total on {checked#the one priced line|all # priced lines}.</span>
+  <span data-k="rc_arith_lines_off" data-i18n="vf_js_rc_arith_lines_off">On {off} of {checked#priced line|priced lines}, quantity times unit price does not give the line total (for example {expected} {cur} against {stated} {cur} stated).</span>
   <span data-k="rc_arith_lines_incomplete" data-i18n="vf_js_rc_arith_lines_incomplete">The lines do not carry quantity, unit price and total together, so their arithmetic cannot be checked.</span>
   <span data-k="rc_arith_total_ok" data-i18n="vf_js_rc_arith_total_ok">The line totals ({linesTotal} {cur}) add up to the stated total price.</span>
   <span data-k="rc_arith_total_ok_vat" data-i18n="vf_js_rc_arith_total_ok_vat">The line totals ({linesTotal} {cur}) add up to the stated total once the VAT is added.</span>
@@ -831,7 +845,7 @@
   <span data-k="rc_arith_battery_off" data-i18n="vf_js_rc_arith_battery_off">The batteries listed come to {linesKwh} kWh, which does not fit the capacity the proposal states ({stated} kWh).</span>
   <span data-k="rc_arith_battery_incomplete" data-i18n="vf_js_rc_arith_battery_incomplete">The battery lines carry no capacity, so the stated capacity cannot be checked.</span>
   <span data-k="rc_scope_ok" data-i18n="vf_js_rc_scope_ok">The proposal states that the usual items of the work are included.</span>
-  <span data-k="rc_scope_gaps" data-i18n="vf_js_rc_scope_gaps">The proposal leaves out or excludes {n} items that matter: {items}.</span>
+  <span data-k="rc_scope_gaps" data-i18n="vf_js_rc_scope_gaps">The proposal leaves out or excludes {n#item that matters|items that matter}: {items}.</span>
   <span data-k="rc_equipment_named" data-i18n="vf_js_rc_equipment_named">The panels, inverters and batteries are named by make and model.</span>
   <span data-k="rc_equipment_unnamed" data-i18n="vf_js_rc_equipment_unnamed">Some of the equipment is not named by make and model, so it cannot be looked up.</span>
   <span data-k="rc_equipment_no_lines" data-i18n="vf_js_rc_equipment_no_lines">No equipment lines were entered, so what is offered cannot be said.</span>
@@ -861,10 +875,10 @@
   <span data-k="rc_flows_incomplete" data-i18n="vf_js_rc_flows_incomplete">The energy flows need the roof's location, the system size and your yearly use.</span>
   <span data-k="rc_value_ok" data-i18n="vf_js_rc_value_ok">In its first year the system would be worth about {low} to {high} {cur} (central case {central} {cur}).</span>
   <span data-k="rc_value_incomplete" data-i18n="vf_js_rc_value_incomplete">The value needs your supplier, your yearly use and the price.</span>
-  <span data-k="rc_payback_range" data-i18n="vf_js_rc_payback_range">Payback: between {best} and {worst} years across our scenarios, {central} in the central case.</span>
-  <span data-k="rc_payback_in_range" data-i18n="vf_js_rc_payback_in_range">The claimed payback ({claimed} years) is inside our range of {best} to {worst} years.</span>
-  <span data-k="rc_payback_faster" data-i18n="vf_js_rc_payback_faster">The claimed payback ({claimed} years) is faster than our most optimistic case ({best} years).</span>
-  <span data-k="rc_payback_slower" data-i18n="vf_js_rc_payback_slower">The claimed payback ({claimed} years) is slower than our slowest case ({worst} years): cautious.</span>
+  <span data-k="rc_payback_range" data-i18n="vf_js_rc_payback_range">Payback: between {best} and {worst#year|years} across our scenarios, {central} in the central case.</span>
+  <span data-k="rc_payback_in_range" data-i18n="vf_js_rc_payback_in_range">The claimed payback ({claimed#year|years}) is inside our range of {best} to {worst#year|years}.</span>
+  <span data-k="rc_payback_faster" data-i18n="vf_js_rc_payback_faster">The claimed payback ({claimed#year|years}) is faster than our most optimistic case ({best#year|years}).</span>
+  <span data-k="rc_payback_slower" data-i18n="vf_js_rc_payback_slower">The claimed payback ({claimed#year|years}) is slower than our slowest case ({worst#year|years}): cautious.</span>
   <span data-k="rc_payback_incomplete" data-i18n="vf_js_rc_payback_incomplete">The payback needs the price, your supplier and your yearly use.</span>
   <span data-k="rc_claim_within" data-i18n="vf_js_rc_claim_within">The promised saving ({savings} {cur} a year) is inside what our scenarios give for the promised production: {low} to {high} {cur}.</span>
   <span data-k="rc_claim_below_scenarios" data-i18n="vf_js_rc_claim_below_scenarios">The promised saving ({savings} {cur} a year) is below what our scenarios give for the promised production ({low} to {high} {cur}): cautious.</span>
@@ -876,15 +890,15 @@
   <span data-k="rc_selfshare_below_scenarios" data-i18n="vf_js_rc_selfshare_below_scenarios">The self-consumption the proposal states ({statedPct} %) is below our scenarios ({lowPct} to {highPct} %): cautious.</span>
   <span data-k="rc_selfshare_above_scenarios" data-i18n="vf_js_rc_selfshare_above_scenarios">The self-consumption the proposal states ({statedPct} %) is above our scenarios ({lowPct} to {highPct} %); the most your use allows is {physicalPct} %.</span>
   <span data-k="rc_battery_added" data-i18n="vf_js_rc_battery_added">The battery would add about {addedLow} to {addedHigh} {cur} a year ({kwh} kWh more used at home, {loss} kWh lost in the round trip). Its price is {price} {cur}.</span>
-  <span data-k="rc_battery_within_warranty" data-i18n="vf_js_rc_battery_within_warranty">The battery would pay back in about {payback} years, within its {warranty}-year warranty.</span>
-  <span data-k="rc_battery_beyond_warranty" data-i18n="vf_js_rc_battery_beyond_warranty">The battery would take about {payback} years to pay back, longer than its {warranty}-year warranty.</span>
-  <span data-k="rc_battery_depends_on_tariff" data-i18n="vf_js_rc_battery_depends_on_tariff">The battery would pay back in about {single} years on a single-rate tariff but {payback} years on a two-rate one, so it depends on your tariff.</span>
+  <span data-k="rc_battery_within_warranty" data-i18n="vf_js_rc_battery_within_warranty">The battery would pay back in about {payback#year|years}, within its {warranty}-year warranty.</span>
+  <span data-k="rc_battery_beyond_warranty" data-i18n="vf_js_rc_battery_beyond_warranty">The battery would take about {payback#year|years} to pay back, longer than its {warranty}-year warranty.</span>
+  <span data-k="rc_battery_depends_on_tariff" data-i18n="vf_js_rc_battery_depends_on_tariff">The battery would pay back in about {single#year|years} on a single-rate tariff but {payback#year|years} on a two-rate one, so it depends on your tariff.</span>
   <span data-k="rc_battery_no_gain" data-i18n="vf_js_rc_battery_no_gain">At these prices the battery adds no yearly value.</span>
   <span data-k="rc_battery_incomplete" data-i18n="vf_js_rc_battery_incomplete">What the battery adds needs your supplier, your use and the sun.</span>
   <span data-k="rc_battery_link_unknown" data-i18n="vf_js_rc_battery_link_unknown">Whether the battery works with the inverter cannot be computed: ask for the makers' compatibility statement.</span>
   <span data-k="rc_string_not_checked" data-i18n="vf_js_rc_string_not_checked">The string layout was not checked: no module or inverter values were entered.</span>
-  <span data-k="rc_layout_count_ok" data-i18n="vf_js_rc_layout_count_ok">The layout holds {layoutModules} modules, the same as the panels the offer lists.</span>
-  <span data-k="rc_layout_count_off" data-i18n="vf_js_rc_layout_count_off">The layout holds {layoutModules} modules, but the offer lists {offeredPanels} panels.</span>
+  <span data-k="rc_layout_count_ok" data-i18n="vf_js_rc_layout_count_ok">The layout holds {layoutModules#module|modules}, the same as the panels the offer lists.</span>
+  <span data-k="rc_layout_count_off" data-i18n="vf_js_rc_layout_count_off">The layout holds {layoutModules#module|modules}, but the offer lists {offeredPanels#panel|panels}.</span>
   <span data-k="rt_voc_cold" data-i18n="vf_js_rt_voc_cold">Highest voltage when cold, against the voltage limits</span>
   <span data-k="rt_vmp_hot" data-i18n="vf_js_rt_vmp_hot">Operating voltage when hot, against the bottom of the MPPT range</span>
   <span data-k="rt_vmp_cold" data-i18n="vf_js_rt_vmp_cold">Operating voltage when cold, against the top of the MPPT range</span>
@@ -959,7 +973,7 @@
   <span data-k="qs_q_prod_basis" data-i18n="vf_js_qs_q_prod_basis">You state {claimed} kWh a year; our band for this roof is {low} to {high} kWh. On what tilt, direction, shading and losses is your figure based?</span>
   <span data-k="qs_q_size_over" data-i18n="vf_js_qs_q_size_over">The system produces about {coveragePct} % of my use. How is the surplus valued, and would a smaller system suit me better?</span>
   <span data-k="qs_q_dcac" data-i18n="vf_js_qs_q_dcac">The panels are {ratio} times the inverter's rating. How much energy is cut off, and is the inverter designed for it?</span>
-  <span data-k="qs_q_payback_basis" data-i18n="vf_js_qs_q_payback_basis">You state a payback of {claimed} years; our fastest case is {best} years. What price, use and self-consumption does it assume?</span>
+  <span data-k="qs_q_payback_basis" data-i18n="vf_js_qs_q_payback_basis">You state a payback of {claimed#year|years}; our fastest case is {best#year|years}. What price, use and self-consumption does it assume?</span>
   <span data-k="qs_q_fin_basis" data-i18n="vf_js_qs_q_fin_basis">How was the promised saving of {savings} a year calculated: which tariff (with or without VAT), how the surplus is credited, and how much of the energy is assumed to be used at home? Please show the calculation.</span>
   <span data-k="qs_q_fin_tariff" data-i18n="vf_js_qs_q_fin_tariff">You state a tariff of {stated} per kWh; the published rate is {reference}. Where does your figure come from?</span>
   <span data-k="qs_q_selfshare_basis" data-i18n="vf_js_qs_q_selfshare_basis">You state {stated} % self-consumption. On what consumption profile is it based?</span>
@@ -1148,8 +1162,120 @@
   <span data-k="kind_commercial" data-i18n="vf_js_kind_commercial">Commercial property</span>
   <span data-k="rv_demo" data-i18n="vf_js_rv_demo">This is an invented demonstration proposal, not a real offer. It was not read from a file.</span>
   <span data-k="as_demo" data-i18n="vf_js_as_demo">This assessment is of an invented demonstration proposal, not of a real offer.</span>
+  <span data-k="er_named" data-i18n="vf_js_er_named">{name}: {text}</span>
+  <span data-k="er_image_unreadable" data-i18n="vf_js_er_image_unreadable">This picture could not be opened. Use a JPEG, PNG or WebP photo, or a PDF.</span>
+  <span data-k="er_image_too_big" data-i18n="vf_js_er_image_too_big">This picture is too large to open here. Take a screenshot of it or make it smaller, then add that.</span>
+  <span data-k="er_image_unsupported" data-i18n="vf_js_er_image_unsupported">This browser cannot prepare pictures for reading. Try a current Chrome, Edge, Firefox or Safari, or enter the offer by hand.</span>
+  <span data-k="reading_file_n" data-i18n="vf_js_reading_file_n">Reading {name} in your browser...</span>
+  <span data-k="pv_docs_h" data-i18n="vf_js_pv_docs_h">Your documents</span>
+  <span data-k="pv_doc_meta" data-i18n="vf_js_pv_doc_meta">{kind}, {n#page|pages}</span>
+  <span data-k="pv_kind_image" data-i18n="vf_js_pv_kind_image">Photo</span>
+  <span data-k="pv_role" data-i18n="vf_js_pv_role">What {name} is</span>
+  <span data-k="role_offer" data-i18n="vf_js_role_offer">The offer, or part of it</span>
+  <span data-k="role_datasheet" data-i18n="vf_js_role_datasheet">A datasheet</span>
+  <span data-k="role_bill" data-i18n="vf_js_role_bill">An electricity bill</span>
+  <span data-k="role_other" data-i18n="vf_js_role_other">Something else</span>
+  <span data-k="pv_remove" data-i18n="vf_js_pv_remove">Remove</span>
+  <span data-k="pv_remove_doc" data-i18n="vf_js_pv_remove_doc">Remove {name}</span>
+  <span data-k="pv_role_guess" data-i18n="vf_js_pv_role_guess">What each document is was guessed from its words. Change it if the guess is wrong.</span>
+  <span data-k="pv_dup" data-i18n="vf_js_pv_dup">{name} is the same file as {of}, so it was not added twice.</span>
+  <span data-k="pv_too_many" data-i18n="vf_js_pv_too_many">A check takes at most {n} documents.</span>
+  <span data-k="pv_not_read_bill" data-i18n="vf_js_pv_not_read_bill">Bills are not read here yet, so nothing of this one is sent. You can type your yearly use in step 3.</span>
+  <span data-k="pv_not_read_other" data-i18n="vf_js_pv_not_read_other">Kept out: nothing of this document is sent.</span>
+  <span data-k="pv_scan" data-i18n="vf_js_pv_scan">This PDF has no text: it looks like a scan. Its pages are shown as pictures, and the pictures are what is read.</span>
+  <span data-k="pv_small" data-i18n="vf_js_pv_small">This picture is small. Small print may not be readable: a sharper photo reads better.</span>
+  <span data-k="pv_photo" data-i18n="vf_js_pv_photo">Photo</span>
+  <span data-k="pv_total_img" data-i18n="vf_js_pv_total_img">{n#picture|pictures} will be sent.</span>
+  <span data-k="pv_over_img" data-i18n="vf_js_pv_over_img">That is more than {max}. Leave out some pages.</span>
+  <span data-k="pv_no_offer" data-i18n="vf_js_pv_no_offer">Mark at least one document as the offer, with something in it to read.</span>
+  <span data-k="pv_over_doc" data-i18n="vf_js_pv_over_doc">{name} has more than can be sent at once. Leave out some of its pages.</span>
+  <span data-k="pv_consent_text" data-i18n="vf_js_pv_consent_text">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span>
+  <span data-k="pv_consent_img" data-i18n="vf_js_pv_consent_img">I agree that this text and these pictures are sent as described. Personal details may remain in them, and I have checked them.</span>
+  <span data-k="pv_go_one" data-i18n="vf_js_pv_go_one">Read the offer</span>
+  <span data-k="pv_go_n" data-i18n="vf_js_pv_go_n">Read the documents</span>
+  <span data-k="pv_reading_n" data-i18n="vf_js_pv_reading_n">Reading {name} ({n} of {total}). Each document can take up to a minute.</span>
+  <span data-k="pv_reading_tech" data-i18n="vf_js_pv_reading_tech">Reading the technical pages of {name}.</span>
+  <span data-k="bo_hint" data-i18n="vf_js_bo_hint">Drag over anything you do not want sent: it turns black, and the black is what is sent. On a phone, tap Draw boxes first.</span>
+  <span data-k="bo_draw" data-i18n="vf_js_bo_draw">Draw boxes</span>
+  <span data-k="bo_draw_done" data-i18n="vf_js_bo_draw_done">Stop drawing</span>
+  <span data-k="bo_top" data-i18n="vf_js_bo_top">Black out the top</span>
+  <span data-k="bo_bottom" data-i18n="vf_js_bo_bottom">Black out the bottom</span>
+  <span data-k="bo_undo" data-i18n="vf_js_bo_undo">Undo</span>
+  <span data-k="bo_count" data-i18n="vf_js_bo_count">{n#area|areas} blacked out</span>
+  <span data-k="bo_failed" data-i18n="vf_js_bo_failed">This picture could not be shown.</span>
+  <span data-k="bo_label" data-i18n="vf_js_bo_label">{page} of {name}, as it will be sent</span>
+  <span data-k="ck_conflict" data-i18n="vf_js_ck_conflict">Documents disagree</span>
+  <span data-k="src_doc_at" data-i18n="vf_js_src_doc_at">{doc}, {at}</span>
+  <span data-k="cfl_h" data-i18n="vf_js_cfl_h">Your documents give different values. Which is right?</span>
+  <span data-k="cfl_at" data-i18n="vf_js_cfl_at">({at})</span>
+  <span data-k="cfl_none" data-i18n="vf_js_cfl_none">Not sure: leave it out</span>
+  <span data-k="cf_conflicts" data-i18n="vf_js_cf_conflicts">{n#value differs|values differ} between your documents. Choose the right one, or leave it out: a value left out is not used by any check.</span>
+  <span data-k="rv_layout" data-i18n="vf_js_rv_layout">How the panels are connected, if the offer says</span>
+  <span data-k="ly_mps" data-i18n="vf_js_ly_mps">Modules in one string</span>
+  <span data-k="ly_strings" data-i18n="vf_js_ly_strings">Strings in all</span>
+  <span data-k="ly_mppts" data-i18n="vf_js_ly_mppts">Inputs (MPPT) used</span>
+  <span data-k="ly_phases" data-i18n="vf_js_ly_phases">Phases (1 or 3)</span>
+  <span data-k="f_site" data-i18n="vf_js_f_site">Place of installation</span>
+  <span data-k="rv_sheets" data-i18n="vf_js_rv_sheets">From the datasheets</span>
+  <span data-k="dk_module" data-i18n="vf_js_dk_module">Panel</span>
+  <span data-k="dk_inverter" data-i18n="vf_js_dk_inverter">Inverter</span>
+  <span data-k="dk_battery" data-i18n="vf_js_dk_battery">Battery</span>
+  <span data-k="ds_from" data-i18n="vf_js_ds_from">Read from {doc}.</span>
+  <span data-k="ds_models" data-i18n="vf_js_ds_models">The datasheet also lists: {models}.</span>
+  <span data-k="ds_note" data-i18n="vf_js_ds_note">Check these against the datasheets. The next step fills them in for the string check, where you can still change them.</span>
+  <span data-k="ds_pmaxW" data-i18n="vf_js_ds_pmaxW">Power Pmax (W)</span>
+  <span data-k="ds_vocV" data-i18n="vf_js_ds_vocV">Open-circuit voltage Voc (V)</span>
+  <span data-k="ds_vmpV" data-i18n="vf_js_ds_vmpV">Voltage at maximum power Vmp (V)</span>
+  <span data-k="ds_iscA" data-i18n="vf_js_ds_iscA">Short-circuit current Isc (A)</span>
+  <span data-k="ds_impA" data-i18n="vf_js_ds_impA">Current at maximum power Imp (A)</span>
+  <span data-k="ds_tcVoc" data-i18n="vf_js_ds_tcVoc">Temperature coefficient of Voc</span>
+  <span data-k="ds_tcIsc" data-i18n="vf_js_ds_tcIsc">Temperature coefficient of Isc</span>
+  <span data-k="ds_tcPmax" data-i18n="vf_js_ds_tcPmax">Temperature coefficient of Pmax</span>
+  <span data-k="ds_noctC" data-i18n="vf_js_ds_noctC">NOCT (°C)</span>
+  <span data-k="ds_maxSystemV" data-i18n="vf_js_ds_maxSystemV">Maximum system voltage (V)</span>
+  <span data-k="ds_efficiencyPct" data-i18n="vf_js_ds_efficiencyPct">Efficiency (%)</span>
+  <span data-k="ds_acKw" data-i18n="vf_js_ds_acKw">Rated AC power (kW)</span>
+  <span data-k="ds_maxDcV" data-i18n="vf_js_ds_maxDcV">Maximum DC voltage (V)</span>
+  <span data-k="ds_mpptMinV" data-i18n="vf_js_ds_mpptMinV">MPPT range, lowest voltage (V)</span>
+  <span data-k="ds_mpptMaxV" data-i18n="vf_js_ds_mpptMaxV">MPPT range, highest voltage (V)</span>
+  <span data-k="ds_startV" data-i18n="vf_js_ds_startV">Start-up voltage (V)</span>
+  <span data-k="ds_mpptCount" data-i18n="vf_js_ds_mpptCount">Number of MPPT inputs</span>
+  <span data-k="ds_maxInputA" data-i18n="vf_js_ds_maxInputA">Maximum input current per input (A)</span>
+  <span data-k="ds_maxIscA" data-i18n="vf_js_ds_maxIscA">Maximum short-circuit current per input (A)</span>
+  <span data-k="ds_maxDcKw" data-i18n="vf_js_ds_maxDcKw">Maximum DC power (kW)</span>
+  <span data-k="ds_phases" data-i18n="vf_js_ds_phases">Phases</span>
+  <span data-k="ds_usableKwh" data-i18n="vf_js_ds_usableKwh">Usable capacity (kWh)</span>
+  <span data-k="ds_nominalKwh" data-i18n="vf_js_ds_nominalKwh">Nominal capacity (kWh)</span>
+  <span data-k="ds_nominalV" data-i18n="vf_js_ds_nominalV">Nominal voltage (V)</span>
+  <span data-k="ds_maxChargeKw" data-i18n="vf_js_ds_maxChargeKw">Maximum charging power (kW)</span>
+  <span data-k="ds_maxDischargeKw" data-i18n="vf_js_ds_maxDischargeKw">Maximum discharging power (kW)</span>
+  <span data-k="ds_cycles" data-i18n="vf_js_ds_cycles">Cycles</span>
+  <span data-k="ds_dodPct" data-i18n="vf_js_ds_dodPct">Depth of discharge (%)</span>
+  <span data-k="rv_flag_doc" data-i18n="vf_js_rv_flag_doc">{doc}: {text}</span>
+  <span data-k="rv_doc_failed" data-i18n="vf_js_rv_doc_failed">{name} was not read: {text}</span>
+  <span data-k="rv_docs" data-i18n="vf_js_rv_docs">Read from {n#document|documents}. Each value says which one it came from.</span>
+  <span data-k="fl_number_format" data-i18n="vf_js_fl_number_format">{n#value was|values were} not written as a plain number and left empty. Check against the document.</span>
+  <span data-k="fl_tc_unit" data-i18n="vf_js_fl_tc_unit">A temperature coefficient ({key}) was printed in a unit this reader does not handle, so it was left empty.</span>
+  <span data-k="fl_spec_implausible" data-i18n="vf_js_fl_spec_implausible">A datasheet value ({key}) is not usual for this kind of equipment, so it was left empty. Check it.</span>
+  <span data-k="fl_sheet_not_in_offer" data-i18n="vf_js_fl_sheet_not_in_offer">This datasheet ({kind}) matches nothing the offer lists.</span>
+  <span data-k="fl_sheet_other_column" data-i18n="vf_js_fl_sheet_other_column">The datasheet lists the offered {offerModel}, but its values were read for {model}. They were not compared with the offer.</span>
+  <span data-k="fl_sheet_other_model" data-i18n="vf_js_fl_sheet_other_model">The datasheet is for {model}, the offer names {offerModel}. Ask the installer for the right datasheet.</span>
+  <span data-k="fl_model_not_in_offer" data-i18n="vf_js_fl_model_not_in_offer">The datasheet is for {model}. The offer does not name the model, so the two cannot be matched for sure.</span>
+  <span data-k="fl_sheet_differs" data-i18n="vf_js_fl_sheet_differs">The datasheet gives {sheet} {unit} for this item, the offer {offer} {unit}. Ask the installer which is right.</span>
+  <span data-k="fl_topology_differs" data-i18n="vf_js_fl_topology_differs">This document describes a different type of system than the main offer. Check the type of system.</span>
+  <span data-k="ro_not_datasheet" data-i18n="vf_js_ro_not_datasheet">This does not look like a datasheet of a panel, an inverter or a battery.</span>
+  <span data-k="kc_conflict" data-i18n="vf_js_kc_conflict">Documents disagree</span>
+  <span data-k="kc_conflict_s" data-i18n="vf_js_kc_conflict_s">{n} different readings: choose one below</span>
+  <span data-k="ck_filled" data-i18n="vf_js_ck_filled">Filled in from your documents, check them: {what}.</span>
+  <span data-k="ck_filled_place" data-i18n="vf_js_ck_filled_place">the address</span>
+  <span data-k="ck_filled_layout" data-i18n="vf_js_ck_filled_layout">how the panels are connected</span>
+  <span data-k="ck_filled_module" data-i18n="vf_js_ck_filled_module">the panel's datasheet values</span>
+  <span data-k="ck_filled_inverter" data-i18n="vf_js_ck_filled_inverter">the inverter's datasheet values</span>
+  <span data-k="as_conflicts" data-i18n="vf_js_as_conflicts">Left out of this check: {n#value|values} your documents disagree on, with none chosen.</span>
+  <span data-k="as_conflicts_go" data-i18n="vf_js_as_conflicts_go">Choose them</span>
 </div>
-<script src="/landing/v12/site.js?v=1" defer></script>
+<script src="/landing/v12/site.js?v=2" defer></script>
+<script src="/landing/v12/addrpick.js?v=2" defer></script>
 <script type="module" src="/verify/vendor/verify.js"></script>
 <script type="module" src="/vm/save.js"></script>
 </body>

@@ -22,10 +22,11 @@ body{background:#fff;color:var(--ink);font-size:1.0625rem}
 .nav{top:0 !important;pointer-events:auto;background:#fff !important;box-shadow:0 1px 0 var(--line) !important}
 .nav>.wrap{padding-inline:var(--pad)}
 .nav-in{height:68px;padding:0;border-radius:0;background:transparent;box-shadow:none}
-.nav-links a{font-weight:500;color:var(--ink)}
-.nav-links a::after{background:var(--ink);height:2px;border-radius:0}
+.nav-links>a,.nv-btn{font-weight:500;color:var(--ink)}
+.nav-links>a::after,.nv-btn::after{background:var(--ink);height:2px;border-radius:0}
 .lang-btn,.burger{border-radius:6px}
-@media (max-width:1019px){.nav.open .nav-links{top:68px;left:0;right:0;border-radius:0;border:0;border-bottom:1px solid var(--line);box-shadow:none;background:#fff}}
+@media (max-width:1019px){.nav.open .nav-links{top:68px;left:0;right:0;bottom:0;padding:4px var(--pad) calc(28px + env(safe-area-inset-bottom,0px));border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:#fff}}
+.nv-panel{top:calc(100% + 18px)}
 html{scroll-padding-top:84px}
 
 /* buttons: squared, flat */

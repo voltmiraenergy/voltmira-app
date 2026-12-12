@@ -12,7 +12,7 @@ import PayClient from "./PayClient.jsx";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Invoice", robots: { index: false, follow: false, nocache: true }, referrer: "no-referrer" };
 
-const LANGS = ["en", "ro", "ru", "uk"];
+const LANGS = ["en", "ro", "ru"];
 const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
 
 export default async function PayPage(props) {

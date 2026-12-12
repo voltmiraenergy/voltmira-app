@@ -898,7 +898,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
         <div className="pf-export">
           <div className="field"><label htmlFor="exLang">{pt("ex_lang", lang)}</label>
             <select id="exLang" className="input" value={docLang} onChange={(e) => setDocLang(e.target.value)}>
-              <option value="en">English</option><option value="uk">Українська</option><option value="ro">Română</option><option value="ru">Русский</option>
+              <option value="en">English</option><option value="ro">Română</option><option value="ru">Русский</option>
             </select></div>
           {/* a portfolio with plants: every download waits for its pack (components/portfolio/PackPay.jsx) */}
           <PackPay portfolioId={portfolio.id} companyId={portfolio.company_id} lang={lang} disabled={exportsOff}>{(locked) => [

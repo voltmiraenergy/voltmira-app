@@ -41,8 +41,10 @@ export { autoBom };
  * @param {number} quotePrice    the quote's gross price, for the margin figure
  * @param {(e:number)=>string} money
  */
+// materialsOnly: the offer editor's System step (Batch 14) shows the materials' total and the warning here, and the price and the
+// margin once, in its summary; Studio and the other hosts keep the three lines.
 export default function BomCard({
-  lang, bom = [], onChange, catalog = [], kw = 0, battKwh = 0, quotePrice = 0, money, className = "card",
+  lang, bom = [], onChange, catalog = [], kw = 0, battKwh = 0, quotePrice = 0, money, className = "card", materialsOnly = false, title = null, lead = null,
 }) {
   const [picking, setPicking] = useState(null); // null | "own" | "supplier"
   const [q, setQ] = useState("");
@@ -92,7 +94,7 @@ export default function BomCard({
   return (
     <section id="bom" className={className}>
       <div className="bom-head">
-        <h3 style={{ margin: 0, flex: 1 }}>{t3(lang, "Echipament & deviz", "Equipment & bill of materials", "Оборудование и смета", "Обладнання та специфікація")}</h3>
+        <h3 style={{ margin: 0, flex: 1 }}>{title || t3(lang, "Echipament & deviz", "Equipment & bill of materials", "Оборудование и смета", "Обладнання та специфікація")}</h3>
         {bom.length > 0 && (
           <button type="button" className="btn ghost sm" onClick={() => onChange([])}>
             {t3(lang, "golește", "clear", "очистить", "очистити")}
@@ -100,7 +102,7 @@ export default function BomCard({
         )}
       </div>
       <p className="bom-lead">
-        {t3(lang,
+        {lead || t3(lang,
           "Ce intră fizic în sistem, la prețurile tale de achiziție. Nu schimbă prețul din ofertă (acesta rămâne condus de puterea sistemului). Arată marja: preț ofertă minus materiale.",
           "What physically goes into the system, at your purchase prices. It doesn't change the quoted price (that stays driven by system size). It shows the margin: quote price minus materials.",
           "Что физически входит в систему, по вашим закупочным ценам. Цена предложения не меняется (она зависит от мощности). Зато видна маржа: цена минус материалы.", "Що фізично входить у систему, за вашими закупівельними цінами. Ціна пропозиції не змінюється (вона залежить від потужності). Натомість видно маржу: ціна мінус матеріали.")}
@@ -182,11 +184,14 @@ export default function BomCard({
       {bom.length > 0 && (
         <div className="bom-sum">
           <div className="bom-sum-row"><span>{t3(lang, "Materiale", "Materials", "Материалы", "Матеріали")}</span><b>{money(materials)}</b></div>
-          <div className="bom-sum-row"><span>{t3(lang, "Preț ofertă", "Quote price", "Цена предложения", "Ціна пропозиції")}</span><b>{money(quotePrice)}</b></div>
-          <div className={"bom-sum-row margin" + (margin < 0 ? " neg" : "")}>
-            <span>{t3(lang, "Marjă brută", "Gross margin", "Валовая маржа", "Валова маржа")}</span>
-            <b>{money(margin)} <em>{marginPct.toFixed(0)}%</em></b>
-          </div>
+          {!materialsOnly && <>
+            <div className="bom-sum-row"><span>{t3(lang, "Preț ofertă", "Quote price", "Цена предложения", "Ціна пропозиції")}</span><b>{money(quotePrice)}</b></div>
+            <div className={"bom-sum-row margin" + (margin < 0 ? " neg" : "")}>
+              <span>{t3(lang, "Marjă brută", "Gross margin", "Валовая маржа", "Валова маржа")}</span>
+              <b>{money(margin)} <em>{marginPct.toFixed(0)}%</em></b>
+            </div>
+          </>}
+          {materialsOnly && <div className="bom-sum-note">{t3(lang, "Prețul ofertei și marja ta sunt în Rezumat.", "The offer price and your margin are in the Summary.", "Цена предложения и ваша маржа: в сводке.", "The offer price and your margin are in the Summary.")}</div>}
           {margin < 0 && (
             <div className="bom-warn">
               {t3(lang,
@@ -233,6 +238,7 @@ export default function BomCard({
         .bom-sum-row.margin b{color:var(--green);font-size:16px}
         .bom-sum-row.margin b em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:5px}
         .bom-sum-row.margin.neg b{color:#B4472F}
+        .bom-sum-note{font-size:12px;color:var(--muted)}
         .bom-warn{font-size:12px;line-height:1.5;color:#B4472F;background:var(--amber-tint);border-radius:6px;padding:9px 11px}
       ` }} />
     </section>

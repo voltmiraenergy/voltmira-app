@@ -1,5 +1,7 @@
 // app/_verify/main.js: the /verify page, four steps on one page.
-//   1 the offer    a file (read in the browser, then the text that would be sent is shown and the person consents), the main numbers typed
+//   1 the offer    files (the offer, its annexes, datasheets; read in the browser, then what would be sent is shown, text or pictures with what
+//                  the person blacked out, and the person consents; each document is read on its own and the readings are put together
+//                  without ever picking silently between two that differ, lib/docMerge.js), the main numbers typed
 //                  by hand (the form opens on "Type the numbers" or at /verify#quick), every line of the offer entered by hand, or an invented
 //                  demonstration offer
 //   2 the numbers  the numbers that matter as cards, the whole offer below them as a form; values read from a file are confirmed here
@@ -9,7 +11,9 @@
 // Nothing is stored: the offer lives in this page and goes nowhere unless the person downloads, copies or saves it.
 import { $, strings } from "./dom.js";
 import { classifyFile } from "../../lib/docLimits.js";
-import { emptyOffer, normalizeOffer, parseNumberLoose } from "../../lib/offerModel.js";
+import { emptyOffer, normalizeOffer, parseNumberLoose, MAX_DOCS } from "../../lib/offerModel.js";
+import { readingOrder, specPages } from "../../lib/docSet.js";
+import { mergeReadings } from "../../lib/docMerge.js";
 import { readFile } from "./read.js";
 import { createPreview } from "./preview.js";
 import { createReview } from "./review.js";
@@ -27,7 +31,10 @@ const ui = {
   fileIn: $("#fileIn"), drop: $("#drop"), addErr: $("#addErr"), addOff: $("#addOff"), addMock: $("#addMock"), manual: $("#manualBtn"), typeBtn: $("#typeBtn"),
   vxFile: $("#vxFile"), vxType: $("#vxType"),
   q: { form: $("#quickForm"), price: $("#qPrice"), cur: $("#qCur"), kwp: $("#qKwp"), ac: $("#qAc"), bat: $("#qBat"), topo: $("#qTopo"), kwh: $("#qKwh"), save: $("#qSave"), pay: $("#qPay"), seller: $("#qSeller"), err: $("#qErr") },
-  pv: { file: $("#pvFile"), notes: $("#pvNotes"), pages: $("#pvPages"), masked: $("#pvMasked"), total: $("#pvTotal"), consent: $("#pvConsent"), go: $("#pvGo"), back: $("#pvBack"), err: $("#pvErr") },
+  pv: {
+    docs: $("#pvDocs"), addMore: $("#pvAddMore"), addIn: $("#pvAddIn"), docErr: $("#pvDocErr"), pages: $("#pvPages"), masked: $("#pvMasked"), total: $("#pvTotal"),
+    imgNote: $("#pvImgNote"), sendImg: $("#pvSendImg"), consent: $("#pvConsent"), consentText: $("#pvConsentText"), go: $("#pvGo"), back: $("#pvBack"), err: $("#pvErr"),
+  },
   rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), confirmBox: $("#rvConfirmBox"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp"), key: $("#rvKey"), more: $("#rvMore") },
   live: $("#live"),
 };
@@ -89,7 +96,8 @@ $("#cpClear").addEventListener("click", () => { clearCompare(); showCompare(); }
 function openReview(offer, flags, ctx) {
   mode = ctx.manual ? "manual" : ctx.revise ? "revise" : ctx.demo ? "demo" : "file";
   review.show(offer, flags, ctx);
-  ui.rv.more.open = mode === "manual" || mode === "revise";
+  // the whole offer opens when the person types it, revises it, or has values to choose between two documents
+  ui.rv.more.open = mode === "manual" || mode === "revise" || review.conflicts() > 0;
   // a value the person typed is theirs already; values read from a document (or a demonstration's) are confirmed against it
   ui.rv.confirmBox.hidden = mode === "manual" || mode === "revise";
   applyStatus();
@@ -97,31 +105,39 @@ function openReview(offer, flags, ctx) {
   go("review");
 }
 
-// ---------- step 1: a file
+// ---------- step 1: files. Each is read in the browser (read.js) and added to the check's documents; the preview opens once one is in
 const say = (key, params) => { ui.live.textContent = t(key, params); };
-function failRead(r) {
-  const key = "er_" + (r.code || "unreadable");
-  ui.addErr.textContent = T[key] != null ? t(key, { format: r.format ? "." + r.format : "" }) : t("er_unreadable");
-}
-async function pick(file) {
-  ui.addErr.textContent = "";
-  if (!file) return;
-  check.forget();
-  const pre = classifyFile({ name: file.name, size: file.size });
-  if (!pre.ok) return failRead(pre);
-  say("reading_file");
-  ui.fileIn.disabled = true;
-  const r = await readFile(file);
-  ui.fileIn.disabled = false;
+const failText = (r) => { const key = "er_" + (r.code || "unreadable"); return T[key] != null ? t(key, { format: r.format ? "." + r.format : "" }) : t("er_unreadable"); };
+async function pick(fileList, { from = "add" } = {}) {
+  const files = [...(fileList || [])].filter(Boolean);
+  const errBox = from === "add" ? ui.addErr : ui.pv.docErr;
+  ui.addErr.textContent = ""; ui.pv.docErr.textContent = "";
+  if (!files.length) return;
+  if (!preview.count) check.forget();
+  const errs = [];
+  const named = (name, text) => (files.length > 1 ? t("er_named", { name, text }) : text);
+  ui.fileIn.disabled = true; ui.pv.addIn.disabled = true;
+  for (const file of files) {
+    const pre = classifyFile({ name: file.name, size: file.size });
+    if (!pre.ok) { errs.push(named(file.name, failText(pre))); continue; }
+    if (preview.count >= MAX_DOCS) { errs.push(t("pv_too_many", { n: MAX_DOCS })); break; }
+    say("reading_file_n", { name: file.name });
+    const r = await readFile(file);
+    if (!r.ok) { errs.push(named(file.name, failText(r))); continue; }
+    const a = preview.add(r, file.name);
+    if (!a.ok) errs.push(a.code === "duplicate" ? t("pv_dup", { name: file.name, of: a.of }) : t("pv_too_many", { n: MAX_DOCS }));
+  }
+  ui.fileIn.disabled = false; ui.pv.addIn.disabled = false;
   ui.live.textContent = "";
-  if (!r.ok) return failRead(r);
-  preview.show(r, file.name);
-  go("preview");
+  if (!preview.count) { errBox.textContent = errs.join(" "); return; }
+  ui.pv.docErr.textContent = errs.join(" ");
+  if (from === "add") go("preview");
 }
-ui.fileIn.addEventListener("change", () => { const f = ui.fileIn.files && ui.fileIn.files[0]; ui.fileIn.value = ""; pick(f); });
+ui.fileIn.addEventListener("change", () => { const fl = [...(ui.fileIn.files || [])]; ui.fileIn.value = ""; pick(fl); });
+ui.pv.addIn.addEventListener("change", () => { const fl = [...(ui.pv.addIn.files || [])]; ui.pv.addIn.value = ""; pick(fl, { from: "preview" }); });
 for (const ev of ["dragenter", "dragover"]) ui.drop.addEventListener(ev, (e) => { e.preventDefault(); ui.drop.classList.add("over"); });
 for (const ev of ["dragleave", "drop"]) ui.drop.addEventListener(ev, () => ui.drop.classList.remove("over"));
-ui.drop.addEventListener("drop", (e) => { e.preventDefault(); pick(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+ui.drop.addEventListener("drop", (e) => { e.preventDefault(); pick(e.dataTransfer && e.dataTransfer.files); });
 
 // ---------- step 1: the main numbers, typed. The form opens on "Type the numbers", at /verify#quick, or when the homepage sent the person here to type
 function openQuick({ focus = true } = {}) {
@@ -170,11 +186,12 @@ ui.q.form.addEventListener("submit", (e) => {
   if (o.stated.priceTotal.value == null && o.stated.dcKwp.value == null) { ui.q.err.textContent = t("q_need"); return; }
   mode = "manual";
   confirmed = o;
+  preview.reset();
   check.forget(); check.reset(); check.open();
   go("check");
 });
 // every line of the offer, by hand: the form opens with whatever the quick form already holds
-ui.manual.addEventListener("click", () => { check.forget(); openReview(quickOffer({ strict: false }), [], { manual: true }); });
+ui.manual.addEventListener("click", () => { preview.reset(); check.forget(); openReview(quickOffer({ strict: false }), [], { manual: true }); });
 
 // an invented demonstration proposal: the same review, the same check, nothing read from a file. It suggests the answers of the last step
 // (a public street, the supplier, the kind of property, the year's use), which the person can change
@@ -182,46 +199,74 @@ document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("clic
   const d = DEMOS.find((x) => x.id === b.dataset.demo);
   if (!d) return;
   const copy = (x) => JSON.parse(JSON.stringify(x));
+  preview.reset();
   check.forget();
   check.prefill(d.check);
   openReview(normalizeOffer(copy(d.offer)), copy(d.flags), { demo: true });
 }));
 
-// ---------- the preview: send what was approved
+// ---------- the preview: send what was approved, one document at a time (offers first, the first is the main one; then datasheets, told
+// which models the offers name), and put the readings together (lib/docMerge.js)
 const busy = document.createElement("p");
 busy.className = "vnote";
 busy.setAttribute("role", "status");
 busy.hidden = true;
 ui.pv.err.before(busy);
-ui.pv.back.addEventListener("click", () => go("add"));
+ui.pv.back.addEventListener("click", () => { preview.reset(); ui.pv.docErr.textContent = ""; go("add"); });
+/** One reading request: { ok, body } or { ok: false, code }. */
+async function post(url, payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 70000);
+  let res = null, body = {};
+  try {
+    res = await fetch(url, { method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+    body = await res.json().catch(() => ({}));
+  } catch { res = null; }
+  clearTimeout(timer);
+  if (!res) return { ok: false, code: "network" };
+  return res.ok ? { ok: true, body } : { ok: false, code: body.error || "failed" };
+}
+const readErr = (code) => { const key = "ro_" + (code || "failed"); return T[key] != null ? t(key) : t("ro_failed"); };
+const EQUIPMENT = new Set(["panel", "inverter", "battery"]);
 ui.pv.go.addEventListener("click", async () => {
   const sel = preview.selection();
   if (!sel.ok || !ui.pv.consent.checked) return;
   ui.pv.err.textContent = "";
   ui.pv.go.disabled = true;
   busy.hidden = false;
-  busy.textContent = status.mock ? t("pv_mock") : t("pv_reading");
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 70000);
-  let res = null, body = {};
-  try {
-    res = await fetch("/api/offer-read", {
-      method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ consent: true, source: preview.kind, lang, fileName: preview.fileName, pages: sel.pages }),
-    });
-    body = await res.json().catch(() => ({}));
-  } catch { res = null; }
-  clearTimeout(timer);
+  const order = readingOrder(sel.docs);
+  const offers = [], sheets = [], failed = [], read = new Set();
+  let mock = false;
+  const models = () => [...new Set(offers.flatMap((o) => o.offer.lines.filter((l) => EQUIPMENT.has(l.category) && l.model).map((l) => l.model)))].slice(0, 12);
+  for (const [i, d] of order.entries()) {
+    busy.textContent = (status.mock ? t("pv_mock") + " " : "") + t(order.length > 1 ? "pv_reading_n" : "pv_reading", { name: d.name, n: i + 1, total: order.length });
+    let body;
+    try { body = await preview.payload(d.id); } catch (e) { failed.push({ id: d.id, code: e && e.message === "too_large" ? "too_large" : "failed" }); continue; }
+    const common = { consent: true, lang, fileName: d.name, doc: d.id, ...body };
+    const r = d.role === "offer" ? await post("/api/offer-read", { ...common, variant: offers.length }) : await post("/api/offer-read?role=datasheet", { ...common, models: models() });
+    const got = r.ok && (d.role === "offer" ? r.body.offer : r.body.sheets);
+    if (!got) { failed.push({ id: d.id, code: r.code || "failed" }); if (r.code === "rate" || r.code === "network") break; continue; }
+    read.add(d.id);
+    mock = mock || !!r.body.mock;
+    if (d.role === "datasheet") { sheets.push({ doc: d.id, sheets: r.body.sheets, flags: r.body.flags || [] }); continue; }
+    offers.push({ doc: d.id, offer: normalizeOffer(r.body.offer), flags: r.body.flags || [] });
+    // a datasheet bound into the offer: its pages with technical data are read for the equipment's values too (nothing more is sent)
+    const tech = new Set(d.mode === "text" ? specPages(body.pages) : []);
+    if (tech.size) {
+      busy.textContent = t("pv_reading_tech", { name: d.name });
+      const r2 = await post("/api/offer-read?role=datasheet", { ...common, pages: body.pages.filter((p) => tech.has(p.n)), models: models() });
+      if (r2.ok && Array.isArray(r2.body.sheets)) sheets.push({ doc: d.id, sheets: r2.body.sheets, flags: r2.body.flags || [] });
+    }
+  }
   busy.hidden = true;
-  if (!res) { ui.pv.err.textContent = t("ro_network"); ui.pv.go.disabled = false; return; }
-  if (!res.ok || !body.offer) {
-    const key = "ro_" + (body.error || "failed");
-    ui.pv.err.textContent = T[key] != null ? t(key) : t("ro_failed");
-    ui.pv.go.disabled = false;
+  ui.pv.go.disabled = false;
+  if (!offers.length) {
+    const offerFail = failed.find((x) => sel.docs.some((d) => d.id === x.id && d.role === "offer")) || failed[0];
+    ui.pv.err.textContent = offerFail ? readErr(offerFail.code) : t("ro_failed");
     return;
   }
-  ui.pv.go.disabled = false;
-  openReview(normalizeOffer(body.offer), body.flags, { mock: !!body.mock });
+  const merged = mergeReadings({ documents: preview.documents(read), offers, sheets });
+  openReview(merged.offer, merged.flags, { mock, failed: failed.map((x) => ({ name: preview.name(x.id), text: readErr(x.code) })) });
 });
 
 // ---------- step 2: confirm, then on to the home
@@ -254,7 +299,7 @@ fetch("/api/offer-read", { headers: { Accept: "application/json" } })
   .finally(async () => {
     applyStatus();
     const handed = await takeHandoff();
-    if (handed && handed.kind === "file" && status.enabled) pick(handed.file);
+    if (handed && handed.kind === "file" && status.enabled) pick([handed.file]);
     else if (handed && handed.kind === "quick") openQuick();
   });
 applyStatus();

@@ -1,0 +1,30 @@
+/* VoltMira: the address picker of the homepage, Discover and /verify (public/landing/v12/addrpick.js, 2026-12-06; the map 2026-12-07).
+   OpenStreetMap places under the field, then, after a pick, the map of the place with the pin in the middle. Uses the tokens of site.css. */
+.ac{position:relative}
+.ac-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-ctl);box-shadow:0 18px 36px -22px rgba(15,36,27,.45);max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.ac-list li{display:grid;gap:2px;align-content:center;min-height:44px;padding:9px 12px;border-radius:4px;cursor:pointer;text-align:left}
+.ac-list li b{font-weight:600;font-size:.95rem;line-height:1.3;color:var(--ink)}
+.ac-list li span{font-size:.8rem;line-height:1.3;color:var(--muted)}
+.ac-list li[aria-selected="true"],.ac-list li:not(.ac-none):hover{background:var(--paper-2)}
+.ac-list li.ac-none{cursor:default;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.ac-map{position:relative;height:320px;margin-top:10px;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden;background:var(--paper-2);isolation:isolate}
+@media (max-width:600px){.ac-map{height:260px}}
+.ac-canvas{position:absolute;inset:0;z-index:0;background:var(--paper-2);font:inherit}
+.ac-canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.ac-tiles{position:absolute;inset:0}
+.ac-tiles img{position:absolute;width:256px;height:256px;max-width:none}
+.ac-credit{position:absolute;right:0;bottom:0;padding:2px 6px;font-size:11px;line-height:1.4;color:var(--ink-2);background:rgba(255,255,255,.8)}
+.ac-credit a{color:inherit}
+.ac-mark{position:absolute;z-index:1;left:50%;top:50%;margin:-27px 0 0 -11px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.ac-layers{position:absolute;z-index:2;top:10px;left:10px;display:flex;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-ctl);overflow:hidden}
+.ac-layers button{min-height:36px;padding:0 12px;border:0;background:#fff;color:var(--ink);font-family:inherit;font-weight:600;font-size:.85rem;line-height:1;cursor:pointer}
+.ac-layers button+button{border-left:1px solid var(--line-2)}
+.ac-layers button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ac-layers button:focus-visible{outline:3px solid var(--amber,#E8A33D);outline-offset:-3px}
+.ac-map .leaflet-control-zoom{border:1px solid var(--line-2);border-radius:var(--r-ctl);box-shadow:none}
+.ac-map .leaflet-control-zoom a{width:36px;height:36px;line-height:34px;color:var(--ink)}
+.ac-map .leaflet-control-attribution{font-size:11px}
+.ac-hint{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:8px 0 0;font-size:.85rem;line-height:1.4;color:var(--ink-2)}
+.ac-at{color:var(--muted);font-variant-numeric:tabular-nums}
+.ac-hint[hidden],.ac-map[hidden]{display:none}
+.ac-map .leaflet-control-attribution a{color:inherit}

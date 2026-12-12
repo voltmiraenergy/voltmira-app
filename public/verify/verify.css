@@ -147,6 +147,39 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 #stepPreview .chk,#stepReview .chk{align-items:flex-start;line-height:1.5}
 #stepPreview .chk input,#stepReview .chk input{margin-top:.2em}
 
+/* ---------- several documents: the list, the add button, a section per document, pictures to black out */
+.pv-docs{display:grid;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.pv-doc{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pv-doc-name{display:grid;gap:2px;flex:1 1 220px;min-width:0}
+.pv-doc-name b{overflow-wrap:anywhere}
+.pv-doc-role{flex:1 1 210px;min-width:0;max-width:340px}
+.pv-doc-role .inp{width:100%;min-height:40px;padding:0 34px 0 10px;background-position:right 10px center;font-size:.88rem}
+.pv-add{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px}
+.pv-add[hidden]{display:none}
+.pv-add .fine{margin:0;flex:1 1 260px}
+.pvdoc{margin-top:26px}
+.pvdoc-h{margin:0 0 6px;overflow-wrap:anywhere}
+.pvdoc.off .pvdoc-h{color:var(--muted)}
+.pvp-img .pvp-hint{border-top:0}
+.bo{border-top:1px solid var(--line)}
+.bo-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:10px 16px}
+.bo-n{margin-left:auto}
+.bo-c{display:block;width:calc(100% - 32px);max-width:640px;height:auto;margin:0 16px 16px;border:1px solid var(--line);border-radius:4px;cursor:crosshair;touch-action:pan-y}
+.bo-on .bo-c{touch-action:none;outline:2px solid var(--amber);outline-offset:-2px}
+.bo-draw[aria-pressed="true"]{border-color:var(--amber);color:var(--amber-ink)}
+.pvp-img.off .bo-c{opacity:.45}
+
+/* ---------- documents that disagree: the readings to choose from */
+.ck-conflict{color:var(--expc-ink)}
+.cfl{display:grid;gap:6px;min-width:0;margin:6px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--amber-tint)}
+.cfl legend{padding:0 4px;font-size:.8rem;font-weight:600;color:var(--expc-ink)}
+.cfl-o{display:flex;align-items:flex-start;gap:8px;font-size:.86rem;line-height:1.4;cursor:pointer}
+.cfl-o input{margin-top:.2em;flex:none}
+.cfl-o>span{display:grid;gap:2px;min-width:0}
+.cfl-q{display:block;background:#fff}
+.ds{margin-top:16px}
+.ds-h{margin:0 0 4px;font:600 .95rem/1.35 var(--f);color:var(--ink);overflow-wrap:anywhere}
+
 /* ---------- step 2: the numbers that matter as cards, the whole offer below them */
 .keycards{margin:6px 0 18px}
 .kc-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}

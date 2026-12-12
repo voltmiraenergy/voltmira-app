@@ -1,11 +1,12 @@
-// app/login/copy.js — every string on /login, in the site's four languages.
+// app/login/copy.js: every string on /login, in the site's three languages (Romanian, English, Russian; Ukrainian was
+// removed from the whole site on 2026-12-06).
 //
 // Shared by the server page (brand pane, metadata) and the client form. Plain
 // data only: no imports, so the client bundle pays for the strings and nothing
 // else.
 
-export const LOGIN_LANGS = ["en", "ro", "ru", "uk"];
-export const SITE_PATH = { ro: "/", en: "/en", ru: "/ru", uk: "/uk" };
+export const LOGIN_LANGS = ["ro", "en", "ru"];
+export const SITE_PATH = { ro: "/", en: "/en", ru: "/ru" };
 
 /** ?lang=, then the saved choice, then the browser's languages, then English. */
 export function pickLoginLang(param, cookie, acceptLanguage) {
@@ -13,7 +14,7 @@ export function pickLoginLang(param, cookie, acceptLanguage) {
   const al = String(acceptLanguage || "").toLowerCase();
   for (const part of al.split(",")) {
     const code = part.trim().slice(0, 2);
-    if (code === "ro" || code === "ru" || code === "uk" || code === "en") return code;
+    if (LOGIN_LANGS.includes(code)) return code;
   }
   return "en";
 }
@@ -28,6 +29,14 @@ export const COPY = {
     // brand pane
     h1: "Honest numbers<br>close <span class=\"hl\">more roofs.</span>",
     lead: "Three payback scenarios from real sun data, tracked proposal links and one-tap acceptance, all in one workspace.",
+    ex_k: "Example: a roof in Chișinău",
+    ex_sys: "Recommended system",
+    ex_prod: "Produces",
+    ex_pay: "Payback",
+    ex_kwh: "4,888",
+    ex_yrs: "6.0",
+    u_kwh: "kWh",
+    u_yrs: "yrs",
     dev_h1: "A plant a bank<br>can <span class=\"hl\">read in an hour.</span>",
     dev_lead: "The credit summary in Romanian and English, the Excel model, the site plan and the permit checklist, built from your own figures and the site's real sun and wind.",
     // form
@@ -36,7 +45,7 @@ export const COPY = {
     signup_h: "Create your workspace",
     signup_sub: "Start free and send your first honest quote today.",
     dev_h: "Start your plant",
-    dev_sub: "Create a free account and go straight to your plant: the site, what you are building and the loan. The credit summary is free to read; the pack is paid when you download it.",
+    dev_sub: "Create a free account and go straight to your plant: the site, what you are building and the loan. The credit summary and the bank pack are yours to download.",
     tab_in: "Sign in",
     tab_up: "Create account",
     tabs_label: "Sign in or create an account",
@@ -82,6 +91,14 @@ export const COPY = {
     lang: "Limba",
     h1: "Cifrele oneste<br>închid <span class=\"hl\">mai multe acoperișuri.</span>",
     lead: "Trei scenarii de amortizare din date solare reale, linkuri de ofertă urmărite și acceptare dintr-o atingere, totul într-un singur loc.",
+    ex_k: "Exemplu: un acoperiș din Chișinău",
+    ex_sys: "Sistem recomandat",
+    ex_prod: "Produce",
+    ex_pay: "Amortizare",
+    ex_kwh: "4.888",
+    ex_yrs: "6,0",
+    u_kwh: "kWh",
+    u_yrs: "ani",
     dev_h1: "O centrală pe care banca<br>o <span class=\"hl\">citește într-o oră.</span>",
     dev_lead: "Rezumatul de credit în română și engleză, modelul Excel, planul de amplasare și lista autorizațiilor, din cifrele tale și din soarele și vântul reale ale amplasamentului.",
     signin_h: "Bine ai revenit",
@@ -89,7 +106,7 @@ export const COPY = {
     signup_h: "Creează-ți spațiul de lucru",
     signup_sub: "Începe gratuit și trimite prima ofertă onestă chiar azi.",
     dev_h: "Pornește centrala ta",
-    dev_sub: "Creează un cont gratuit și mergi direct la centrala ta: amplasamentul, ce construiești și creditul. Rezumatul de credit se citește gratuit; pachetul se plătește la descărcare.",
+    dev_sub: "Creează un cont gratuit și mergi direct la centrala ta: amplasamentul, ce construiești și creditul. Rezumatul de credit și pachetul pentru bancă se descarcă direct.",
     tab_in: "Intră în cont",
     tab_up: "Cont nou",
     tabs_label: "Intră în cont sau creează unul nou",
@@ -135,6 +152,14 @@ export const COPY = {
     lang: "Язык",
     h1: "Честные цифры<br>продают <span class=\"hl\">больше крыш.</span>",
     lead: "Три сценария окупаемости по реальным солнечным данным, отслеживаемые ссылки на предложения и принятие в одно касание, всё в одном месте.",
+    ex_k: "Пример: крыша в Кишинёве",
+    ex_sys: "Рекомендуемая система",
+    ex_prod: "Вырабатывает",
+    ex_pay: "Окупаемость",
+    ex_kwh: "4 888",
+    ex_yrs: "6,0",
+    u_kwh: "кВт·ч",
+    u_yrs: "года",
     dev_h1: "Станция, которую банк<br><span class=\"hl\">прочтёт за час.</span>",
     dev_lead: "Кредитное резюме на румынском и английском, модель Excel, схема площадки и перечень разрешений, из ваших цифр и реального солнца и ветра на площадке.",
     signin_h: "С возвращением",
@@ -142,7 +167,7 @@ export const COPY = {
     signup_h: "Создайте рабочее пространство",
     signup_sub: "Начните бесплатно и отправьте первое честное предложение уже сегодня.",
     dev_h: "Начните свою станцию",
-    dev_sub: "Создайте бесплатный аккаунт и сразу перейдите к станции: площадка, что вы строите и кредит. Кредитное резюме читается бесплатно; пакет оплачивается при скачивании.",
+    dev_sub: "Создайте бесплатный аккаунт и сразу перейдите к станции: площадка, что вы строите и кредит. Кредитное резюме и пакет для банка скачиваются сразу.",
     tab_in: "Вход",
     tab_up: "Регистрация",
     tabs_label: "Вход или регистрация",
@@ -177,59 +202,6 @@ export const COPY = {
       reset_need_email: "Сначала введите e-mail выше, затем нажмите «Забыли пароль?».",
       reset_sent: "Если для этого e-mail есть аккаунт, ссылка для сброса уже в пути. Проверьте и папку «Спам».",
       oauth: "Вход через Google не завершился. Попробуйте ещё раз.",
-    },
-  },
-
-  uk: {
-    meta_title: "Вхід | VoltMira Studio",
-    meta_desc: "Увійдіть у VoltMira Studio або безкоштовно створіть робочий простір для своєї сонячної компанії.",
-    back: "Назад на сайт",
-    theme: "Перемкнути світлу й темну тему",
-    lang: "Мова",
-    h1: "Чесні цифри<br>продають <span class=\"hl\">більше дахів.</span>",
-    lead: "Три сценарії окупності за реальними сонячними даними, відстежувані посилання на пропозиції та прийняття одним дотиком, усе в одному місці.",
-    dev_h1: "Станція, яку банк<br><span class=\"hl\">прочитає за годину.</span>",
-    dev_lead: "Кредитне резюме румунською та англійською, модель Excel, схема майданчика й перелік дозволів, з ваших цифр і реального сонця та вітру на майданчику.",
-    signin_h: "З поверненням",
-    signin_sub: "Увійдіть до своїх розрахунків, клієнтів і воронки.",
-    signup_h: "Створіть робочий простір",
-    signup_sub: "Почніть безкоштовно й надішліть першу чесну пропозицію вже сьогодні.",
-    dev_h: "Почніть свою станцію",
-    dev_sub: "Створіть безкоштовний обліковий запис і одразу перейдіть до станції: майданчик, що ви будуєте, і кредит. Кредитне резюме читається безкоштовно; пакет оплачується під час завантаження.",
-    tab_in: "Вхід",
-    tab_up: "Реєстрація",
-    tabs_label: "Вхід або реєстрація",
-    company: "Назва компанії",
-    company_ph: "SolarTech SRL",
-    phone: "Телефон",
-    phone_ph: "50 123 4567",
-    email: "Робочий e-mail",
-    email_ph: "you@company.ua",
-    password: "Пароль",
-    show: "Показати",
-    hide: "Приховати",
-    show_label: "Показати пароль",
-    hide_label: "Приховати пароль",
-    forgot: "Забули пароль?",
-    submit_in: "Увійти",
-    submit_up: "Створити обліковий запис",
-    busy: "Секунду…",
-    or: "або",
-    google: "Продовжити з Google",
-    new_q: "Уперше у VoltMira Studio?",
-    new_a: "Створити безкоштовний обліковий запис",
-    have_q: "Уже маєте обліковий запис?",
-    have_a: "Увійти",
-    fine: "Продовжуючи, ви погоджуєтеся з <a href=\"/terms\">Умовами</a> та <a href=\"/privacy\">Політикою конфіденційності</a>.",
-    msg: {
-      signin: "Неправильний e-mail або пароль.",
-      signup: "Не вдалося створити обліковий запис із цими даними. Якщо ви вже реєструвалися, скористайтеся входом.",
-      captcha: "Будь ласка, пройдіть перевірку нижче.",
-      phone: "Номер телефону виглядає неповним. Перевірте його або залиште поле порожнім.",
-      setup: "Обліковий запис створено, але налаштування робочого простору не завершилося. Увійдіть, щоб закінчити.",
-      reset_need_email: "Спершу введіть e-mail вище, потім натисніть «Забули пароль?».",
-      reset_sent: "Якщо для цього e-mail є обліковий запис, посилання для скидання вже в дорозі. Перевірте й теку «Спам».",
-      oauth: "Вхід через Google не завершився. Спробуйте ще раз.",
     },
   },
 };

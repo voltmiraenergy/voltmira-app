@@ -134,6 +134,13 @@ function chain(parent, rec, ctx) {
   const st = el("p", "chain-status", d);
   el("b", "", st, `${t("as_status")}: ${t("ss_" + rec.status)}. `);
   st.append(t("stm_" + rec.status));
+  // how sure the finding is and whether an engineer should look, from the written rules (engine/evidence.js); a check saved before they existed shows neither
+  if (rec.confidence && rec.confidence !== "none") {
+    const cf = el("p", "chain-status", d);
+    el("b", "", cf, `${t("ch_conf")}: `);
+    cf.append(t("sure_" + rec.confidence));
+  }
+  if (rec.review === true) el("p", "chain-status", d, t("ch_review"));
   figures(d, rec, ctx);
   if (rec.inputs.length) {
     el("h4", "", d, t("ch_inputs"));
@@ -235,6 +242,12 @@ export function renderAssessment(root, a, notices, o) {
   el("h3", "rs-headline", top, t(h.code, { problems: n0(h.problems), questions: n0(h.questions) }));
   el("p", "fine", top, t("as_asof", { date: a.asOf }).replace(/[.:]?\s*$/, ". ") + t("as_note"));
   if (a.origin === "demo") el("p", "vnote", top, t("as_demo"));
+  // values two documents disagreed on and nobody chose: they were left out, and the person can go back and choose
+  const disputedN = a.fields && Array.isArray(a.fields.conflicting) ? a.fields.conflicting.length : 0;
+  if (disputedN) {
+    const p = el("p", "vnote vnote-warn", top, t("as_conflicts", { n: disputedN }) + " ");
+    if (o.onRevise) { const b = el("button", "blink", p, t("as_conflicts_go")); b.type = "button"; b.addEventListener("click", o.onRevise); }
+  }
   const sunNotice = { no_address: "as_notice_no_address", not_found: "as_notice_not_found", upstream: "as_notice_upstream" }[notices && notices.sun];
   if (sunNotice) el("p", "vnote vnote-warn", top, t(sunNotice));
   const counts = { ok: 0, attention: 0, problem: 0, incomplete: 0 };

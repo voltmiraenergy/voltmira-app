@@ -47,7 +47,7 @@ export function useLang() {
     if (provided) return;                       // provider is authoritative
     try {
       const v = localStorage.getItem("voltmira_lang");
-      if (v === "en" || v === "ro" || v === "ru" || v === "uk") setLang(v);
+      if (v === "en" || v === "ro" || v === "ru") setLang(v);
     } catch { /* private mode / disabled storage — stay English */ }
   }, [provided]);
   return provided || lang;

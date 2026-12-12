@@ -29,7 +29,7 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 // isn't used here), so the cookie lifetime (lib/authCookie.js) is set
 // explicitly on it.
 
-const LANGS = new Set(["en", "ro", "ru", "uk"]);
+const LANGS = new Set(["en", "ro", "ru"]);
 
 // One-hop deep links to specific, hard-to-address states — not real paths
 // (safeNext() rejects each of these like any other non-"/" value, so they're

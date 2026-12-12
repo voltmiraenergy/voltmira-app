@@ -3,8 +3,13 @@
 // it as the offer sheet. After "the installer answered", the next sheet also says what changed since the previous one (lib/offerDiff.js).
 // Where the report switch is on, the sheet also offers the PDF report and the comparison of up to three offers (both in development).
 // A number that is not a number is refused here with its field's name, never sent as "not given".
+// Entering the step fills empty boxes from the documents: the place the offer names, the string layout it states, and the values of a
+// datasheet, only when that datasheet is the one of its kind that matches what the offer names (lib/docMerge.js crossCheck). A temperature
+// coefficient goes in only when printed in %/K or %/°C; the power coefficient never stands in for the voltage one. The person sees a note
+// saying what was filled in, and can change any of it; the values are sent as the person's answers.
 import { $ } from "./dom.js";
 import { parseNumberLoose } from "../../lib/offerModel.js";
+import { crossCheck } from "../../lib/docMerge.js";
 import { renderAssessment } from "./results.js";
 import { diffChecks } from "../../lib/offerDiff.js";
 import { addToCompare } from "./compare.js";
@@ -14,7 +19,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
   const f = {
     form: $("#ckForm"), addr: $("#ckAddr"), country: $("#ckCountry"), dir: $("#ckDir"), tilt: $("#ckTilt"), op: $("#ckOp"), use: $("#ckUse"), bill: $("#ckBill"),
     price: $("#ckPrice"), profile: $("#ckProfile"), kind: $("#ckKind"), profileFld: $("#ckProfileFld"), cur: $("#ckCur"), tech: $("#ckTech"), err: $("#ckErr"), go: $("#ckGo"), back: $("#ckBack"), busy: $("#ckBusy"), result: $("#ckResult"),
-    intro: $("#ckIntro"),
+    intro: $("#ckIntro"), filled: $("#ckFilled"),
   };
   // the compass, the roof tilts and the other tiles write into the hidden inputs above (pickers.js)
   const pk = bindPickers(f.form);
@@ -46,9 +51,11 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
       any = true;
     }
     const dir = f.dir.value, tilt = f.tilt.value;
+    // the place picked from the address suggestions (public/landing/v12/addrpick.js): its exact pin, not the geocoder's guess for the text
+    const place = typeof window !== "undefined" && window.VMAddr && window.VMAddr.place ? window.VMAddr.place() : null;
     return {
       offer,
-      site: { market: f.country.value, operator: f.op.value || null, kind: f.kind.value || "residential", profile: f.kind.value === "residential" && f.profile.value ? f.profile.value : null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt) },
+      site: { market: f.country.value, operator: f.op.value || null, kind: f.kind.value || "residential", profile: f.kind.value === "residential" && f.profile.value ? f.profile.value : null, address: f.addr.value.trim(), aspect: dir === "" ? null : Number(dir), angle: tilt === "" ? null : Number(tilt), ...(place ? { lat: place.lat, lon: place.lon } : {}) },
       // the box the person chose (kWh a year or the monthly bill) is the one sent; the other keeps what was typed in it
       use: { kwhYear: pk.billMode() ? null : number(f.use), billMonth: pk.billMode() ? number(f.bill) : null, retailPerKwh: number(f.price, { decimal: true }) },
       tech: any ? tech : null,
@@ -149,6 +156,34 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     pk.refresh();
   }
 
+  // ---------- what the documents can fill in
+  const MODULE_BOX = { vocV: "module.voc", vmpV: "module.vmp", iscA: "module.isc", impA: "module.imp", pmaxW: "module.pmax", noctC: "module.noct", maxSystemV: "module.maxSystemV" };
+  const INVERTER_BOX = { maxDcV: "inverter.maxDcV", mpptMinV: "inverter.mpptMinV", mpptMaxV: "inverter.mpptMaxV", maxInputA: "inverter.maxInputA", maxIscA: "inverter.maxIscA", maxDcKw: "inverter.maxDcKw" };
+  const NOT_MATCHED = new Set(["sheet_not_in_offer", "sheet_other_column", "sheet_other_model", "model_not_in_offer"]);
+  const tbox = (key) => f.tech.querySelector(`[data-t="${key}"]`);
+  /** A value a document gave and nobody disputes, or null. */
+  const given = (fld) => (fld && fld.value != null && fld.value !== "" ? fld.value : null);
+  function fillFromOffer(offer) {
+    for (const box of f.form.querySelectorAll("[data-filled]")) { if (box.value === box.dataset.filled) box.value = ""; delete box.dataset.filled; }
+    const filled = [];
+    const put = (box, v) => { if (!box || v == null || box.value.trim()) return false; box.value = String(v); box.dataset.filled = box.value; return true; };
+    if (offer && put(f.addr, given(offer.siteLocality))) filled.push("place");
+    const ly = offer && offer.layout;
+    if (ly && [put(tbox("layout.modulesPerString"), given(ly.modulesPerString)), put(tbox("layout.mpptsUsed"), given(ly.mpptsUsed))].some(Boolean)) filled.push("layout");
+    for (const kind of ["module", "inverter"]) {
+      const sheets = ((offer && offer.datasheets) || []).filter((sh) => sh.kind === kind && !crossCheck(offer, sh).some((x) => NOT_MATCHED.has(x.code)));
+      if (sheets.length !== 1) continue;   // none, or two of the same kind: which one applies is not for this page to guess
+      const sh = sheets[0];
+      const done = Object.entries(kind === "module" ? MODULE_BOX : INVERTER_BOX).map(([key, target]) => put(tbox(target), given(sh.values[key])));
+      if (kind === "module" && sh.units && ["%/K", "%/°C"].includes(sh.units.tcVoc)) done.push(put(tbox("module.tcVocPct"), given(sh.values.tcVoc)));
+      if (done.some(Boolean)) filled.push(kind);
+    }
+    f.filled.hidden = !filled.length;
+    f.filled.textContent = filled.length ? t("ck_filled", { what: filled.map((k) => t("ck_filled_" + k)).join(", ") }) : "";
+    if (filled.some((k) => k !== "place")) f.tech.open = true;
+    pk.refresh();
+  }
+
   /** A property picked in My VoltMira (?property=): its details become the starting answers of this step. The person can change any of them. */
   function prefillProperty(p) {
     const ch = p.characteristics || {};
@@ -163,10 +198,11 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     markRevision() { revising = !!previous; },
     /** A different offer altogether: there is nothing to compare with. */
     forget() { previous = null; revising = false; },
-    /** Entering the step: the bill's currency is the offer's. */
+    /** Entering the step: the bill's currency is the offer's, and empty boxes take what the documents say. */
     open() {
       const offer = getOffer();
       f.cur.textContent = offer && offer.currency && offer.currency.value ? offer.currency.value : "";
+      fillFromOffer(offer);
     },
   };
 }

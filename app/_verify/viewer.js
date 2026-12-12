@@ -12,7 +12,7 @@ if (holder && root) {
     // the data sits in an inert <template> (its content is a fragment, not part of the page)
     const data = JSON.parse(holder.content ? holder.content.textContent : holder.textContent);
     const T = data.strings || {};
-    const t = (k, p) => fill(T[k] != null ? T[k] : k, p);
+    const t = (k, p) => fill(T[k] != null ? T[k] : k, p, data.lang || "ro");
     renderAssessment(root, data.assessment, data.notices || {}, { t, lang: data.lang || "ro", noAgain: true, onCopied: () => {} });
   } catch {
     root.textContent = "";
