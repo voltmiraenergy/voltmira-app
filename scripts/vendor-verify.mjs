@@ -1,6 +1,7 @@
 // scripts/vendor-verify.mjs: builds the browser files of the /verify page into public/verify/vendor/ (git-ignored).
 //
 //   reader.worker.js  the file reader (lib/readerWorker.js with its PDF, spreadsheet and CSV code), run in a Worker
+//   reader-*.js       the image decoders a scanned PDF may need (CCITT, JBIG2, JPEG 2000), split off and loaded only when one does
 //   pdfjs.mjs         PDF.js, copied from the installed unpdf (loaded by the worker only when a PDF is chosen)
 //   verify.js         the page's own script (app/_verify/main.js with the shared lib/ modules it imports)
 //
@@ -17,10 +18,14 @@ fs.mkdirSync(out, { recursive: true });
 
 const common = { bundle: true, format: "esm", platform: "browser", target: "es2022", minify: true, legalComments: "none", logLevel: "warning", absWorkingDir: root };
 
+// the chunks of an earlier build go first, so the folder holds only what this build refers to
+for (const f of fs.readdirSync(out)) if (/^reader-.*\.js$/.test(f)) fs.rmSync(path.join(out, f));
 await build({
   ...common,
   entryPoints: { "reader.worker": "lib/readerWorker.js" },
   outdir: out,
+  // the decoders unpdf imports on demand (registerImageDecoders) stay separate files, fetched only for a scan that needs them
+  splitting: true, chunkNames: "reader-[name]-[hash]",
   // PDF.js is loaded by URL when needed (definePDFJSModule in the worker); the bare names below are never reached at run time
   external: ["/verify/vendor/pdfjs.mjs", "unpdf/pdfjs", "@napi-rs/canvas"],
 });

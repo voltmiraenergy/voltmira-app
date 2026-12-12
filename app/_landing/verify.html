@@ -42,7 +42,7 @@
           <li data-i18n="vf_fact3">Your file is read in your browser, and we keep nothing unless you save it.</li>
         </ul>
         <div class="vx-cta">
-          <label class="btn btn-amber btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose a file</span></label>
+          <label class="btn btn-amber btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose files</span></label>
           <a class="btn btn-ghost btn-lg" href="#quick" id="vxType" data-i18n="vf_type_go">Type the numbers</a>
         </div>
         <noscript><p class="vnote vnote-warn" data-i18n="vf_noscript">Turn on JavaScript to use this page. Nothing here works without it.</p></noscript>
@@ -71,12 +71,12 @@
         <div class="way way-file" id="wayFile">
           <svg class="way-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5 H30 L38 13 V43 H12 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5 V13 H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 22 H32 M18 28 H32 M18 34 H26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           <h3 class="vh3" data-i18n="vf_way_file_h">I have the file</h3>
-          <p class="vtext" data-i18n="vf_add_p">A PDF with text, an Excel file (.xlsx) or a CSV. The file is read in your browser; it is not uploaded.</p>
+          <p class="vtext" data-i18n="vf_add_p">A PDF, an Excel file (.xlsx), a CSV or photos of the pages. Add the datasheets too, if you have them. Everything is read in your browser; nothing is uploaded.</p>
           <p class="vnote vnote-warn" id="addOff" hidden data-i18n="vf_add_off">Automatic reading is not switched on here. You can enter the offer by hand.</p>
           <p class="vnote" id="addMock" hidden data-i18n="vf_add_mock">Development preview: the answer will be an invented proposal. Nothing you choose is read.</p>
           <div class="drop" id="drop">
             <label class="btn btn-amber btn-lg" for="fileIn"><span data-i18n="vf_add_pick">Choose a file</span></label>
-            <input class="sr" type="file" id="fileIn" accept=".pdf,.xlsx,.csv,.tsv,application/pdf,text/csv">
+            <input class="sr" type="file" id="fileIn" multiple accept=".pdf,.xlsx,.csv,.tsv,.jpg,.jpeg,.png,.webp,application/pdf,text/csv,image/jpeg,image/png,image/webp">
             <span class="drop-or" data-i18n="vf_add_drop">or drop it here</span>
           </div>
           <p class="verr" id="addErr" role="alert"></p>
@@ -89,13 +89,13 @@
         </div>
       </div>
       <div class="ways-notes">
-        <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files, scans and photos. Export to .xlsx, CSV or a PDF with text.</p>
+        <p class="fine" data-i18n="vf_add_unsupported">Not supported: old .xls files, workbooks with macros, password-protected files and HEIC pictures. Export to .xlsx, CSV or PDF, or save the photo as JPEG.</p>
         <details class="flow">
           <summary data-i18n="vf_add_flow_h">What happens next</summary>
           <ol>
-            <li data-i18n="vf_flow_1">The file is read in your browser. It is not uploaded.</li>
-            <li data-i18n="vf_flow_2">You see the text that would be sent, with phone numbers, emails, bank accounts and identifiers masked. You can edit or delete anything.</li>
-            <li data-i18n="vf_flow_3">Only that text goes to VoltMira's server and from there to Anthropic, an AI service, which reads it. VoltMira stores nothing and keeps no copy.</li>
+            <li data-i18n="vf_flow_1">The files are read in your browser. They are not uploaded.</li>
+            <li data-i18n="vf_flow_2">You see what would be sent: the text, with phone numbers, emails, bank accounts and identifiers masked, or pictures of the pages, on which you black out what you want hidden. You can edit or delete anything.</li>
+            <li data-i18n="vf_flow_3">Only that goes to VoltMira's server and from there to Anthropic, an AI service, which reads it. VoltMira stores nothing and keeps no copy.</li>
           </ol>
         </details>
       </div>
@@ -134,25 +134,32 @@
 
     <section class="vstep" id="stepPreview" aria-labelledby="pvH" hidden>
       <h2 class="vh2" id="pvH" data-i18n="vf_pv_h">Check what will be sent</h2>
-      <p class="vtext" data-i18n="vf_pv_p">This is the text of the pages you chose, exactly as it will leave your browser. We masked what we could recognise. Check the rest yourself and delete anything you do not want sent.</p>
-      <p class="fine" id="pvFile"></p>
-      <div id="pvNotes"></div>
+      <p class="vtext" data-i18n="vf_pv_p">This is what will leave your browser, document by document. We masked what we could recognise in the text. Check the rest yourself and delete anything you do not want sent.</p>
+      <div id="pvDocs"></div>
+      <div class="pv-add" id="pvAddMore">
+        <label class="btn btn-ghost" for="pvAddIn"><span data-i18n="vf_pv_add">Add another document</span></label>
+        <input class="sr" type="file" id="pvAddIn" multiple accept=".pdf,.xlsx,.csv,.tsv,.jpg,.jpeg,.png,.webp,application/pdf,text/csv,image/jpeg,image/png,image/webp">
+        <p class="fine" data-i18n="vf_pv_add_p">Up to 6 documents: the offer and its annexes, and the datasheets of the panels, the inverter and the battery.</p>
+      </div>
+      <p class="verr" id="pvDocErr" role="alert"></p>
+      <p class="vnote vnote-warn" id="pvImgNote" hidden data-i18n="vf_pv_img_note">Pictures are sent exactly as you see them here. They can show names, addresses, signatures and account numbers: black those out first.</p>
       <div id="pvPages"></div>
       <div class="masked" id="pvMasked"></div>
       <p class="pv-total" id="pvTotal" aria-live="polite"></p>
       <div class="sendbox">
         <h3 class="vh3" data-i18n="vf_pv_send_h">What leaves your device</h3>
         <ul>
-          <li data-i18n="vf_pv_send_1">To VoltMira's server: the text below, your language and the file name.</li>
-          <li data-i18n="vf_pv_send_2">From there to Anthropic, which reads the text with an AI model and sends the reading back. How long Anthropic keeps what it receives is set by its own terms.</li>
+          <li data-i18n="vf_pv_send_1">To VoltMira's server: the text and pictures below, your language and the file names.</li>
+          <li data-i18n="vf_pv_send_2">From there to Anthropic, which reads it with an AI model and sends the reading back. How long Anthropic keeps what it receives is set by its own terms.</li>
+          <li id="pvSendImg" hidden data-i18n="vf_pv_send_img">For pictures: each page as you see it here, after your black-outs. Not the file itself, and nothing the camera recorded with it, such as the place or the date.</li>
           <li data-i18n="vf_pv_send_3">Not sent: the file itself, any page you leave out and anything you delete here. VoltMira stores nothing and writes no copy to its logs.</li>
         </ul>
       </div>
-      <label class="chk"><input type="checkbox" id="pvConsent"><span data-i18n="vf_pv_consent">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span></label>
+      <label class="chk"><input type="checkbox" id="pvConsent"><span id="pvConsentText" data-i18n="vf_pv_consent">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span></label>
       <p class="verr" id="pvErr" role="alert"></p>
       <div class="vact">
         <button class="btn btn-amber btn-lg" id="pvGo" type="button" disabled data-i18n="vf_pv_go">Read the offer</button>
-        <button class="btn btn-ghost" id="pvBack" type="button" data-i18n="vf_pv_back">Choose another file</button>
+        <button class="btn btn-ghost" id="pvBack" type="button" data-i18n="vf_pv_back">Start again</button>
       </div>
     </section>
 
@@ -183,6 +190,7 @@
         <p class="vtext" data-i18n="vf_ck_p">Where the roof is and how you use electricity. We compare the offer with sun data for that roof and the published tariff. This is a preliminary check, not an engineering design or a formal opinion.</p>
       </div>
       <form id="ckForm" novalidate>
+        <p class="vnote" id="ckFilled" role="status" hidden></p>
         <fieldset class="ckset">
           <legend class="vh3" data-i18n="vf_ck_g1">Your roof and your supplier</legend>
           <div class="field ck-addr"><label for="ckAddr" data-i18n="vf_ck_addr">Address of the roof</label>
@@ -445,6 +453,8 @@
   <span data-k="q_need" data-i18n="vf_js_q_need">Type at least the total price or the panels' power.</span>
   <span data-k="q_er_number" data-i18n="vf_js_q_er_number">"{field}" is not a number.</span>
   <span data-k="kc_fix" data-i18n="vf_js_kc_fix">Correct a value in the whole offer</span>
+  <span data-k="kc_read_doc" data-i18n="vf_js_kc_read_doc">read in {doc}, page {n}</span>
+  <span data-k="kc_read_doc_file" data-i18n="vf_js_kc_read_doc_file">read in {doc}</span>
   <span data-k="kc_missing" data-i18n="vf_js_kc_missing">not in the offer</span>
   <span data-k="kc_set" data-i18n="vf_js_kc_set">as set in the offer</span>
   <span data-k="kc_lines" data-i18n="vf_js_kc_lines">added up from the lines</span>
@@ -534,14 +544,13 @@
   <span data-k="er_too_large" data-i18n="vf_js_er_too_large">That file is too large. The limits are 15 MB, and 5 MB for a workbook.</span>
   <span data-k="er_unsupported_format" data-i18n="vf_js_er_unsupported_format">Files of type {format} are not supported. Export the proposal to .xlsx, CSV or a PDF with text.</span>
   <span data-k="er_encrypted_or_old" data-i18n="vf_js_er_encrypted_or_old">That is an old Excel file or a password-protected one. Save it as .xlsx without a password, or export it to PDF.</span>
-  <span data-k="er_image_later" data-i18n="vf_js_er_image_later">Photos and scans cannot be read yet. Use a PDF with text, an .xlsx or a CSV, or enter the offer by hand.</span>
   <span data-k="er_unreadable_type" data-i18n="vf_js_er_unreadable_type">This does not look like a PDF, an .xlsx or a CSV.</span>
   <span data-k="er_not_xlsx" data-i18n="vf_js_er_not_xlsx">This is not a valid .xlsx workbook.</span>
   <span data-k="er_too_large_inflated" data-i18n="vf_js_er_too_large_inflated">This workbook expands to far more data than a proposal holds, so it was not opened.</span>
   <span data-k="er_too_many_parts" data-i18n="vf_js_er_too_many_parts">This workbook has far more parts than a proposal needs, so it was not opened.</span>
   <span data-k="er_has_macros" data-i18n="vf_js_er_has_macros">This workbook contains macros. Macros are never run here, and workbooks with them are not opened. Save a copy without macros.</span>
   <span data-k="er_no_text" data-i18n="vf_js_er_no_text">Nothing readable was found in this file.</span>
-  <span data-k="er_scan_pdf" data-i18n="vf_js_er_scan_pdf">This PDF has no text: it looks like a scan. Scans cannot be read yet. Use a PDF with text, or enter the offer by hand.</span>
+  <span data-k="er_scan_pdf" data-i18n="vf_js_er_scan_pdf">This PDF has no text (it looks like a scan), and this browser cannot turn its pages into pictures. Try a current Chrome, Edge, Firefox or Safari, or enter the offer by hand.</span>
   <span data-k="er_encrypted_pdf" data-i18n="vf_js_er_encrypted_pdf">This PDF is password-protected. Remove the password and try again.</span>
   <span data-k="er_unreadable_pdf" data-i18n="vf_js_er_unreadable_pdf">This PDF could not be read.</span>
   <span data-k="er_too_many_pages" data-i18n="vf_js_er_too_many_pages">This PDF has too many pages for a proposal.</span>
@@ -1153,6 +1162,117 @@
   <span data-k="kind_commercial" data-i18n="vf_js_kind_commercial">Commercial property</span>
   <span data-k="rv_demo" data-i18n="vf_js_rv_demo">This is an invented demonstration proposal, not a real offer. It was not read from a file.</span>
   <span data-k="as_demo" data-i18n="vf_js_as_demo">This assessment is of an invented demonstration proposal, not of a real offer.</span>
+  <span data-k="er_named" data-i18n="vf_js_er_named">{name}: {text}</span>
+  <span data-k="er_image_unreadable" data-i18n="vf_js_er_image_unreadable">This picture could not be opened. Use a JPEG, PNG or WebP photo, or a PDF.</span>
+  <span data-k="er_image_too_big" data-i18n="vf_js_er_image_too_big">This picture is too large to open here. Take a screenshot of it or make it smaller, then add that.</span>
+  <span data-k="er_image_unsupported" data-i18n="vf_js_er_image_unsupported">This browser cannot prepare pictures for reading. Try a current Chrome, Edge, Firefox or Safari, or enter the offer by hand.</span>
+  <span data-k="reading_file_n" data-i18n="vf_js_reading_file_n">Reading {name} in your browser...</span>
+  <span data-k="pv_docs_h" data-i18n="vf_js_pv_docs_h">Your documents</span>
+  <span data-k="pv_doc_meta" data-i18n="vf_js_pv_doc_meta">{kind}, {n#page|pages}</span>
+  <span data-k="pv_kind_image" data-i18n="vf_js_pv_kind_image">Photo</span>
+  <span data-k="pv_role" data-i18n="vf_js_pv_role">What {name} is</span>
+  <span data-k="role_offer" data-i18n="vf_js_role_offer">The offer, or part of it</span>
+  <span data-k="role_datasheet" data-i18n="vf_js_role_datasheet">A datasheet</span>
+  <span data-k="role_bill" data-i18n="vf_js_role_bill">An electricity bill</span>
+  <span data-k="role_other" data-i18n="vf_js_role_other">Something else</span>
+  <span data-k="pv_remove" data-i18n="vf_js_pv_remove">Remove</span>
+  <span data-k="pv_remove_doc" data-i18n="vf_js_pv_remove_doc">Remove {name}</span>
+  <span data-k="pv_role_guess" data-i18n="vf_js_pv_role_guess">What each document is was guessed from its words. Change it if the guess is wrong.</span>
+  <span data-k="pv_dup" data-i18n="vf_js_pv_dup">{name} is the same file as {of}, so it was not added twice.</span>
+  <span data-k="pv_too_many" data-i18n="vf_js_pv_too_many">A check takes at most {n} documents.</span>
+  <span data-k="pv_not_read_bill" data-i18n="vf_js_pv_not_read_bill">Bills are not read here yet, so nothing of this one is sent. You can type your yearly use in step 3.</span>
+  <span data-k="pv_not_read_other" data-i18n="vf_js_pv_not_read_other">Kept out: nothing of this document is sent.</span>
+  <span data-k="pv_scan" data-i18n="vf_js_pv_scan">This PDF has no text: it looks like a scan. Its pages are shown as pictures, and the pictures are what is read.</span>
+  <span data-k="pv_small" data-i18n="vf_js_pv_small">This picture is small. Small print may not be readable: a sharper photo reads better.</span>
+  <span data-k="pv_photo" data-i18n="vf_js_pv_photo">Photo</span>
+  <span data-k="pv_total_img" data-i18n="vf_js_pv_total_img">{n#picture|pictures} will be sent.</span>
+  <span data-k="pv_over_img" data-i18n="vf_js_pv_over_img">That is more than {max}. Leave out some pages.</span>
+  <span data-k="pv_no_offer" data-i18n="vf_js_pv_no_offer">Mark at least one document as the offer, with something in it to read.</span>
+  <span data-k="pv_over_doc" data-i18n="vf_js_pv_over_doc">{name} has more than can be sent at once. Leave out some of its pages.</span>
+  <span data-k="pv_consent_text" data-i18n="vf_js_pv_consent_text">I agree that this text is sent as described. Personal details may remain in it, and I have checked it.</span>
+  <span data-k="pv_consent_img" data-i18n="vf_js_pv_consent_img">I agree that this text and these pictures are sent as described. Personal details may remain in them, and I have checked them.</span>
+  <span data-k="pv_go_one" data-i18n="vf_js_pv_go_one">Read the offer</span>
+  <span data-k="pv_go_n" data-i18n="vf_js_pv_go_n">Read the documents</span>
+  <span data-k="pv_reading_n" data-i18n="vf_js_pv_reading_n">Reading {name} ({n} of {total}). Each document can take up to a minute.</span>
+  <span data-k="pv_reading_tech" data-i18n="vf_js_pv_reading_tech">Reading the technical pages of {name}.</span>
+  <span data-k="bo_hint" data-i18n="vf_js_bo_hint">Drag over anything you do not want sent: it turns black, and the black is what is sent. On a phone, tap Draw boxes first.</span>
+  <span data-k="bo_draw" data-i18n="vf_js_bo_draw">Draw boxes</span>
+  <span data-k="bo_draw_done" data-i18n="vf_js_bo_draw_done">Stop drawing</span>
+  <span data-k="bo_top" data-i18n="vf_js_bo_top">Black out the top</span>
+  <span data-k="bo_bottom" data-i18n="vf_js_bo_bottom">Black out the bottom</span>
+  <span data-k="bo_undo" data-i18n="vf_js_bo_undo">Undo</span>
+  <span data-k="bo_count" data-i18n="vf_js_bo_count">{n#area|areas} blacked out</span>
+  <span data-k="bo_failed" data-i18n="vf_js_bo_failed">This picture could not be shown.</span>
+  <span data-k="bo_label" data-i18n="vf_js_bo_label">{page} of {name}, as it will be sent</span>
+  <span data-k="ck_conflict" data-i18n="vf_js_ck_conflict">Documents disagree</span>
+  <span data-k="src_doc_at" data-i18n="vf_js_src_doc_at">{doc}, {at}</span>
+  <span data-k="cfl_h" data-i18n="vf_js_cfl_h">Your documents give different values. Which is right?</span>
+  <span data-k="cfl_at" data-i18n="vf_js_cfl_at">({at})</span>
+  <span data-k="cfl_none" data-i18n="vf_js_cfl_none">Not sure: leave it out</span>
+  <span data-k="cf_conflicts" data-i18n="vf_js_cf_conflicts">{n#value differs|values differ} between your documents. Choose the right one, or leave it out: a value left out is not used by any check.</span>
+  <span data-k="rv_layout" data-i18n="vf_js_rv_layout">How the panels are connected, if the offer says</span>
+  <span data-k="ly_mps" data-i18n="vf_js_ly_mps">Modules in one string</span>
+  <span data-k="ly_strings" data-i18n="vf_js_ly_strings">Strings in all</span>
+  <span data-k="ly_mppts" data-i18n="vf_js_ly_mppts">Inputs (MPPT) used</span>
+  <span data-k="ly_phases" data-i18n="vf_js_ly_phases">Phases (1 or 3)</span>
+  <span data-k="f_site" data-i18n="vf_js_f_site">Place of installation</span>
+  <span data-k="rv_sheets" data-i18n="vf_js_rv_sheets">From the datasheets</span>
+  <span data-k="dk_module" data-i18n="vf_js_dk_module">Panel</span>
+  <span data-k="dk_inverter" data-i18n="vf_js_dk_inverter">Inverter</span>
+  <span data-k="dk_battery" data-i18n="vf_js_dk_battery">Battery</span>
+  <span data-k="ds_from" data-i18n="vf_js_ds_from">Read from {doc}.</span>
+  <span data-k="ds_models" data-i18n="vf_js_ds_models">The datasheet also lists: {models}.</span>
+  <span data-k="ds_note" data-i18n="vf_js_ds_note">Check these against the datasheets. The next step fills them in for the string check, where you can still change them.</span>
+  <span data-k="ds_pmaxW" data-i18n="vf_js_ds_pmaxW">Power Pmax (W)</span>
+  <span data-k="ds_vocV" data-i18n="vf_js_ds_vocV">Open-circuit voltage Voc (V)</span>
+  <span data-k="ds_vmpV" data-i18n="vf_js_ds_vmpV">Voltage at maximum power Vmp (V)</span>
+  <span data-k="ds_iscA" data-i18n="vf_js_ds_iscA">Short-circuit current Isc (A)</span>
+  <span data-k="ds_impA" data-i18n="vf_js_ds_impA">Current at maximum power Imp (A)</span>
+  <span data-k="ds_tcVoc" data-i18n="vf_js_ds_tcVoc">Temperature coefficient of Voc</span>
+  <span data-k="ds_tcIsc" data-i18n="vf_js_ds_tcIsc">Temperature coefficient of Isc</span>
+  <span data-k="ds_tcPmax" data-i18n="vf_js_ds_tcPmax">Temperature coefficient of Pmax</span>
+  <span data-k="ds_noctC" data-i18n="vf_js_ds_noctC">NOCT (°C)</span>
+  <span data-k="ds_maxSystemV" data-i18n="vf_js_ds_maxSystemV">Maximum system voltage (V)</span>
+  <span data-k="ds_efficiencyPct" data-i18n="vf_js_ds_efficiencyPct">Efficiency (%)</span>
+  <span data-k="ds_acKw" data-i18n="vf_js_ds_acKw">Rated AC power (kW)</span>
+  <span data-k="ds_maxDcV" data-i18n="vf_js_ds_maxDcV">Maximum DC voltage (V)</span>
+  <span data-k="ds_mpptMinV" data-i18n="vf_js_ds_mpptMinV">MPPT range, lowest voltage (V)</span>
+  <span data-k="ds_mpptMaxV" data-i18n="vf_js_ds_mpptMaxV">MPPT range, highest voltage (V)</span>
+  <span data-k="ds_startV" data-i18n="vf_js_ds_startV">Start-up voltage (V)</span>
+  <span data-k="ds_mpptCount" data-i18n="vf_js_ds_mpptCount">Number of MPPT inputs</span>
+  <span data-k="ds_maxInputA" data-i18n="vf_js_ds_maxInputA">Maximum input current per input (A)</span>
+  <span data-k="ds_maxIscA" data-i18n="vf_js_ds_maxIscA">Maximum short-circuit current per input (A)</span>
+  <span data-k="ds_maxDcKw" data-i18n="vf_js_ds_maxDcKw">Maximum DC power (kW)</span>
+  <span data-k="ds_phases" data-i18n="vf_js_ds_phases">Phases</span>
+  <span data-k="ds_usableKwh" data-i18n="vf_js_ds_usableKwh">Usable capacity (kWh)</span>
+  <span data-k="ds_nominalKwh" data-i18n="vf_js_ds_nominalKwh">Nominal capacity (kWh)</span>
+  <span data-k="ds_nominalV" data-i18n="vf_js_ds_nominalV">Nominal voltage (V)</span>
+  <span data-k="ds_maxChargeKw" data-i18n="vf_js_ds_maxChargeKw">Maximum charging power (kW)</span>
+  <span data-k="ds_maxDischargeKw" data-i18n="vf_js_ds_maxDischargeKw">Maximum discharging power (kW)</span>
+  <span data-k="ds_cycles" data-i18n="vf_js_ds_cycles">Cycles</span>
+  <span data-k="ds_dodPct" data-i18n="vf_js_ds_dodPct">Depth of discharge (%)</span>
+  <span data-k="rv_flag_doc" data-i18n="vf_js_rv_flag_doc">{doc}: {text}</span>
+  <span data-k="rv_doc_failed" data-i18n="vf_js_rv_doc_failed">{name} was not read: {text}</span>
+  <span data-k="rv_docs" data-i18n="vf_js_rv_docs">Read from {n#document|documents}. Each value says which one it came from.</span>
+  <span data-k="fl_number_format" data-i18n="vf_js_fl_number_format">{n#value was|values were} not written as a plain number and left empty. Check against the document.</span>
+  <span data-k="fl_tc_unit" data-i18n="vf_js_fl_tc_unit">A temperature coefficient ({key}) was printed in a unit this reader does not handle, so it was left empty.</span>
+  <span data-k="fl_spec_implausible" data-i18n="vf_js_fl_spec_implausible">A datasheet value ({key}) is not usual for this kind of equipment, so it was left empty. Check it.</span>
+  <span data-k="fl_sheet_not_in_offer" data-i18n="vf_js_fl_sheet_not_in_offer">This datasheet ({kind}) matches nothing the offer lists.</span>
+  <span data-k="fl_sheet_other_column" data-i18n="vf_js_fl_sheet_other_column">The datasheet lists the offered {offerModel}, but its values were read for {model}. They were not compared with the offer.</span>
+  <span data-k="fl_sheet_other_model" data-i18n="vf_js_fl_sheet_other_model">The datasheet is for {model}, the offer names {offerModel}. Ask the installer for the right datasheet.</span>
+  <span data-k="fl_model_not_in_offer" data-i18n="vf_js_fl_model_not_in_offer">The datasheet is for {model}. The offer does not name the model, so the two cannot be matched for sure.</span>
+  <span data-k="fl_sheet_differs" data-i18n="vf_js_fl_sheet_differs">The datasheet gives {sheet} {unit} for this item, the offer {offer} {unit}. Ask the installer which is right.</span>
+  <span data-k="fl_topology_differs" data-i18n="vf_js_fl_topology_differs">This document describes a different type of system than the main offer. Check the type of system.</span>
+  <span data-k="ro_not_datasheet" data-i18n="vf_js_ro_not_datasheet">This does not look like a datasheet of a panel, an inverter or a battery.</span>
+  <span data-k="kc_conflict" data-i18n="vf_js_kc_conflict">Documents disagree</span>
+  <span data-k="kc_conflict_s" data-i18n="vf_js_kc_conflict_s">{n} different readings: choose one below</span>
+  <span data-k="ck_filled" data-i18n="vf_js_ck_filled">Filled in from your documents, check them: {what}.</span>
+  <span data-k="ck_filled_place" data-i18n="vf_js_ck_filled_place">the address</span>
+  <span data-k="ck_filled_layout" data-i18n="vf_js_ck_filled_layout">how the panels are connected</span>
+  <span data-k="ck_filled_module" data-i18n="vf_js_ck_filled_module">the panel's datasheet values</span>
+  <span data-k="ck_filled_inverter" data-i18n="vf_js_ck_filled_inverter">the inverter's datasheet values</span>
+  <span data-k="as_conflicts" data-i18n="vf_js_as_conflicts">Left out of this check: {n#value|values} your documents disagree on, with none chosen.</span>
+  <span data-k="as_conflicts_go" data-i18n="vf_js_as_conflicts_go">Choose them</span>
 </div>
 <script src="/landing/v12/site.js?v=2" defer></script>
 <script src="/landing/v12/addrpick.js?v=2" defer></script>

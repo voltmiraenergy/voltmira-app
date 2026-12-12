@@ -60,7 +60,7 @@ whether the person confirmed it). This is not a second model:
 
 `extracted` (read, found on the page, confirmed), `needs_confirmation` (read but not confirmed, not found on the page, or read from an image),
 `unreadable`, `provided_by_you`, `official` (a datasheet: Phase 3), `external`, `calculated`, `estimated`, `not_provided`, and `conflicting`
-(two documents disagree: Phase 2). The assessment carries a small summary (`assessment.fields`): counts by state, and the paths that need
+(two documents disagree and the person has not chosen: section 1.4). The assessment carries a small summary (`assessment.fields`): counts by state, and the paths that need
 confirmation, that the person corrected, or that conflict.
 
 **Corrections are kept.** When the person changes a value that was read from the document, the reading stays beside it as `_orig`
@@ -80,6 +80,33 @@ change:
 assessment (`lib/runManifest.test.js`, including from a saved row). `compareToNow` names every part of the method that has changed since, so a
 rerun under a newer method is reported as a new check, not a reproduction.
 
+### 1.4 Several documents, conflicts and pictures (`lib/docSet.js`, `lib/docMerge.js`, since Phase 2)
+
+A check may rest on up to six documents: the offer, an annex or the same offer as a spreadsheet, datasheets, a bill (accepted, not read yet).
+Each has an id (`D1`...), a role, a kind and the **SHA-256 of its bytes**, computed in the browser; the assessment keeps that list (never the
+text or the pictures), and every value read from a document names it in `source.doc`.
+
+- **Readings are merged, never chosen.** The first offer document is the main one; another fills only what it leaves empty. Where two
+  readings of the same value differ (numbers by more than 0.1 % or a cent; names after legal forms, accents and punctuation are set aside)
+  the value is **emptied** and both readings are kept with their document, page and quote (`conflict`). The person chooses one, or says
+  "not sure". **A value nobody chose is used by no check**: `disputed()` (`lib/assessCommon.js`) keeps it out, a check that needed it is
+  `incomplete`, and nothing is put in its place (the total price is not replaced by the sum of the lines). The assessment lists the disputed
+  paths (`fields.conflicting`) and the result says how many were left out.
+- **Datasheets are kept per product** and compared with the offer: a datasheet for another model, another column of a multi-model sheet, or a
+  model the offer does not name is a flag the person sees, and its values are not used to fill anything. A power or capacity that differs
+  between the datasheet and the offer is said, never corrected.
+- **Temperature coefficients keep their printed unit** (%/°C, %/K, mV/°C, mV/K, V/K); nothing is converted in Phase 2. The page fills a
+  voltage coefficient into the technical step only when it is in %/K or %/°C, and never puts a power coefficient in place of a voltage one.
+- **Pictures.** A scan or photo is read by the model from the image, so no quote can be checked against text: its values carry
+  `source.kind = "scan"` and `check = "scan"`, their state stays `needs_confirmation` even after the person confirms, and the review labels
+  them "read from an image". The person's confirmation of the whole offer against their original is what makes them count as the
+  document's (`gradeOf` gives `proposal` to a confirmed scan value, as Session 2B planned). **For the engineer's review:** this lets a
+  confirmed picture reading support `validated` or `incompatible`; the alternative, grading them as typed, would still allow a red outcome
+  (section 1) but word it as "values you typed".
+- **The wire schema.** The model is asked for a form without unions (`lib/wireSchema.js`): numbers as strings, yes and no as text, so the
+  schema stays under the structured-output service's limit of 16 union parameters. The answer is converted back and checked against the
+  real schema; a value that does not convert ("12 000", "12,5") is left empty, never guessed, and the review shows how many were left out (`number_format`).
+
 ## 2. Sources
 
 | Source | Used for | Notes |
@@ -88,6 +115,7 @@ rerun under a newer method is reported as a new check, not a reproduction.
 | NASA POWER (MERRA-2, 2001 to 2020) | the recorded temperature extremes at the site, shown as context only | reanalysis, smoothed; **never used as a design temperature** |
 | Tariff register (`lib/tariffRegister.js`, over `lib/tariffSeed.js`) | retail day and night rates, the operator's monthly prosumer buy-back price | in code, never the live database; each entry carries its source and `verified`/`unverified` |
 | The person | the roof, the use, the supplier, optional datasheet values | graded `user_entered` |
+| The person's documents | the offer, read by the model and checked (section 1.4); datasheet values, shown in the review | a datasheet value filled into the technical step is still sent as the person's answer, graded `user_entered`, until the equipment register (Phase 3) |
 
 ## 3. The proposal against itself (`lib/assessArith.js`)
 
@@ -215,7 +243,7 @@ yearly kWh to avoid the conversion. Estimates are for homes (up to 15 kW); the e
 
 ## 7. Technical screening (`engine/electrical.js`, `lib/assessTechnical.js`)
 
-From values the person types (module Voc, Vmp, Isc, Imp, Pmax, the temperature coefficients of Voc and Vmp, NOCT, maximum system voltage; the inverter's maximum DC
+From values the person types or that the page filled in from a matching datasheet and the person kept (module Voc, Vmp, Isc, Imp, Pmax, the temperature coefficients of Voc and Vmp, NOCT, maximum system voltage; the inverter's maximum DC
 voltage, MPPT range, input and short-circuit current per input, maximum DC power; the layout) and, if the installer gave them, design temperatures. Voltage at cell
 temperature T: V(T) = N x V_stc x (1 + tc/100 x (T - 25)). The result is a **margin**, the temperature at which the string reaches each limit:
 T = 25 + (limit / (N x V_stc) - 1) / (tc/100). Checks: the highest open-circuit voltage against the lower of the inverter's maximum DC voltage and the module's
@@ -244,6 +272,7 @@ sunlight and cold); array power against the maximum DC power. Layout modules aga
 
 ## 9. Limitations that remain
 
-Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Session 2C). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. Compatibility stays `estimated` or `incomplete` until the datasheet reader and a
-verified equipment library exist. Scans, photos and 12-month bill grids are not read yet. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
-that produces the offer is unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.
+Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Phase 5). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. Compatibility stays `estimated` or `incomplete` until a
+verified equipment register exists and datasheet values count as datasheet-grade (Phases 3 and 4). Twelve-month bill grids are not read yet; reading scans and
+photos is built but unmeasured. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
+that produces the offer (from text or from pictures) and the datasheet reader are unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.
