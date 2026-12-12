@@ -42,7 +42,7 @@ import { makePhotoLayer } from "./photoLayer.js";
 import { drawReadout, drawLang } from "./drawReadout.js";
 import NumInput from "./NumInput.jsx";
 import { PANELS, findPanel, recommendPanel } from "../lib/supplierCatalog.js";
-import { designCheck } from "../lib/designCheck.js";
+import { matchSpec } from "../lib/designCheck.js";
 import { SOLAR_SEASON, effectiveConsumption } from "@voltmira/engine";
 import { CashflowSVG, MonthlySVG } from "../app/p/[code]/charts.jsx";
 import { yearsN } from "../app/p/[code]/text.js";
@@ -436,10 +436,11 @@ export default function SiteDesigner({
   // The panel and spacing: what was saved with this roof, else the panel in
   // the quote's equipment list, else the best one in stock.
   const saved = siteDesign?.layout && typeof siteDesign.layout === "object" ? siteDesign.layout : {};
+  // (the panel's size: its supplier-catalog entry, which carries dimensions; the equipment register holds electrical values only)
   const bomPanelId = useMemo(() => {
     try {
-      const d = designCheck({ bom: Array.isArray(projectInputs?.bom) ? projectInputs.bom : [], kw: Number(projectInputs?.kw) || 0 });
-      return d.fromBom.panel ? d.panel.id : null;
+      const line = (Array.isArray(projectInputs?.bom) ? projectInputs.bom : []).find((l) => l?.kind === "panel" && (Number(l.qty) || 0) > 0);
+      return matchSpec(PANELS, line)?.id || null;
     } catch { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

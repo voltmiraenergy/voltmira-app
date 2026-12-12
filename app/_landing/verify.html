@@ -275,43 +275,7 @@
               <input class="inp" id="ckPrice" name="price" type="text" inputmode="decimal" autocomplete="off"><span class="fine" data-i18n="vf_ck_price_h">From your bill. Left empty, the supplier's published rate is used.</span></div>
           </div>
         </details>
-        <details class="ckset cktech" id="ckTech">
-          <summary class="vh3" data-i18n="vf_ck_tech">For engineers: values from the datasheets (optional)</summary>
-          <p class="fine" data-i18n="vf_ck_tech_p">Values you type are used as you give them and are never treated as manufacturer data. Leave blank what you do not have: each check says what it still needs.</p>
-          <p class="masked-h" data-i18n="vf_ck_tm">Module</p>
-          <div class="fgrid">
-            <div class="fld"><label for="tVoc" data-i18n="vf_ck_f_voc">Open-circuit voltage Voc (V)</label><input class="inp" id="tVoc" data-t="module.voc" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tVmp" data-i18n="vf_ck_f_vmp">Voltage at maximum power Vmp (V)</label><input class="inp" id="tVmp" data-t="module.vmp" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tIsc" data-i18n="vf_ck_f_isc">Short-circuit current Isc (A)</label><input class="inp" id="tIsc" data-t="module.isc" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tImp" data-i18n="vf_ck_f_imp">Current at maximum power Imp (A)</label><input class="inp" id="tImp" data-t="module.imp" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tPmax" data-i18n="vf_ck_f_pmax">Power Pmax (W)</label><input class="inp" id="tPmax" data-t="module.pmax" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tTcVoc" data-i18n="vf_ck_f_tcvoc">Temperature coefficient of Voc (%/°C, negative)</label><input class="inp" id="tTcVoc" data-t="module.tcVocPct" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tTcVmp" data-i18n="vf_ck_f_tcvmp">Temperature coefficient of Vmp (%/°C, negative)</label><input class="inp" id="tTcVmp" data-t="module.tcVmpPct" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tNoct" data-i18n="vf_ck_f_noct">NOCT (°C)</label><input class="inp" id="tNoct" data-t="module.noct" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMaxSys" data-i18n="vf_ck_f_maxsys">Maximum system voltage (V)</label><input class="inp" id="tMaxSys" data-t="module.maxSystemV" type="text" inputmode="decimal"></div>
-          </div>
-          <p class="masked-h" data-i18n="vf_ck_ti">Inverter</p>
-          <div class="fgrid">
-            <div class="fld"><label for="tMaxDc" data-i18n="vf_ck_f_maxdc">Maximum DC voltage (V)</label><input class="inp" id="tMaxDc" data-t="inverter.maxDcV" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMpptMin" data-i18n="vf_ck_f_mpptmin">MPPT range, lowest voltage (V)</label><input class="inp" id="tMpptMin" data-t="inverter.mpptMinV" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMpptMax" data-i18n="vf_ck_f_mpptmax">MPPT range, highest voltage (V)</label><input class="inp" id="tMpptMax" data-t="inverter.mpptMaxV" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMaxIn" data-i18n="vf_ck_f_maxin">Maximum input current per input (A)</label><input class="inp" id="tMaxIn" data-t="inverter.maxInputA" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMaxIsc" data-i18n="vf_ck_f_maxisc">Maximum short-circuit current per input (A)</label><input class="inp" id="tMaxIsc" data-t="inverter.maxIscA" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tMaxKw" data-i18n="vf_ck_f_maxkw">Maximum DC power (kW)</label><input class="inp" id="tMaxKw" data-t="inverter.maxDcKw" type="text" inputmode="decimal"></div>
-          </div>
-          <p class="masked-h" data-i18n="vf_ck_tl">Layout</p>
-          <div class="fgrid">
-            <div class="fld"><label for="tN" data-i18n="vf_ck_f_n">Modules in one string</label><input class="inp" id="tN" data-t="layout.modulesPerString" type="text" inputmode="numeric"></div>
-            <div class="fld"><label for="tPar" data-i18n="vf_ck_f_par">Strings on one input</label><input class="inp" id="tPar" data-t="layout.stringsPerMppt" type="text" inputmode="numeric"></div>
-            <div class="fld"><label for="tUsed" data-i18n="vf_ck_f_used">Inputs used</label><input class="inp" id="tUsed" data-t="layout.mpptsUsed" type="text" inputmode="numeric"></div>
-          </div>
-          <p class="masked-h" data-i18n="vf_ck_td">Design temperatures (from the installer)</p>
-          <div class="fgrid">
-            <div class="fld"><label for="tCold" data-i18n="vf_ck_f_cold">Lowest design temperature (°C)</label><input class="inp" id="tCold" data-t="design.coldC" type="text" inputmode="decimal"></div>
-            <div class="fld"><label for="tHot" data-i18n="vf_ck_f_hot">Hottest cell temperature (°C)</label><input class="inp" id="tHot" data-t="design.hotCellC" type="text" inputmode="decimal"></div>
-          </div>
-        </details>
-        <p class="fine" data-i18n="vf_ck_fine">Your address goes to OpenStreetMap to find the roof, and its coordinates to PVGIS for the sun data (and to NASA POWER for recorded temperatures if you enter technical details). Nothing is stored.</p>
+        <p class="fine" data-i18n="vf_ck_fine">Your address goes to OpenStreetMap to find the roof, and its coordinates to PVGIS for the sun data (and to NASA POWER for the temperatures recorded there, when the panels or the inverter are known). Nothing is stored.</p>
         <p class="verr" id="ckErr" role="alert"></p>
         <div class="vact">
           <button class="btn btn-amber btn-lg" id="ckGo" type="submit" data-i18n="vf_ck_go">Show the offer label</button>
@@ -490,7 +454,7 @@
   <span data-k="as_q_standing" data-i18n="vf_js_as_q_standing">every offer should answer this.</span>
   <span data-k="as_q_why" data-i18n="vf_js_as_q_why">Why: {why}</span>
   <span data-k="as_q_p" data-i18n="vf_js_as_q_p">Send them as they are, or pick the ones that matter to you. A good installer answers them in writing.</span>
-  <span data-k="as_gl_technical" data-i18n="vf_js_as_gl_technical">Whether the panels and the inverter suit each other, from the datasheet values you entered.</span>
+  <span data-k="as_gl_technical" data-i18n="vf_js_as_gl_technical">Whether the panels and the inverter suit each other, from the makers' datasheets: VoltMira's equipment register, or a datasheet you added.</span>
   <span data-k="as_gl_evidence" data-i18n="vf_js_as_gl_evidence">What a complete offer usually states, and what this one does not.</span>
   <span data-k="as_gl_outage" data-i18n="vf_js_as_gl_outage">What the system does when the grid goes down.</span>
   <span data-k="as_gl_financial" data-i18n="vf_js_as_gl_financial">What the energy is worth under the tariff, as ranges, and how long the system takes to pay back.</span>
@@ -743,7 +707,7 @@
   <span data-k="ss_estimated" data-i18n="vf_js_ss_estimated">Estimated</span>
   <span data-k="ss_incomplete" data-i18n="vf_js_ss_incomplete">Incomplete</span>
   <span data-k="ss_incompatible" data-i18n="vf_js_ss_incompatible">Contradiction</span>
-  <span data-k="stm_stated" data-i18n="vf_js_stm_stated">The proposal says so; that does not make it true.</span>
+  <span data-k="stm_stated" data-i18n="vf_js_stm_stated">Written in the offer or in the maker's datasheet. We have not confirmed it any other way.</span>
   <span data-k="stm_validated" data-i18n="vf_js_stm_validated">A calculation was redone on the proposal's own numbers and agrees. It says nothing about whether the equipment fits or the price is fair.</span>
   <span data-k="stm_estimated" data-i18n="vf_js_stm_estimated">A model or an assumption gives this; it is a range, not a measurement or a promise.</span>
   <span data-k="stm_incomplete" data-i18n="vf_js_stm_incomplete">We cannot conclude: what is missing is listed.</span>
@@ -756,7 +720,7 @@
   <span data-k="gr_derived" data-i18n="vf_js_gr_derived">derived</span>
   <span data-k="ch_how" data-i18n="vf_js_ch_how">How we got this</span>
   <span data-k="ch_conf" data-i18n="vf_js_ch_conf">How sure we are</span>
-  <span data-k="sure_high" data-i18n="vf_js_sure_high">High. The figures were read from the offer and checked again.</span>
+  <span data-k="sure_high" data-i18n="vf_js_sure_high">High. The figures come from the offer or the maker's datasheet and were checked again.</span>
   <span data-k="sure_medium" data-i18n="vf_js_sure_medium">Medium. It is an estimate from public data, or from values you typed.</span>
   <span data-k="sure_low" data-i18n="vf_js_sure_low">Low. It rests on an assumption, or on a rule nobody has verified yet.</span>
   <span data-k="ch_review" data-i18n="vf_js_ch_review">An engineer should look at this before you sign.</span>
@@ -896,7 +860,66 @@
   <span data-k="rc_battery_no_gain" data-i18n="vf_js_rc_battery_no_gain">At these prices the battery adds no yearly value.</span>
   <span data-k="rc_battery_incomplete" data-i18n="vf_js_rc_battery_incomplete">What the battery adds needs your supplier, your use and the sun.</span>
   <span data-k="rc_battery_link_unknown" data-i18n="vf_js_rc_battery_link_unknown">Whether the battery works with the inverter cannot be computed: ask for the makers' compatibility statement.</span>
-  <span data-k="rc_string_not_checked" data-i18n="vf_js_rc_string_not_checked">The string layout was not checked: no module or inverter values were entered.</span>
+  <span data-k="rc_layout_search_found" data-i18n="vf_js_rc_layout_search_found">The offer does not say how the panels are wired. These {panels#panel|panels} can be wired to this inverter within its limits, for example {example}.</span>
+  <span data-k="rc_layout_search_none" data-i18n="vf_js_rc_layout_search_none">The offer does not say how the panels are wired, and no way of wiring these {panels#panel|panels} to this inverter passes the screening: {why}.</span>
+  <span data-k="rc_mppt_count_ok" data-i18n="vf_js_rc_mppt_count_ok">The layout uses {used#input|inputs}; the inverter has {count}.</span>
+  <span data-k="rc_mppt_count_over" data-i18n="vf_js_rc_mppt_count_over">The layout uses {used#input|inputs}, but the inverter has only {count}.</span>
+  <span data-k="rc_ac_current" data-i18n="vf_js_rc_ac_current">At full power the inverter gives about {amps} A {phaseText}. The offer does not say which cables and breaker carry this current; ask the installer.</span>
+  <span data-k="rc_protection_gaps" data-i18n="vf_js_rc_protection_gaps">Protection and earthing: {list}.</span>
+  <span data-k="rc_battery_link_listed" data-i18n="vf_js_rc_battery_link_listed">{battery}: the maker lists {inverter} among the inverters it works with.</span>
+  <span data-k="rc_battery_link_not_listed" data-i18n="vf_js_rc_battery_link_not_listed">{battery}: the maker's list of the inverters it works with does not include {inverter}.</span>
+  <span data-k="nt_as_register_values" data-i18n="vf_js_nt_as_register_values">Values from VoltMira's equipment register: the maker's datasheet for the exact model named in the offer.</span>
+  <span data-k="nt_as_confirmed_model" data-i18n="vf_js_nt_as_confirmed_model">Values for the model you confirmed as the one in your offer. If it is a different model this does not apply, so it can only raise a question.</span>
+  <span data-k="nt_as_sheet_values" data-i18n="vf_js_nt_as_sheet_values">Values read from the datasheet you added.</span>
+  <span data-k="nt_as_vmp_from_pmax" data-i18n="vf_js_nt_as_vmp_from_pmax">The datasheet gives no temperature coefficient for Vmp, so the power coefficient stands in for it. This is approximate and can only raise a question.</span>
+  <span data-k="nt_design_temp_recorded" data-i18n="vf_js_nt_design_temp_recorded">The installer gave no design temperature, so the coldest temperature recorded here (NASA POWER) is used. Real extremes can be colder, so a string counts as fine only with {margin} °C of room below it.</span>
+  <span data-k="nt_hot_cell_modelled" data-i18n="vf_js_nt_hot_cell_modelled">The hottest cell temperature is modelled: the hottest air temperature recorded here plus the panel's heating in full sun (from its NOCT). A model can raise a question, not a red finding.</span>
+  <span data-k="nt_as_layout_from_offer" data-i18n="vf_js_nt_as_layout_from_offer">The layout as the offer prints it.</span>
+  <span data-k="nt_as_grid_voltage" data-i18n="vf_js_nt_as_grid_voltage">At 230 V between phase and neutral, 400 V between phases.</span>
+  <span data-k="nt_protection_not_sized" data-i18n="vf_js_nt_protection_not_sized">Whether each device is the right size for this system is not checked.</span>
+  <span data-k="nt_cav_max_system_v_two_versions" data-i18n="vf_js_nt_cav_max_system_v_two_versions">The panel is made in a 1000 V and a 1500 V version; the lower is used. A string over 1000 V for that reason alone is a question: which version is it?</span>
+  <span data-k="nt_cav_max_dc_v_from_range" data-i18n="vf_js_nt_cav_max_dc_v_from_range">The maker prints the input voltage only as a range, up to 500 V; a string over it is a question until the maker's maximum is confirmed.</span>
+  <span data-k="nt_cav_current_hardware_version" data-i18n="vf_js_nt_cav_current_hardware_version">This inverter is also sold in a version with lower input currents, so a finding about current is a question: which version is it?</span>
+  <span data-k="nt_cav_full_load_mppt_range" data-i18n="vf_js_nt_cav_full_load_mppt_range">Full power only from 278 V; below that the inverter works at less than full power.</span>
+  <span data-k="nt_cav_compatibility_ask_engineer" data-i18n="vf_js_nt_cav_compatibility_ask_engineer">The maker adds that a local engineer should confirm the compatibility.</span>
+  <span data-k="mi_layout_strings" data-i18n="vf_js_mi_layout_strings">Number of strings</span>
+  <span data-k="mi_module_tcPmaxPct" data-i18n="vf_js_mi_module_tcPmaxPct">Temperature coefficient of power</span>
+  <span data-k="mi_inverter_mpptCount" data-i18n="vf_js_mi_inverter_mpptCount">Number of inputs (MPP trackers)</span>
+  <span data-k="mi_inverter_phases" data-i18n="vf_js_mi_inverter_phases">Phases</span>
+  <span data-k="mi_inverter_maxAcA" data-i18n="vf_js_mi_inverter_maxAcA">Maximum AC output current</span>
+  <span data-k="in_rec_cold" data-i18n="vf_js_in_rec_cold">Coldest temperature recorded here</span>
+  <span data-k="in_rec_hot" data-i18n="vf_js_in_rec_hot">Hottest temperature recorded here</span>
+  <span data-k="in_hot_cell" data-i18n="vf_js_in_hot_cell">Hottest cell temperature, modelled</span>
+  <span data-k="in_noct_model" data-i18n="vf_js_in_noct_model">Cell heating model at full sun</span>
+  <span data-k="in_battery_model_reg" data-i18n="vf_js_in_battery_model_reg">Battery model</span>
+  <span data-k="in_inverter_model_reg" data-i18n="vf_js_in_inverter_model_reg">Inverter model</span>
+  <span data-k="un_w_m2" data-i18n="vf_js_un_w_m2">W/m²</span>
+  <span data-k="fm_string_search" data-i18n="vf_js_fm_string_search">every way of wiring the offer's panels into strings of one length per input, each passing the voltage, MPPT-window and short-circuit checks</span>
+  <span data-k="fm_string_mppt_count" data-i18n="vf_js_fm_string_mppt_count">inputs (MPP trackers) the layout uses &lt;= inputs the inverter has</span>
+  <span data-k="fm_tech_ac" data-i18n="vf_js_fm_tech_ac">I = P / 230 V on one phase, P / (√3 x 400 V) on three; beside it, the maker's maximum output current</span>
+  <span data-k="fm_tech_protection" data-i18n="vf_js_fm_tech_protection">DC protection, AC protection and earthing: in the offer, not shown in any document added, or stated as not included</span>
+  <span data-k="fg_rec_cold" data-i18n="vf_js_fg_rec_cold">At {temp} °C, the coldest recorded here</span>
+  <span data-k="fg_rec_hot" data-i18n="vf_js_fg_rec_hot">At {temp} °C, the hottest cell modelled here</span>
+  <span data-k="fg_input" data-i18n="vf_js_fg_input">Input {n}</span>
+  <span data-k="fg_input_load" data-i18n="vf_js_fg_input_load">{strings#string|strings}: {a} A of {limit} A</span>
+  <span data-k="fg_panels" data-i18n="vf_js_fg_panels">Panels in the offer</span>
+  <span data-k="fg_lengths" data-i18n="vf_js_fg_lengths">Strings that pass</span>
+  <span data-k="fg_lengths_range" data-i18n="vf_js_fg_lengths_range">{lo} to {hi} panels</span>
+  <span data-k="fg_example" data-i18n="vf_js_fg_example">For example</span>
+  <span data-k="fg_or" data-i18n="vf_js_fg_or">Or</span>
+  <span data-k="fg_layout_part" data-i18n="vf_js_fg_layout_part">input {input}: {strings#string|strings} of {n}</span>
+  <span data-k="fg_inputs_used" data-i18n="vf_js_fg_inputs_used">Inputs used</span>
+  <span data-k="fg_inputs_have" data-i18n="vf_js_fg_inputs_have">Inputs the inverter has</span>
+  <span data-k="fg_ac_computed" data-i18n="vf_js_fg_ac_computed">Current at full power, computed</span>
+  <span data-k="fg_ac_maker" data-i18n="vf_js_fg_ac_maker">Maker's maximum output current</span>
+  <span data-k="fg_over_connectors" data-i18n="vf_js_fg_over_connectors">More strings than the inverter has connectors for</span>
+  <span data-k="pr_not_shown" data-i18n="vf_js_pr_not_shown">not shown in any document you added</span>
+  <span data-k="pr_excluded" data-i18n="vf_js_pr_excluded">the offer says it is not included</span>
+  <span data-k="ph_1" data-i18n="vf_js_ph_1">on its one phase</span>
+  <span data-k="ph_3" data-i18n="vf_js_ph_3">on each of its three phases</span>
+  <span data-k="ls_none" data-i18n="vf_js_ls_none">no string length fits its voltage window</span>
+  <span data-k="ls_range" data-i18n="vf_js_ls_range">strings of {lo} to {hi} panels fit its voltage window, but not this number of panels</span>
+  <span data-k="rc_string_not_checked" data-i18n="vf_js_rc_string_not_checked">The string layout was not checked: neither the panels nor the inverter is in VoltMira's equipment register, and no datasheet for them was added.</span>
   <span data-k="rc_layout_count_ok" data-i18n="vf_js_rc_layout_count_ok">The layout holds {layoutModules#module|modules}, the same as the panels the offer lists.</span>
   <span data-k="rc_layout_count_off" data-i18n="vf_js_rc_layout_count_off">The layout holds {layoutModules#module|modules}, but the offer lists {offeredPanels#panel|panels}.</span>
   <span data-k="rt_voc_cold" data-i18n="vf_js_rt_voc_cold">Highest voltage when cold, against the voltage limits</span>
@@ -909,6 +932,10 @@
   <span data-k="rr_attention" data-i18n="vf_js_rr_attention">close to the limit, or no design temperature was given</span>
   <span data-k="rr_problem" data-i18n="vf_js_rr_problem">over the limit</span>
   <span data-k="rr_incomplete" data-i18n="vf_js_rr_incomplete">cannot be checked yet</span>
+  <span data-k="rr_crossed" data-i18n="vf_js_rr_crossed">beyond the limit, on values that can only raise a question</span>
+  <span data-k="rr_imp_over" data-i18n="vf_js_rr_imp_over">over the input's operating maximum: the inverter limits the current there and loses some power</span>
+  <span data-k="fg_margin_never_cold" data-i18n="vf_js_fg_margin_never_cold">below any temperature on Earth</span>
+  <span data-k="fg_margin_never_hot" data-i18n="vf_js_fg_margin_never_hot">above any cell temperature</span>
   <span data-k="nt_as_planning_band" data-i18n="vf_js_nt_as_planning_band">The production band is PVGIS times {low} to {high}, the product's planning band.</span>
   <span data-k="nt_as_orientation_default" data-i18n="vf_js_nt_as_orientation_default">The roof is taken as tilted {angle} degrees and {aspect} degrees from south, because you did not give them.</span>
   <span data-k="nt_as_flat_use" data-i18n="vf_js_nt_as_flat_use">Your yearly use is spread evenly over the days of the year.</span>
@@ -1260,6 +1287,30 @@
   <span data-k="fl_sheet_not_in_offer" data-i18n="vf_js_fl_sheet_not_in_offer">This datasheet ({kind}) matches nothing the offer lists.</span>
   <span data-k="fl_sheet_other_column" data-i18n="vf_js_fl_sheet_other_column">The datasheet lists the offered {offerModel}, but its values were read for {model}. They were not compared with the offer.</span>
   <span data-k="fl_sheet_other_model" data-i18n="vf_js_fl_sheet_other_model">The datasheet is for {model}, the offer names {offerModel}. Ask the installer for the right datasheet.</span>
+  <span data-k="rg_rating_off" data-i18n="vf_js_rg_rating_off">The offer gives {line} for this line, but this model is {model}. Check in the offer which is right.</span>
+  <span data-k="rg_no_model_module" data-i18n="vf_js_rg_no_model_module">The offer does not name this panel's maker and model, so its datasheet cannot be looked up. Ask the installer for the exact model.</span>
+  <span data-k="rg_no_model_inverter" data-i18n="vf_js_rg_no_model_inverter">The offer does not name this inverter's maker and model, so its datasheet cannot be looked up. Ask the installer for the exact model.</span>
+  <span data-k="rg_no_model_battery" data-i18n="vf_js_rg_no_model_battery">The offer does not name this battery's maker and model, so its datasheet cannot be looked up. Ask the installer for the exact model.</span>
+  <span data-k="rg_exact" data-i18n="vf_js_rg_exact">In VoltMira's equipment register: {model}.</span>
+  <span data-k="rg_confirmed" data-i18n="vf_js_rg_confirmed">You said this is {model}, from VoltMira's equipment register.</span>
+  <span data-k="rg_src_sheet" data-i18n="vf_js_rg_src_sheet">Values from the datasheet {maker} publishes, read on {date}.</span>
+  <span data-k="rg_src_page" data-i18n="vf_js_rg_src_page">Values from {maker}'s own product page, read on {date}.</span>
+  <span data-k="rg_src_open" data-i18n="vf_js_rg_src_open">Open the source</span>
+  <span data-k="rg_change" data-i18n="vf_js_rg_change">Change</span>
+  <span data-k="rg_ask_module" data-i18n="vf_js_rg_ask_module">Is this the panel in your offer?</span>
+  <span data-k="rg_ask_inverter" data-i18n="vf_js_rg_ask_inverter">Is this the inverter in your offer?</span>
+  <span data-k="rg_ask_battery" data-i18n="vf_js_rg_ask_battery">Is this the battery in your offer?</span>
+  <span data-k="rg_none_of_these" data-i18n="vf_js_rg_none_of_these">None of these</span>
+  <span data-k="rg_ask_why" data-i18n="vf_js_rg_ask_why">The name in the offer is close to these models but is not exactly one of them. Compare with the offer; if you are not sure, choose none of these.</span>
+  <span data-k="rg_declined" data-i18n="vf_js_rg_declined">Not matched to VoltMira's equipment register: you said it is none of the close models.</span>
+  <span data-k="rg_family" data-i18n="vf_js_rg_family">VoltMira's equipment register has the {family} family, but several models fit. Fill in the rating above to narrow it.</span>
+  <span data-k="rg_rating_not" data-i18n="vf_js_rg_rating_not">VoltMira's equipment register has the {family} family, but not at this rating.</span>
+  <span data-k="rg_not_in" data-i18n="vf_js_rg_not_in">Not in VoltMira's equipment register. Checks that need this equipment's datasheet values will say they could not be run.</span>
+  <span data-k="rg_cav_max_system_v_two_versions" data-i18n="vf_js_rg_cav_max_system_v_two_versions">The maker prints two maximum system voltages, 1000 V and 1500 V, for two versions of this panel. The check uses the lower, and a string over it only on that account is a question.</span>
+  <span data-k="rg_cav_max_dc_v_from_range" data-i18n="vf_js_rg_cav_max_dc_v_from_range">The maker prints the input voltage as a range, 125 to 500 V. 500 V is taken as the maximum.</span>
+  <span data-k="rg_cav_current_hardware_version" data-i18n="vf_js_rg_cav_current_hardware_version">This model name is also sold in a version with lower input currents. A finding about current on these figures stays a question.</span>
+  <span data-k="rg_cav_full_load_mppt_range" data-i18n="vf_js_rg_cav_full_load_mppt_range">Full power from 278 V. Below that the inverter still works, at less than full power.</span>
+  <span data-k="rg_cav_compatibility_ask_engineer" data-i18n="vf_js_rg_cav_compatibility_ask_engineer">The maker lists the inverters this battery works with, and adds that a local engineer should confirm compatibility.</span>
   <span data-k="fl_model_not_in_offer" data-i18n="vf_js_fl_model_not_in_offer">The datasheet is for {model}. The offer does not name the model, so the two cannot be matched for sure.</span>
   <span data-k="fl_sheet_differs" data-i18n="vf_js_fl_sheet_differs">The datasheet gives {sheet} {unit} for this item, the offer {offer} {unit}. Ask the installer which is right.</span>
   <span data-k="fl_topology_differs" data-i18n="vf_js_fl_topology_differs">This document describes a different type of system than the main offer. Check the type of system.</span>

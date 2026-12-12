@@ -95,8 +95,8 @@ text or the pictures), and every value read from a document names it in `source.
 - **Datasheets are kept per product** and compared with the offer: a datasheet for another model, another column of a multi-model sheet, or a
   model the offer does not name is a flag the person sees, and its values are not used to fill anything. A power or capacity that differs
   between the datasheet and the offer is said, never corrected.
-- **Temperature coefficients keep their printed unit** (%/°C, %/K, mV/°C, mV/K, V/K); nothing is converted in Phase 2. The page fills a
-  voltage coefficient into the technical step only when it is in %/K or %/°C, and never puts a power coefficient in place of a voltage one.
+- **Temperature coefficients keep their printed unit** (%/°C, %/K, mV/°C, mV/K, V/K). Since Phase 4 the check converts them (section 7);
+  a power coefficient is never put in place of a voltage one without being marked an approximation.
 - **Pictures.** A scan or photo is read by the model from the image, so no quote can be checked against text: its values carry
   `source.kind = "scan"` and `check = "scan"`, their state stays `needs_confirmation` even after the person confirms, and the review labels
   them "read from an image". The person's confirmation of the whole offer against their original is what makes them count as the
@@ -107,15 +107,40 @@ text or the pictures), and every value read from a document names it in `source.
   schema stays under the structured-output service's limit of 16 union parameters. The answer is converted back and checked against the
   real schema; a value that does not convert ("12 000", "12,5") is left empty, never guessed, and the review shows how many were left out (`number_format`).
 
+### 1.5 The equipment register and where a technical value comes from (`engine/equipment/`, `lib/equipmentLines.js`, Phases 3 and 4)
+
+The register holds 29 models read from their makers' own documents (11 panels: Jinko Tiger Neo 425 to 445 W, Trina Vertex S+ 450 to 475 W;
+15 inverters: Deye SG04LP3 and SG03LP1, Huawei SUN2000 KTL-M1, Fronius Symo GEN24 10.0 Plus; 3 Huawei LUNA2000 batteries), each value with its
+unit, its source document, the date it was read and any caveat the document itself raises. `EQUIPMENT_VERSION` (2026-12-12.1) is in every run
+manifest. A value the datasheet does not print is not in the register.
+
+- **Matching never guesses.** An offer line matches an entry only when it contains the exact model identifier (case, spaces and separators
+  ignored). A close name gives at most three candidates the person confirms on the review ("Is this the panel in your offer?"); nothing is
+  picked for them, and a model not in the register is never replaced by one that is. The installer's design check uses the same register and
+  the same rule, so its old quiet substitution of a reference panel or inverter is gone.
+- **Where each technical value comes from, best first**; the first that has the value wins:
+
+  | Source | Grade | When |
+  |---|---|---|
+  | the register, exact match | `datasheet` | the offer names the model exactly |
+  | the register, a candidate the person confirmed | `user_entered` | the name was close; the person said it is this model |
+  | a datasheet the person added | `datasheet` | exactly one datasheet of that kind, not flagged as another model, its values read and confirmed |
+  | the offer itself | as the offer's value (`proposal`, or `user_entered` once corrected) | the offer prints it |
+
+  The person is **never asked for a technical value**: the typed datasheet form left step 3 in Phase 4.
+- **Caveats.** Where a datasheet is ambiguous (a module made in 1000 V and 1500 V versions, an inverter maximum read from a range, a model
+  name shared by two hardware versions) the register says so, and a finding that rests on that value is at most a question (section 7).
+
 ## 2. Sources
 
 | Source | Used for | Notes |
 |---|---|---|
 | PVGIS 5.2 (European Commission JRC) | yield per kWp and its monthly shape for the roof; the hourly clipping curve | one typical year, 14 % default system losses; shading, dirt and mismatch are not modelled beyond that |
-| NASA POWER (MERRA-2, 2001 to 2020) | the recorded temperature extremes at the site, shown as context only | reanalysis, smoothed; **never used as a design temperature** |
+| NASA POWER (MERRA-2, 2001 to 2020) | the recorded temperature extremes at the site; since Phase 4 they stand in for design temperatures the installer did not give | reanalysis, smoothed, so real extremes can go further: a cold check needs a 10 K margin before it is ok, and nothing resting on them alone is red (section 7) |
+| The equipment register (`engine/equipment/`) | the electrical values of the panels, inverters and batteries an offer names exactly | makers' datasheets, each value with its source and date (section 1.5) |
 | Tariff register (`lib/tariffRegister.js`, over `lib/tariffSeed.js`) | retail day and night rates, the operator's monthly prosumer buy-back price | in code, never the live database; each entry carries its source and `verified`/`unverified` |
-| The person | the roof, the use, the supplier, optional datasheet values | graded `user_entered` |
-| The person's documents | the offer, read by the model and checked (section 1.4); datasheet values, shown in the review | a datasheet value filled into the technical step is still sent as the person's answer, graded `user_entered`, until the equipment register (Phase 3) |
+| The person | the roof, the use, the supplier, a near model name confirmed | graded `user_entered`; never asked for a technical value |
+| The person's documents | the offer, read by the model and checked (section 1.4); datasheets | a datasheet's values count as `datasheet` once matched to the offer's model and confirmed (section 1.5) |
 
 ## 3. The proposal against itself (`lib/assessArith.js`)
 
@@ -241,38 +266,57 @@ the independent check. Its evidence block states the supplier's rates, the illus
 kWh at the market's default price (3.56 lei for Moldova), the convention the installer app's lead conversion also uses; the quick check and `/verify` use the register's day rate (3.75). Give the
 yearly kWh to avoid the conversion. Estimates are for homes (up to 15 kW); the engine supports the other kinds of property and the quick check and `/verify` ask for it.
 
-## 7. Technical screening (`engine/electrical.js`, `lib/assessTechnical.js`)
+## 7. Technical screening (`engine/electrical.js`, `lib/assessTechnical.js`, `ELEC_VERSION` 2026-12-12.1)
 
-From values the person types or that the page filled in from a matching datasheet and the person kept (module Voc, Vmp, Isc, Imp, Pmax, the temperature coefficients of Voc and Vmp, NOCT, maximum system voltage; the inverter's maximum DC
-voltage, MPPT range, input and short-circuit current per input, maximum DC power; the layout) and, if the installer gave them, design temperatures. Voltage at cell
-temperature T: V(T) = N x V_stc x (1 + tc/100 x (T - 25)). The result is a **margin**, the temperature at which the string reaches each limit:
-T = 25 + (limit / (N x V_stc) - 1) / (tc/100). Checks: the highest open-circuit voltage against the lower of the inverter's maximum DC voltage and the module's
-maximum system voltage; the operating voltage when hot against the bottom of the MPPT range; when cold against its top (a production limit, not a damage limit);
-strings on one input x Isc against the short-circuit limit and x Imp against the operating limit (plain ratios: the installer is asked which factor was applied for extra
-sunlight and cold); array power against the maximum DC power. Layout modules against the panels the offer lists.
+Values come from the register, an added datasheet or the offer (section 1.5); the layout from the offer. Voltage at cell temperature T:
+V(T) = N x V_stc x (1 + tc/100 x (T - 25)). The result is also given as a **margin**, the temperature at which the string reaches each limit:
+T = 25 + (limit / (N x V_stc) - 1) / (tc/100). Checks: the highest open-circuit voltage against the lower of the inverter's maximum DC voltage
+and the module's maximum system voltage; the operating voltage when hot against the bottom of the MPPT range; when cold against its top (a
+production limit, not a damage limit); per input, strings x Isc against the input's short-circuit limit and strings x Imp against its operating
+limit; array power against the maximum DC power; the inputs the layout uses against the inputs the inverter has; the AC current.
 
-- **Temperatures are never silently chosen.** With a design temperature given, a result is ok, attention (within 3 % of a voltage limit, 5 % of a current limit) or problem.
-  Without one, the margin and a ladder of temperatures are shown and the outcome stays attention, with the question "which design temperature was used?". The recorded
-  site extremes are shown beside the margin as context ("not a design temperature: the designer's value governs").
-- **Nothing is defaulted.** A parameter a check needs and lacks makes that check `incomplete` and names it and who can supply it (the datasheet, the installer). A positive
-  temperature coefficient is treated as a missing minus sign and refused, not used. When only the Vmp coefficient is missing, the module's other coefficients give an
-  indicative range, never a verdict.
-- **Not covered:** irradiance enhancement and low-temperature current margins, cable sizing, protection devices, shading, mismatch, the site's design temperatures and any
-  standard. **No standard or clause is cited anywhere**, because none has been verified. Detailed verification is the manufacturer's string-sizing output and the
-  designer's.
-- **Compatibility:** a battery in the offer is never called compatible: the makers' statement and the datasheet limits are what is missing.
+- **Temperature coefficients** in %/K and %/°C are used as printed; mV/K, mV/°C and V/K are divided by the module's own Voc (`tcToPct`). A
+  positive coefficient is refused as a missing minus sign. When the datasheet prints no Vmp coefficient, the power coefficient stands in,
+  **marked an approximation** (an `assumption` input), so a result resting on it is at most a question.
+- **Temperatures.** The installer's design temperatures govern when given: ok, attention (within 3 % of a voltage limit, 5 % of a current
+  limit) or problem. When the installer gave none, the site's recorded extremes stand in (NASA POWER, public data):
+  - cold: over the limit at the recorded minimum is a problem (status estimated, since the temperature is public data); within 10 K of it
+    (`CLIMATE_MARGIN_K`) it is attention, because real extremes can be colder than a smoothed reanalysis;
+  - hot cell: the recorded maximum air temperature plus the panel's heating in full sun, T_cell = T_air + (NOCT - 20) x 1000 / 800. This
+    is a model: it can raise a question, never a red finding.
+- **Per-input currents.** The strings are put on the inverter's inputs the way that leaves the most headroom on the busiest input (then the
+  one using the most inputs, then input 1 first) and never more strings on an input than its connectors (`assignStrings`). Each input's
+  current is compared with **that input's own limit**, never a sum across inputs. A short-circuit current over the limit is a problem;
+  an operating current over the input's maximum is **attention**, because the inverter limits the current it draws and the cost is lost power,
+  not damage.
+- **No layout in the offer.** `feasibleLayouts` lists every way of wiring the offer's panels that passes the voltage, window and
+  short-circuit tests (a wiring moved onto an identical input counts once) and reports the range of string lengths and the simplest examples:
+  "a valid layout exists, for example 1 string of 12 on input 1", or "no layout can work with these parts" (attention, with the question to
+  the installer). It does not guess the installer's design.
+- **AC side.** I = P / 230 V on one phase, P / (sqrt(3) x 400 V) on three, beside the maker's maximum output current. Cable and breaker
+  sizing is not checked: the offer does not give cross-sections or lengths.
+- **Protection.** Only gaps are reported: a protection item the offer excludes or does not mention, with the question to ask. Nothing is
+  called "confirmed missing" unless a document says so.
+- **A red needs documented values and a crossed limit**: the equipment values from the register, a confirmed datasheet or the offer. A red is lowered to a question when it rests on a confirmed near-model, a
+  method approximation (the Vmp coefficient, the NOCT model) or a register caveat that bears on the limit that decided it, and is capped
+  by the evidence rules (section 1) when it rests on typed values or assumptions.
+- **Battery link.** When both the battery and the inverter are in the register, the maker's list of compatible inverters is read: listed is
+  ok; not listed is attention with the question for a written compatibility statement. Otherwise compatibility stays unknown.
+- **Not covered:** irradiance enhancement and low-temperature current factors, cable sizing, breaker ratings, earthing design, shading,
+  mismatch and any standard. **No standard or clause is cited anywhere**, because none has been verified. Detailed verification is the
+  manufacturer's string-sizing output and the designer's.
 
 ## 8. For the reviewers
 
 | Who | What to confirm | Where |
 |---|---|---|
-| Electrical engineer | the severity and review rules (1.1) and which findings are on `MAJOR_WHEN_ATTENTION`; the formulas in section 7 and the thresholds (3 %, 5 %); that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
+| Electrical engineer | the severity and review rules (1.1) and which findings are on `MAJOR_WHEN_ATTENTION`; the formulas in section 7 and the thresholds (3 %, 5 %); **the Phase 4 choices**: the 10 K margin on a recorded cold temperature, the NOCT hot-cell model, an operating current over the input limit as attention rather than a problem, the per-input string assignment, the layout search, the power coefficient standing in for a missing Vmp one, and the register's caveats; that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
 | Owner or counsel | the crediting mechanism and the buy-back price source for Moldova; RED Nord's table; whether the retail rates include VAT; capacity limits, billing period, carry-over, contract term and fixed charges (6.5) | `lib/tariffSeed.js`, section 6 |
 | Counsel | the "preliminary assessment, not a design, certificate or opinion" wording in Romanian, Russian and English; the privacy text | `app/_landing/verify.html` |
 
 ## 9. Limitations that remain
 
-Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Phase 5). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. Compatibility stays `estimated` or `incomplete` until a
-verified equipment register exists and datasheet values count as datasheet-grade (Phases 3 and 4). Twelve-month bill grids are not read yet; reading scans and
+Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Phase 5). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. The equipment register covers 29 models; anything else rests on an
+added datasheet or the offer, and battery compatibility is read only from the maker's own list. Twelve-month bill grids are not read yet; reading scans and
 photos is built but unmeasured. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
 that produces the offer (from text or from pictures) and the datasheet reader are unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.

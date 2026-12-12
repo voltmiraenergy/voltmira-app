@@ -54,16 +54,50 @@ export function factsOf(rec, ctx) {
       break;
     }
     case "tech.string.layout_count": Object.assign(f, { layoutModules: n0(r.layoutModules), offeredPanels: n0(r.offeredPanels) }); break;
+    case "tech.string.search": {
+      const L = r.lengths || [];
+      Object.assign(f, {
+        panels: n0(r.panels), example: layoutText((r.layouts || [])[0], ctx),
+        why: L.length ? ctx.t("ls_range", { lo: n0(L[0]), hi: n0(L[L.length - 1]) }) : ctx.t("ls_none"),
+      });
+      break;
+    }
+    case "tech.mppt_count": Object.assign(f, { used: n0(r.used), count: n0(r.count) }); break;
+    case "tech.ac": Object.assign(f, { amps: n1(r.makerMaxA ?? r.computedA), phaseText: ctx.t(r.phases === 1 ? "ph_1" : "ph_3") }); break;
+    case "tech.protection": {
+      const part = (k, why) => `${ctx.t("sc_" + k)} (${ctx.t(why)})`;
+      Object.assign(f, { list: [...(r.notShown || []).map((k) => part(k, "pr_not_shown")), ...(r.excluded || []).map((k) => part(k, "pr_excluded"))].join("; ") });
+      break;
+    }
+    case "tech.battery_link": Object.assign(f, { battery: r.battery || "", inverter: r.inverter || "" }); break;
     default: break;
   }
   return f;
 }
 
+/** One wiring of the panels in words: "input 1: 2 strings of 10; input 2: 1 string of 8". */
+export function layoutText(layout, ctx) {
+  if (!Array.isArray(layout) || !layout.length) return "";
+  const { n0 } = formats(ctx.lang);
+  return layout.map((x) => ctx.t("fg_layout_part", { input: n0(x.input), strings: x.strings, n: n0(x.n) })).join("; ");
+}
+
 const stringCheck = /^string_(voc_cold|vmp_hot|vmp_cold|isc|imp|dc_power)_(ok|attention|problem|incomplete)$/;
 
-/** The one-sentence finding for a record. */
+/** A string check's figure beyond its limit (over a maximum, under a minimum), from its own result. */
+function crossed(id, r) {
+  const d = r.atDesign;
+  if (id === "voc_cold" || id === "vmp_cold") return !!d && d.volts > r.limitV;
+  if (id === "vmp_hot") return !!d && d.volts < r.limitV;
+  if (id === "isc" || id === "imp") return r.totalA > r.limitA;
+  if (id === "dc_power") return r.arrayKw > r.limitKw;
+  return false;
+}
+
+/** The one-sentence finding for a record. A question about a figure that is beyond its limit says so, and why it is only a question. */
 export function sentenceOf(rec, ctx) {
   const m = stringCheck.exec(rec.code);
+  if (m && m[2] === "attention" && crossed(m[1], rec.result || {})) return ctx.t("rt_" + m[1]) + ": " + ctx.t(m[1] === "imp" ? "rr_imp_over" : "rr_crossed");
   if (m) return ctx.t("rt_" + m[1]) + ": " + ctx.t("rr_" + m[2]);
   return ctx.t("rc_" + rec.code, factsOf(rec, ctx));
 }
@@ -77,6 +111,7 @@ export function noteText(n, ctx) {
     low: share ? n0(PCT(p.low)) : band ? n1(p.low) : p.low, mid: share ? n0(PCT(p.mid)) : p.mid, high: share ? n0(PCT(p.high)) : band ? n1(p.high) : p.high,
     kind: p.kind ? ctx.t("kind_" + p.kind) : undefined,
     angle: p.angle, aspect: p.aspect, pct: p.pct != null ? n0(p.pct) : undefined, lossPct: p.lossPct != null ? n0(p.lossPct) : undefined, currency: p.currency,
+    margin: p.margin != null ? n0(p.margin) : undefined,
   });
 }
 

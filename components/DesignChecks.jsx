@@ -17,6 +17,7 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
   // once there's an actual split to show; one string is just the row above.
   const inputs = useMemo(() => (d.strings > 1 ? stringInputs(d) : []), [d]);
 
+  // a row that could not be run (its equipment is not in the register) is neither passed nor failed
   const allClear = rows.every((r) => r.ok);
 
   return (
@@ -26,10 +27,10 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
 
       <ul className="dc-list">
         {rows.map((r, i) => (
-          <li key={i} className={r.ok ? "ok" : "warn"}>
-            <span className="dc-dot">{r.ok ? <Check size={12} strokeWidth={3.2} /> : "!"}</span>
+          <li key={i} className={r.unchecked ? "unchecked" : r.ok ? "ok" : "warn"}>
+            <span className="dc-dot">{r.unchecked ? "?" : r.ok ? <Check size={12} strokeWidth={3.2} /> : "!"}</span>
             <div className="dc-body">
-              <div className="dc-line"><span className="dc-label">{r.label}</span><b className={r.ok ? "" : "bad"}>{r.value}</b></div>
+              <div className="dc-line"><span className="dc-label">{r.label}</span><b className={r.ok || r.unchecked ? "" : "bad"}>{r.value}</b></div>
               <div className="dc-detail">
                 {r.detail}
                 {r.note ? <>, <i>{r.note}</i></> : null}
@@ -45,10 +46,10 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
           <div className="dc-in-cap">{t3(lang, "Repartizare pe intrări MPPT", "Split across MPPT inputs", "Разбивка по входам MPPT", "Розподіл за входами MPPT")}</div>
           <div className="dc-in-grid" style={{ gridTemplateColumns: `repeat(${inputs.length}, 1fr)` }}>
             {inputs.map((r) => (
-              <div key={r.label} className={"dc-in" + (r.ok ? "" : " bad")}>
+              <div key={r.label} className={"dc-in" + (r.ok || !r.checked ? "" : " bad")}>
                 <span className="dc-in-label">{t3(lang, "Intrare", "Input", "Вход", "Вхід")} {r.label}</span>
                 <b>{r.strings} × {r.modulesPerString} {t3(lang, "module", "modules", "модулей", "модулів")}</b>
-                <span className="dc-in-v">{Math.round(r.vString)} V</span>
+                {r.vString != null && <span className="dc-in-v">{Math.round(r.vString)} V</span>}
               </div>
             ))}
           </div>
@@ -69,6 +70,8 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
           font-size:10px;font-weight:700;margin-top:1px}
         .dc-list li.ok .dc-dot{background:var(--green-tint);color:var(--green)}
         .dc-list li.warn .dc-dot{background:var(--amber-tint);color:#B4472F}
+        .dc-list li.unchecked .dc-dot{background:var(--paper,#F5F3ED);color:var(--muted,#5A675F)}
+        .dc-list li.unchecked b{color:var(--muted,#5A675F);font-weight:600}
         .dc-body{flex:1;min-width:0}
         .dc-line{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
         .dc-label{font-size:13px;font-weight:600;color:var(--ink)}

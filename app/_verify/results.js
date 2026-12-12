@@ -3,7 +3,7 @@
 // state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
 // missing). Everything from the assessment goes in with textContent.
 import { el, clear } from "./dom.js";
-import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats } from "./facts.js";
+import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
 import { headlineOf, splitQuestions } from "../../lib/offerHeadline.js";
 import { renderLabel, renderLabelKey } from "./label.js";
@@ -99,14 +99,34 @@ function figures(parent, rec, ctx) {
     }
     case "tech.string.voc_cold": case "tech.string.vmp_hot": case "tech.string.vmp_cold": {
       const stc = r.stringVocStc ?? r.stringVmpStc;
-      const rows = [[t("fg_stc"), V(stc, t("fg_unit_v"))], [t("fg_limit"), V(r.limitV, t("fg_unit_v"))], [t("fg_margin"), n1(r.marginTempC)]];
-      if (r.atDesign) rows.push([t("fg_design", { temp: n0(r.atDesign.tempC) }), V(r.atDesign.volts, t("fg_unit_v"))]);
+      // a margin temperature no panel will ever see (a short string reaches 800 V only "at -937 C") is said as such, not printed
+      const margin = r.marginTempC < -90 ? t("fg_margin_never_cold") : r.marginTempC > 150 ? t("fg_margin_never_hot") : n1(r.marginTempC);
+      const rows = [[t("fg_stc"), V(stc, t("fg_unit_v"))], [t("fg_limit"), V(r.limitV, t("fg_unit_v"))], [t("fg_margin"), margin]];
+      // the temperature it was judged at: the installer's, or the one recorded (cold) or modelled (hot) at the site
+      if (r.atDesign) rows.push([r.tempSource === "recorded" ? t(rec.id === "tech.string.vmp_hot" ? "fg_rec_hot" : "fg_rec_cold", { temp: n0(r.atDesign.tempC) }) : t("fg_design", { temp: n0(r.atDesign.tempC) }), V(r.atDesign.volts, t("fg_unit_v"))]);
       dl(parent, rows);
       if (r.ladder) el("p", "fine", parent, `${t("fg_ladder")}: ` + r.ladder.map((x) => `${n0(x.tempC)} °C: ${n1(x.volts)} ${t("fg_unit_v")}`).join("; "));
       break;
     }
     case "tech.string.isc": case "tech.string.imp":
-      dl(parent, [[t("fg_current"), V(r.totalA, t("fg_unit_a"))], [t("fg_limit"), V(r.limitA, t("fg_unit_a"))], [t("fg_headroom"), `${n1(r.headroomPct)} %`]]);
+      // input by input when the inverter's trackers are known: each against its own limit, never the sum
+      if (Array.isArray(r.perTracker)) dl(parent, [...r.perTracker.map((x) => [t("fg_input", { n: n0(x.input) }), t("fg_input_load", { strings: x.strings, a: n1(x.totalA), limit: n1(x.limitA) })]), [t("fg_headroom"), `${n1(r.headroomPct)} %`], ...(r.overConnectors ? [[t("fg_over_connectors"), t("yn_yes")]] : [])]);
+      else dl(parent, [[t("fg_current"), V(r.totalA, t("fg_unit_a"))], [t("fg_limit"), V(r.limitA, t("fg_unit_a"))], [t("fg_headroom"), `${n1(r.headroomPct)} %`]]);
+      break;
+    case "tech.string.search": {
+      const L = r.lengths || [];
+      const rows = [[t("fg_panels"), n0(r.panels)]];
+      if (L.length) rows.push([t("fg_lengths"), t("fg_lengths_range", { lo: n0(L[0]), hi: n0(L[L.length - 1]) })]);
+      dl(parent, rows);
+      // one wiring per line: "For example: ...", then "Or: ..."
+      (Array.isArray(r.layouts) ? r.layouts : []).forEach((x, i) => el("p", "fine", parent, `${t(i ? "fg_or" : "fg_example")}: ${layoutText(x, ctx)}`));
+      break;
+    }
+    case "tech.mppt_count":
+      dl(parent, [[t("fg_inputs_used"), n0(r.used)], [t("fg_inputs_have"), n0(r.count)]]);
+      break;
+    case "tech.ac":
+      dl(parent, [[t("fg_ac_computed"), V(r.computedA, t("fg_unit_a"))], ...(r.makerMaxA != null ? [[t("fg_ac_maker"), V(r.makerMaxA, t("fg_unit_a"))]] : [])]);
       break;
     case "price.reference": {
       const pu = r.perUnit || {};

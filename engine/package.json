@@ -10,7 +10,8 @@
     "./evidence": "./evidence.js",
     "./flows": "./flows.js",
     "./economics": "./economics.js",
-    "./electrical": "./electrical.js"
+    "./electrical": "./electrical.js",
+    "./equipment": "./equipment/index.js"
   },
   "scripts": {
     "test": "node --test *.test.js"

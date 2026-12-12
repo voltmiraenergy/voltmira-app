@@ -166,7 +166,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
             {row.stringYs.map((sy, si) => (
               <g key={si}>
                 <Box x={stringX} y={sy - rowH / 2} w={stringW} h={rowH} small
-                  sub={`${row.modulesPerString}×, Voc ${d.panel.voc}V`}>
+                  sub={d.panel.voc != null ? `${row.modulesPerString}×, Voc ${d.panel.voc}V` : `${row.modulesPerString}×`}>
                   {t3(lang, "Șir", "String", "Строка", "Стрінг")} {row.label}{row.strings > 1 ? si + 1 : ""}
                 </Box>
                 {row.needsFuse
@@ -236,7 +236,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
       </svg>
 
       <div className="sld-legend">
-        <div><span>{t3(lang, "Panou", "Panel", "Панель", "Панель")}</span><b>{d.panel.brand} {d.panel.model} ({d.panel.watt} W, Voc {d.panel.voc}V, Isc {d.panel.isc}A)</b></div>
+        <div><span>{t3(lang, "Panou", "Panel", "Панель", "Панель")}</span><b>{d.panel.brand} {d.panel.model} ({[d.panel.watt != null && `${d.panel.watt} W`, d.panel.voc != null && `Voc ${d.panel.voc}V`, d.panel.isc != null && `Isc ${d.panel.isc}A`].filter(Boolean).join(", ") || t3(lang, "fără date în registru", "not in the register", "нет в реестре", "немає в реєстрі")})</b></div>
         <div><span>{t3(lang, "Total module", "Total modules", "Всего модулей", "Усього модулів")}</span><b>{d.modules} ({d.dcKw.toFixed(1)} kWp)</b></div>
         <div><span>{t3(lang, "Raport DC/AC", "DC/AC ratio", "Соотношение DC/AC", "Співвідношення DC/AC")}</span><b>{d.dcac.toFixed(2)}</b></div>
       </div>

@@ -214,6 +214,18 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 .ln-owned{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink-2);white-space:nowrap}
 .ln-hints{display:grid;gap:6px;margin-top:10px}
 .ln-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ---------- a line's model in VoltMira's equipment register (exact, confirmed, close models to confirm, or not in it) */
+.ln-reg:empty{display:none}
+.reg{display:grid;gap:6px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper-2,#fafaf7)}
+.reg[data-reg="candidates"]{border-color:var(--amber);background:var(--amber-tint)}
+.reg-h{margin:0;font:600 .88rem/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.reg-src,.reg-cav{margin:0;font-size:.8rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.reg-src a{margin-left:6px;color:var(--green);font-weight:600;text-underline-offset:3px}
+.reg-cav{color:var(--ink-2)}
+.reg-warn{margin:0;font:600 .84rem/1.45 var(--f);color:var(--expc-ink);overflow-wrap:anywhere}
+.reg-picks{display:flex;flex-wrap:wrap;gap:8px}
+.reg-picks .btn{white-space:normal;text-align:left;max-width:100%}
+.reg .blink{justify-self:start}
 .rflags{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
 .rflags li,.hint{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;line-height:1.45;color:var(--ink-2)}
 .rflags li .vm,.hint .vm{color:var(--vink);font-size:.9rem}
