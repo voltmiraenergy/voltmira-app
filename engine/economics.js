@@ -86,10 +86,12 @@ export function scenarioSet({ kind = "residential", profile = null, measured = f
  * @param {number} [a.clipLossPct]               energy lost above the inverter's rating, % of production (0 when it is not known)
  * @param {{ year:number, cost:number }|null} [a.replacement]  a battery replaced at the end of that year at that cost
  * @param {string[]|null} [a.only]               compute only these scenarios (worst, central, best)
+ * @param {number|null} [a.directShare]          one direct-use share for every scenario instead of the illustrative ones (a sensitivity);
+ *                                               ignored on the hourly path, which measures it
  */
 export function economics(a) {
   const { kwp, yieldPerKwp, shape = null, annualKwh = null, use, kind = "residential", profile = null, battery = null, prices, capex = null,
-    opexPct = defaultEngineSettings().opexPct, upkeep = true, clipLossPct = 0, replacement = null, horizon = HORIZON, only = null } = a;
+    opexPct = defaultEngineSettings().opexPct, upkeep = true, clipLossPct = 0, replacement = null, horizon = HORIZON, only = null, directShare = null } = a;
   const hourly = !!(use && Array.isArray(use.hourly) && Array.isArray(use.pvHourlyPerKwp));
   const monthlyBase = monthlyProduction({ kwp, yieldPerKwp, shape });
   const baseYear = sum(monthlyBase);
@@ -104,7 +106,7 @@ export function economics(a) {
   const priceSet = { retailDirect: num(prices.retailDirect), retailBattery: num(prices.retailBattery ?? prices.retailDirect), exportPerKwh: prices.exportMonthly };
   const out = {};
   for (const key of only || ["worst", "central", "best"]) {
-    const s = sc[key];
+    const s = directShare != null && !hourly ? { ...sc[key], directShare: Math.min(1, Math.max(0, num(directShare))) } : sc[key];
     const factor = annualKwh != null ? num(annualKwh) / (baseYear || 1) : s.ym * keep;
     const runYear = hourly
       ? (k) => hourlyFlows({ pv: hourlyBase.map((v) => v * factor * k), use: use.hourly, battery })
@@ -118,6 +120,8 @@ export function economics(a) {
       key, ym: s.ym, degr: s.degr, infl: s.infl, directShare: s.directShare,
       flows: year, value, productionKwh: year.totals.p,
       payback: pb ? pb.paybackYears : null, upkeep: pb ? pb.year1.upkeep : null, year1Net: pb ? pb.year1Net : null, lifetimeNet: pb ? pb.lifetimeNet : null,
+      // the horizon's sums, apart: what the flows are worth, what the upkeep takes, what a battery replacement costs (not discounted)
+      lifetimeGross: pb ? pb.lifetimeGross : null, lifetimeUpkeep: pb ? pb.lifetimeUpkeep : null, lifetimeReplacement: pb ? pb.lifetimeReplacement : null,
     };
   }
   return { version: ECON_VERSION, kind: SITE_KINDS.includes(kind) ? kind : "residential", measured: hourly, horizon, scenarios: out };

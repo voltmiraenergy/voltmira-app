@@ -1,0 +1,2282 @@
+{
+ "home-demo": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 8
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    22000,
+    27400
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 360,
+     "central": 370,
+     "best": 410
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 18
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:b3a05b3143bc0f1f6ba7e641fc12b4b76b4a030bea92389d5a139da149b1d92f"
+ },
+ "business-demo": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 3
+  },
+  "areas": {
+   "document": "consistent",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "insufficient",
+   "technical": "insufficient"
+  },
+  "first": [],
+  "findings": [
+   "doc.arith.lines estimated ok arith_lines_ok",
+   "doc.arith.total estimated ok arith_total_ok_vat",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated ok equipment_named",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated ok size_ok",
+   "energy.dcac estimated ok dcac_low",
+   "energy.clipping estimated ok clip_none",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_in_range",
+   "fin.claim estimated ok claim_within",
+   "outage.behaviour stated attention outage_on_grid",
+   "tech.string incomplete attention string_not_checked",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 38313,
+   "range": [
+    35248,
+    41378
+   ],
+   "claimedKwh": 36200,
+   "differencePct": -6,
+   "specificYield": 1290,
+   "kwp": 29.7,
+   "mounting": "roof"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 2.5,
+     "central": 2,
+     "best": 2
+    },
+    "range": [
+     2,
+     2.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 2.1
+   },
+   "value": [
+    108200,
+    135100
+   ],
+   "directShares": {
+    "worst": 0.45,
+    "central": 0.6,
+    "best": 0.75
+   },
+   "claim": {
+    "class": "within",
+    "central": 116100
+   },
+   "battery": null
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter in_offer",
+   "grid_application confirmed_missing",
+   "permits confirmed_missing",
+   "commissioning in_offer",
+   "documents in_offer",
+   "maintenance confirmed_missing",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "workmanship warranty in_offer",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 10
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:5e2503898e523f56f7f5e2e50959ad0f6aa8bdcda6c9da6b4d8db4396706b89b"
+ },
+ "gaps-demo": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 12
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "clarify",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "clarify"
+  },
+  "first": [
+   "doc.arith.total",
+   "energy.production",
+   "fin.payback",
+   "fin.claim"
+  ],
+  "findings": [
+   "doc.arith.lines estimated ok arith_lines_ok",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated attention terms_gaps",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated attention advance_high",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated attention prod_far_above",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_none",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated attention value_ok",
+   "fin.payback estimated attention payback_faster",
+   "fin.claim estimated attention claim_above_scenarios",
+   "outage.behaviour incomplete attention outage_unknown",
+   "tech.string incomplete attention string_not_checked",
+   "tech.protection stated attention protection_gaps",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 12900,
+   "range": [
+    11868,
+    13932
+   ],
+   "claimedKwh": 17500,
+   "differencePct": 36,
+   "specificYield": 1290,
+   "kwp": 10,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3,
+     "central": 2.5,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 1.5
+   },
+   "value": [
+    32400,
+    40300
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.25,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "above",
+    "central": 46500
+   },
+   "battery": null
+  },
+  "completeness": [
+   "mounting not_in_quote",
+   "cabling not_in_quote",
+   "dc_protection not_in_quote",
+   "ac_protection not_in_quote",
+   "earthing not_in_quote",
+   "monitoring not_in_quote",
+   "meter not_in_quote",
+   "grid_application not_in_quote",
+   "permits not_in_quote",
+   "commissioning not_in_quote",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty not_in_quote",
+   "panel performance warranty not_in_quote",
+   "inverter warranty not_in_quote",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 28
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:b24217855688ff2e8a457a2d8611a9ceb2fc5e6b25cbb1366d3e75348f2a2446"
+ },
+ "home-roof-unknown": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "ok",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 8
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    6688,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    22000,
+    27400
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 360,
+     "central": 370,
+     "best": 410
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 18
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [
+    "orientation"
+   ],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:b3a05b3143bc0f1f6ba7e641fc12b4b76b4a030bea92389d5a139da149b1d92f"
+ },
+ "home-months": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 8
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    21900,
+    27100
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24000
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 380,
+     "central": 410,
+     "best": 390
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 18
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:9f5f3fd122ddfba0dc35018326b7641df95f54995ee47bf1a4b097817a942d25"
+ },
+ "home-meter": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "ok"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 9
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total",
+   "fin.claim"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_measured",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated attention claim_above_scenarios",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3,
+     "central": 3,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    23100,
+    26600
+   ],
+   "directShares": {
+    "worst": null,
+    "central": null,
+    "best": null
+   },
+   "claim": {
+    "class": "above",
+    "central": 24500
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 340,
+     "central": 320,
+     "best": 300
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 19
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:2fab6a50e42fddce6d7f7e1949120db41c6037a7b9063f494ee46f192132a65f"
+ },
+ "home-bill": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 9
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total",
+   "fin.claim"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated attention claim_above_scenarios",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3.5,
+     "central": 3,
+     "best": 3
+    },
+    "range": [
+     3,
+     3.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    21300,
+    25900
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "above",
+    "central": 23000
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 330,
+     "central": 310,
+     "best": 240
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 19
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:8045a8327e9bc598bcfdb966dc157b416f83d8a7d50a92340d61d14597de9304"
+ },
+ "home-no-supplier": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 6
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "insufficient",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register incomplete attention reg_operator_unknown",
+   "fin.flows estimated ok flows_ok",
+   "fin.value incomplete attention value_incomplete",
+   "fin.payback incomplete attention payback_incomplete",
+   "fin.claim incomplete attention claim_incomplete",
+   "fin.battery incomplete attention battery_incomplete",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {},
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {},
+   "battery": {}
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 17
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [
+    "operator"
+   ],
+   "waiting": [
+    "operator"
+   ]
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": null,
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     },
+     {
+      "operator": "rednord",
+      "ruleId": "seed-md-rednord-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:20f0d43a766c993d9da94623857d45a228d9f804ede8a7af072fcdf0c699736a"
+ },
+ "home-no-sun": {
+  "status": 200,
+  "notices": {
+   "sun": "not_found",
+   "climate": "none",
+   "clipping": "none",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 6
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "insufficient",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines",
+   "doc.arith.total"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total estimated attention arith_total_off",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production incomplete attention prod_incomplete",
+   "energy.sizing incomplete attention size_incomplete",
+   "energy.dcac estimated ok dcac_ok",
+   "fin.register stated attention reg_unverified",
+   "fin.flows incomplete attention flows_incomplete",
+   "fin.value incomplete attention value_incomplete",
+   "fin.payback incomplete attention payback_incomplete",
+   "fin.claim incomplete attention claim_incomplete",
+   "fin.battery incomplete attention battery_incomplete",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {},
+  "money": {
+   "payback": {},
+   "claim": {},
+   "battery": {}
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 16
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:b3a05b3143bc0f1f6ba7e641fc12b4b76b4a030bea92389d5a139da149b1d92f"
+ },
+ "two-docs-disagree": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify_doc_off",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 7
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "consistent",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "clarify",
+   "equipment": "clarify",
+   "technical": "insufficient"
+  },
+  "first": [
+   "doc.arith.lines"
+  ],
+  "findings": [
+   "doc.arith.lines estimated attention arith_lines_off",
+   "doc.arith.total incomplete attention arith_total_incomplete",
+   "doc.arith.dc estimated ok arith_dc_ok",
+   "doc.arith.battery estimated ok arith_battery_ok",
+   "evidence.scope stated attention scope_gaps",
+   "evidence.equipment estimated attention equipment_unnamed",
+   "evidence.terms estimated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity estimated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac estimated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback incomplete attention payback_incomplete",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_added_unpriced",
+   "outage.behaviour stated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {},
+   "value": [
+    22000,
+    27400
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 360,
+     "central": 370,
+     "best": 410
+    },
+    "simplePaybackYears": null,
+    "batteryPriceBasis": "line_off"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter not_in_quote",
+   "grid_application confirmed_missing",
+   "permits not_in_quote",
+   "commissioning in_offer",
+   "documents not_in_quote",
+   "maintenance not_in_quote",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty not_in_quote",
+   "payment in_offer",
+   "validity in_offer",
+   "installer in_offer"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 18
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:25eda2502f0bb9b0389c04c1db2196831052fcc1c1c383fea031014633a6ba9d"
+ },
+ "confirmed-offer": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "none",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 4
+  },
+  "areas": {
+   "document": "verified",
+   "production": "verified",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "consistent",
+   "equipment": "insufficient",
+   "technical": "insufficient"
+  },
+  "first": [],
+  "findings": [
+   "doc.arith.lines validated ok arith_lines_ok",
+   "doc.arith.total validated ok arith_total_ok_vat",
+   "doc.arith.dc validated ok arith_dc_ok",
+   "doc.arith.ac validated ok arith_ac_ok",
+   "doc.arith.battery validated ok arith_battery_ok",
+   "evidence.scope stated ok scope_ok",
+   "evidence.equipment stated ok equipment_named",
+   "evidence.terms stated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity stated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated ok prod_in_range",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac validated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_depends_on_tariff",
+   "outage.behaviour estimated attention outage_hybrid_ask",
+   "tech.string incomplete attention string_not_checked",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation incomplete attention docs_none"
+  ],
+  "production": {
+   "expectedKwh": 8514,
+   "range": [
+    7833,
+    9195
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -3,
+   "specificYield": 1290,
+   "kwp": 6.6,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
+    },
+    "range": [
+     2.5,
+     3.5
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    22000,
+    27400
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 360,
+     "central": 370,
+     "best": 410
+    },
+    "simplePaybackYears": {
+     "worst": 72.5,
+     "central": 69,
+     "best": 63
+    },
+    "batteryPriceBasis": "with_vat"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter in_offer",
+   "grid_application in_offer",
+   "permits in_offer",
+   "commissioning in_offer",
+   "documents in_offer",
+   "maintenance in_offer",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty in_offer",
+   "payment in_offer",
+   "validity in_offer",
+   "installer not_in_quote"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 10
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:bab109f312c2f57e1612a2bfac7165688d9d0f886646b83f3be60ca015740661"
+ },
+ "register-layout-ok": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "ok",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 6
+  },
+  "areas": {
+   "document": "verified",
+   "production": "clarify",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "consistent",
+   "equipment": "clarify",
+   "technical": "clarify"
+  },
+  "first": [
+   "energy.production"
+  ],
+  "findings": [
+   "doc.arith.lines validated ok arith_lines_ok",
+   "doc.arith.total validated ok arith_total_ok_vat",
+   "doc.arith.dc validated ok arith_dc_ok",
+   "doc.arith.ac validated ok arith_ac_ok",
+   "doc.arith.battery validated ok arith_battery_ok",
+   "evidence.scope stated ok scope_ok",
+   "evidence.equipment stated ok equipment_named",
+   "evidence.terms stated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity stated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated attention prod_far_above",
+   "energy.sizing estimated ok size_ok",
+   "energy.dcac validated ok dcac_low",
+   "energy.clipping estimated ok clip_none",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_beyond_warranty",
+   "outage.behaviour estimated attention outage_hybrid_ask",
+   "tech.string.voc_cold estimated ok string_voc_cold_ok",
+   "tech.string.vmp_hot estimated ok string_vmp_hot_ok",
+   "tech.string.vmp_cold estimated ok string_vmp_cold_ok",
+   "tech.string.isc estimated ok string_isc_ok",
+   "tech.string.imp estimated attention string_imp_attention",
+   "tech.string.dc_power estimated ok string_dc_power_ok",
+   "tech.mppt_count stated ok mppt_count_ok",
+   "tech.string.layout_count estimated ok layout_count_ok",
+   "tech.ac stated ok ac_current",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation stated attention docs_some"
+  ],
+  "production": {
+   "expectedKwh": 6734,
+   "range": [
+    6195,
+    7273
+   ],
+   "claimedKwh": 8300,
+   "differencePct": 23,
+   "specificYield": 1290,
+   "kwp": 5.22,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 4,
+     "central": 3.5,
+     "best": 3
+    },
+    "range": [
+     3,
+     4
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    18000,
+    22700
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 390,
+     "central": 410,
+     "best": 440
+    },
+    "simplePaybackYears": {
+     "worst": 65.5,
+     "central": 62,
+     "best": 58
+    },
+    "batteryPriceBasis": "with_vat"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter in_offer",
+   "grid_application in_offer",
+   "permits in_offer",
+   "commissioning in_offer",
+   "documents in_offer",
+   "maintenance in_offer",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty in_offer",
+   "payment in_offer",
+   "validity in_offer",
+   "installer not_in_quote"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 10
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:4dd75c1e0b864cff585248bc8afda1ecb7e37d4bcc5c067f60860d313275db09"
+ },
+ "register-string-too-long": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "ok",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_problem",
+   "worst": "inconsistent",
+   "problems": 1,
+   "attention": 9
+  },
+  "areas": {
+   "document": "clarify",
+   "production": "clarify",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "consistent",
+   "equipment": "clarify",
+   "technical": "inconsistent"
+  },
+  "first": [
+   "tech.string.voc_cold",
+   "doc.arith.lines"
+  ],
+  "findings": [
+   "doc.arith.lines incompatible attention arith_lines_off",
+   "doc.arith.total validated ok arith_total_ok_vat",
+   "doc.arith.dc validated ok arith_dc_ok",
+   "doc.arith.ac validated ok arith_ac_ok",
+   "doc.arith.battery validated ok arith_battery_ok",
+   "evidence.scope stated ok scope_ok",
+   "evidence.equipment stated ok equipment_named",
+   "evidence.terms stated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity stated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated attention prod_below",
+   "energy.sizing estimated attention size_over",
+   "energy.dcac validated ok dcac_ok",
+   "energy.clipping estimated ok clip_small",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_depends_on_tariff",
+   "outage.behaviour estimated attention outage_hybrid_ask",
+   "tech.string.voc_cold estimated problem string_voc_cold_problem",
+   "tech.string.vmp_hot estimated ok string_vmp_hot_ok",
+   "tech.string.vmp_cold estimated attention string_vmp_cold_attention",
+   "tech.string.isc estimated ok string_isc_ok",
+   "tech.string.imp estimated attention string_imp_attention",
+   "tech.string.dc_power estimated ok string_dc_power_ok",
+   "tech.mppt_count stated ok mppt_count_ok",
+   "tech.string.layout_count estimated ok layout_count_ok",
+   "tech.ac stated ok ac_current",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation stated attention docs_some"
+  ],
+  "production": {
+   "expectedKwh": 10662,
+   "range": [
+    9809,
+    11515
+   ],
+   "claimedKwh": 8300,
+   "differencePct": -22,
+   "specificYield": 1290,
+   "kwp": 8.27,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 3,
+     "central": 2.5,
+     "best": 2
+    },
+    "range": [
+     2,
+     3
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    26500,
+    33400
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24900
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 350,
+     "central": 370,
+     "best": 410
+    },
+    "simplePaybackYears": {
+     "worst": 74.5,
+     "central": 70,
+     "best": 62.5
+    },
+    "batteryPriceBasis": "with_vat"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter in_offer",
+   "grid_application in_offer",
+   "permits in_offer",
+   "commissioning in_offer",
+   "documents in_offer",
+   "maintenance in_offer",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty in_offer",
+   "payment in_offer",
+   "validity in_offer",
+   "installer not_in_quote"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 14
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:a1df352a36aedb73d2c0b05562b9192ea264abfcb51f3760a527c5b7bef01d0e"
+ },
+ "register-no-layout": {
+  "status": 200,
+  "notices": {
+   "sun": "ok",
+   "climate": "ok",
+   "clipping": "ok",
+   "range": "none",
+   "hourly": "none"
+  },
+  "headline": {
+   "code": "hl_clarify",
+   "worst": "clarify",
+   "problems": 0,
+   "attention": 5
+  },
+  "areas": {
+   "document": "verified",
+   "production": "clarify",
+   "fit": "clarify",
+   "financial": "clarify",
+   "completeness": "consistent",
+   "equipment": "clarify",
+   "technical": "consistent"
+  },
+  "first": [
+   "energy.production"
+  ],
+  "findings": [
+   "doc.arith.lines validated ok arith_lines_ok",
+   "doc.arith.total validated ok arith_total_ok_vat",
+   "doc.arith.dc validated ok arith_dc_ok",
+   "doc.arith.ac validated ok arith_ac_ok",
+   "doc.arith.battery validated ok arith_battery_ok",
+   "evidence.scope stated ok scope_ok",
+   "evidence.equipment stated ok equipment_named",
+   "evidence.terms stated ok terms_ok",
+   "price.reference incomplete attention price_no_reference",
+   "terms.advance stated ok advance_ok",
+   "terms.validity stated ok validity_ok",
+   "evidence.installer incomplete attention installer_register",
+   "energy.production estimated attention prod_far_above",
+   "energy.sizing estimated ok size_ok",
+   "energy.dcac validated ok dcac_low",
+   "energy.clipping estimated ok clip_none",
+   "fin.register stated attention reg_unverified",
+   "fin.flows estimated ok flows_ok",
+   "fin.value estimated ok value_ok",
+   "fin.payback estimated ok payback_slower",
+   "fin.claim estimated ok claim_within",
+   "fin.battery estimated attention battery_beyond_warranty",
+   "outage.behaviour estimated attention outage_hybrid_ask",
+   "tech.string.search estimated ok layout_search_found",
+   "tech.ac stated ok ac_current",
+   "tech.battery_link incomplete attention battery_link_unknown",
+   "evidence.documentation stated attention docs_some"
+  ],
+  "production": {
+   "expectedKwh": 6734,
+   "range": [
+    6195,
+    7273
+   ],
+   "claimedKwh": 8300,
+   "differencePct": 23,
+   "specificYield": 1290,
+   "kwp": 5.22,
+   "mounting": "unknown"
+  },
+  "money": {
+   "payback": {
+    "years": {
+     "worst": 4,
+     "central": 3.5,
+     "best": 3
+    },
+    "range": [
+     3,
+     4
+    ],
+    "beyondHorizon": {
+     "worst": false,
+     "central": false,
+     "best": false
+    },
+    "claimedYears": 4.9
+   },
+   "value": [
+    18000,
+    22700
+   ],
+   "directShares": {
+    "worst": 0.25,
+    "central": 0.35,
+    "best": 0.5
+   },
+   "claim": {
+    "class": "within",
+    "central": 24100
+   },
+   "battery": {
+    "addedValuePerYear": {
+     "worst": 390,
+     "central": 410,
+     "best": 440
+    },
+    "simplePaybackYears": {
+     "worst": 65.5,
+     "central": 62,
+     "best": 58
+    },
+    "batteryPriceBasis": "with_vat"
+   }
+  },
+  "completeness": [
+   "mounting in_offer",
+   "cabling in_offer",
+   "dc_protection in_offer",
+   "ac_protection in_offer",
+   "earthing in_offer",
+   "monitoring in_offer",
+   "meter in_offer",
+   "grid_application in_offer",
+   "permits in_offer",
+   "commissioning in_offer",
+   "documents in_offer",
+   "maintenance in_offer",
+   "panel product warranty in_offer",
+   "panel performance warranty in_offer",
+   "inverter warranty in_offer",
+   "battery warranty in_offer",
+   "workmanship warranty in_offer",
+   "payment in_offer",
+   "validity in_offer",
+   "installer not_in_quote"
+  ],
+  "questions": {
+   "raised": 7,
+   "all": 10
+  },
+  "asked": {
+   "firstVisit": [
+    "place",
+    "use",
+    "operator"
+   ],
+   "afterAnswers": [],
+   "waiting": []
+  },
+  "versions": {
+   "assess": 3,
+   "findings": "2026-12-13.1",
+   "evidence": "2026-12-11.1",
+   "econ": "2026-11-05.1",
+   "elec": "2026-12-12.1",
+   "offerModel": 1,
+   "tariff": {
+    "operator": "premier",
+    "rules": [
+     {
+      "operator": "premier",
+      "ruleId": "seed-md-premier-1",
+      "version": 1,
+      "retail": "unverified",
+      "mechanism": "unverified",
+      "export": "unverified"
+     }
+    ]
+   },
+   "equipment": "2026-12-12.1",
+   "reader": null
+  },
+  "inputHash": "sha256:93fc10aa6bb789a6e98075945ec2c9359b226139d0a5685909ff16e61a01cbdb"
+ }
+}

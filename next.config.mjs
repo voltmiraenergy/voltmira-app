@@ -1,5 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { CHROMIUM_ROUTES, traceKey } from "./lib/pdfRoutes.mjs";
+import { CHROMIUM_ROUTES, WORDED_ROUTES, traceKey } from "./lib/pdfRoutes.mjs";
 
 /** @type {import('next').NextConfig} */
 
@@ -72,7 +72,7 @@ const nextConfig = {
     //
     // The consumer offer report is worded on the server from the offer check's own text (lib/verifyWords.js reads app/_landing/verify.html
     // with fs), so that file goes with it as well.
-    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**", ...(r === "/api/offer-report" ? ["./app/_landing/verify.html"] : [])]])),
+    ...Object.fromEntries(CHROMIUM_ROUTES.map((r) => [traceKey(r), ["./node_modules/@sparticuz/chromium/bin/**", ...(WORDED_ROUTES.includes(r) ? ["./app/_landing/verify.html"] : [])]])),
   },
   // Leave these two unbundled: the bundler relocates the package and then
   // chromium can no longer find its own binary relative to __dirname.

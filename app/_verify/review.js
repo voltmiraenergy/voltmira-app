@@ -5,7 +5,7 @@
 // readings are offered to choose from (or to leave out: a value left out is not used by any check, lib/assessCommon.js). Values read
 // from datasheets have their own section. Each panel, inverter and battery line says whether its model is in VoltMira's equipment
 // register: exactly, or one of up to three close models the person confirms with one tap, or not at all (lib/equipmentLines.js).
-import { emptyLine, emptyField, offerTotals, checkLineMath, parseNumberLoose, CATEGORIES, RATING_UNITS, CURRENCIES, TOPOLOGIES, SCOPE_ITEMS, SCOPE_STATUS, SHEET_KEYS } from "../../lib/offerModel.js";
+import { emptyLine, emptyField, offerTotals, checkLineMath, parseNumberLoose, CATEGORIES, RATING_UNITS, CURRENCIES, TOPOLOGIES, MOUNTINGS, SCOPE_ITEMS, SCOPE_STATUS, SHEET_KEYS } from "../../lib/offerModel.js";
 import { same } from "../../lib/docMerge.js";
 import { resolveLine, NONE_PICK } from "../../lib/equipmentLines.js";
 import { labelOf, sourceOf } from "@voltmira/engine/equipment";
@@ -454,6 +454,8 @@ export function createReview(ui, t, lang, hooks = {}) {
     const vatPick = fieldChooser(vat, offer.vatIncluded, vatWord, () => { vat.querySelector("select").value = offer.vatIncluded.value == null ? "" : String(offer.vatIncluded.value); renderChip(vatChip, offer.vatIncluded); });
     numField(g, t("f_vat_rate"), offer.vatRatePct, { dec: true });
     selectField(g, t("f_topology"), TOPOLOGIES.map((x) => [x, t("tp_" + x)]), offer.topology, (v) => { offer.topology = v; });
+    // where the panels go: PVGIS counts panels built into the roof as warmer than any other (lib/offerModel.js pvgisMounting)
+    selectField(g, t("f_mounting"), MOUNTINGS.map((x) => [x, t("mnt_" + x)]), offer.mounting || "unknown", (v) => { if (v === "unknown") delete offer.mounting; else offer.mounting = v; });
     // the installer's company, as the offer names it (looked up later in CNED's register by the person)
     const sb = el("div", "fld", g), sid = uid();
     el("label", "", sb, t("f_seller")).htmlFor = sid;

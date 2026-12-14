@@ -10,6 +10,7 @@ import { supabaseAdmin } from "../../../lib/supabase.js";
 import { isRateLimited, clientIp } from "../../../lib/ratelimit.js";
 import { sunFor, EstimateError } from "../../../lib/estimateCore.js";
 import { parseQuoteInput, checkQuote } from "../../../lib/quoteCheck.js";
+import { readJsonBody } from "../../../lib/readBody.js";
 
 const J = (body, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -18,12 +19,10 @@ export async function POST(req) {
   if (await isRateLimited(`quotecheck:${ip}`, 12, 60_000))
     return J({ error: "rate", message: "Too many requests, give it a minute." }, 429);
 
-  // a form is a few hundred bytes: refuse anything that is not
-  let text = "";
-  try { text = await req.text(); } catch { return J({ error: "bad_json" }, 400); }
-  if (text.length > 6000) return J({ error: "too_large" }, 413);
-  let raw;
-  try { raw = JSON.parse(text); } catch { return J({ error: "bad_json" }, 400); }
+  // a form is a few hundred bytes: refuse anything that is not, without reading past the limit (lib/readBody.js)
+  const got = await readJsonBody(req, 6000);
+  if (!got.ok) return got.code === "too_large" ? J({ error: "too_large" }, 413) : J({ error: "bad_json" }, 400);
+  const raw = got.value;
 
   const parsed = parseQuoteInput(raw);
   if (!parsed.ok) return J({ error: "invalid", fields: parsed.errors }, 400);

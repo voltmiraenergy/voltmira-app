@@ -131,15 +131,89 @@ manifest. A value the datasheet does not print is not in the register.
 - **Caveats.** Where a datasheet is ambiguous (a module made in 1000 V and 1500 V versions, an inverter maximum read from a range, a model
   name shared by two hardware versions) the register says so, and a finding that rests on that value is at most a question (section 7).
 
+### 1.6 The seven areas and their labels (`lib/offerVerdicts.js`, Phase 6, `VERDICTS_VERSION` 2026-12-13.1)
+
+Every finding belongs to one area, by check (and, for a check added later, by its dimension): **document quality** (the offer's own arithmetic, and two
+documents disagreeing), **production**, **fit to your use** (sizing against use, the energy flows, the power cut), **financial assumptions** (tariff rule,
+value, payback, the offer's money promises, the battery's money, the price facts), **completeness** (scope, warranties, payment, validity, the installer),
+**equipment documentation** (make and model named; the maker's datasheet in the register or added) and **technical** (strings, inputs, AC current, DC/AC,
+protection, battery and inverter). Each area gets one of five labels from this table, first row that matches:
+
+| Row | Label | When |
+|---|---|---|
+| 1 | Insufficient information | nothing in the area could be concluded (no finding, or every one incomplete) |
+| 2 | Significant inconsistencies | a finding is red: a contradiction shown with figures that rest on no assumption (1, "What may be red") |
+| 3 | Requires clarification | a finding asks for clarification; for document quality also two documents disagreeing on a value nobody chose |
+| 4 | Insufficient information | the area's main check could not be made (document: the lines or the total; production: the roof's production; fit: the sizing; financial: the payback; completeness: the scope; equipment: the datasheets; technical: the string checks) |
+| 5 | Generally consistent | nothing wrong, but a finding could not be concluded or rests on low confidence (an unverified rule, an unconfirmed value) |
+| 6 | Verified with available data | every finding concluded, every one fine, none on low confidence |
+
+A label is never better than the worst finding in its area (rows 2 and 3 come before any good label), and the headline is never better than the worst
+label: "the numbers hold together" only when document quality is verified or generally consistent (otherwise `hl_clarify_doc_off` or
+`hl_clarify_doc_unknown`), and "nothing to clear up" only when no area asks for clarification or shows an inconsistency. Within an area the findings
+are ordered by severity (critical, major, minor, info); the critical and major ones are listed first on the sheet ("Read these first"), and the
+questions to send are ranked by severity before anything else. Since the money's tariff rules are unverified, the financial area is never "verified".
+
+**Equipment papers** (`evidence.documentation`, in `lib/assessTechnical.js`): for each panel, inverter and battery line, the maker's datasheet in the register
+(exact model, or the close model the person confirmed, which makes the finding an estimate) or a datasheet added for that model. It says whether the papers
+exist, never that the equipment is good; a part without them is a question (`q_datasheets`).
+
+**Completeness table** (`completenessOf`): one row per item a complete offer states (the 12 scope items, the warranties of the parts the offer has,
+the payment schedule, the validity, the installer). Something not shown is said in one of three ways, never guessed between: **not in this quote** (only
+the quote was added: a contract or annex nobody has seen may have it), **not shown in any document** (several documents were added and none shows it),
+**confirmed missing** (a document says it is not included). Beside them: in this offer, in another document added, and the documents disagree.
+
+**Comparison** (`lib/offerCompare.js`): the price per kWp and per kWh the roof should make in a year (VoltMira's central figure), plain divisions of each
+offer's own total, never a market price; the seven labels, the findings to read first and what each offer does not show, side by side. Columns stay in
+the order the offers were added; nothing is ranked, and a figure that cannot be worked out reads "not enough data", never 0.
+
+### 1.7 Questions about the home (`lib/clarify.js`, Phase 7, `CLARIFY_VERSION` 2026-12-14.1)
+
+The person is asked only about their home and their use, never about the equipment (its values come from the register, a datasheet or the offer,
+section 1.5). For each of six fields the plan records the areas that need it, where else it could come from and what stands in without it:
+
+| Field | Areas | A document | A trusted source | Without it | Impact |
+|---|---|---|---|---|---|
+| Place | production, fit, money, technical | the offer's place | the address is geocoded | the checks wait | high |
+| Use | fit, money | a bill (not read yet) | none | the checks wait | high |
+| Supplier | money (Moldova) | none | none: no verified map of the two supply areas | the money waits | high in Moldova |
+| Roof direction and tilt | production | none | none | the range of possible roofs (section 5) | medium |
+| The home's day | fit, money (homes) | none | none | the usual home's day, the other two shown | medium, low with a battery |
+| Kind of property | fit, money | none | none | a home | medium above 15 kWp, else low |
+
+Rule: ask every high field that is not known, then medium fields while fewer than three are asked; at most three (there are only three high fields).
+A field is known when a document, a saved property, an earlier answer in the tab or a demonstration gives it. A field answered or skipped is never asked
+again in the tab, and the first result settles the set, so a second offer for the same property is checked on the same answers or estimates. A skipped
+field changes only the findings that need it: they come back incomplete with their question, and no label elsewhere moves (`lib/clarify.test.js`).
+
+### 1.8 The report (`lib/offerReport.js`, Phase 8, `REPORT_VERSION` 2026-12-14.1)
+
+The report computes nothing: every number in it is a field of the assessment, signed when the check ran or saved with it. Its rules:
+
+- **Two voices, never mixed.** A figure from the offer is shown under "In the offer (the installer's figures)" with the page it was read on; a
+  figure of VoltMira's under "VoltMira's own figures" with its range. Production and money each show the two side by side.
+- **Every conclusion names its basis.** Each finding lists what it rests on, from its inputs and sources: "page N of the offer" (a confirmed value
+  read from the offer), "page N of the offer, not yet confirmed" (read, not confirmed), "your answers", "a datasheet you added", "an assumption
+  (section 7)" (an assumption with no page: a planning band, a method value), then each public source by name. Each area in the summary names
+  the section it is reported in, and each finding to read first its section.
+- **The month chart** is VoltMira's PVGIS months for this roof, as bars on one scale from zero with round steps; it is not compared month by month
+  with the offer unless the offer gives months.
+- **The money table** shows the three scenarios of section 6 (they differ in production, wear, price rises and the share used at home as it is
+  made); no table when the use or the supplier is missing.
+- **The final assessment** is the headline plus the weakest of the seven areas; the summary never reads better than it (section 1.6).
+- **Versions** at the foot: the report, the check, the labels and the findings, and the engine's when the run manifest is there. A report made from
+  a saved check says so and when; it is the saved check as it was, not a new run.
+
 ## 2. Sources
 
 | Source | Used for | Notes |
 |---|---|---|
-| PVGIS 5.2 (European Commission JRC) | yield per kWp and its monthly shape for the roof; the hourly clipping curve | one typical year, 14 % default system losses; shading, dirt and mismatch are not modelled beyond that |
+| PVGIS 5.2 (European Commission JRC) | yield per kWp and its monthly shape for the roof; the hourly clipping curve; since Phase 5 the same for every roof that is possible when the tilt or direction is not known (section 5), and an hourly year for 1 kWp (`getHourlyPerKwp`: seriescalc, 2019, UTC, 29 February left out) when the person gives a meter file | one typical year, 14 % default system losses; shading, dirt and mismatch are not modelled beyond that; mounting `free` (free-standing) unless the offer says the panels are built into the roof (`building`) |
 | NASA POWER (MERRA-2, 2001 to 2020) | the recorded temperature extremes at the site; since Phase 4 they stand in for design temperatures the installer did not give | reanalysis, smoothed, so real extremes can go further: a cold check needs a 10 K margin before it is ok, and nothing resting on them alone is red (section 7) |
 | The equipment register (`engine/equipment/`) | the electrical values of the panels, inverters and batteries an offer names exactly | makers' datasheets, each value with its source and date (section 1.5) |
 | Tariff register (`lib/tariffRegister.js`, over `lib/tariffSeed.js`) | retail day and night rates, the operator's monthly prosumer buy-back price | in code, never the live database; each entry carries its source and `verified`/`unverified` |
-| The person | the roof, the use, the supplier, a near model name confirmed | graded `user_entered`; never asked for a technical value |
+| The person | the roof, the use (a year, a bill, twelve months, or a meter file), the supplier, a near model name confirmed | graded `user_entered`; never asked for a technical value |
+| The person's smart-meter file (`lib/meterFile.js`, Phase 5) | 8,760 hours of use | read in the browser; only the hourly totals are sent, never the file, and nothing is kept; graded `user_entered` and shown as "from your meter file" (section 6.1) |
 | The person's documents | the offer, read by the model and checked (section 1.4); datasheets | a datasheet's values count as `datasheet` once matched to the offer's model and confirmed (section 1.5) |
 
 ## 3. The proposal against itself (`lib/assessArith.js`)
@@ -161,8 +235,22 @@ only price per kWp and the split by kind of line.
 
 - **Production:** expected = DC kWp x PVGIS yield; planning band = expected x 0.92 to 1.08 (the engine's pessimistic and optimistic bands). A claim above the
   band needs a clarification, and one more than 10 % above it a stronger one; **neither is red**, because the band is a planning assumption around one typical year and not a limit of
-  physics (system losses, tilt, bifacial modules and trackers all move a legitimate figure). Below the band by up to 15 % is cautious, further is asked about.
-- **Sizing:** coverage = expected production / the year's use; above 110 % leaves a surplus worth asking about, under 30 % is small for the use.
+  physics (system losses, tilt, bifacial modules and trackers all move a legitimate figure). Below the band by up to 15 % is cautious, further is asked about. Since Phase 5 the
+  result also shows the **production difference (%) = (the offer's figure - the independent figure) / the independent figure x 100**, the brief's formula, beside the band.
+- **Mounting (Phase 5).** The offer's mounting (on a roof, built into the roof, on the ground, or not stated) is read with its page and quote, merged across documents
+  (`mounting_differs` when two say different things) and can be corrected on the review. PVGIS has two cases: free-standing and building-integrated. Built into the roof asks for
+  `mountingplace=building`; everything else uses free-standing and says why (on a roof: the closest case, panels close to a roof run a little warmer; not stated: free-standing, and
+  built-in would make a few per cent less). A live read at 47.02 N, 28.83 E on 2026-12-13 gave 1,222 kWh/kWp free-standing and 1,176 building-integrated.
+- **Tilt or direction not known (Phase 5).** No longer a silent 35 degrees facing south. The roofs that are possible are read from PVGIS (`orientationCases` in
+  `lib/assessRoute.js`): facing south at 35 degrees, east and west halves at 35 degrees (the average of the -90 and +90 degree halves, a roof with panels on both sides), and
+  nearly flat at 10 degrees; a tilt or a direction that is given keeps its own value in every case. The band then runs from the lowest case's expected x 0.92 to the highest's x 1.08,
+  and a table shows each roof's yield, expected kWh and production difference. The money still runs on one roof (the one the sun was read for) and says how much less the others
+  would make (`as_orientation_money`). When the extra PVGIS reads fail, the check falls back to that one roof and says so (`as_notice_range`).
+- **Months and seasons (Phase 5).** The expected production is shown month by month and by season from PVGIS's monthly shape. The offer's claim is compared with the year only:
+  the reader does not extract monthly claims, so the result says the months are PVGIS's, for reference (`yearly_claim_only`). **A month-by-month comparison with the offer is not
+  built**; it needs the reader to take monthly figures first.
+- **Sizing:** coverage = expected production / the year's use; above 110 % leaves a surplus worth asking about, under 30 % is small for the use. With measured hours the
+  "no hourly data" limit is dropped.
 - **DC/AC:** the ratio of the panels' to the inverter's rating as a stated fact, usual range 1.0 to 1.6; the energy lost above the inverter's rating is read on
   PVGIS's hourly curve (`engine/pvgis.js` `getClippingCurve`, `lib/clipping.js`), one weather year, first-year level.
 
@@ -179,7 +267,7 @@ It answers three questions in this order and keeps them apart: **energy** (where
 ### 6.1 Energy
 
 Production P_m = kWp x yield x shape_m / 12 (PVGIS's monthly shape; scenario factor 0.92, 1.00, 1.08; less the energy lost above the inverter's rating where PVGIS's
-hourly curve is available). Consumption C_m = twelve measured months, or the year spread by days.
+hourly curve is available). Consumption C_m = twelve months the person types from their bills (step 3, "Month by month"), the months of a meter file, or one yearly figure spread by days.
 
 **Direct use S is not known without hourly data, so it is an illustrative scenario, and never a limit.** S_m = min(P_m, C_m x share), where *share* is the part of the
 month's use that falls while the panels produce, as a cautious, a central and a generous scenario **for the kind of property** (`USE_SCENARIOS`):
@@ -196,12 +284,28 @@ engineer should review them. They are shown with their numbers on every result, 
 maximum: a property can use more of its own energy, and a claim above it is a question, not a contradiction. The physical ceiling min(P, C) is kept separately.
 
 **With measured hourly use there is no scenario for direct use.** `hourlyFlows()` takes 8,760 hours of use against the sun's output for the same hours and measures S_h =
-min(P_h, C_h); the battery dispatches hour by hour. The model accepts it today (`economics()`, `assessFinancial` with `use.hourly` and `sun.pvHourlyPerKwp`); getting the
-hours in (a smart-meter file, and PVGIS's hourly series for the roof) is part of Session 2C. Without it the result says "no hourly data".
+min(P_h, C_h); the battery dispatches hour by hour, held to its stated power. Since Phase 5 a person can get there: step 3's "Meter file" reads a smart meter's export in the
+browser (`lib/meterFile.js`) and sends only the 8,760 hourly totals; the route reads PVGIS's hourly year for 1 kWp on the same roof (`getHourlyPerKwp`). How the file is read:
+
+- separator `;`, tab or `,`; a header row before the first date; one date-and-time column or a date and a time column; day-first unless a field is above 12;
+- the value column is the one whose header names energy or power, never an export column; its unit from the header (kWh, Wh, kW, W), else the person chooses kWh per
+  interval or average kW;
+- readings every 15, 30 or 60 minutes, labelled at the start of their interval unless the header says "end" or a 24:00 time appears;
+- local times in Europe/Chisinau (Europe/Bucharest for Romania) with the clock changes at 01:00 UTC: the skipped spring hour has no reading and the repeated autumn hour takes
+  the later one; written offsets are used as written; the summary shows the first and last day in that time zone;
+- the last 365 days (366 when they hold a 29 February, which is left out); an hour with some of its readings is scaled up, an empty one is filled from the same hour on the nearest
+  days (up to 7 either side) and counted on screen; more than 1 % of the year empty, negative readings, less than a year, more than 8 MB or more than 120,000 rows are refused,
+  each with its reason.
+
+The hourly result is marked measured and kept apart from the scenario estimates: the flows record says `flows_measured`, the self-use sensitivity table is not shown, and a
+claimed saving is set against one figure "with your meter's hours" (6.4). When PVGIS's hours cannot be had, the meter's hours become twelve measured months and direct use is a
+scenario again, said on the result (`as_hourly_no_sun`, `as_notice_hourly`). Without any of this the result says "no hourly data".
 
 Battery (monthly path): per day, stored = min(usable kWh, surplus x sqrt(eta), load left / sqrt(eta)); charged = stored / sqrt(eta); delivered = stored x sqrt(eta); the loss is
 reported. Round-trip efficiency eta = 90 % unless a datasheet value is given; usable capacity is the stated one, else 90 % of the nominal. Import I = C - S - delivered; export
-X = P - S - charged. The identities P = S + X + charged and C = S + I + delivered are tested over random years and random hours.
+X = P - S - charged. The identities P = S + X + charged and C = S + I + delivered are tested over random years and random hours. **Battery power (Phase 5):** on the hourly path
+each hour's charge and discharge is held to the stated power; the monthly path cannot do that and says so (`battery_power_monthly`); with no power stated the model does not limit it,
+and says that too (`battery_power_not_stated`). The result shows the power and the hours it takes to fill the battery.
 
 ### 6.2 Money
 
@@ -223,11 +327,30 @@ nearest 100 lei (50 RON, 200 UAH, 10 EUR; finer for small sums) so that no figur
 Sensitivities (central case; none is a prediction): the surplus at half its price; the surplus at the retail price; no upkeep; and, where the offer states a battery warranty and a
 battery price, **a battery replaced at the end of its warranty at that price** (both numbers are the document's; how long a battery lasts is not verified, so this is never in the base payback).
 
+**Sensitivity tables (Phase 5),** one assumption at a time on the central case, each row giving the central payback: the retail price at 0.8, 1, 1.2 and 1.5 times today's (the surplus
+price stays the register's); and the share of the use that falls while the panels produce at 20, 30, 40, 50 and 60 % plus the central scenario's own (scenario path only: measured
+hours replace it). `economics()` takes an additive `directShare` override for this; it is ignored with hourly use, and `ECON_VERSION` is unchanged because no formula changed.
+
+**Gross saving and net benefit are kept apart (Phase 5):** year 1 gross (purchases avoided plus the surplus), upkeep, net; and over 25 years, per scenario, the gross saving, the
+upkeep, the net benefit, and the net benefit after the price (`lifetimeGross`, `lifetimeUpkeep`, `lifetimeReplacement` from `projectPayback`). The sums are in today's money and
+**not discounted**, and the result says so (`as_not_discounted`): a leu in year 20 counts as a leu today.
+
+**The offer with and without its battery (Phase 5):** the same model again without the battery, for the offer's price less the battery's price (upkeep shrinks with it), each payback a
+range. **The battery's price is put on the offer total's basis** (`linesFactor` in `lib/assessFinancial.js`, the same reading and 0.5 % tolerance as section 3): when the lines add up to
+the total as printed it is the battery's lines as printed; when they add up only once VAT is added (lines before VAT, total after) it is the lines x (1 + VAT rate). When the lines do not
+add up to the total at all, the battery's share of the price cannot be read: its own payback uses its lines as printed and the offer is not priced without it (`battery_price_basis`).
+**A battery line that contradicts itself** (quantity x unit price is not its total, the same test as section 3) has no price to use: no battery payback, replacement row or
+"without the battery" figure rests on it, the finding is never "supported", and its sentence names no price (`battery_added_unpriced`, `battery_line_off`). Before 2026-12-13 a
+misread battery total (2,150 for 21,500 in the demo offer) gave a 7.5-year payback marked as supported.
+Since 2026-12-13 the battery's simple payback and its replacement sensitivity use the same basis; before, a line before VAT was set against a total after VAT, which made a battery look
+about a sixth cheaper (21,500 instead of 25,800 lei in the demo offer).
+
 ### 6.4 Comparing what an offer claims
 
 - **The promised saving** is placed against the **value** the model gives for the promised production (the claimed kWh, else PVGIS's expected year) under the cautious and the generous
   scenario of the property's kind: *below* (cautious), *within*, or *above* (needs a clarification: it can be right with a higher tariff or VAT, more daytime use than the scenarios,
-  or a surplus credited near the retail price). Every figure is compared at the precision it is shown at. **It is never turned into "the share of energy the installer assumes is used at
+  or a surplus credited near the retail price). With measured hours every scenario has the same use, so the value is one figure and the sentence says "with your meter's hours"
+  (the "more daytime use" explanation is dropped, the use being measured). Every figure is compared at the precision it is shown at. **It is never turned into "the share of energy the installer assumes is used at
   home"**: a saving mixes the tariff, VAT, price growth, the crediting rule and the installer's own load, so solving it for self-consumption turned unverified rules into a verdict.
 - **The ceiling.** The most a kWh can be worth is the retail price, so the whole production at the highest retail price in play (the supplier's day rate; with no supplier given, the dearest
   operator's; plus 20 % VAT for a home, because the register does not record whether its rates include it; the person's own price when they gave one) is a bound that no crediting rule
@@ -310,13 +433,18 @@ limit; array power against the maximum DC power; the inputs the layout uses agai
 
 | Who | What to confirm | Where |
 |---|---|---|
-| Electrical engineer | the severity and review rules (1.1) and which findings are on `MAJOR_WHEN_ATTENTION`; the formulas in section 7 and the thresholds (3 %, 5 %); **the Phase 4 choices**: the 10 K margin on a recorded cold temperature, the NOCT hot-cell model, an operating current over the input limit as attention rather than a problem, the per-input string assignment, the layout search, the power coefficient standing in for a missing Vmp one, and the register's caveats; that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js` |
+| Electrical engineer | the severity and review rules (1.1) and which findings are on `MAJOR_WHEN_ATTENTION`; the label table and each area's main check (1.6); the formulas in section 7 and the thresholds (3 %, 5 %); **the Phase 4 choices**: the 10 K margin on a recorded cold temperature, the NOCT hot-cell model, an operating current over the input limit as attention rather than a problem, the per-input string assignment, the layout search, the power coefficient standing in for a missing Vmp one, and the register's caveats; that the screening wording is right; the direct-use scenario shares for each kind of property (6.1) and the 90 % round-trip and usable-capacity assumptions; **the Phase 5 choices**: free-standing PVGIS for panels on a roof, the three possible roofs and their tilts, the meter file's gap filling and 1 % refusal, the sensitivity steps | `engine/electrical.js`, `engine/economics.js`, `engine/flows.js`, `lib/meterFile.js`, `lib/assessRoute.js` |
 | Owner or counsel | the crediting mechanism and the buy-back price source for Moldova; RED Nord's table; whether the retail rates include VAT; capacity limits, billing period, carry-over, contract term and fixed charges (6.5) | `lib/tariffSeed.js`, section 6 |
 | Counsel | the "preliminary assessment, not a design, certificate or opinion" wording in Romanian, Russian and English; the privacy text | `app/_landing/verify.html` |
 
+The **review pack** puts these in front of a reviewer with outputs to judge them on: `npm run review:pack -- --pdf` writes, for each of the 14
+regression offers (`lib/regression/cases.js`, every one invented), the request, the full assessment and the report in English and Romanian, with
+this document and a guide to what to judge first (`docs/engineering/review-pack.md`). The same offers run on every `npm test` against their
+recorded results, so a change a reviewer asks for shows, case by case, what it moved.
+
 ## 9. Limitations that remain
 
-Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption is supported by the model but there is no way yet to give it (Phase 5). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. The equipment register covers 29 models; anything else rests on an
-added datasheet or the offer, and battery compatibility is read only from the maker's own list. Twelve-month bill grids are not read yet; reading scans and
+Self-consumption without hourly data is scenario-based, with illustrative shares that differ by kind of property and are not limits; payback is a range. Hourly consumption can be given as a smart meter's CSV export (Phase 5); other export formats (xlsx, the operators' own portals) are not read, and no real operator's file has been tried yet. The offer's production is compared with the year only (the reader takes no monthly claims). Discover covers Moldova on the shared model and homes only; the other markets keep the engine's older estimate. Nothing about money is red until the tariff register is verified. No price is judged. The equipment register covers 29 models; anything else rests on an
+added datasheet or the offer, and battery compatibility is read only from the maker's own list. Twelve months of use are typed, not read from bills; reading scans and
 photos is built but unmeasured. Off-grid and autonomy sizing and independent alternative configurations are not built. The reader
 that produces the offer (from text or from pictures) and the datasheet reader are unproven until a real-proposal evaluation passes (`eval/README.md`); manual entry is unaffected.

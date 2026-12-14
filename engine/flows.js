@@ -159,14 +159,15 @@ export function valueOf(f, { retailDirect, retailBattery = retailDirect, exportP
  * @param {(k:number, year:number) => object} [a.run]  the year's flows given the production factor k: replaces pv/use/directShare/battery
  *   (economics.js passes the hourly path through it)
  * @param {{ year:number, cost:number }|null} [a.replacement]  a battery replaced at the end of that year, at that cost (today's money)
- * @returns {{ paybackYears:number|null, year1Net:number, year1:{flows:object, value:object, upkeep:number}, lifetimeNet:number, horizon:number }}
+ * @returns {{ paybackYears:number|null, year1Net:number, year1:{flows:object, value:object, upkeep:number}, lifetimeNet:number, horizon:number,
+ *   lifetimeGross:number, lifetimeUpkeep:number, lifetimeReplacement:number }}  lifetimeNet = lifetimeGross - lifetimeUpkeep - lifetimeReplacement
  */
 export function projectPayback({ capex, pv = null, use = null, scenario, prices, battery = null, opexPct = 0.5, horizon = HORIZON, run = null, replacement = null }) {
   const cost = Math.max(0, num(capex));
   const opex0 = cost * (num(opexPct) / 100);
   const step = run || ((k) => flows({ pv: pv.map((v) => v * k), use, directShare: scenario.directShare, battery }));
   const swapYear = replacement ? Math.round(num(replacement.year)) : null, swapCost = replacement ? Math.max(0, num(replacement.cost)) : 0;
-  let cum = -cost, payback = null, year1 = null, year1Net = 0;
+  let cum = -cost, payback = null, year1 = null, year1Net = 0, gross = 0, kept = 0;
   for (let y = 1; y <= horizon; y++) {
     const k = Math.pow(1 - num(scenario.degr) / 100, y - 1);
     const g = Math.pow(1 + num(scenario.infl) / 100, y - 1);
@@ -174,11 +175,12 @@ export function projectPayback({ capex, pv = null, use = null, scenario, prices,
     const v = valueOf(f, { retailDirect: num(prices.retailDirect) * g, retailBattery: num(prices.retailBattery ?? prices.retailDirect) * g, exportPerKwh: prices.exportPerKwh });
     const upkeep = opex0 * g;
     const net = v.total - upkeep;
+    gross += v.total; kept += upkeep;
     if (y === 1) { year1 = { flows: f, value: v, upkeep }; year1Net = net; }
     const prev = cum, reached = cum + net;
     if (payback === null && reached >= 0) payback = prev === reached ? 0 : (y - 1) + (0 - prev) / (reached - prev);
     cum = reached - (y === swapYear ? swapCost : 0);
   }
   if (cost <= 0) payback = 0;
-  return { paybackYears: payback, year1Net, year1, lifetimeNet: cum + cost, horizon };
+  return { paybackYears: payback, year1Net, year1, lifetimeNet: cum + cost, horizon, lifetimeGross: gross, lifetimeUpkeep: kept, lifetimeReplacement: swapYear != null && swapYear <= horizon ? swapCost : 0 };
 }

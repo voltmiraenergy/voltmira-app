@@ -19,6 +19,7 @@ import { createPreview } from "./preview.js";
 import { createReview } from "./review.js";
 import { createCheck } from "./check.js";
 import { renderKeyCards } from "./keycards.js";
+import { renderUnderstood } from "./understood.js";
 import { takeHandoff } from "./handoff.js";
 import { renderCompare, removeFromCompare, clearCompare } from "./compare.js";
 import DEMOS from "./demoData.json";
@@ -35,7 +36,7 @@ const ui = {
     docs: $("#pvDocs"), addMore: $("#pvAddMore"), addIn: $("#pvAddIn"), docErr: $("#pvDocErr"), pages: $("#pvPages"), masked: $("#pvMasked"), total: $("#pvTotal"),
     imgNote: $("#pvImgNote"), sendImg: $("#pvSendImg"), consent: $("#pvConsent"), consentText: $("#pvConsentText"), go: $("#pvGo"), back: $("#pvBack"), err: $("#pvErr"),
   },
-  rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), confirmBox: $("#rvConfirmBox"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp"), key: $("#rvKey"), more: $("#rvMore") },
+  rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), confirmBox: $("#rvConfirmBox"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp"), key: $("#rvKey"), more: $("#rvMore"), summary: $("#rvSummary") },
   live: $("#live"),
 };
 
@@ -75,7 +76,14 @@ function applyStatus() {
 let mode = null;            // where the offer under review came from: "file", "demo", "manual", "revise"
 let confirmed = null;       // the offer as confirmed, the one the check assesses
 const preview = createPreview(ui.pv, t, lang);
-const drawCards = () => renderKeyCards(ui.rv.key, review.getOffer(), { t, lang, onFix: () => { ui.rv.more.open = true; ui.rv.more.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); } });
+// "what we understood" (Phase 7): one sentence above the cards, and how many questions about the home step 3 will put (check.js planFor)
+const drawCards = () => {
+  const o = review.getOffer();
+  let asked = null;
+  try { asked = check.planFor(o).ask.length; } catch { asked = null; }
+  renderUnderstood(ui.rv.summary, o, { t, lang, asked });
+  renderKeyCards(ui.rv.key, o, { t, lang, onFix: () => { ui.rv.more.open = true; ui.rv.more.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); } });
+};
 const review = createReview({ ...ui.rv }, t, lang, { onChange: () => drawCards() });
 const check = createCheck({
   t, T, lang, getOffer: () => confirmed, back: () => go("review"), announce: (m) => { ui.live.textContent = m; },

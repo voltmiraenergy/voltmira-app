@@ -12,6 +12,8 @@ import { verifyStrings } from "../../../../lib/my/verifyStrings.js";
 import { analysisTitle, fmtDate, safeJson, methodLine } from "../../../../lib/my/views.js";
 import { assessmentOf } from "../../../../lib/my/snapshots.js";
 import * as repo from "../../../../lib/my/repo.js";
+import { reportEnabled } from "../../../../lib/offerReportRoute.js";
+import { REPORT_PAGE_CODES } from "../../../../lib/my/savedReport.js";
 import Shell from "../../_components/Shell.jsx";
 import Icon from "../../_components/Icon.jsx";
 import AnalysisMeta from "../../_components/AnalysisMeta.jsx";
@@ -23,8 +25,11 @@ export async function generateMetadata() {
   return { title: tFor(lang)("nav_analyses") + " | VoltMira" };
 }
 
-export default async function AnalysisPage({ params }) {
+export default async function AnalysisPage({ params, searchParams }) {
   const id = cleanId((await params).id);
+  // the report link came back here because the report could not be made (lib/my/savedReport.js): say why
+  const sp = (await searchParams) || {};
+  const reportErr = REPORT_PAGE_CODES.includes(sp.report) ? sp.report : null;
   if (!id) notFound();
   const ctx = await requireMy(analysisPath(id));
   const { lang, db } = ctx;
@@ -45,7 +50,7 @@ export default async function AnalysisPage({ params }) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       {isVerify ? <link rel="stylesheet" href="/verify/label.css?v=3" precedence="default" /> : null}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=8" precedence="default" /> : null}
+      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=12" precedence="default" /> : null}
       <div className="ad-head">
         <div className="tags">
           <span className="chip chip-green">{t("kind_" + row.kind)}</span>
@@ -54,6 +59,14 @@ export default async function AnalysisPage({ params }) {
         <h1 className="h1">{row.title || title}</h1>
         <p className="fine">{t("an_saved_on", { date: fmtDate(row.created_at, lang) })}. {t("ad_method", { v: methodLine(row.method_version, t) })}.</p>
         <p className="frozen"><Icon name="frozen" />{t("ad_frozen")}</p>
+        {/* the offer report of this saved check, as it was saved (lib/my/savedReport.js); shown only where the report is switched on */}
+        {isVerify && reportEnabled() ? (
+          <div className="row no-print">
+            <a className="btn btn-ghost" href={`/api/my/analyses/${id}/report?lang=${lang}`}><Icon name="reports" />{t("ad_report")}</a>
+            <span className="fine">{t("ad_report_note")}</span>
+            {reportErr ? <p className="msg" role="alert">{t("ad_report_er_" + reportErr)}</p> : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="stack-lg">

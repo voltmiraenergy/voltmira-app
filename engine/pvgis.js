@@ -18,8 +18,19 @@ const PVGIS_SERIES_BASE = "https://re.jrc.ec.europa.eu/api/v5_2/seriescalc";
 const PVGIS_MONTHLY_BASE = "https://re.jrc.ec.europa.eu/api/v5_2/MRcalc";
 const CACHE_TTL_MS = 30 * 24 * 3600 * 1000;
 
-export function cacheKey(lat, lon, { angle = 35, aspect = 0 } = {}) {
-  return `pvgis:${lat.toFixed(2)}:${lon.toFixed(2)}:${angle}:${aspect}`;
+/**
+ * How the panels are mounted, in PVGIS's two cases: "free" (on a rack with air behind them: ground frames, and the closest case for
+ * panels on rails above a roof) and "building" (built into the roof or the wall, no air behind, so warmer and a little less output).
+ * Anything else is PVGIS's own default, free-standing, and the URL carries no parameter for it.
+ */
+export const MOUNTING_PLACES = ["free", "building"];
+const mountingOf = (m) => (m === "building" ? "building" : "free");
+const mountingParam = (m) => (mountingOf(m) === "building" ? "&mountingplace=building" : "");
+// the cache keys of free-standing panels are the ones used before the mounting was sent, so their answers stay valid
+const mountingKey = (m) => (mountingOf(m) === "building" ? ":building" : "");
+
+export function cacheKey(lat, lon, { angle = 35, aspect = 0, mounting = null } = {}) {
+  return `pvgis:${lat.toFixed(2)}:${lon.toFixed(2)}:${angle}:${aspect}${mountingKey(mounting)}`;
 }
 
 export function hourlyCacheKey(lat, lon, { angle = 35, aspect = 0, year = 2019 } = {}) {
@@ -52,6 +63,7 @@ export async function getSolarYield(lat, lon, opts = {}) {
     angle = 35,           // panel tilt (deg)
     aspect = 0,           // azimuth: 0 = south
     loss = 14,            // system losses %
+    mounting = null,      // "free" (default) or "building" (MOUNTING_PLACES)
     fetchImpl = globalThis.fetch,
     cache = null,
     timeoutMs = 8000,
@@ -62,14 +74,14 @@ export async function getSolarYield(lat, lon, opts = {}) {
     throw new Error("Invalid coordinates");
   }
 
-  const key = cacheKey(lat, lon, { angle, aspect });
+  const key = cacheKey(lat, lon, { angle, aspect, mounting });
   if (cache) {
     const hit = await cache.get(key);
     if (hit) return { ...hit, source: "cache" };
   }
 
   const url = `${PVGIS_BASE}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}` +
-    `&peakpower=1&loss=${loss}&angle=${angle}&aspect=${aspect}&outputformat=json`;
+    `&peakpower=1&loss=${loss}&angle=${angle}&aspect=${aspect}${mountingParam(mounting)}&outputformat=json`;
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -106,7 +118,7 @@ export async function getSolarYield(lat, lon, opts = {}) {
     years: `${meteo.year_min}-${meteo.year_max}`,
   } : null;
   const losses = { aoi: num(totals.l_aoi), spectral: num(totals.l_spec), tempIrr: num(totals.l_tg), total: num(totals.l_total), system: loss };
-  const value = { yieldPerKwp, monthlyShape, variability, losses };
+  const value = { yieldPerKwp, monthlyShape, variability, losses, mounting: mountingOf(mounting) };
   if (cache) await cache.set(key, value);
   return { ...value, source: "pvgis" };
 }
@@ -257,7 +269,7 @@ export const CLIP_RATIOS = Array.from({ length: 15 }, (_, i) => Math.round((0.3 
  */
 export async function getClippingCurve(lat, lon, opts = {}) {
   const {
-    angle = 35, aspect = 0, loss = 14, year = 2019,
+    angle = 35, aspect = 0, loss = 14, year = 2019, mounting = null,
     fetchImpl = globalThis.fetch, timeoutMs = 20000,
   } = opts;
   if (typeof lat !== "number" || typeof lon !== "number" || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -265,7 +277,7 @@ export async function getClippingCurve(lat, lon, opts = {}) {
   }
   const url = `${PVGIS_SERIES_BASE}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}` +
     `&startyear=${year}&endyear=${year}&pvcalculation=1&peakpower=1&loss=${loss}` +
-    `&angle=${angle}&aspect=${aspect}&outputformat=json`;
+    `&angle=${angle}&aspect=${aspect}${mountingParam(mounting)}&outputformat=json`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let json;
@@ -288,6 +300,66 @@ export async function getClippingCurve(lat, lon, opts = {}) {
     return Math.round((lost / total) * 1e4) / 100;
   });
   return { year, db: String(json?.inputs?.meteo_data?.radiation_db || "").slice(0, 40), ratios: CLIP_RATIOS, lostPct };
+}
+
+/**
+ * One year of PVGIS's hourly output for 1 kWp (seriescalc, the same 14 % system losses as the yield), as 8,760 values in kWh, one for each
+ * hour of a 365-day year counted in UTC from 1 January 00:00: the hours PVGIS itself gives its times in. A smart meter's file is put on the
+ * same UTC hours (lib/meterFile.js), so the sun and the use of each hour meet. The year is one real weather year (2019 by default, not a
+ * leap year), not the typical year: economics.js scales it so that its total equals the typical year's yield.
+ * @returns {Promise<{ year:number, db:string, perKwp:number[], mounting:string, source:string }>}
+ */
+export async function getHourlyPerKwp(lat, lon, opts = {}) {
+  const {
+    angle = 35, aspect = 0, loss = 14, year = 2019, mounting = null,
+    fetchImpl = globalThis.fetch, cache = null, timeoutMs = 20000,
+  } = opts;
+  if (typeof lat !== "number" || typeof lon !== "number" || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    throw new Error("Invalid coordinates");
+  }
+  const key = `pvgis-perkwp:${lat.toFixed(2)}:${lon.toFixed(2)}:${angle}:${aspect}:${year}${mountingKey(mounting)}`;
+  if (cache) {
+    const hit = await cache.get(key);
+    if (hit) return { ...hit, source: "cache" };
+  }
+  const url = `${PVGIS_SERIES_BASE}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}` +
+    `&startyear=${year}&endyear=${year}&pvcalculation=1&peakpower=1&loss=${loss}` +
+    `&angle=${angle}&aspect=${aspect}${mountingParam(mounting)}&outputformat=json`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let json;
+  try {
+    const res = await fetchImpl(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`PVGIS HTTP ${res.status}`);
+    json = await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+  const hourly = json?.outputs?.hourly;
+  if (!Array.isArray(hourly) || hourly.length < 8000) throw new Error("Unexpected PVGIS seriescalc response shape");
+  const perKwp = hourOfYearSeries(hourly);
+  if (!perKwp) throw new Error("Unexpected PVGIS seriescalc response shape");
+  const value = { year, db: String(json?.inputs?.meteo_data?.radiation_db || "").slice(0, 40), perKwp, mounting: mountingOf(mounting) };
+  if (cache) await cache.set(key, value);
+  return { ...value, source: "pvgis" };
+}
+
+const MONTH_START_DAY = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+/**
+ * PVGIS's hourly records ("YYYYMMDD:HHMM", P in W for 1 kWp) as 8,760 kWh values by UTC hour of a 365-day year; 29 February, when a leap
+ * year is asked for, is left out. Null when any hour of the year is missing. Rounded to 0.1 Wh, which no figure shown can tell apart.
+ */
+export function hourOfYearSeries(records) {
+  const out = new Array(8760).fill(null);
+  for (const r of records) {
+    const t = r && r.time;
+    if (typeof t !== "string" || t.length < 13) continue;
+    const mo = Number(t.slice(4, 6)), d = Number(t.slice(6, 8)), h = Number(t.slice(9, 11));
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && h >= 0 && h <= 23) || (mo === 2 && d === 29)) continue;
+    const i = (MONTH_START_DAY[mo - 1] + d - 1) * 24 + h;
+    if (i < 8760) out[i] = Math.round(Math.max(0, Number(r.P) || 0) / 1000 * 1e4) / 1e4;
+  }
+  return out.every((v) => v != null) ? out : null;
 }
 
 /**

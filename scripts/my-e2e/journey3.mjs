@@ -41,14 +41,20 @@ try {
     await click(page, "#rvConfirm");
     await click(page, "#rvDone");
   }
-  // "Your home" follows the numbers directly (the step between was removed)
+  // "Your home" follows the numbers directly (the step between was removed). Since Verify Phase 7 (2026-12-14) it asks one question at a
+  // time, only what the documents do not give (lib/clarify.js): this offer names no place, so the place, the use and the supplier
   await page.waitForSelector("#ckForm", { visible: true, timeout: 20000 });
+  await page.waitForSelector("#ckAsk", { visible: true, timeout: 20000 });
+  ok("Verify: step 3 asks one question at a time, three in all", /\b3\b/.test(await text(page, "#askN")), await text(page, "#askN"));
   await type(page, "#ckAddr", "Strada Alexandru cel Bun 1, Chisinau");
+  await click(page, "#askNext");
   await type(page, "#ckUse", "7000");
-  await click(page, "#ckGo");
+  await click(page, "#askNext");
+  await page.$eval('fieldset[data-for="ckOp"] input[value="premier"]', (x) => x.click());
+  await click(page, "#askNext");
   await page.waitForSelector("#ckResult .rs", { visible: true, timeout: 90000 });
   const groupsShown = await page.$$eval("#ckResult .rgrp-h h3", (h) => h.map((x) => x.textContent.trim()));
-  ok("Verify: the six parts are shown", groupsShown.length === 6, groupsShown.join(" | "));
+  ok("Verify: the seven areas are shown", groupsShown.length === 7, groupsShown.join(" | "));
   const pillsShown = await page.$$eval("#ckResult .rgrp-h .verdict", (p) => p.map((x) => x.textContent.trim()));
   // (an empty list would make the saved-page comparison below pass without comparing anything)
   ok("Verify: every part has its verdict in words", pillsShown.length === groupsShown.length && pillsShown.every(Boolean), pillsShown.join(" | "));
@@ -66,7 +72,7 @@ try {
   await page.waitForSelector("#vm-viewer .rs", { visible: true, timeout: 20000 });
   const groupsSaved = await page.$$eval("#vm-viewer .rgrp-h h3", (h) => h.map((x) => x.textContent.trim()));
   const pillsSaved = await page.$$eval("#vm-viewer .rgrp-h .verdict", (p) => p.map((x) => x.textContent.trim()));
-  ok("saved Verify page: the same six parts as when it was run", JSON.stringify(groupsSaved) === JSON.stringify(groupsShown), groupsSaved.join(" | "));
+  ok("saved Verify page: the same seven areas as when it was run", JSON.stringify(groupsSaved) === JSON.stringify(groupsShown), groupsSaved.join(" | "));
   ok("saved Verify page: the same verdicts, word for word", JSON.stringify(pillsSaved) === JSON.stringify(pillsShown), pillsSaved.join(" | "));
   ok("saved Verify page: evidence chains, the questions for the installer and what is not covered are there", (await page.$$("#vm-viewer details")).length > 3 && !!(await page.$("#vm-viewer .qlist")) && !!(await page.$("#vm-viewer .rs-panel")));
   ok("saved Verify page: no 'check again' button (nothing to re-run on a saved result)", !(await page.$$eval("#vm-viewer .rs-actions button", (b) => b.map((x) => x.textContent)).then((t) => t.some((s) => /another|again/i.test(s)))));
