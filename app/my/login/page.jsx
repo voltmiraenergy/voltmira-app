@@ -1,6 +1,7 @@
 // app/my/login/page.jsx: "Welcome to My VoltMira". A visitor gives an e-mail address and gets a code and a link; nothing else is asked.
 // A person who is already signed in goes straight to where they were heading. When the workspace is not switched on in this environment the page
 // says so and offers the public tools, which need no account; it never shows a form that cannot work.
+// The heading lives in the form (LoginForm), so each step has exactly one: "Welcome to My VoltMira", then "Check your email".
 import { redirect } from "next/navigation";
 import { myContext } from "../../../lib/my/server.js";
 import { tFor, pick } from "../../../lib/my/copy.js";
@@ -14,6 +15,11 @@ import LoginLang from "../_components/LoginLang.jsx";
 export async function generateMetadata() {
   const { lang } = await myContext();
   return { title: tFor(lang)("login_meta") };
+}
+
+// a hyphenated word ("într-un") is never split across two lines of the big photo headline
+function keepHyphens(s) {
+  return s.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="nb">{part}</span> : part));
 }
 
 export default async function LoginPage({ searchParams }) {
@@ -44,46 +50,38 @@ export default async function LoginPage({ searchParams }) {
           <img className="auth-photo" src="/landing/v15/photo/wind-1300.webp" width="2000" height="2566" alt="" decoding="async" />
         </picture>
         <div className="quote">
-          <p>{t("login_sub")}</p>
-          <small>{t("login_privacy")}</small>
+          <p>{keepHyphens(t("login_sub"))}</p>
         </div>
       </aside>
       <section className="auth-form">
-        <div className="auth-card">
-          <div className="stack">
-            <p className="auth-kicker">My VoltMira</p>
-            <h1 className="h1">{t("login_h")}</h1>
-            <p className="lead auth-pic-mobile">{t("login_sub")}</p>
-          </div>
-          {ctx.available ? (
-            <LoginForm copy={pick(ctx.lang, "login_*", "err_*", "working")} next={next} initialError={error} />
-          ) : (
-            <div className="card stack" role="status">
-              <h2 className="h2">{t("login_unavailable_h")}</h2>
-              <p className="muted">{t("login_unavailable_p")}</p>
-              <div className="row">
-                <a className="btn btn-amber" href={discoverFor(ctx.lang)}>{t("act_discover")}</a>
-                <a className="btn btn-ghost" href={verifyFor(ctx.lang)}>{t("act_verify")}</a>
-              </div>
-            </div>
-          )}
-          {inbox ? (
-            <div className="note note-warn stack" role="note">
-              <p><b>{t("login_test_h")}</b></p>
-              <p>{t("login_test_p")}</p>
-              <p><a className="link" href={inbox} target="_blank" rel="noopener noreferrer">{t("login_test_link")}</a></p>
-            </div>
-          ) : null}
-          <div className="auth-note">
-            <p>{t("login_no_account")}</p>
+        <div className="auth-col">
+          <div className="auth-card">
             {ctx.available ? (
-              <p className="row">
-                <a className="link" href={discoverFor(ctx.lang)}>{t("act_discover")}</a>
-                <a className="link" href={verifyFor(ctx.lang)}>{t("act_verify")}</a>
-              </p>
+              <LoginForm copy={pick(ctx.lang, "login_*", "err_*", "working")} next={next} initialError={error} inbox={inbox} />
+            ) : (
+              <div className="auth-step" role="status">
+                <h1 className="h1">{t("login_h")}</h1>
+                <h2 className="h2">{t("login_unavailable_h")}</h2>
+                <p className="muted">{t("login_unavailable_p")}</p>
+                <div className="row">
+                  <a className="btn btn-amber" href={discoverFor(ctx.lang)}>{t("act_discover")}</a>
+                  <a className="btn btn-ghost" href={verifyFor(ctx.lang)}>{t("act_verify")}</a>
+                </div>
+              </div>
+            )}
+            {ctx.available ? (
+              <div className="auth-alt">
+                <p>{t("login_no_account")}</p>
+                <div className="auth-alt-row">
+                  <a className="btn btn-ghost btn-sm" href={discoverFor(ctx.lang)}>{t("act_discover")}</a>
+                  <a className="btn btn-ghost btn-sm" href={verifyFor(ctx.lang)}>{t("act_verify")}</a>
+                </div>
+              </div>
             ) : null}
-            <p><a className="link" href={privacyFor()}>{t("privacy_link")}</a></p>
           </div>
+          <p className="auth-legal">
+            {t("login_privacy")} <a className="link" href={privacyFor()}>{t("privacy_link")}</a>
+          </p>
         </div>
       </section>
     </div>

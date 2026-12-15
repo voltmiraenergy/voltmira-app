@@ -21,6 +21,7 @@ async function signIn(addr) {
   await type(page, "input[name=code]", mailCode(addr));
   await click(page, "form button[type=submit]");
   await page.waitForFunction(() => location.pathname === "/my/settings", { timeout: 30000 });
+  await page.waitForSelector("h1", { visible: true });   // the address changes before the new page has streamed in
 }
 const api = (method, url, body) => page.evaluate(async (m, u, b) => {
   const r = await fetch(u, { method: m, headers: { "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined });

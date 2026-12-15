@@ -24,7 +24,7 @@ try {
   await type(page, "input[type=email]", email);
   await click(page, "button[type=submit]");
   await page.waitForSelector("input[name=code]", { visible: true, timeout: 30000 });
-  ok("login: asks for the code", /Check your email/.test(await text(page, "h2")));
+  ok("login: asks for the code, under its own heading", /Check your email/.test(await text(page, "h1")));
   await sleep(700);
   const code = mailCode(email);
   ok("a code was e-mailed", /^\d{6}$/.test(code || ""), code || "");

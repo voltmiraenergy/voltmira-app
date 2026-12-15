@@ -1,17 +1,18 @@
 "use client";
-// app/my/_components/LoginForm.jsx: signing in with an e-mail address and a code. Two steps on one page:
-//   1. the address -> /api/my/auth/start e-mails a code and a link;
+// app/my/_components/LoginForm.jsx: signing in with an e-mail address and a code. Two steps on one page, each with its own heading:
+//   1. the address -> /api/my/auth/start e-mails a code and a link (the first sign-in also creates the account);
 //   2. the code    -> /api/my/auth/verify signs the person in (cookies), then the browser goes where they were going.
 // The link in the e-mail also works, on this device or another: if it is opened in this browser, this page notices the session (it asks
 // /api/my/session every few seconds while it waits) and carries on by itself.
 // States: sending, sent, checking, invalid or expired code, expired link (arrives as ?error=expired), rate limit, mail not sent, signed in.
+// `inbox` is set only in local test mode (nothing is e-mailed there): the code step then says, in one small line, where the code can be read.
 import { useEffect, useRef, useState } from "react";
 import { api, errorKey } from "./api.js";
 import useHydrated from "./useHydrated.js";
 
 const COOLDOWN = 60;
 
-export default function LoginForm({ copy: c, next, initialError }) {
+export default function LoginForm({ copy: c, next, initialError, inbox = null }) {
   const [step, setStep] = useState("email");   // email | code | done
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -20,7 +21,6 @@ export default function LoginForm({ copy: c, next, initialError }) {
   const [wait, setWait] = useState(0);
   const codeRef = useRef(null);
   const emailRef = useRef(null);
-  const sent = useRef(false);
   // inert until the page is interactive: a submit before that would be the browser posting the form itself, with the address in the URL
   const ready = useHydrated();
 
@@ -46,7 +46,7 @@ export default function LoginForm({ copy: c, next, initialError }) {
     setBusy(true);
     const r = await api("POST", "/api/my/auth/start", { email: addr, next });
     setBusy(false);
-    if (r.ok) { sent.current = true; setStep("code"); setCode(""); setWait(COOLDOWN); return; }
+    if (r.ok) { setStep("code"); setCode(""); setWait(COOLDOWN); return; }
     const err = r.body && r.body.error;
     setMsg(err === "bad_email" ? c.login_err_email : err === "rate_email" ? c.login_err_rate_email : err === "send_failed" ? c.login_err_send : c[errorKey(r)]);
   }
@@ -65,14 +65,35 @@ export default function LoginForm({ copy: c, next, initialError }) {
     setMsg(err === "invalid_code" ? c.login_err_code : err === "bad_code" ? c.login_err_code_format : c[errorKey(r)]);
   }
 
-  if (step === "done") return <p className="note" role="status">{c.login_done}</p>;
+  function changeAddress() {
+    setStep("email"); setMsg(""); setCode("");
+    // back on the address, with the cursor in it
+    setTimeout(() => { if (emailRef.current) emailRef.current.focus(); }, 0);
+  }
+
+  if (step === "done") {
+    return (
+      <div className="auth-step">
+        <h1 className="h1">{c.login_h}</h1>
+        <p className="note" role="status">{c.login_done}</p>
+      </div>
+    );
+  }
 
   if (step === "code") {
+    const [pre, post] = c.login_sent_p.split("{email}");
+    const mail = email.trim();
+    const at = mail.lastIndexOf("@");   // a long address wraps at the @, not in the middle of a word
     return (
-      <form className="stack" onSubmit={verify} noValidate>
-        <div className="stack" aria-live="polite">
-          <h2 className="h2">{c.login_sent_h}</h2>
-          <p className="muted">{c.login_sent_p.replace("{email}", email.trim())}</p>
+      <form className="auth-step" onSubmit={verify} noValidate>
+        <div className="auth-head" aria-live="polite">
+          <h1 className="h1">{c.login_sent_h}</h1>
+          <p className="auth-sent">
+            <span>{pre}</span>
+            <b className="auth-mail">{at > 0 ? <>{mail.slice(0, at)}<wbr />{mail.slice(at)}</> : mail}</b>
+            {post ? <span>{post}</span> : null}
+            <button className="auth-change" type="button" onClick={changeAddress}>{c.login_other}</button>
+          </p>
         </div>
         <label className="field">
           <span>{c.login_code_l}</span>
@@ -80,18 +101,31 @@ export default function LoginForm({ copy: c, next, initialError }) {
         </label>
         <p className="msg" id="login-msg" role="alert">{msg}</p>
         <button className="btn btn-amber btn-lg" type="submit" disabled={busy || !ready}>{busy ? c.working : c.login_verify}</button>
-        <div className="row">
-          <button className="link" type="button" style={{ background: "none", border: 0, padding: 0, cursor: wait > 0 ? "default" : "pointer", opacity: wait > 0 ? 0.6 : 1 }} disabled={busy || wait > 0} onClick={() => send()}>
-            {wait > 0 ? `${c.login_resend} (${wait})` : c.login_resend}
-          </button>
-          <button className="link" type="button" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }} onClick={() => { setStep("email"); setMsg(""); setCode(""); }}>{c.login_other}</button>
+        <div className="auth-help">
+          {wait > 0 ? (
+            <p className="auth-wait">{c.login_resend_wait.replace("{s}", String(wait))}</p>
+          ) : (
+            <button className="btn btn-ghost btn-sm" type="button" disabled={busy} onClick={() => send()}>{c.login_resend}</button>
+          )}
+          <p className="fine">{c.login_link_hint} {c.login_spam}</p>
         </div>
+        {inbox ? (
+          <p className="auth-test" role="note">
+            <span className="auth-tag">{c.login_test_h}</span>
+            <span>{c.login_test_p}</span>
+            <a className="link" href={inbox} target="_blank" rel="noopener noreferrer">{c.login_test_link}</a>
+          </p>
+        ) : null}
       </form>
     );
   }
 
   return (
-    <form className="stack" onSubmit={send} noValidate>
+    <form className="auth-step" onSubmit={send} noValidate>
+      <div className="auth-head">
+        <h1 className="h1">{c.login_h}</h1>
+        <p className="lead">{c.login_lead}</p>
+      </div>
       <label className="field">
         <span>{c.login_email_l}</span>
         <input ref={emailRef} className="inp" type="email" name="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck="false" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={c.login_email_ph} aria-invalid={msg ? "true" : "false"} aria-describedby="login-msg" required />
