@@ -383,6 +383,7 @@ export const RO = {
   v8_js_bf_no_consumption: "Nu a fost găsit niciun consum. Scrie-l.",
   v8_js_bf_quote_suspicious: "Un pasaj din acest fișier seamănă cu o instrucțiune pentru o inteligență artificială. A fost ignorat. Verifică fiecare valoare.",
   v8_js_bf_document_suspicious: "Acest fișier conține text care seamănă cu o instrucțiune pentru o inteligență artificială. A fost ignorat. Verifică fiecare valoare.",
+  v8_js_bf_number_format: "Unele numere nu erau scrise ca numere simple, așa că au fost lăsate goale. Verifică fiecare valoare.",
   v8_js_be_consent: "Bifează căsuța ca să permiți citirea fișierului.",
   v8_js_be_too_large: "Fișierul are peste 4 MB.",
   v8_js_be_bad_type: "Pot fi citite doar fișiere PDF, JPG, PNG sau WebP.",

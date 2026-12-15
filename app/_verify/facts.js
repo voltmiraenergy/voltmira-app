@@ -110,8 +110,12 @@ export function sentenceOf(rec, ctx) {
   if (m) return ctx.t("rt_" + m[1]) + ": " + ctx.t("rr_" + m[2]);
   // the lines read with VAT were the closer reading: the gap is to that sum, so the sentence names it too
   if (rec.id === "doc.arith.total" && rec.code === "arith_total_off" && vatReading(rec.result)) return ctx.t("rc_arith_total_off_vat", factsOf(rec, ctx));
+  // one part without its datasheet: that part's own sentence, so the words agree with it ("the battery: it", "pentru baterie"), not a list's
+  const one = rec.id === "evidence.documentation" && rec.code === "docs_some" && rec.result && Array.isArray(rec.result.without) && rec.result.without.length === 1 ? rec.result.without[0] : null;
+  if (one && DOC_PARTS.includes(one)) return ctx.t("rc_docs_some_" + one);
   return ctx.t("rc_" + rec.code, factsOf(rec, ctx));
 }
+const DOC_PARTS = ["panel", "inverter", "battery"];
 
 /** The line-total check compared the stated total with the lines plus VAT (not the bare sum). */
 const vatReading = (r) => !!r && Array.isArray(r.values) && r.values[0] != null && r.linesTotal != null && Math.abs(r.values[0] - r.linesTotal) > 0.005;
@@ -141,6 +145,12 @@ export function questionText(q, ctx) {
     low: p.low != null ? n0(p.low) : undefined, high: p.high != null ? n0(p.high) : undefined, coveragePct: p.coveragePct != null ? n0(p.coveragePct) : undefined, ratio: p.ratio != null ? n2(p.ratio) : undefined,
     best: p.best != null ? n1(p.best) : undefined, savings: p.savings != null ? n0(p.savings) : undefined, pct: p.pct != null ? n0(p.pct) : undefined, sharePct: p.sharePct != null ? n0(p.sharePct) : undefined, reference: p.reference != null ? n2(p.reference) : undefined,
   });
+}
+
+/** A source's name in the page's language: its string key when it has one (the tariff register, PVGIS), else the title as recorded. */
+export function sourceName(s, ctx) {
+  if (!s) return "";
+  return s.key ? ctx.t(s.key, s.params || {}) : s.name || "";
 }
 
 /** What is missing, and who can supply it. */

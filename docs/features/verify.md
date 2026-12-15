@@ -206,13 +206,14 @@ reader returns stored cell values), macros and links are never run or followed.
 
 | Variable | Effect |
 |---|---|
-| `OFFER_READ=on` | with `ANTHROPIC_API_KEY` (and, in production, the Upstash variables) turns automatic reading on. Off: `/verify` offers manual entry only. |
+| `OFFER_READ=on` | with `ANTHROPIC_API_KEY` (and, in production, the Upstash variables) turns automatic reading on. In production it also needs the reader's evaluation gate (`validated` in `lib/readerStatus.js`) or `OFFER_READ_PILOT=on`. Off: `/verify` offers manual entry only. |
+| `OFFER_READ_PILOT=on` | production only: lets `OFFER_READ=on` read before the evaluation gate has passed, as a labelled pilot. The review screen keeps the "not tested on real proposals" notice. An explicit decision by the owner (`docs/verify/reader-evaluation.md`). |
 | `OFFER_READ=mock` | development only: answers every request with one invented proposal (with one value misread on purpose; a second offer document gets a variant whose total differs, to show a conflict) and every datasheet request with invented datasheets (`lib/datasheetMock.js`), with no model call. Ignored when `NODE_ENV` is production. |
 | `OFFER_EXTRACT_MODEL` | the model for offers and datasheets (default `claude-opus-5`) |
 | `OFFER_ASSESS=off` | switches the independent check off (it uses no AI and no key, so it is on otherwise) |
 | `REPORT_PDF=on` | with `ANALYSIS_SIGNING_SECRET` turns the report on, for a check just run and for a saved one. Off: both routes answer 404 and no link is shown. |
 
-**Keep `OFFER_READ=on` out of production until `docs/features/offer-reading-eval.md` says `Gate: PASSED`** (`eval/README.md`).
+**In production `OFFER_READ=on` reads nothing until `docs/features/offer-reading-eval.md` says `Gate: PASSED`**, unless the owner switches on the labelled pilot (`eval/README.md`, `docs/verify/reader-evaluation.md`). No accuracy may be stated until it also says `Accuracy claim gate: PASSED`.
 While it is not validated, the review screen always says "Automatic reading has not been tested on real proposals. Check every value against
 your document."
 

@@ -3,7 +3,7 @@
 // state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
 // missing). Everything from the assessment goes in with textContent.
 import { el, clear } from "./dom.js";
-import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText } from "./facts.js";
+import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText, sourceName } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
 import { headlineOf, splitQuestions } from "../../lib/offerHeadline.js";
 import { verdictsOf, completenessOf, areaOf, LABEL_RULES } from "../../lib/offerVerdicts.js";
@@ -255,7 +255,7 @@ function chain(parent, rec, ctx) {
     el("h4", "", d, t("ch_sources"));
     const ul = el("ul", "chain-list", d);
     for (const s of rec.sources) {
-      const li = el("li", "", ul, [s.name, s.date, s.verification ? t(s.verification === "verified" ? "ch_verified" : "ch_unverified") : ""].filter(Boolean).join(", "));
+      const li = el("li", "", ul, [sourceName(s, ctx), s.date, s.verification ? t(s.verification === "verified" ? "ch_verified" : "ch_unverified") : ""].filter(Boolean).join(", "));
       li.title = s.url || "";
     }
   }
@@ -483,11 +483,11 @@ export function renderAssessment(root, a, notices, o) {
     for (const m of missingItems.values()) el("li", "", mul, missingText(m, ctx));
   }
 
-  // the paid products, while they are in development: shown only where the report switch is on (the page passes their handlers)
+  // the report and the comparison, free like everything else: shown only where the report switch is on (the page passes their handlers)
   if (o.onPdf || o.onCompare) {
     const paid = el("section", "rs-panel rs-paid", wrap);
     el("h3", "vh3", paid, t("rp_h"));
-    el("p", "fine", paid, t("rp_dev"));
+    el("p", "fine", paid, t("rp_free"));
     const pa = el("div", "vact", paid);
     if (o.onPdf) { const b = el("button", "btn btn-amber", pa, t("rp_download")); b.type = "button"; b.addEventListener("click", () => o.onPdf(b)); }
     if (o.onCompare) { const b = el("button", "btn btn-ghost", pa, t("cp_add")); b.type = "button"; b.addEventListener("click", () => o.onCompare(b)); }

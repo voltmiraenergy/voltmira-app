@@ -323,7 +323,7 @@
 
     <section class="vstep" id="stepCompare" aria-labelledby="cpH" hidden>
       <h2 class="vh2" id="cpH" data-i18n="vf_cp_h">Compare the offers</h2>
-      <p class="vnote" data-i18n="vf_cp_dev">In development: the comparison of up to three offers is free, like the rest of VoltMira, and is still being tested.</p>
+      <p class="vnote" data-i18n="vf_cp_free">The comparison of up to three offers is free, like the rest of VoltMira.</p>
       <p class="vtext" data-i18n="vf_cp_p">Each column is one offer as the check saw it. Nothing is ranked: the numbers are side by side so you can see where the offers differ.</p>
       <div id="cpBox"></div>
       <div class="vact">
@@ -432,7 +432,7 @@
   <span data-k="rp_er" data-i18n="vf_js_rp_er">The report could not be prepared. Try again in a moment.</span>
   <span data-k="rp_busy" data-i18n="vf_js_rp_busy">Preparing the report</span>
   <span data-k="rp_download" data-i18n="vf_js_rp_download">Download the PDF report</span>
-  <span data-k="rp_dev" data-i18n="vf_js_rp_dev">In development: the PDF report and the comparison of up to three offers will be free, like the rest of VoltMira. They work here so they can be tested.</span>
+  <span data-k="rp_free" data-i18n="vf_js_rp_free">The PDF report and the comparison of up to three offers are free, like the rest of VoltMira. The report holds the same findings as this page, each with what it is based on.</span>
   <span data-k="rp_h" data-i18n="vf_js_rp_h">The full report</span>
   <span data-k="rp_foot" data-i18n="vf_js_rp_foot">VoltMira, independent energy advisor. Report code {id}.</span>
   <span data-k="rp_disclaimer" data-i18n="vf_js_rp_disclaimer">This report is VoltMira's preliminary, independent assessment of the offer named above, from the offer itself, public data and the answers given about the home. It is not an engineering design or a formal opinion, and it does not replace the installer's design or the network operator's decision. VoltMira sells no equipment and receives nothing from installers.</span>
@@ -772,6 +772,12 @@
   <span data-k="ch_page" data-i18n="vf_js_ch_page">page {n}</span>
   <span data-k="ch_verified" data-i18n="vf_js_ch_verified">verified</span>
   <span data-k="ch_unverified" data-i18n="vf_js_ch_unverified">not verified</span>
+  <span data-k="src_export_premier" data-i18n="vf_js_src_export_premier">Premier Energy Distribution: monthly average price for energy delivered by prosumers</span>
+  <span data-k="src_export_rednord" data-i18n="vf_js_src_export_rednord">Premier Energy Distribution's table of prices for energy delivered by prosumers, applied to RED Nord until RED Nord's own table is in VoltMira</span>
+  <span data-k="src_retail_premier" data-i18n="vf_js_src_retail_premier">Premier Energy: published day and night rates</span>
+  <span data-k="src_retail_rednord" data-i18n="vf_js_src_retail_rednord">FEE-Nord: published day and night rates</span>
+  <span data-k="src_pvgis" data-i18n="vf_js_src_pvgis">PVGIS {api} (European Commission, Joint Research Centre){db}</span>
+  <span data-k="src_pvgis_hourly" data-i18n="vf_js_src_pvgis_hourly">PVGIS 5.2 hourly series (European Commission, Joint Research Centre), {year}{db}</span>
   <span data-k="sn_worst" data-i18n="vf_js_sn_worst">Pessimistic</span>
   <span data-k="sn_central" data-i18n="vf_js_sn_central">Central</span>
   <span data-k="sn_best" data-i18n="vf_js_sn_best">Optimistic</span>
@@ -1353,6 +1359,7 @@
   <span data-k="gr_register_confirmed" data-i18n="vf_js_gr_register_confirmed">the model you confirmed (VoltMira's equipment register)</span>
   <span data-k="rp_ref_register" data-i18n="vf_js_rp_ref_register">the maker's datasheet in VoltMira's equipment register</span>
   <span data-k="rp_ref_register_confirmed" data-i18n="vf_js_rp_ref_register_confirmed">the model you confirmed in VoltMira's equipment register</span>
+  <span data-k="rp_ref_parts" data-i18n="vf_js_rp_ref_parts">{ref} ({parts})</span>
   <span data-k="rp_er_busy" data-i18n="vf_js_rp_er_busy">Many reports are being prepared right now. Try again in a few minutes.</span>
   <span data-k="rp_ref_page_unconf" data-i18n="vf_js_rp_ref_page_unconf">page {n} of the offer, not yet confirmed</span>
   <span data-k="rc_arith_total_off_vat" data-i18n="vf_js_rc_arith_total_off_vat">The line totals ({linesTotal} {cur}, {withVat} {cur} with VAT) do not add up to the stated total of {statedTotal} {cur}; they are {differencePct} % apart.</span>
@@ -1502,6 +1509,9 @@
   <span data-k="cmi_installer" data-i18n="vf_js_cmi_installer">The installer, by name</span>
   <span data-k="rc_docs_all" data-i18n="vf_js_rc_docs_all">The maker's datasheet is at hand for every main part: {items}.</span>
   <span data-k="rc_docs_some" data-i18n="vf_js_rc_docs_some">No maker's datasheet for {items}: those parts can be checked only on what the offer prints.</span>
+  <span data-k="rc_docs_some_panel" data-i18n="vf_js_rc_docs_some_panel">No maker's datasheet for the panels: they can be checked only on what the offer prints.</span>
+  <span data-k="rc_docs_some_inverter" data-i18n="vf_js_rc_docs_some_inverter">No maker's datasheet for the inverter: it can be checked only on what the offer prints.</span>
+  <span data-k="rc_docs_some_battery" data-i18n="vf_js_rc_docs_some_battery">No maker's datasheet for the battery: it can be checked only on what the offer prints.</span>
   <span data-k="rc_docs_none" data-i18n="vf_js_rc_docs_none">No maker's datasheet for any main part ({items}): the equipment can be checked only on what the offer prints.</span>
   <span data-k="dp_panel" data-i18n="vf_js_dp_panel">the panels</span>
   <span data-k="dp_inverter" data-i18n="vf_js_dp_inverter">the inverter</span>
