@@ -188,8 +188,8 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
       } : null,
       onShowCompare: features().report ? onShowCompare : null,
       onAgain: () => { f.result.hidden = true; f.form.hidden = false; stage("form"); f.addr.focus(); f.intro.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); },
+      skipped: skippedOf(offer),
     });
-    skippedNote(offer);
     announce(t("as_h"));
     f.result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
@@ -377,27 +377,25 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     if (box) box.focus();
   });
 
-  /** The result says what waits for a skipped answer and what was estimated without one, and offers to answer them. */
-  function skippedNote(offer) {
+  /**
+   * The answers about the home skipped in this tab: what waits for one, what was estimated without one, and how to answer them. The result
+   * says them in "Still unknown" and offers the answering as a step (app/_verify/results.js); null when nothing was skipped.
+   */
+  function skippedOf(offer) {
     const open = HOME_FIELDS.filter((id) => skipped.has(id) && !present(id));
-    if (!open.length) return;
+    if (!open.length) return null;
     const fields = planFor(offer).fields;
     const without = (id) => (fields.find((x) => x.id === id) || {}).without;
     const wait = open.filter((id) => without(id) === "wait"), est = open.filter((id) => without(id) && without(id) !== "wait");
-    if (!wait.length && !est.length) return;
-    const box = document.createElement("div");
-    box.className = "vnote sk-note";
-    const words = (ids) => ids.map((id) => t("ak_f_" + id)).join(", ");
-    if (wait.length) el("p", "", box, t("sk_wait", { what: words(wait) }));
-    if (est.length) el("p", "", box, t("sk_est", { what: words(est) }));
-    const go = el("button", "blink", box, t("sk_go"));
-    go.type = "button";
-    go.addEventListener("click", () => {
-      f.result.hidden = true; f.form.hidden = false; stage("form");
-      startGuide([...wait, ...est]);
-      f.intro.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    });
-    f.result.prepend(box);
+    if (!wait.length && !est.length) return null;
+    return {
+      wait, est,
+      go: () => {
+        f.result.hidden = true; f.form.hidden = false; stage("form");
+        startGuide([...wait, ...est]);
+        f.intro.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      },
+    };
   }
 
   /** The answers a demonstration suggests (or, with null, an empty form): the person can change any of them. */

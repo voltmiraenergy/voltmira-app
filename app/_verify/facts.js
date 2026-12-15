@@ -153,6 +153,50 @@ export function sourceName(s, ctx) {
   return s.key ? ctx.t(s.key, s.params || {}) : s.name || "";
 }
 
+const LOCALES = { ro: "ro-RO", en: "en-GB", ru: "ru-RU" };
+
+/** A recorded date in words: "2026-09-13" as a day, "2026-09" as a month; anything else as it is. */
+export function dateText(d, lang) {
+  const s = String(d || "");
+  const loc = LOCALES[lang] || "en-GB";
+  try {
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return new Date(s.slice(0, 10) + "T00:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    if (/^\d{4}-\d{2}$/.test(s)) return new Date(s + "-01T00:00:00Z").toLocaleDateString(loc, { month: "long", year: "numeric", timeZone: "UTC" });
+  } catch { /* an engine without the locale: the date as recorded */ }
+  return s;
+}
+
+/** True for a tariff register source (lib/tariffRegister.js), which carries who publishes it, for whom, when it was read and what is uncertain. */
+export const isRegisterSource = (s) => !!(s && (s.kind === "export" || s.kind === "retail" || s.kind === "mechanism"));
+
+/**
+ * A register source's facts in words, for the page and the report alike: [label, value] rows (an unrecorded field reads "not recorded"), and the
+ * one sentence on what is uncertain. The status never says verified unless the source is.
+ */
+export function sourceFacts(s, ctx) {
+  const t = ctx.t;
+  const none = t("ts_not_recorded");
+  const v = s.validity || {};
+  const ok = s.verification === "verified";
+  const parts = [];
+  if (s.kind === "mechanism") parts.push(t(ok ? "ts_st_mech_verified" : "ts_st_mech_assumed"));
+  else {
+    if (v.from) parts.push(v.to ? t("ts_valid_range", { from: dateText(v.from, ctx.lang), to: dateText(v.to, ctx.lang) }) : t("ts_valid_open", { from: dateText(v.from, ctx.lang) }));
+    parts.push(t(ok ? "ts_vf_verified" : "ts_vf_unverified"));
+  }
+  if (s.stale) parts.push(t("ts_vf_stale", { n: s.staleAfter }));
+  const status = parts.join(" ");
+  return {
+    rows: [
+      [t("ts_issuer"), s.issuer ? t(s.issuer) : none],
+      [t("ts_category"), s.category ? t(s.category) : none],
+      [t("ts_checked"), s.checked ? dateText(s.checked, ctx.lang) : none],
+      [t("ts_status"), status],
+    ],
+    uncertain: s.uncertain ? t(s.uncertain) : "",
+  };
+}
+
 /** What is missing, and who can supply it. */
 export function missingText(m, ctx) {
   return ctx.t(missingKey(m.item)) + " (" + ctx.t("mw_" + m.where) + ")";

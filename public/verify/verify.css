@@ -330,12 +330,28 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 .v-red.verdict,.v-red.rec-v,.rs-tile.v-red .rs-tile-s{color:var(--pess-ink)}
 .v-gray.verdict,.v-gray.rec-v,.rs-tile.v-gray .rs-tile-s{color:var(--muted)}
 .v-ink.verdict{color:var(--ink)}
-/* the findings to read first (critical, then major), above everything else */
-.first-list{margin:0;padding-left:1.3em;display:grid;gap:12px}
-.first-list li{line-height:1.5;color:var(--ink)}
-.first-s{display:block}
-.first-go{font-size:.86rem;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
-.first-go:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+/* the four blocks under the headline (lib/offerSummary.js): found, needs attention, still unknown, what to do next; flat, a thin rule
+   in the block's colour above each, two by two on a wide screen */
+.rs-sum{display:grid;gap:24px 36px;margin-top:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.rs-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sm-b{min-width:0;padding-top:12px;border-top:2px solid var(--line)}
+.sm-found{border-top-color:var(--v-green-ink)}
+.sm-att{border-top-color:var(--expc-ink)}
+.sm-unk{border-top-color:var(--muted)}
+.sm-next{border-top-color:var(--ink)}
+.sm-b>.vh3{margin:0 0 10px}
+.sm-list,.sm-steps{margin:0;display:grid;gap:12px}
+.sm-list{padding:0;list-style:none}
+.sm-list li,.sm-steps li{line-height:1.5;color:var(--ink)}
+.sm-steps{padding-left:1.25em;list-style:decimal}
+.sm-steps li::marker{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sm-s{display:block}
+.sm-go,.sm-more{font-size:.86rem;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+.sm-more{display:inline-block;margin-top:10px}
+.sm-go:focus-visible,.sm-more:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sm-steps .blink{margin-top:2px}
+.sm-none{margin:0;line-height:1.5;color:var(--ink-2)}
+.rs-mistake{margin-top:16px}
 /* the seven areas: name, label in words, and the finding that set it */
 .rs-areas{margin-top:32px}
 .rs-areas>.vh3{margin-bottom:10px}
@@ -459,6 +475,15 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 /* the questions are a real sequence and keep their numbers wherever the sheet is shown (My VoltMira resets every list on its pages) */
 .rs ol.qlist{list-style:decimal;padding-left:1.4em}
 .rs ul.chain-list{list-style:disc;padding-left:1.2em}
+/* a tariff source (A5): who publishes it, for whom, when VoltMira last read it, its status, and what is uncertain, as a small grid under its name */
+.rs ul.chain-list li.src{list-style:none;margin-left:-1.2em;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg,#fff)}
+.src-n{display:block;margin-bottom:8px;font-weight:600;color:var(--ink)}
+.src-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 16px;margin:0}
+@media (min-width:480px){.src-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:760px){.src-f{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.src-f dt{font-size:.76rem;font-weight:600;color:var(--muted)}
+.src-f dd{margin:2px 0 0;font-size:.84rem;line-height:1.45;color:var(--ink-2)}
+.src-f .src-u{grid-column:1 / -1}
 /* Phase 5: the use given four ways (step 3), the months of production and the roofs that are possible (the result) */
 .seg.seg-use{grid-template-columns:repeat(4,auto)}
 @media (max-width:640px){.seg.seg-use{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.seg.seg-use button{padding:0 8px}}
@@ -500,5 +525,3 @@ fieldset.use-months{border:0;margin:0;padding:0;min-width:0}
 .un-box{margin:0 0 16px;max-width:70ch}
 .un-sum{margin:0 0 4px;color:var(--ink);line-height:1.6}
 .un-next{margin:0}
-.sk-note p{margin:0 0 6px}
-.sk-note .blink{text-align:left}

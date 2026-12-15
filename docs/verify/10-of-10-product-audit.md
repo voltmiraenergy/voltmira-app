@@ -64,7 +64,7 @@ Three rules from the brief govern everything below:
 | Fields to extract | Implemented, not validated | `lib/offerReader.js` | Customer details are masked, not extracted, on purpose. |
 | Field states and corrections beside the original | Complete (logic), browser-tested | `lib/fieldState.js`, `normalizeOffer` `_orig` | |
 | Only essential questions, one at a time, skippable | Partial | `lib/clarify.js` (place, use, supplier, orientation, profile, kind) | Single or three phase, and wanting backup power, are not asked. Add them only where a test shows they change an area label. |
-| Result understood in 30 seconds | Implemented, not validated | headline, "Read these first", seven areas | Reordered top blocks (A4); real users in the pilot (A7). |
+| Result understood in 30 seconds | Implemented, not validated | headline, the four blocks (`lib/offerSummary.js`, A4), seven areas | Real users in the pilot (A7). |
 | Action plan, questions easy to copy | Complete | `app/_verify/results.js` (copy button) | |
 | No sign-up before a preliminary check | Complete | | |
 | Mobile, no overflow at 320 px | Implemented, browser-tested | the sweeps at 1440, 390 and 320 px | |
@@ -109,7 +109,7 @@ Three rules from the brief govern everything below:
 
 | Requirement | Status | Where | What changes, and how it is tested |
 |---|---|---|---|
-| A versioned source register | Partial | `lib/tariffRegister.js`, `lib/tariffSeed.js` | Rows have a source, version, effective date and verification. Missing: the issuing authority, customer category, last-checked date, validity status and uncertainty note (A5). |
+| A versioned source register | Implemented, not validated | `lib/tariffRegister.js` (`SOURCE_FACTS`, `STALE_MONTHS`), `lib/tariffSeed.js`, `app/_verify/facts.js` (`sourceFacts`) | Each Moldovan source (the buy-back table, the retail rates, the crediting rule) says who publishes it, which customers it applies to, when VoltMira last read it, its status (in force from, verified or not, and "may have changed" when read more than six months before the check) and what is uncertain. Only recorded facts: the retail rates' customer category was never recorded and reads "not recorded"; nothing reads verified until `VERIFICATION` or the row records it. Shown in each money finding's sources and in report section 4 ("The prices behind these figures"). Romania has the structure and no data. Tests: `lib/tariffRegister.test.js`, `lib/offerReport.test.js`. Not validated: the facts themselves until someone checks them against the primary texts. |
 | Unverified rules disclosed | Complete | `VERIFICATION` and `moneyOutcome` | |
 | Country rule sets | Partial | `SUPPORTED_MARKETS = ["MD"]` | Romania is parked: structure only. |
 | Historical results never changed | Complete | saved results and the manifest | |
@@ -118,11 +118,11 @@ Three rules from the brief govern everything below:
 
 | Requirement | Status | Where | What changes, and how it is tested |
 |---|---|---|---|
-| A professional report, length set by content | Implemented, not validated | `lib/offerReport.js` | Reordered to the brief's six parts (A4). |
-| A method and sources page | Partial | the versions line and "Based on" references | A sources page (A4). |
+| A professional report, length set by content | Implemented, not validated | `lib/offerReport.js` (REPORT_VERSION 2026-12-15.1) | Reordered in A4: 1 summary, 2 the offer, 3 energy, 4 use and money, 5 equipment and technical, 6 what is missing and what to ask, 7 method, sources and limits. `lib/offerReport.test.js`; review pack read page by page. Needs the engineer's review. |
+| A method and sources page | Implemented, not validated | section 7 of the report: the method in short, what was not covered, assumptions, sources, versions | The full method is the methodology page (A6). |
 | Every number reproducible from the saved check | Complete | `savedReportHtml` and the manifest | |
 | A PDF readable on a phone | Not validated | | |
-| The top of the result: found, attention, unknown, next | Partial | the headline, "Read these first", the areas, `notAssessed` | Four top blocks (A4). |
+| The top of the result: found, attention, unknown, next | Implemented, not validated | `lib/offerSummary.js`, `app/_verify/results.js`, page 1 of the report | `lib/offerSummary.test.js` (every finding in exactly one block, severity order, steps); p6 and p7 sweeps at 3 widths in 3 languages. |
 | Each finding answers stated, calculated, difference, evidence, confidence and the question | Implemented | `lib/findingFields.js`, "How we got this" | "Why it matters" is uneven. |
 
 ### Brief section 11: trust
@@ -132,7 +132,7 @@ Three rules from the brief govern everything below:
 | Where each value came from | Complete | field states and basis (register, confirmed, datasheet, typed) | |
 | A source beside every conclusion | Implemented | the "Based on" lines | |
 | A methodology page | Partial | `app/_landing/page-methodology.html` (method, sources, independence, privacy) | Add what can and cannot be verified, and corrections (A6). |
-| Report a mistake | Missing | | A link on the result and the report (A4). |
+| Report a mistake | Implemented, not validated | `mistakeHref` in `lib/offerSummary.js`; the result's "What this check does not cover" panel; section 7 of the report | An e-mail from the person's own mail with the input fingerprint (and, in the report, the report code) only; nothing stored, no database change. Tested for no offer or address content. |
 | A correction and review process | Missing | | A6. |
 | Escalation to an engineer | Not needed now | | No engineer partner exists. Not built or advertised. |
 | No claim of engineer review or certification | Complete | wording rules, `lib/independence.test.js` | |

@@ -1,12 +1,14 @@
-// app/_verify/results.js: the result sheet of an offer ("Fișa ofertei"). One plain sentence at the top (never a score), the questions to ask
-// the installer right under it with ways to send them, then seven areas kept apart (lib/offerVerdicts.js), each finding as one sentence and one word for its
+// app/_verify/results.js: the result sheet of an offer ("Fișa ofertei"). One plain sentence at the top (never a score), then four blocks:
+// what was found, what needs attention, what is still unknown, what to do next (lib/offerSummary.js); the label and the questions to ask
+// the installer with ways to send them, then seven areas kept apart (lib/offerVerdicts.js), each finding as one sentence and one word for its
 // state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
 // missing). Everything from the assessment goes in with textContent.
 import { el, clear } from "./dom.js";
-import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText, sourceName } from "./facts.js";
+import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText, sourceName, sourceFacts, isRegisterSource } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
 import { headlineOf, splitQuestions } from "../../lib/offerHeadline.js";
 import { verdictsOf, completenessOf, areaOf, LABEL_RULES } from "../../lib/offerVerdicts.js";
+import { summaryOf, mistakeHref } from "../../lib/offerSummary.js";
 import { renderLabel, renderLabelKey } from "./label.js";
 
 /** A label's colour: green only when everything checked is fine, ink when nothing is wrong but not all could be checked. */
@@ -255,6 +257,17 @@ function chain(parent, rec, ctx) {
     el("h4", "", d, t("ch_sources"));
     const ul = el("ul", "chain-list", d);
     for (const s of rec.sources) {
+      // a tariff register source says who publishes it, for whom, when VoltMira last read it, its status and what is uncertain (A5)
+      if (isRegisterSource(s)) {
+        const li = el("li", "src", ul);
+        el("span", "src-n", li, sourceName(s, ctx));
+        const f = sourceFacts(s, ctx);
+        const dl = el("dl", "src-f", li);
+        for (const [k, v] of f.rows) { const row = el("div", "", dl); el("dt", "", row, k); el("dd", "", row, v); }
+        if (f.uncertain) { const row = el("div", "src-u", dl); el("dt", "", row, t("ts_uncertain")); el("dd", "", row, f.uncertain); }
+        li.title = s.url || "";
+        continue;
+      }
       const li = el("li", "", ul, [sourceName(s, ctx), s.date, s.verification ? t(s.verification === "verified" ? "ch_verified" : "ch_unverified") : ""].filter(Boolean).join(", "));
       li.title = s.url || "";
     }
@@ -300,6 +313,69 @@ function changes(parent, diff, a, ctx) {
   if (diff.added.length) el("li", "", ul, t("as_diff_added", { n: diff.added.length }));
 }
 
+/**
+ * The four blocks under the headline (lib/offerSummary.js): what was found, what needs attention, what is still unknown, what to do next.
+ * Each finding is the sentence its area shows, with a link down to it; the rest of each block is one link away.
+ * o.skipped: the answers about the home the person skipped (their field ids: what waits for an answer, what was estimated), from the page.
+ */
+function summary(parent, a, o, ctx) {
+  const { t } = ctx;
+  const { n0 } = formats(ctx.lang);
+  const sk = o.skipped && (o.skipped.wait.length || o.skipped.est.length) ? o.skipped : null;
+  const s = summaryOf(a, { skipped: sk ? sk.wait.length + sk.est.length : 0 });
+  const byId = new Map(a.records.map((r) => [r.id, r]));
+  const sec = el("section", "rs-sum", parent);
+  if (sec.setAttribute) sec.setAttribute("aria-label", t("sm_h"));
+  const block = (cls, key) => { const b = el("div", "sm-b " + cls, sec); el("h3", "vh3", b, t(key)); return b; };
+  const link = (parent2, text, href, cls = "sm-go") => { const x = el("a", cls, parent2, text); x.href = href; return x; };
+  const button = (parent2, text, fn) => { const b = el("button", "blink", parent2, text); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const findings = (ul, ids) => {
+    for (const id of ids) {
+      const r = byId.get(id);
+      if (!r) continue;
+      const li = el("li", "", ul);
+      el("span", "sm-s", li, sentenceOf(r, ctx));
+      link(li, t("sm_go", { area: t("ar_" + areaOf(r)) }), "#" + recAnchor(r.id));
+    }
+  };
+  const more = (b, n) => { if (n > 0) link(b, t("sm_more", { n: n0(n) }), "#rs-areas", "sm-more"); };
+
+  const found = block("sm-found", "sm_found_h");
+  if (s.found.ids.length) { findings(el("ul", "sm-list", found), s.found.ids); more(found, s.found.total - s.found.ids.length); }
+  else el("p", "sm-none", found, t("sm_found_none"));
+
+  const att = block("sm-att", "sm_att_h");
+  if (s.attention.ids.length) { findings(el("ul", "sm-list", att), s.attention.ids); more(att, s.attention.total - s.attention.ids.length); }
+  else el("p", "sm-none", att, t("sm_att_none"));
+
+  // values two documents disagreed on and nobody chose (left out of the check), the skipped answers, the checks that could not be made,
+  // and the items no document shows
+  const unk = block("sm-unk", "sm_unk_h");
+  const u = s.unknown;
+  if (u.conflicts || sk || u.ids.length || u.notShown) {
+    const ul = el("ul", "sm-list", unk);
+    if (u.conflicts) el("li", "", ul, t("as_conflicts", { n: n0(u.conflicts) }));
+    const words = (ids) => ids.map((id) => t("ak_f_" + id)).join(", ");
+    if (sk && sk.wait.length) el("li", "", ul, t("sk_wait", { what: words(sk.wait) }));
+    if (sk && sk.est.length) el("li", "", ul, t("sk_est", { what: words(sk.est) }));
+    findings(ul, u.ids);
+    if (u.notShown) { const li = el("li", "", ul); el("span", "sm-s", li, t("sm_unk_items", { n: n0(u.notShown) })); link(li, t("sm_go", { area: t("ar_completeness") }), "#g-completeness"); }
+    more(unk, u.total - u.ids.length);
+  } else el("p", "sm-none", unk, t("sm_unk_none"));
+
+  // what to do, in order; the steps the page can start have their button or link
+  const nx = block("sm-next", "sm_next_h");
+  const ol = el("ol", "sm-steps", nx);
+  for (const step of s.next) {
+    const li = el("li", "", ol);
+    el("span", "sm-s", li, t("sm_nx_" + step.code, { n: n0(step.n || 0) }));
+    if (step.code === "choose" && o.onRevise) button(li, t("as_conflicts_go"), () => o.onRevise());
+    if (step.code === "answer" && sk) button(li, t("sk_go"), () => sk.go());
+    if (step.code === "send") link(li, t("sm_nx_send_go"), "#rs-q");
+    if (step.code === "read_limits") link(li, t("sm_nx_limits_go"), "#rs-limits");
+  }
+}
+
 /** The completeness table (lib/offerVerdicts.js): item, status, and what it means or what to ask. */
 const CM_CLS = { in_offer: "v-green", other_doc: "v-green", not_in_quote: "v-orange", not_shown: "v-orange", confirmed_missing: "v-orange", conflicting: "v-orange" };
 function completenessTable(parent, a, ctx) {
@@ -326,7 +402,8 @@ function completenessTable(parent, a, ctx) {
  * @param {HTMLElement} root
  * @param {object} a        the assessment (lib/assessOffer.js)
  * @param {object} notices  { sun, climate, clipping } from the route
- * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function, onRevise?: Function, diff?: object, noAgain?: boolean, after?: Function }} o
+ * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function, onRevise?: Function, diff?: object, noAgain?: boolean, after?: Function,
+ *   skipped?: { wait: string[], est: string[], go: Function } }} o  skipped: the answers about the home skipped in this tab (only the page knows them)
  */
 export function renderAssessment(root, a, notices, o) {
   const { t, lang } = o;
@@ -344,12 +421,7 @@ export function renderAssessment(root, a, notices, o) {
   el("h3", "rs-headline", top, t(h.code, { problems: n0(h.problems), questions: n0(h.questions) }));
   el("p", "fine", top, t("as_asof", { date: a.asOf }).replace(/[.:]?\s*$/, ". ") + t("as_note"));
   if (a.origin === "demo") el("p", "vnote", top, t("as_demo"));
-  // values two documents disagreed on and nobody chose: they were left out, and the person can go back and choose
-  const disputedN = a.fields && Array.isArray(a.fields.conflicting) ? a.fields.conflicting.length : 0;
-  if (disputedN) {
-    const p = el("p", "vnote vnote-warn", top, t("as_conflicts", { n: disputedN }) + " ");
-    if (o.onRevise) { const b = el("button", "blink", p, t("as_conflicts_go")); b.type = "button"; b.addEventListener("click", o.onRevise); }
-  }
+  // (values two documents disagreed on, and the skipped answers, are said in "Still unknown" below, with a button to settle them)
   const sunNotice = { no_address: "as_notice_no_address", not_found: "as_notice_not_found", upstream: "as_notice_upstream" }[notices && notices.sun];
   if (sunNotice) el("p", "vnote vnote-warn", top, t(sunNotice));
   // the other roofs could not be read, or the meter's hours could not be met with the sun's: what was done instead
@@ -362,20 +434,9 @@ export function renderAssessment(root, a, notices, o) {
   if (conf) { el("b", "", meta, t("as_conf_h") + ": "); meta.append(t("as_conf_" + conf) + ". "); }
   meta.append(t("as_tally", { ok: n0(counts.ok), attention: n0(counts.attention), problem: n0(counts.problem), incomplete: n0(counts.incomplete) }));
 
-  // the findings that matter most (critical, then major), before anything else: each in one sentence, with a link to it below
+  // before anything else: what was found, what needs attention (the most severe first), what is still unknown, what to do next
+  summary(wrap, a, o, ctx);
   const v = verdictsOf(a);
-  if (v.first.length) {
-    const fp = el("section", "rs-panel rs-first", wrap);
-    el("h3", "vh3", fp, t("as_first_h"));
-    const ol = el("ol", "first-list", fp);
-    for (const r of v.first.slice(0, 5)) {
-      const li = el("li", "", ol);
-      el("span", "first-s", li, sentenceOf(r, ctx));
-      const go = el("a", "first-go", li, t("as_first_go", { area: t("ar_" + areaOf(r)) }));
-      go.href = "#" + recAnchor(r.id);
-    }
-    if (v.first.length > 5) el("p", "fine", fp, t("as_first_more", { n: n0(v.first.length - 5) }));
-  }
 
   if (o.diff) changes(wrap, o.diff, a, ctx);
 
@@ -388,6 +449,7 @@ export function renderAssessment(root, a, notices, o) {
 
   // what to ask the installer: the main output, right under the headline, each question with why it is asked
   const qs = el("section", "rs-panel rs-questions", duo);
+  qs.id = "rs-q";
   el("h3", "vh3", qs, t("as_q_h"));
   el("p", "fine", qs, t("as_q_p"));
   const { primary, secondary } = splitQuestions(a);
@@ -434,6 +496,7 @@ export function renderAssessment(root, a, notices, o) {
 
   // the seven areas at a glance: each with its label in words and the finding that set it, a link to its section; then how labels are set
   const nav = el("nav", "rs-areas", wrap);
+  nav.id = "rs-areas";
   if (nav.setAttribute) nav.setAttribute("aria-label", t("as_areas_h"));
   el("h3", "vh3", nav, t("as_areas_h"));
   const al = el("ul", "area-list", nav);
@@ -471,7 +534,8 @@ export function renderAssessment(root, a, notices, o) {
   // what this check does not cover, and what would complete the picture
   const missingItems = new Map();
   for (const r of a.records) for (const m of r.missing) if (!missingItems.has(m.item + "|" + m.where)) missingItems.set(m.item + "|" + m.where, m);
-  const gaps = el("section", "rs-panel", wrap);
+  const gaps = el("section", "rs-panel rs-limits", wrap);
+  gaps.id = "rs-limits";
   el("h3", "vh3", gaps, t("as_na_h"));
   const nul = el("ul", "chain-list", gaps);
   for (const x of a.notAssessed) el("li", "", nul, t("na_" + x));
@@ -482,6 +546,10 @@ export function renderAssessment(root, a, notices, o) {
     const mul = el("ul", "chain-list", md);
     for (const m of missingItems.values()) el("li", "", mul, missingText(m, ctx));
   }
+  // a mistake in the result is reported by the person's own e-mail, carrying only this check's fingerprint (lib/offerSummary.js)
+  const mk = el("p", "fine rs-mistake", gaps, t("mk_lead") + " ");
+  const mkLink = el("a", "", mk, t("mk_link"));
+  mkLink.href = mistakeHref(a, { t });
 
   // the report and the comparison, free like everything else: shown only where the report switch is on (the page passes their handlers)
   if (o.onPdf || o.onCompare) {

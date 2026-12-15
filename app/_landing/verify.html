@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/landing/v12/tools.css?v=2">
 <link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
 <link rel="stylesheet" href="/verify/label.css?v=3">
-<link rel="stylesheet" href="/verify/verify.css?v=12">
+<link rel="stylesheet" href="/verify/verify.css?v=14">
 </head>
 <body class="vp">
 <a class="skip" href="#main" data-i18n="vf_skip">Skip to content</a>
@@ -776,6 +776,31 @@
   <span data-k="src_export_rednord" data-i18n="vf_js_src_export_rednord">Premier Energy Distribution's table of prices for energy delivered by prosumers, applied to RED Nord until RED Nord's own table is in VoltMira</span>
   <span data-k="src_retail_premier" data-i18n="vf_js_src_retail_premier">Premier Energy: published day and night rates</span>
   <span data-k="src_retail_rednord" data-i18n="vf_js_src_retail_rednord">FEE-Nord: published day and night rates</span>
+  <span data-k="src_mechanism" data-i18n="vf_js_src_mechanism">How a prosumer's surplus is credited: the rule VoltMira assumes</span>
+  <span data-k="ts_h" data-i18n="vf_js_ts_h">The prices behind these figures</span>
+  <span data-k="ts_issuer" data-i18n="vf_js_ts_issuer">Published by</span>
+  <span data-k="ts_category" data-i18n="vf_js_ts_category">Applies to</span>
+  <span data-k="ts_checked" data-i18n="vf_js_ts_checked">Last read by VoltMira</span>
+  <span data-k="ts_status" data-i18n="vf_js_ts_status">Status</span>
+  <span data-k="ts_uncertain" data-i18n="vf_js_ts_uncertain">What is uncertain</span>
+  <span data-k="ts_not_recorded" data-i18n="vf_js_ts_not_recorded">not recorded</span>
+  <span data-k="ts_iss_ped" data-i18n="vf_js_ts_iss_ped">Premier Energy Distribution</span>
+  <span data-k="ts_iss_premier" data-i18n="vf_js_ts_iss_premier">Premier Energy</span>
+  <span data-k="ts_iss_feenord" data-i18n="vf_js_ts_iss_feenord">FEE-Nord</span>
+  <span data-k="ts_iss_mechanism" data-i18n="vf_js_ts_iss_mechanism">No one yet: VoltMira's working assumption, to be confirmed against Law no. 10/2016 and ANRE's rules</span>
+  <span data-k="ts_cat_prosumers" data-i18n="vf_js_ts_cat_prosumers">Prosumers, for the energy they deliver to the grid</span>
+  <span data-k="ts_cat_surplus" data-i18n="vf_js_ts_cat_surplus">Prosumers, for the surplus they deliver to the grid</span>
+  <span data-k="ts_valid_open" data-i18n="vf_js_ts_valid_open">Applies from {from}, no end date recorded.</span>
+  <span data-k="ts_valid_range" data-i18n="vf_js_ts_valid_range">Applies from {from} to {to}.</span>
+  <span data-k="ts_vf_unverified" data-i18n="vf_js_ts_vf_unverified">Not yet checked against the primary text.</span>
+  <span data-k="ts_vf_verified" data-i18n="vf_js_ts_vf_verified">Checked against the primary text.</span>
+  <span data-k="ts_vf_stale" data-i18n="vf_js_ts_vf_stale">Last read more than {n} months before this check, so it may have changed.</span>
+  <span data-k="ts_st_mech_assumed" data-i18n="vf_js_ts_st_mech_assumed">Assumed, not verified.</span>
+  <span data-k="ts_st_mech_verified" data-i18n="vf_js_ts_st_mech_verified">Checked against the primary text.</span>
+  <span data-k="ts_unc_export_premier" data-i18n="vf_js_ts_unc_export_premier">Each month is the latest one published: January to July from 2026, August to December from 2025. The link to the published table is not recorded yet.</span>
+  <span data-k="ts_unc_export_rednord" data-i18n="vf_js_ts_unc_export_rednord">RED Nord's own buy-back table is not in VoltMira yet, so Premier Energy Distribution's table stands in for it. Each month is the latest one published.</span>
+  <span data-k="ts_unc_retail" data-i18n="vf_js_ts_unc_retail">Whether these rates include VAT, and which customer category they apply to, is not recorded. A price per kWh from your own bill replaces them.</span>
+  <span data-k="ts_unc_mechanism" data-i18n="vf_js_ts_unc_mechanism">Published sources disagree on how a Moldovan prosumer's surplus is credited, and no primary text has been confirmed yet.</span>
   <span data-k="src_pvgis" data-i18n="vf_js_src_pvgis">PVGIS {api} (European Commission, Joint Research Centre){db}</span>
   <span data-k="src_pvgis_hourly" data-i18n="vf_js_src_pvgis_hourly">PVGIS 5.2 hourly series (European Commission, Joint Research Centre), {year}{db}</span>
   <span data-k="sn_worst" data-i18n="vf_js_sn_worst">Pessimistic</span>
@@ -1365,14 +1390,19 @@
   <span data-k="rc_arith_total_off_vat" data-i18n="vf_js_rc_arith_total_off_vat">The line totals ({linesTotal} {cur}, {withVat} {cur} with VAT) do not add up to the stated total of {statedTotal} {cur}; they are {differencePct} % apart.</span>
   <span data-k="rp_made_check" data-i18n="vf_js_rp_made_check">Made from the check of {date}.</span>
   <span data-k="rp_made_saved" data-i18n="vf_js_rp_made_saved">Made from a check saved on {date}. It is not run again, so it shows what was found then.</span>
-  <span data-k="rp_s1_h" data-i18n="vf_js_rp_s1_h">1. In short</span>
-  <span data-k="rp_s2_h" data-i18n="vf_js_rp_s2_h">2. The system in the offer</span>
-  <span data-k="rp_s3_h" data-i18n="vf_js_rp_s3_h">3. The electrical check</span>
-  <span data-k="rp_s4_h" data-i18n="vf_js_rp_s4_h">4. Production</span>
-  <span data-k="rp_s5_h" data-i18n="vf_js_rp_s5_h">5. Use and money</span>
-  <span data-k="rp_s6_h" data-i18n="vf_js_rp_s6_h">6. Completeness, risks and questions for the installer</span>
-  <span data-k="rp_s7_h" data-i18n="vf_js_rp_s7_h">7. Final assessment and its limits</span>
+  <span data-k="rp_s1_h" data-i18n="vf_js_rp_s1_h">1. Summary</span>
+  <span data-k="rp_s2_h" data-i18n="vf_js_rp_s2_h">2. The offer: what it states and whether it adds up</span>
+  <span data-k="rp_s3_h" data-i18n="vf_js_rp_s3_h">3. Energy and production</span>
+  <span data-k="rp_s4_h" data-i18n="vf_js_rp_s4_h">4. Your use and the money</span>
+  <span data-k="rp_s5_h" data-i18n="vf_js_rp_s5_h">5. Equipment and the technical check</span>
+  <span data-k="rp_s6_h" data-i18n="vf_js_rp_s6_h">6. What is missing and what to ask</span>
+  <span data-k="rp_s7_h" data-i18n="vf_js_rp_s7_h">7. Method, sources and limits</span>
   <span data-k="rp_see" data-i18n="vf_js_rp_see">(section {n})</span>
+  <span data-k="rp_nx_send" data-i18n="vf_js_rp_nx_send">Send the installer the questions in section 6 ({n}).</span>
+  <span data-k="rp_nx_read_limits" data-i18n="vf_js_rp_nx_read_limits">Before you sign, read what this check does not cover (section 7).</span>
+  <span data-k="rp_method" data-i18n="vf_js_rp_method">VoltMira compared the offer's figures with each other, with public data (the sun at the address, the tariff) and with makers' datasheets where it had them. Each finding says what it rests on, and the sources are listed below. Nothing was measured on site, and nobody from VoltMira saw the roof or the equipment. The method in full: voltmira.com/en/methodology.</span>
+  <span data-k="rp_mistake_h" data-i18n="vf_js_rp_mistake_h">Report a mistake</span>
+  <span data-k="rp_mistake" data-i18n="vf_js_rp_mistake">If you think something in this report is wrong, write to {mail} with the report code and the fingerprint below. Please do not send the offer itself.</span>
   <span data-k="rp_theirs" data-i18n="vf_js_rp_theirs">In the offer (the installer's figures)</span>
   <span data-k="rp_ours" data-i18n="vf_js_rp_ours">VoltMira's own figures</span>
   <span data-k="rp_sys_p" data-i18n="vf_js_rp_sys_p">The installer's figures as the documents state them, with where each was read. VoltMira's checks of them follow.</span>
@@ -1481,9 +1511,32 @@
   <span data-k="as_areas_how" data-i18n="vf_js_as_areas_how">How the labels are set</span>
   <span data-k="as_areas_never" data-i18n="vf_js_as_areas_never">A label is never better than the worst finding in its area, and the sentence at the top is never better than the worst label. The first rule that fits gives the label.</span>
   <span data-k="as_area_empty" data-i18n="vf_js_as_area_empty">No finding in this area for this offer.</span>
-  <span data-k="as_first_h" data-i18n="vf_js_as_first_h">Read these first</span>
-  <span data-k="as_first_go" data-i18n="vf_js_as_first_go">See it under {area}</span>
-  <span data-k="as_first_more" data-i18n="vf_js_as_first_more">{n#more finding|more findings} of this weight in the areas below.</span>
+  <span data-k="sm_h" data-i18n="vf_js_sm_h">The result in four parts</span>
+  <span data-k="sm_found_h" data-i18n="vf_js_sm_found_h">What we found</span>
+  <span data-k="sm_att_h" data-i18n="vf_js_sm_att_h">Needs attention</span>
+  <span data-k="sm_unk_h" data-i18n="vf_js_sm_unk_h">Still unknown</span>
+  <span data-k="sm_next_h" data-i18n="vf_js_sm_next_h">What to do next</span>
+  <span data-k="sm_go" data-i18n="vf_js_sm_go">See it under {area}</span>
+  <span data-k="sm_more" data-i18n="vf_js_sm_more">And {n#other|others} in the areas below.</span>
+  <span data-k="sm_found_none" data-i18n="vf_js_sm_found_none">No check came out fine yet.</span>
+  <span data-k="sm_att_none" data-i18n="vf_js_sm_att_none">Among what could be checked, nothing needs clearing up.</span>
+  <span data-k="sm_unk_none" data-i18n="vf_js_sm_unk_none">Every check could be made with what you gave. What this tool never checks is listed at the end.</span>
+  <span data-k="sm_unk_items" data-i18n="vf_js_sm_unk_items">Items a complete offer states that your documents do not show: {n}.</span>
+  <span data-k="sm_nx_problem" data-i18n="vf_js_sm_nx_problem">Before you sign, ask the installer to explain or correct what was found wrong ({n#problem|problems}).</span>
+  <span data-k="sm_nx_choose" data-i18n="vf_js_sm_nx_choose">Choose the right value where your documents disagree ({n#value|values}): until then they are left out.</span>
+  <span data-k="sm_nx_answer" data-i18n="vf_js_sm_nx_answer">Answer the questions about your home you skipped ({n}), so the check uses your answers.</span>
+  <span data-k="sm_nx_send" data-i18n="vf_js_sm_nx_send">Send the installer the questions below ({n}): copy them, or send them by WhatsApp or e-mail.</span>
+  <span data-k="sm_nx_send_go" data-i18n="vf_js_sm_nx_send_go">Go to the questions</span>
+  <span data-k="sm_nx_recheck" data-i18n="vf_js_sm_nx_recheck">When the installer answers or sends a corrected offer, check it again: the result then shows what changed.</span>
+  <span data-k="sm_nx_read_limits" data-i18n="vf_js_sm_nx_read_limits">Before you sign, read what this check does not cover.</span>
+  <span data-k="sm_nx_limits_go" data-i18n="vf_js_sm_nx_limits_go">What it does not cover</span>
+  <span data-k="mk_lead" data-i18n="vf_js_mk_lead">Think something in this result is wrong? Tell us by e-mail: it carries only a code for this check, nothing from your documents.</span>
+  <span data-k="mk_link" data-i18n="vf_js_mk_link">Report a mistake</span>
+  <span data-k="mk_subject" data-i18n="vf_js_mk_subject">VoltMira: a mistake in an offer check</span>
+  <span data-k="mk_body" data-i18n="vf_js_mk_body">I think something in this VoltMira offer check is wrong.</span>
+  <span data-k="mk_code" data-i18n="vf_js_mk_code">Report code: {code}</span>
+  <span data-k="mk_fp" data-i18n="vf_js_mk_fp">Check fingerprint: {fp}</span>
+  <span data-k="mk_what" data-i18n="vf_js_mk_what">What looks wrong, and why (please do not paste the offer itself):</span>
   <span data-k="hl_clarify_doc_off" data-i18n="vf_js_hl_clarify_doc_off">Some of the numbers in the documents do not agree with each other. Clear that up before you sign; the questions are below ({questions}).</span>
   <span data-k="hl_clarify_read" data-i18n="vf_js_hl_clarify_read">The offer's numbers hold together. Some findings below need a closer look before you sign.</span>
   <span data-k="cmx_h" data-i18n="vf_js_cmx_h">What the offer covers, item by item</span>
