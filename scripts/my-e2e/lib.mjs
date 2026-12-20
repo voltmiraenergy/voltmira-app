@@ -103,6 +103,10 @@ export async function click(page, sel) {
     v.click();
   });
 }
+/** After the address changed: wait until My VoltMira's loading screen (app/my/loading.jsx) has given way to the page itself. */
+export async function settled(page, timeout = 30000) {
+  await page.waitForFunction(() => !document.querySelector(".my-loading"), { timeout }).catch(() => {});
+}
 /** Type into the first visible match, replacing what it holds. */
 export async function type(page, sel, value) {
   await page.waitForSelector(sel, { visible: true, timeout: 20000 });

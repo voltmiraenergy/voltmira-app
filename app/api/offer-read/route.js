@@ -10,6 +10,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { handleOfferRead, offerReadEnabled, offerReadMock } from "../../../lib/offerRoute.js";
 import { clientIp } from "../../../lib/ratelimit.js";
 import { consumerLimited } from "../../../lib/consumerLimit.js";
+import { after } from "next/server";
+import { countingOn, countStep } from "../../../lib/funnelCount.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +21,8 @@ const run = (req) => handleOfferRead(req, {
   ip: clientIp(req),
   limited: consumerLimited,
   client: !offerReadMock() && offerReadEnabled() ? new Anthropic({ timeout: 55_000, maxRetries: 1 }) : null,
+  // one more reading (worked or not) in today's total, after the answer has gone; off until lib/funnelCount.js's three locks are open
+  onRead: ({ ok, lang }) => { if (countingOn()) after(() => countStep(ok ? "read_ok" : "read_fail", lang)); },
 });
 
 export const GET = run;

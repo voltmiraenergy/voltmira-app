@@ -86,3 +86,15 @@
 .sm-list a:hover b,.sm-list a:focus-visible b{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:4px}
 .sm-xml{grid-column:1 / -1;margin:0;color:var(--muted);font-size:.9rem}
 .sm-xml a{color:inherit}
+
+/* the methodology page (A6, 2026-12-15): the labels, where each figure comes from, the limits and the corrections, on the reading pages' own rules */
+.mth-intro{margin:0 0 clamp(18px,2.4vw,28px);font-size:1rem;line-height:1.6;color:var(--ink-2);max-width:62ch;text-wrap:pretty}
+.mth-after{margin-top:clamp(18px,2.4vw,28px);font-size:.98rem;line-height:1.6;color:var(--ink-2);max-width:62ch;text-wrap:pretty}
+.mth-rules{margin-top:clamp(20px,2.6vw,30px)}
+.src .d3 + .mth-intro{margin-top:-8px}
+/* the receipt's row names in sentence case, like every other label since brand.css */
+.rc dt{font:600 .82rem/1.45 var(--f);letter-spacing:0;text-transform:none}
+.mth-lim .m-two{margin-top:0}
+.mth-lim .m-two article{gap:14px}
+/* a Romanian or Russian word with a hyphen (s-o, n-a, чём-то) is not broken at the hyphen */
+.nb{white-space:nowrap}

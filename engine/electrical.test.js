@@ -24,7 +24,7 @@ test("a string's voltage follows the temperature, and the margin temperature is 
 
 test("a sound layout, worked by hand: every check is ok once the person's design temperatures are given", () => {
   const r = run({ design: { coldC: -10, hotCellC: 70 } });
-  assert.deepEqual(r.layout, { modulesPerString: 6, stringsPerMppt: 1, mpptsUsed: 2, modules: 12 });
+  assert.deepEqual(r.layout, { modulesPerString: 6, stringsPerMppt: 1, mpptsUsed: 2, strings: 2, modules: 12 });
   assert.deepEqual(r.checks.map((c) => c.id), ["voc_cold", "vmp_hot", "vmp_cold", "isc", "imp", "dc_power"]);
   assert.deepEqual(r.checks.map((c) => c.result), ["ok", "ok", "ok", "ok", "ok", "ok"]);
   const voc = get(r, "voc_cold").values;
@@ -97,7 +97,8 @@ test("a low string voltage when hot, and a high one when cold, are production li
 test("currents: the strings on one input against the short-circuit and operating limits", () => {
   const two = run({ layout: { modulesPerString: 6, stringsPerMppt: 2, mpptsUsed: 1 } });
   assert.equal(get(two, "isc").result, "problem", "2 x 13.9 = 27.8 A against 20 A");
-  assert.equal(get(two, "imp").result, "problem", "2 x 13.25 = 26.5 A against 16 A");
+  // over the operating maximum the inverter limits the current (power is lost, nothing is damaged): a question, not a red finding
+  assert.equal(get(two, "imp").result, "attention", "2 x 13.25 = 26.5 A against 16 A");
   const close = run({ module: { ...MODULE, isc: 19.5 } });
   assert.equal(get(close, "isc").result, "attention", "19.5 A is within 5 % of 20 A");
 });

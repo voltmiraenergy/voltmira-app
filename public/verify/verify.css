@@ -214,6 +214,18 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 .ln-owned{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink-2);white-space:nowrap}
 .ln-hints{display:grid;gap:6px;margin-top:10px}
 .ln-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* ---------- a line's model in VoltMira's equipment register (exact, confirmed, close models to confirm, or not in it) */
+.ln-reg:empty{display:none}
+.reg{display:grid;gap:6px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper-2,#fafaf7)}
+.reg[data-reg="candidates"]{border-color:var(--amber);background:var(--amber-tint)}
+.reg-h{margin:0;font:600 .88rem/1.45 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.reg-src,.reg-cav{margin:0;font-size:.8rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.reg-src a{margin-left:6px;color:var(--green);font-weight:600;text-underline-offset:3px}
+.reg-cav{color:var(--ink-2)}
+.reg-warn{margin:0;font:600 .84rem/1.45 var(--f);color:var(--expc-ink);overflow-wrap:anywhere}
+.reg-picks{display:flex;flex-wrap:wrap;gap:8px}
+.reg-picks .btn{white-space:normal;text-align:left;max-width:100%}
+.reg .blink{justify-self:start}
 .rflags{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
 .rflags li,.hint{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;line-height:1.45;color:var(--ink-2)}
 .rflags li .vm,.hint .vm{color:var(--vink);font-size:.9rem}
@@ -261,7 +273,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 .tiles3+.pick-h,.tiles4+.pick-h{margin:8px 0 0}
 .ckset>.field{max-width:640px}
 #useKwhFld,#useBillFld{max-width:380px}
-#useKwhFld[hidden],#useBillFld[hidden],#ckProfileFld[hidden]{display:none}
+#useKwhFld[hidden],#useBillFld[hidden],#ckProfileFld[hidden],#useMonthsFld[hidden],#useMeterFld[hidden],#meterUnitFld[hidden]{display:none}
 .cktech{margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .cktech>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
 .cktech>summary::-webkit-details-marker{display:none}
@@ -317,6 +329,64 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 .v-orange.verdict,.v-orange.rec-v,.rs-tile.v-orange .rs-tile-s{color:var(--expc-ink)}
 .v-red.verdict,.v-red.rec-v,.rs-tile.v-red .rs-tile-s{color:var(--pess-ink)}
 .v-gray.verdict,.v-gray.rec-v,.rs-tile.v-gray .rs-tile-s{color:var(--muted)}
+.v-ink.verdict{color:var(--ink)}
+/* the four blocks under the headline (lib/offerSummary.js): found, needs attention, still unknown, what to do next; flat, a thin rule
+   in the block's colour above each, two by two on a wide screen */
+.rs-sum{display:grid;gap:24px 36px;margin-top:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.rs-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sm-b{min-width:0;padding-top:12px;border-top:2px solid var(--line)}
+.sm-found{border-top-color:var(--v-green-ink)}
+.sm-att{border-top-color:var(--expc-ink)}
+.sm-unk{border-top-color:var(--muted)}
+.sm-next{border-top-color:var(--ink)}
+.sm-b>.vh3{margin:0 0 10px}
+.sm-list,.sm-steps{margin:0;display:grid;gap:12px}
+.sm-list{padding:0;list-style:none}
+.sm-list li,.sm-steps li{line-height:1.5;color:var(--ink)}
+.sm-steps{padding-left:1.25em;list-style:decimal}
+.sm-steps li::marker{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sm-s{display:block}
+.sm-go,.sm-more{font-size:.86rem;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+.sm-more{display:inline-block;margin-top:10px}
+.sm-go:focus-visible,.sm-more:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sm-steps .blink{margin-top:2px}
+.sm-none{margin:0;line-height:1.5;color:var(--ink-2)}
+.rs-mistake{margin-top:16px}
+/* the seven areas: name, label in words, and the finding that set it */
+.rs-areas{margin-top:32px}
+.rs-areas>.vh3{margin-bottom:10px}
+.area-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.area-row{display:grid;gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.area-row{grid-template-columns:minmax(0,190px) minmax(0,230px) minmax(0,1fr);align-items:baseline}}
+.area-name{font:600 1rem/1.3 var(--fd);color:var(--ink);text-decoration:none}
+.area-name:hover{text-decoration:underline;text-underline-offset:2px}
+.area-name:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.area-label{justify-self:start;padding:2px 0 2px 9px;border-left:3px solid currentColor;font-size:.88rem;font-weight:600}
+.area-why{font-size:.88rem;line-height:1.45;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.v-green .area-label{color:var(--v-green-ink)}.v-ink .area-label{color:var(--ink)}.v-orange .area-label{color:var(--expc-ink)}.v-red .area-label{color:var(--pess-ink)}.v-gray .area-label{color:var(--muted)}
+.area-how{margin-top:12px;font-size:.9rem;line-height:1.5;color:var(--ink-2)}
+.area-how>summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.rule-list{margin:8px 0 10px;padding-left:1.5em;list-style:decimal}
+.rule-list li{margin:4px 0;padding-left:2px}
+.area-how>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+/* completeness, item by item: a table on wide screens, one item per block on phones */
+.cmx-box{margin-top:16px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.cmx-box .fine{margin:0 0 6px}
+.cmx-wrap{overflow-x:auto}
+.cmx{width:100%;border-collapse:collapse;font-size:.9rem}
+.cmx th,.cmx td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cmx thead th{font-size:.8rem;font-weight:600;color:var(--muted)}
+.cmx-item{font-weight:500;color:var(--ink)}
+.cmx-st{font-weight:600;white-space:nowrap}
+.cmx-st.v-green{color:var(--v-green-ink)}.cmx-st.v-orange{color:var(--expc-ink)}
+.cmx-note{color:var(--ink-2);overflow-wrap:anywhere}
+@media (max-width:640px){
+  .cmx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cmx tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cmx th,.cmx td{border:0;padding:0}
+  .cmx-st{white-space:normal;text-align:right}
+  .cmx-note{grid-column:1/-1;font-size:.86rem}
+}
 .rgrp{margin-top:36px;scroll-margin-top:88px}
 .rgrp-h{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink)}
 .rgrp-h .vh3{margin:0;font-size:1.2rem}
@@ -405,3 +475,53 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 /* the questions are a real sequence and keep their numbers wherever the sheet is shown (My VoltMira resets every list on its pages) */
 .rs ol.qlist{list-style:decimal;padding-left:1.4em}
 .rs ul.chain-list{list-style:disc;padding-left:1.2em}
+/* a tariff source (A5): who publishes it, for whom, when VoltMira last read it, its status, and what is uncertain, as a small grid under its name */
+.rs ul.chain-list li.src{list-style:none;margin-left:-1.2em;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg,#fff)}
+.src-n{display:block;margin-bottom:8px;font-weight:600;color:var(--ink)}
+.src-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 16px;margin:0}
+@media (min-width:480px){.src-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:760px){.src-f{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.src-f dt{font-size:.76rem;font-weight:600;color:var(--muted)}
+.src-f dd{margin:2px 0 0;font-size:.84rem;line-height:1.45;color:var(--ink-2)}
+.src-f .src-u{grid-column:1 / -1}
+/* Phase 5: the use given four ways (step 3), the months of production and the roofs that are possible (the result) */
+.seg.seg-use{grid-template-columns:repeat(4,auto)}
+@media (max-width:640px){.seg.seg-use{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.seg.seg-use button{padding:0 8px}}
+fieldset.use-months{border:0;margin:0;padding:0;min-width:0}
+.use-months legend{padding:0;margin:0 0 6px;font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mcell{display:grid;gap:4px;min-width:0}
+.mcell label{font-size:.78rem;font-weight:600;color:var(--muted)}
+.mcell .inp{min-height:42px;padding:0 10px;font-size:.92rem;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.meter-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.meter-pick:focus-within .btn{outline:2px solid var(--green);outline-offset:3px}
+.meter-name{overflow-wrap:anywhere;min-width:0}
+.meter-unit{display:grid;gap:6px;justify-items:start}
+.meter-sum:empty{display:none}
+.meter-sum.meter-er{color:var(--pess-ink);font-weight:500}
+.mbars td{width:100%}
+.mrow{display:flex;align-items:center;gap:10px}
+.mtrack{flex:1;min-width:48px;height:10px;background:var(--paper-2);border-radius:2px;overflow:hidden}
+.mbar{display:block;height:100%;background:var(--green);border-radius:0 2px 2px 0}
+.mval{min-width:6ch;text-align:right}
+@media (forced-colors:active){.mbar{background:CanvasText}}
+
+/* Phase 7 (2026-12-14): step 3 asks one question at a time (check.js, lib/clarify.js); step 2 says what was understood (understood.js) */
+#stepCheck [data-q][hidden],#stepCheck .ckset[hidden],#ckAsk[hidden],#askAct[hidden],#askFoot[hidden],#stepCheck .vact[hidden],#rvSummary[hidden]{display:none}
+.ask{margin:6px 0 0;max-width:640px}
+.ask-n{margin:0 0 6px;font:600 .8rem/1.3 var(--f);color:var(--muted)}
+.ask-q{margin:0 0 8px;font:600 clamp(1.25rem,2.2vw,1.55rem)/1.25 var(--fd);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.ask-q:focus{outline:none}
+.ask-q:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:4px}
+.ask-why{margin:0 0 6px;max-width:62ch;color:var(--ink-2);line-height:1.55}
+.ask-wo{margin:0}
+.guided .ckset{margin-top:18px}
+.guided .ckset>legend,.guided [data-q="place"]>label,.guided [data-q="operator"]>legend,.guided [data-q="kind"]>legend,.guided [data-q="profile"]>legend,.guided [data-q="use"] .fl{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.guided .ckset>.pick{margin-top:0}
+.ask-foot{display:grid;gap:6px;margin-top:16px;max-width:62ch}
+.ask-foot .fine{margin:0}
+.ask-foot .blink{justify-self:start;text-align:left}
+.un-box{margin:0 0 16px;max-width:70ch}
+.un-sum{margin:0 0 4px;color:var(--ink);line-height:1.6}
+.un-next{margin:0}

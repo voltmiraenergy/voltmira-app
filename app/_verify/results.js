@@ -1,21 +1,20 @@
-// app/_verify/results.js: the result sheet of an offer ("Fișa ofertei"). One plain sentence at the top (never a score), the questions to ask
-// the installer right under it with ways to send them, then six sections kept apart, each finding as one sentence and one word for its
+// app/_verify/results.js: the result sheet of an offer ("Fișa ofertei"). One plain sentence at the top (never a score), then four blocks:
+// what was found, what needs attention, what is still unknown, what to do next (lib/offerSummary.js); the label and the questions to ask
+// the installer with ways to send them, then seven areas kept apart (lib/offerVerdicts.js), each finding as one sentence and one word for its
 // state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
 // missing). Everything from the assessment goes in with textContent.
 import { el, clear } from "./dom.js";
-import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats } from "./facts.js";
+import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText, sourceName, sourceFacts, isRegisterSource } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
 import { headlineOf, splitQuestions } from "../../lib/offerHeadline.js";
+import { verdictsOf, completenessOf, areaOf, LABEL_RULES } from "../../lib/offerVerdicts.js";
+import { summaryOf, mistakeHref } from "../../lib/offerSummary.js";
 import { renderLabel, renderLabelKey } from "./label.js";
 
-export const GROUPS = [
-  { id: "document", dims: ["document"] },
-  { id: "energy", dims: ["energy"] },
-  { id: "financial", dims: ["register", "financial"] },
-  { id: "outage", dims: ["outage"] },
-  { id: "evidence", dims: ["evidence", "price"] },
-  { id: "technical", dims: ["technical"] },
-];
+/** A label's colour: green only when everything checked is fine, ink when nothing is wrong but not all could be checked. */
+const LCLS = { verified: "v-green", consistent: "v-ink", clarify: "v-orange", inconsistent: "v-red", insufficient: "v-gray" };
+/** The record's place on the sheet, for the links that lead to it. */
+export const recAnchor = (id) => "r-" + String(id).replace(/[^A-Za-z0-9_-]/g, "-");
 const CLS = { ok: "v-green", attention: "v-orange", problem: "v-red", incomplete: "v-gray", none: "v-gray" };
 const RANK = { problem: 4, attention: 3, ok: 2, incomplete: 1, none: 0 };
 /** What colour a finding takes: an incomplete one is gray whatever its outcome says. */
@@ -40,6 +39,27 @@ const dl = (parent, rows) => {
   for (const [k, v] of rows) { const row = el("div", "", d); el("dt", "", row, k); el("dd", "", row, v); }
 };
 
+/** The month's short name in the page's language, from the browser. */
+function monthNamer(lang) {
+  try { const f = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }); return (i) => f.format(new Date(Date.UTC(2021, i, 15))); } catch { return (i) => String(i + 1); }
+}
+/** Twelve monthly figures as a table with a bar in each row: a screen reader reads the table, the eye reads the bars. */
+function monthBars(parent, months, { lang, n0 }, caption) {
+  const max = Math.max(...months, 1), name = monthNamer(lang);
+  const tb = el("table", "mini mbars", el("div", "mini-wrap", parent));
+  if (caption) el("caption", "", tb, caption);
+  const body = el("tbody", "", tb);
+  months.forEach((v, i) => {
+    const tr = el("tr", "", body);
+    el("th", "", tr, name(i));
+    const row = el("div", "mrow", el("td", "", tr));
+    const bar = el("span", "mbar", el("span", "mtrack", row));
+    // through the style object, which the page's content security policy allows (a style attribute it would not)
+    if (bar.style) bar.style.width = `${Math.max(0, Math.min(100, Math.round((v / max) * 100)))}%`;
+    el("span", "mval", row, n0(v));
+  });
+}
+
 /** The numbers behind a finding: scenario tables for the money, the margins for the voltage checks. */
 function figures(parent, rec, ctx) {
   const { t, lang } = ctx;
@@ -58,7 +78,28 @@ function figures(parent, rec, ctx) {
     return;
   }
   switch (rec.id) {
+    case "energy.production": {
+      const rows = [];
+      const signed = (v) => `${v > 0 ? "+" : ""}${n0(v)} %`;
+      if (r.differencePct != null) rows.push([t("fg_prod_diff"), signed(r.differencePct)]);
+      if (r.specificYield != null) rows.push([t("fg_spec_yield"), t("fg_kwh_kwp", { v: n0(r.specificYield) })]);
+      if (r.claimedSpecificYield != null) rows.push([t("fg_spec_yield_claim"), t("fg_kwh_kwp", { v: n0(r.claimedSpecificYield) })]);
+      if (r.mounting) rows.push([t("fg_mounting"), t("fg_mount_" + r.mounting)]);
+      if (r.seasonsKwh) for (const k of ["winter", "spring", "summer", "autumn"]) rows.push([t("fg_season_" + k), `${n0(r.seasonsKwh[k])} kWh`]);
+      if (rows.length) dl(parent, rows);
+      if (Array.isArray(r.monthlyKwh)) monthBars(parent, r.monthlyKwh, { lang, n0 }, t("fg_months_caption"));
+      // the roof's tilt or direction is not known: every roof that is possible, with what it would make
+      if (r.orientation && Array.isArray(r.orientation.cases)) {
+        const claim = r.claimedKwh != null;
+        table(parent, [t("fg_roof"), t("fg_yield_kwp"), t("fg_expected"), ...(claim ? [t("fg_prod_diff")] : [])],
+          r.orientation.cases.map((c) => [t("fg_roof_" + c.key, { angle: n0(c.angle) }), n0(c.yieldPerKwp), n0(c.expectedKwh), ...(claim ? [signed(c.differencePct)] : [])]),
+          t("fg_roofs_caption"));
+      }
+      break;
+    }
     case "fin.flows":
+      // measured hour by hour: the columns differ only in how much the sun gives, not in an assumed share
+      if (r.measured) el("p", "fine", parent, t("fg_measured"));
       table(parent, head, [
         [t("fg_prod"), ...per((s) => n0(s.productionKwh))], [t("fg_direct"), ...per((s) => n0(s.directKwh))], [t("fg_batt"), ...per((s) => n0(s.batteryKwh))],
         [t("fg_export"), ...per((s) => n0(s.exportKwh))], [t("fg_import"), ...per((s) => n0(s.importKwh))], [t("fg_loss"), ...per((s) => n0(s.batteryLossKwh))],
@@ -73,15 +114,25 @@ function figures(parent, rec, ctx) {
       // the parts of the payback, apart: the investment, what the first year earns and costs, and how the central case moves with each assumption
       const rows = [];
       if (r.price != null) rows.push([t("fg_invest"), `${n0(r.price)} ${cur}`]);
-      if (r.firstYear) rows.push([t("fg_y1_avoided"), n0(r.firstYear.avoidedPurchases)], [t("fg_y1_surplus"), n0(r.firstYear.surplusMoney)], [t("fg_y1_upkeep"), n0(r.firstYear.upkeep)], [t("fg_y1_net"), n0(r.firstYear.net)]);
+      if (r.firstYear) rows.push([t("fg_y1_avoided"), n0(r.firstYear.avoidedPurchases)], [t("fg_y1_surplus"), n0(r.firstYear.surplusMoney)], ...(r.gross ? [[t("fg_y1_gross"), n0(r.gross.firstYear)]] : []), [t("fg_y1_upkeep"), n0(r.firstYear.upkeep)], [t("fg_y1_net"), n0(r.firstYear.net)]);
       if (r.exportSensitivity) rows.push([t("fg_sens_register"), yrs(r.exportSensitivity.register)], [t("fg_sens_half"), yrs(r.exportSensitivity.half)], [t("fg_sens_retail"), yrs(r.exportSensitivity.atRetail)]);
       if (r.noUpkeep !== undefined) rows.push([t("fg_sens_noupkeep"), yrs(r.noUpkeep)]);
       if (r.batteryReplacement) rows.push([t("fg_sens_replace", { year: n0(r.batteryReplacement.year), cost: n0(r.batteryReplacement.cost), cur }), yrs(r.batteryReplacement.payback)]);
       if (rows.length) dl(parent, rows);
+      // over the whole horizon, by scenario: the gross saving, the upkeep, the net, and the net once the price is paid (not discounted)
+      if (r.lifetime) table(parent, head, [
+        [t("fg_life_gross"), ...sc.map((k) => n0(r.lifetime[k].gross))], [t("fg_life_upkeep"), ...sc.map((k) => n0(r.lifetime[k].upkeep))],
+        [t("fg_life_net"), ...sc.map((k) => n0(r.lifetime[k].net))], [t("fg_life_after_price"), ...sc.map((k) => n0(r.lifetime[k].netAfterPrice))],
+      ], t("fg_life_caption", { cur, years: n0(r.horizon || 25) }));
+      // one assumption at a time, on the central case
+      const s = r.sensitivity;
+      if (s && Array.isArray(s.price)) table(parent, [t("fg_sens_price_h"), t("fg_payback_central")], s.price.map((x) => [`${n2(x.retailPerKwh)} ${cur}/kWh${x.factor === 1 ? ` (${t("fg_today")})` : ""}`, yrs(x.years)]), t("fg_sens_price_caption"));
+      if (s && Array.isArray(s.directShare)) table(parent, [t("fg_sens_share_h"), t("fg_payback_central")], s.directShare.map((x) => [`${n0(x.share * 100)} %${x.central ? ` (${t("fg_central_case")})` : ""}`, yrs(x.years)]), t("fg_sens_share_caption"));
+      else if (s && s.measured) el("p", "fine", parent, t("fg_sens_share_measured"));
       break;
     }
     case "fin.claim":
-      if (r.valueRange) dl(parent, [[t("fg_claim_range"), `${to(n0(r.valueRange[0]), n0(r.valueRange[1]))} ${cur}`], [t("fg_claim_perkwh"), `${n2(r.perKwhProduced)} ${cur}`]]);
+      if (r.valueRange) dl(parent, [claimIsMeasured(rec) ? [t("fg_claim_measured"), `${n0(r.valueRange[0])} ${cur}`] : [t("fg_claim_range"), `${to(n0(r.valueRange[0]), n0(r.valueRange[1]))} ${cur}`], [t("fg_claim_perkwh"), `${n2(r.perKwhProduced)} ${cur}`]]);
       break;
     case "fin.ceiling":
       dl(parent, [[t("fg_claim_ceiling"), `${n0(r.ceilingValue)} ${cur}`], [t("fg_claim_perkwh"), `${n2(r.perKwhProduced)} ${cur}`]]);
@@ -95,18 +146,47 @@ function figures(parent, rec, ctx) {
         if (r.singleRate.simplePaybackYears) rows.push([t("fg_batt_payback_single"), ...sc.map((k) => yrs(r.singleRate.simplePaybackYears[k]))]);
       }
       table(parent, head, rows, `${cur} ${t("as_unit_year")}`);
+      // the whole offer's payback with its battery and without it (the price less the battery's lines)
+      if (r.system) table(parent, head, [
+        [t("fg_pb_with", { price: n0(r.system.priceWith), cur }), ...sc.map((k) => yrs(r.system.withBattery[k]))],
+        [t("fg_pb_without", { price: n0(r.system.priceWithout), cur }), ...sc.map((k) => yrs(r.system.withoutBattery[k]))],
+      ], t("fg_system_caption"));
+      if (r.power) dl(parent, [
+        [t("fg_batt_power"), r.power.powerKw == null ? t("fg_not_stated") : `${n1(r.power.powerKw)} kW`],
+        ...(r.power.hoursToFill != null ? [[t("fg_hours_fill"), n1(r.power.hoursToFill)]] : []),
+      ]);
       break;
     }
     case "tech.string.voc_cold": case "tech.string.vmp_hot": case "tech.string.vmp_cold": {
       const stc = r.stringVocStc ?? r.stringVmpStc;
-      const rows = [[t("fg_stc"), V(stc, t("fg_unit_v"))], [t("fg_limit"), V(r.limitV, t("fg_unit_v"))], [t("fg_margin"), n1(r.marginTempC)]];
-      if (r.atDesign) rows.push([t("fg_design", { temp: n0(r.atDesign.tempC) }), V(r.atDesign.volts, t("fg_unit_v"))]);
+      // a margin temperature no panel will ever see (a short string reaches 800 V only "at -937 C") is said as such, not printed
+      const margin = r.marginTempC < -90 ? t("fg_margin_never_cold") : r.marginTempC > 150 ? t("fg_margin_never_hot") : n1(r.marginTempC);
+      const rows = [[t("fg_stc"), V(stc, t("fg_unit_v"))], [t("fg_limit"), V(r.limitV, t("fg_unit_v"))], [t("fg_margin"), margin]];
+      // the temperature it was judged at: the installer's, or the one recorded (cold) or modelled (hot) at the site
+      if (r.atDesign) rows.push([r.tempSource === "recorded" ? t(rec.id === "tech.string.vmp_hot" ? "fg_rec_hot" : "fg_rec_cold", { temp: n0(r.atDesign.tempC) }) : t("fg_design", { temp: n0(r.atDesign.tempC) }), V(r.atDesign.volts, t("fg_unit_v"))]);
       dl(parent, rows);
       if (r.ladder) el("p", "fine", parent, `${t("fg_ladder")}: ` + r.ladder.map((x) => `${n0(x.tempC)} °C: ${n1(x.volts)} ${t("fg_unit_v")}`).join("; "));
       break;
     }
     case "tech.string.isc": case "tech.string.imp":
-      dl(parent, [[t("fg_current"), V(r.totalA, t("fg_unit_a"))], [t("fg_limit"), V(r.limitA, t("fg_unit_a"))], [t("fg_headroom"), `${n1(r.headroomPct)} %`]]);
+      // input by input when the inverter's trackers are known: each against its own limit, never the sum
+      if (Array.isArray(r.perTracker)) dl(parent, [...r.perTracker.map((x) => [t("fg_input", { n: n0(x.input) }), t("fg_input_load", { strings: x.strings, a: n1(x.totalA), limit: n1(x.limitA) })]), [t("fg_headroom"), `${n1(r.headroomPct)} %`], ...(r.overConnectors ? [[t("fg_over_connectors"), t("yn_yes")]] : [])]);
+      else dl(parent, [[t("fg_current"), V(r.totalA, t("fg_unit_a"))], [t("fg_limit"), V(r.limitA, t("fg_unit_a"))], [t("fg_headroom"), `${n1(r.headroomPct)} %`]]);
+      break;
+    case "tech.string.search": {
+      const L = r.lengths || [];
+      const rows = [[t("fg_panels"), n0(r.panels)]];
+      if (L.length) rows.push([t("fg_lengths"), t("fg_lengths_range", { lo: n0(L[0]), hi: n0(L[L.length - 1]) })]);
+      dl(parent, rows);
+      // one wiring per line: "For example: ...", then "Or: ..."
+      (Array.isArray(r.layouts) ? r.layouts : []).forEach((x, i) => el("p", "fine", parent, `${t(i ? "fg_or" : "fg_example")}: ${layoutText(x, ctx)}`));
+      break;
+    }
+    case "tech.mppt_count":
+      dl(parent, [[t("fg_inputs_used"), n0(r.used)], [t("fg_inputs_have"), n0(r.count)]]);
+      break;
+    case "tech.ac":
+      dl(parent, [[t("fg_ac_computed"), V(r.computedA, t("fg_unit_a"))], ...(r.makerMaxA != null ? [[t("fg_ac_maker"), V(r.makerMaxA, t("fg_unit_a"))]] : [])]);
       break;
     case "price.reference": {
       const pu = r.perUnit || {};
@@ -146,7 +226,8 @@ function chain(parent, rec, ctx) {
     el("h4", "", d, t("ch_inputs"));
     const shown = rec.inputs.slice(0, 60);
     const rows = shown.map((i) => {
-      const from = [t("gr_" + gradeOf(i))];
+      // the person's own figure, named by where it came from when that is their meter's file
+      const from = [i.basis === "meter" ? t("gr_meter_file") : i.basis === "register" ? t("gr_register") : i.basis === "register_confirmed" ? t("gr_register_confirmed") : t("gr_" + gradeOf(i))];
       if (i.page) from.push(t("ch_page", { n: i.page }));
       return [inputLabel(i.name, ctx), inputValue(i, ctx), from.join(", "), i.quote || ""];
     });
@@ -176,7 +257,18 @@ function chain(parent, rec, ctx) {
     el("h4", "", d, t("ch_sources"));
     const ul = el("ul", "chain-list", d);
     for (const s of rec.sources) {
-      const li = el("li", "", ul, [s.name, s.date, s.verification ? t(s.verification === "verified" ? "ch_verified" : "ch_unverified") : ""].filter(Boolean).join(", "));
+      // a tariff register source says who publishes it, for whom, when VoltMira last read it, its status and what is uncertain (A5)
+      if (isRegisterSource(s)) {
+        const li = el("li", "src", ul);
+        el("span", "src-n", li, sourceName(s, ctx));
+        const f = sourceFacts(s, ctx);
+        const dl = el("dl", "src-f", li);
+        for (const [k, v] of f.rows) { const row = el("div", "", dl); el("dt", "", row, k); el("dd", "", row, v); }
+        if (f.uncertain) { const row = el("div", "src-u", dl); el("dt", "", row, t("ts_uncertain")); el("dd", "", row, f.uncertain); }
+        li.title = s.url || "";
+        continue;
+      }
+      const li = el("li", "", ul, [sourceName(s, ctx), s.date, s.verification ? t(s.verification === "verified" ? "ch_verified" : "ch_unverified") : ""].filter(Boolean).join(", "));
       li.title = s.url || "";
     }
   }
@@ -185,6 +277,7 @@ function chain(parent, rec, ctx) {
 function record(parent, rec, ctx) {
   const state = stateOf(rec);
   const art = el("article", `rec ${CLS[state]}`, parent);
+  art.id = recAnchor(rec.id);
   const main = el("div", "rec-main", art);
   el("p", "rec-s", main, sentenceOf(rec, ctx));
   verdict(main, state, ctx.t, "rec-v");
@@ -221,10 +314,96 @@ function changes(parent, diff, a, ctx) {
 }
 
 /**
+ * The four blocks under the headline (lib/offerSummary.js): what was found, what needs attention, what is still unknown, what to do next.
+ * Each finding is the sentence its area shows, with a link down to it; the rest of each block is one link away.
+ * o.skipped: the answers about the home the person skipped (their field ids: what waits for an answer, what was estimated), from the page.
+ */
+function summary(parent, a, o, ctx) {
+  const { t } = ctx;
+  const { n0 } = formats(ctx.lang);
+  const sk = o.skipped && (o.skipped.wait.length || o.skipped.est.length) ? o.skipped : null;
+  const s = summaryOf(a, { skipped: sk ? sk.wait.length + sk.est.length : 0 });
+  const byId = new Map(a.records.map((r) => [r.id, r]));
+  const sec = el("section", "rs-sum", parent);
+  if (sec.setAttribute) sec.setAttribute("aria-label", t("sm_h"));
+  const block = (cls, key) => { const b = el("div", "sm-b " + cls, sec); el("h3", "vh3", b, t(key)); return b; };
+  const link = (parent2, text, href, cls = "sm-go") => { const x = el("a", cls, parent2, text); x.href = href; return x; };
+  const button = (parent2, text, fn) => { const b = el("button", "blink", parent2, text); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const findings = (ul, ids) => {
+    for (const id of ids) {
+      const r = byId.get(id);
+      if (!r) continue;
+      const li = el("li", "", ul);
+      el("span", "sm-s", li, sentenceOf(r, ctx));
+      link(li, t("sm_go", { area: t("ar_" + areaOf(r)) }), "#" + recAnchor(r.id));
+    }
+  };
+  const more = (b, n) => { if (n > 0) link(b, t("sm_more", { n: n0(n) }), "#rs-areas", "sm-more"); };
+
+  const found = block("sm-found", "sm_found_h");
+  if (s.found.ids.length) { findings(el("ul", "sm-list", found), s.found.ids); more(found, s.found.total - s.found.ids.length); }
+  else el("p", "sm-none", found, t("sm_found_none"));
+
+  const att = block("sm-att", "sm_att_h");
+  if (s.attention.ids.length) { findings(el("ul", "sm-list", att), s.attention.ids); more(att, s.attention.total - s.attention.ids.length); }
+  else el("p", "sm-none", att, t("sm_att_none"));
+
+  // values two documents disagreed on and nobody chose (left out of the check), the skipped answers, the checks that could not be made,
+  // and the items no document shows
+  const unk = block("sm-unk", "sm_unk_h");
+  const u = s.unknown;
+  if (u.conflicts || sk || u.ids.length || u.notShown) {
+    const ul = el("ul", "sm-list", unk);
+    if (u.conflicts) el("li", "", ul, t("as_conflicts", { n: n0(u.conflicts) }));
+    const words = (ids) => ids.map((id) => t("ak_f_" + id)).join(", ");
+    if (sk && sk.wait.length) el("li", "", ul, t("sk_wait", { what: words(sk.wait) }));
+    if (sk && sk.est.length) el("li", "", ul, t("sk_est", { what: words(sk.est) }));
+    findings(ul, u.ids);
+    if (u.notShown) { const li = el("li", "", ul); el("span", "sm-s", li, t("sm_unk_items", { n: n0(u.notShown) })); link(li, t("sm_go", { area: t("ar_completeness") }), "#g-completeness"); }
+    more(unk, u.total - u.ids.length);
+  } else el("p", "sm-none", unk, t("sm_unk_none"));
+
+  // what to do, in order; the steps the page can start have their button or link
+  const nx = block("sm-next", "sm_next_h");
+  const ol = el("ol", "sm-steps", nx);
+  for (const step of s.next) {
+    const li = el("li", "", ol);
+    el("span", "sm-s", li, t("sm_nx_" + step.code, { n: n0(step.n || 0) }));
+    if (step.code === "choose" && o.onRevise) button(li, t("as_conflicts_go"), () => o.onRevise());
+    if (step.code === "answer" && sk) button(li, t("sk_go"), () => sk.go());
+    if (step.code === "send") link(li, t("sm_nx_send_go"), "#rs-q");
+    if (step.code === "read_limits") link(li, t("sm_nx_limits_go"), "#rs-limits");
+  }
+}
+
+/** The completeness table (lib/offerVerdicts.js): item, status, and what it means or what to ask. */
+const CM_CLS = { in_offer: "v-green", other_doc: "v-green", not_in_quote: "v-orange", not_shown: "v-orange", confirmed_missing: "v-orange", conflicting: "v-orange" };
+function completenessTable(parent, a, ctx) {
+  const { t } = ctx;
+  const { rows, documents } = completenessOf(a);
+  if (!rows.length) return;
+  const box = el("div", "cmx-box", parent);
+  el("p", "scope-h", box, t("cmx_h"));
+  el("p", "fine", box, t(documents > 1 ? "cmx_p_many" : "cmx_p_one"));
+  const tb = el("table", "cmx", el("div", "cmx-wrap", box));
+  const hr = el("tr", "", el("thead", "", tb));
+  [t("cmx_c_item"), t("cmx_c_status"), t("cmx_c_note")].forEach((h) => el("th", "", hr, h));
+  const body = el("tbody", "", tb);
+  for (const r of rows) {
+    const { name, note } = completenessText(r, ctx);
+    const tr = el("tr", "cmx-" + r.state, body);
+    el("th", "cmx-item", tr, name);
+    el("td", "cmx-st " + CM_CLS[r.state], tr, t("cm_" + r.state));
+    el("td", "cmx-note", tr, note);
+  }
+}
+
+/**
  * @param {HTMLElement} root
  * @param {object} a        the assessment (lib/assessOffer.js)
  * @param {object} notices  { sun, climate, clipping } from the route
- * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function, onRevise?: Function, diff?: object, noAgain?: boolean, after?: Function }} o
+ * @param {{ t: Function, lang: string, onCopied?: Function, onAgain?: Function, onRevise?: Function, diff?: object, noAgain?: boolean, after?: Function,
+ *   skipped?: { wait: string[], est: string[], go: Function } }} o  skipped: the answers about the home skipped in this tab (only the page knows them)
  */
 export function renderAssessment(root, a, notices, o) {
   const { t, lang } = o;
@@ -242,20 +421,22 @@ export function renderAssessment(root, a, notices, o) {
   el("h3", "rs-headline", top, t(h.code, { problems: n0(h.problems), questions: n0(h.questions) }));
   el("p", "fine", top, t("as_asof", { date: a.asOf }).replace(/[.:]?\s*$/, ". ") + t("as_note"));
   if (a.origin === "demo") el("p", "vnote", top, t("as_demo"));
-  // values two documents disagreed on and nobody chose: they were left out, and the person can go back and choose
-  const disputedN = a.fields && Array.isArray(a.fields.conflicting) ? a.fields.conflicting.length : 0;
-  if (disputedN) {
-    const p = el("p", "vnote vnote-warn", top, t("as_conflicts", { n: disputedN }) + " ");
-    if (o.onRevise) { const b = el("button", "blink", p, t("as_conflicts_go")); b.type = "button"; b.addEventListener("click", o.onRevise); }
-  }
+  // (values two documents disagreed on, and the skipped answers, are said in "Still unknown" below, with a button to settle them)
   const sunNotice = { no_address: "as_notice_no_address", not_found: "as_notice_not_found", upstream: "as_notice_upstream" }[notices && notices.sun];
   if (sunNotice) el("p", "vnote vnote-warn", top, t(sunNotice));
+  // the other roofs could not be read, or the meter's hours could not be met with the sun's: what was done instead
+  if (notices && notices.range === "unavailable") el("p", "vnote", top, t("as_notice_range"));
+  if (notices && notices.hourly === "unavailable") el("p", "vnote vnote-warn", top, t("as_notice_hourly"));
   const counts = { ok: 0, attention: 0, problem: 0, incomplete: 0 };
   for (const r of a.records) counts[stateOf(r)]++;
   const meta = el("p", "rs-meta", top);
   const conf = a.confidence && a.confidence.level;
   if (conf) { el("b", "", meta, t("as_conf_h") + ": "); meta.append(t("as_conf_" + conf) + ". "); }
   meta.append(t("as_tally", { ok: n0(counts.ok), attention: n0(counts.attention), problem: n0(counts.problem), incomplete: n0(counts.incomplete) }));
+
+  // before anything else: what was found, what needs attention (the most severe first), what is still unknown, what to do next
+  summary(wrap, a, o, ctx);
+  const v = verdictsOf(a);
 
   if (o.diff) changes(wrap, o.diff, a, ctx);
 
@@ -268,6 +449,7 @@ export function renderAssessment(root, a, notices, o) {
 
   // what to ask the installer: the main output, right under the headline, each question with why it is asked
   const qs = el("section", "rs-panel rs-questions", duo);
+  qs.id = "rs-q";
   el("h3", "vh3", qs, t("as_q_h"));
   el("p", "fine", qs, t("as_q_p"));
   const { primary, secondary } = splitQuestions(a);
@@ -312,46 +494,48 @@ export function renderAssessment(root, a, notices, o) {
     rev.addEventListener("click", () => o.onRevise());
   }
 
-  // the six parts at a glance: each a link to its section, with its state in words and how many findings it holds
-  const nav = el("nav", "rs-tiles", wrap);
-  if (nav.setAttribute) nav.setAttribute("aria-label", t("sh_nav"));
-  for (const g of GROUPS) {
-    const recs = a.records.filter((r) => g.dims.includes(r.dimension));
-    const st = groupState(recs);
-    const tile = el("a", `rs-tile ${CLS[st]}`, nav);
-    tile.href = "#g-" + g.id;
-    el("span", "rs-tile-t", tile, t("as_g_" + g.id));
-    el("span", "rs-tile-s", tile, t("as_st_" + st));
-    el("span", "rs-tile-n", tile, t("sh_findings", { n: n0(recs.length) }));
+  // the seven areas at a glance: each with its label in words and the finding that set it, a link to its section; then how labels are set
+  const nav = el("nav", "rs-areas", wrap);
+  nav.id = "rs-areas";
+  if (nav.setAttribute) nav.setAttribute("aria-label", t("as_areas_h"));
+  el("h3", "vh3", nav, t("as_areas_h"));
+  const al = el("ul", "area-list", nav);
+  for (const x of v.areas) {
+    const li = el("li", "area-row " + LCLS[x.label], al);
+    const link = el("a", "area-name", li, t("ar_" + x.id));
+    link.href = "#g-" + x.id;
+    el("span", "area-label", li, t("lb_" + x.label));
+    const by = x.decidedBy && x.records.find((r) => r.id === x.decidedBy);
+    el("span", "area-why", li, ["any_problem", "any_attention"].includes(x.rule) && by ? sentenceOf(by, ctx) : t("lbr_" + x.rule));
   }
+  const how = el("details", "area-how", nav);
+  el("summary", "", how, t("as_areas_how"));
+  const hl = el("ol", "rule-list", how);
+  for (const r of LABEL_RULES) el("li", "", hl, t("lbx_" + r.rule, { label: t("lb_" + r.label) }));
+  el("p", "fine", how, t("as_areas_never"));
 
-  // the six sections, each answered on its own; the technical one stays folded when nothing technical could be checked
-  for (const g of GROUPS) {
-    const recs = a.records.filter((r) => g.dims.includes(r.dimension));
-    const state = groupState(recs);
-    const folded = g.id === "technical" && recs.every((r) => r.status === "incomplete");
+  // the seven sections, each answered on its own, the most severe finding first; the technical one stays folded when nothing technical
+  // could be checked
+  for (const x of v.areas) {
+    const recs = x.records;
+    const folded = x.id === "technical" && recs.every((r) => r.status === "incomplete");
     const sec = el(folded ? "details" : "section", "rgrp" + (folded ? " rgrp-folded" : ""), wrap);
-    sec.id = "g-" + g.id;
+    sec.id = "g-" + x.id;
     const head = el(folded ? "summary" : "header", "rgrp-h", sec);
-    el("h3", "vh3", head, t("as_g_" + g.id));
-    verdict(head, state, t);
-    el("p", "rgrp-lead", sec, t("as_gl_" + g.id));
+    el("h3", "vh3", head, t("ar_" + x.id));
+    el("span", "verdict " + LCLS[x.label], head, t("lb_" + x.label));
+    el("p", "rgrp-lead", sec, t("arl_" + x.id));
     for (const r of recs) record(sec, r, ctx);
-    // what the offer says it includes, item by item, in words (never ticks): the receipt behind the scope finding
-    const scope = g.id === "evidence" && recs.find((r) => r.id === "evidence.scope");
-    if (scope && scope.result) {
-      const box = el("div", "scope", sec);
-      el("p", "scope-h", box, t("sh_scope_h"));
-      const grid = el("ul", "scope-grid", box);
-      const items = [...(scope.result.included || []).map((k) => [k, "included"]), ...(scope.result.excluded || []).map((k) => [k, "excluded"]), ...(scope.result.notStated || []).map((k) => [k, "not_stated"])];
-      for (const [k, st] of items) { const li = el("li", "scope-i scope-" + st, grid); el("span", "scope-n", li, t("sc_" + k)); el("span", "scope-s", li, t("ss_" + st)); }
-    }
+    if (!recs.length) el("p", "vtext", sec, t("as_area_empty"));
+    // completeness, item by item: what the offer states, what no document shows, and what a document says is not included (never ticks)
+    if (x.id === "completeness") completenessTable(sec, a, ctx);
   }
 
   // what this check does not cover, and what would complete the picture
   const missingItems = new Map();
   for (const r of a.records) for (const m of r.missing) if (!missingItems.has(m.item + "|" + m.where)) missingItems.set(m.item + "|" + m.where, m);
-  const gaps = el("section", "rs-panel", wrap);
+  const gaps = el("section", "rs-panel rs-limits", wrap);
+  gaps.id = "rs-limits";
   el("h3", "vh3", gaps, t("as_na_h"));
   const nul = el("ul", "chain-list", gaps);
   for (const x of a.notAssessed) el("li", "", nul, t("na_" + x));
@@ -362,12 +546,16 @@ export function renderAssessment(root, a, notices, o) {
     const mul = el("ul", "chain-list", md);
     for (const m of missingItems.values()) el("li", "", mul, missingText(m, ctx));
   }
+  // a mistake in the result is reported by the person's own e-mail, carrying only this check's fingerprint (lib/offerSummary.js)
+  const mk = el("p", "fine rs-mistake", gaps, t("mk_lead") + " ");
+  const mkLink = el("a", "", mk, t("mk_link"));
+  mkLink.href = mistakeHref(a, { t });
 
-  // the paid products, while they are in development: shown only where the report switch is on (the page passes their handlers)
+  // the report and the comparison, free like everything else: shown only where the report switch is on (the page passes their handlers)
   if (o.onPdf || o.onCompare) {
     const paid = el("section", "rs-panel rs-paid", wrap);
     el("h3", "vh3", paid, t("rp_h"));
-    el("p", "fine", paid, t("rp_dev"));
+    el("p", "fine", paid, t("rp_free"));
     const pa = el("div", "vact", paid);
     if (o.onPdf) { const b = el("button", "btn btn-amber", pa, t("rp_download")); b.type = "button"; b.addEventListener("click", () => o.onPdf(b)); }
     if (o.onCompare) { const b = el("button", "btn btn-ghost", pa, t("cp_add")); b.type = "button"; b.addEventListener("click", () => o.onCompare(b)); }

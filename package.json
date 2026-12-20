@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "vendor:verify": "node scripts/vendor-verify.mjs",
+    "regression:update": "node scripts/regression-update.mjs",
+    "review:pack": "node scripts/review-pack.mjs",
     "predev": "node scripts/vendor-verify.mjs && node scripts/vendor-leaflet.mjs",
     "prebuild": "node scripts/vendor-verify.mjs && node scripts/vendor-leaflet.mjs",
     "build": "next build",

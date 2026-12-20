@@ -3,9 +3,12 @@
 // original reading beside it ("changed by you, read as 12"). Nothing counts until they confirm; the reader's flags are shown first.
 // With several documents, a value names the document it was read in, and where two documents disagree the value stays empty and the
 // readings are offered to choose from (or to leave out: a value left out is not used by any check, lib/assessCommon.js). Values read
-// from datasheets have their own section.
-import { emptyLine, emptyField, offerTotals, checkLineMath, parseNumberLoose, CATEGORIES, RATING_UNITS, CURRENCIES, TOPOLOGIES, SCOPE_ITEMS, SCOPE_STATUS, SHEET_KEYS } from "../../lib/offerModel.js";
+// from datasheets have their own section. Each panel, inverter and battery line says whether its model is in VoltMira's equipment
+// register: exactly, or one of up to three close models the person confirms with one tap, or not at all (lib/equipmentLines.js).
+import { emptyLine, emptyField, offerTotals, checkLineMath, parseNumberLoose, CATEGORIES, RATING_UNITS, CURRENCIES, TOPOLOGIES, MOUNTINGS, SCOPE_ITEMS, SCOPE_STATUS, SHEET_KEYS } from "../../lib/offerModel.js";
 import { same } from "../../lib/docMerge.js";
+import { resolveLine, NONE_PICK } from "../../lib/equipmentLines.js";
+import { labelOf, sourceOf } from "@voltmira/engine/equipment";
 import { el, clear, uid, formatter } from "./dom.js";
 
 const NO_SRC = () => ({ kind: null, page: null, label: "", quote: "", check: null });
@@ -146,12 +149,12 @@ export function createReview(ui, t, lang, hooks = {}) {
     renderChip(chip, f);
     return inp;
   }
-  function textField(parent, label, obj, key, { max = 160 } = {}) {
+  function textField(parent, label, obj, key, { max = 160, onEdit } = {}) {
     const box = el("div", "fld", parent), id = uid();
     el("label", "", box, label).htmlFor = id;
     const inp = el("input", "inp", box);
     inp.id = id; inp.type = "text"; inp.maxLength = max; inp.value = obj[key] || "";
-    inp.addEventListener("input", () => { obj[key] = inp.value; changed(); });
+    inp.addEventListener("input", () => { obj[key] = inp.value; if (onEdit) onEdit(); changed(); });
     return box;
   }
   function selectField(parent, label, options, value, onPick) {
@@ -218,12 +221,63 @@ export function createReview(ui, t, lang, hooks = {}) {
     for (const fl of l._flags || []) if (fl.code !== "line_math") hint(box, /suspicious/.test(fl.code) ? "v-red" : "v-orange", flagText(fl, { inLine: true }));
   }
 
+  // ---------- the equipment register: is this line's model in it, and from which of its maker's documents
+  const LOCALE = { ro: "ro-RO", ru: "ru-RU", en: "en-GB" };
+  const fmtDate = (iso) => { try { return new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE[lang] || "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch { return iso; } };
+  const RATING_UNIT = { module: "W", inverter: "kW", battery: "kWh" };
+  const pickButton = (parent, text, onClick, cls = "btn btn-ghost btn-sm") => { const b = el("button", cls, parent, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
+  function regSource(box, e) {
+    const s = sourceOf(e);
+    if (!s) return;
+    const p = el("p", "reg-src", box);
+    el("span", "", p, t(s.kind === "official_datasheet" ? "rg_src_sheet" : "rg_src_page", { maker: e.maker, date: fmtDate(s.retrieved) }));
+    const a = el("a", "", p, t("rg_src_open"));
+    a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    for (const c of e.caveats || []) el("p", "reg-cav", box, t("rg_cav_" + c));
+  }
+  function renderRegister(l, box) {
+    clear(box);
+    const r = resolveLine(l);
+    if (!r || ![l.maker, l.model, l.description].some((x) => x && String(x).trim())) return;
+    const wrap = el("div", "reg", box);
+    wrap.dataset.reg = r.entry ? r.how : r.declined ? "declined" : r.status;
+    const again = () => { renderRegister(l, box); changed(); };
+    if (r.entry) {
+      el("p", "reg-h", wrap, t(r.how === "exact" ? "rg_exact" : "rg_confirmed", { model: labelOf(r.entry) }));
+      if (r.ratingMismatch) el("p", "reg-warn", wrap, t("rg_rating_off", { line: `${fmt(r.ratingMismatch.line)} ${RATING_UNIT[r.kind]}`, model: `${fmt(r.ratingMismatch.register)} ${RATING_UNIT[r.kind]}` }));
+      regSource(wrap, r.entry);
+      if (r.how === "confirmed") pickButton(wrap, t("rg_change"), () => { delete l.registerPick; again(); }, "blink");
+      return;
+    }
+    if (r.status === "candidates" && !r.declined) {
+      el("p", "reg-h", wrap, t("rg_ask_" + r.kind));
+      const row = el("div", "reg-picks", wrap);
+      for (const e of r.candidates) pickButton(row, `${labelOf(e)}, ${fmt(e.rating)} ${RATING_UNIT[r.kind]}`, () => { l.registerPick = e.id; again(); });
+      pickButton(row, t("rg_none_of_these"), () => { l.registerPick = NONE_PICK; again(); });
+      el("p", "reg-src", wrap, t("rg_ask_why"));
+      return;
+    }
+    if (r.declined) {
+      el("p", "reg-h", wrap, t("rg_declined"));
+      pickButton(wrap, t("rg_change"), () => { delete l.registerPick; again(); }, "blink");
+      return;
+    }
+    // a line that names no maker and no model (only "Solar panel 550 W"): its datasheet cannot be looked up at all
+    const unnamed = ![l.maker, l.model].some((x) => x && String(x).trim());
+    el("p", "reg-h", wrap, r.status === "family" ? t("rg_family", { family: r.family })
+      : r.why === "rating_not_in_register" ? t("rg_rating_not", { family: r.family })
+      : unnamed ? t("rg_no_model_" + r.kind) : t("rg_not_in"));
+    if (unnamed && r.status === "none") wrap.dataset.reg = "unnamed";
+  }
+
   // ---------- lines
   function lineCard(l) {
     const card = el("div", "ln");
     const head = el("div", "ln-head", card);
-    selectField(head, t("ln_cat"), CATEGORIES.map((c) => [c, t("cat_" + c)]), l.category, (v) => { l.category = v; });
-    textField(head, t("ln_description"), l, "description");
+    let regBox = null;
+    const reg = () => { if (regBox) renderRegister(l, regBox); };
+    selectField(head, t("ln_cat"), CATEGORIES.map((c) => [c, t("cat_" + c)]), l.category, (v) => { l.category = v; reg(); });
+    textField(head, t("ln_description"), l, "description", { onEdit: reg });
     const side = el("div", "", head);
     const own = el("label", "ln-owned", side);
     const cb = el("input", "", own); cb.type = "checkbox"; cb.checked = !!l.owned;
@@ -236,8 +290,8 @@ export function createReview(ui, t, lang, hooks = {}) {
     const hintsBox = el("div", "ln-hints", card);
     const refresh = () => renderHints(l, hintsBox);
     const grid = el("div", "fgrid", card);
-    textField(grid, t("ln_maker"), l, "maker", { max: 60 });
-    textField(grid, t("ln_model"), l, "model", { max: 80 });
+    textField(grid, t("ln_maker"), l, "maker", { max: 60, onEdit: reg });
+    textField(grid, t("ln_model"), l, "model", { max: 80, onEdit: reg });
     numField(grid, t("ln_qty"), l.quantity, { onEdit: refresh });
     const ratingBox = el("div", "fld", grid);
     const rid = uid();
@@ -253,14 +307,16 @@ export function createReview(ui, t, lang, hooks = {}) {
     rin.addEventListener("input", () => {
       const raw = rin.value.trim(), n = raw === "" ? null : parseNumberLoose(raw, { lone: "decimal" });
       rin.setAttribute("aria-invalid", raw !== "" && !Number.isFinite(n) ? "true" : "false");
-      userEdit(l.unitRating, Number.isFinite(n) ? n : null); renderChip(rchip, l.unitRating); changed();
+      userEdit(l.unitRating, Number.isFinite(n) ? n : null); renderChip(rchip, l.unitRating); reg(); changed();
     });
-    rsel.addEventListener("change", () => { l.ratingUnit = rsel.value; changed(); });
+    rsel.addEventListener("change", () => { l.ratingUnit = rsel.value; reg(); changed(); });
     renderChip(rchip, l.unitRating);
     numField(grid, t("ln_unit_price"), l.unitPrice, { onEdit: refresh });
     numField(grid, t("ln_total"), l.lineTotal, { onEdit: refresh });
     numField(grid, t("ln_warranty"), l.warrantyYears, { dec: true });
+    regBox = el("div", "ln-reg", card);
     refresh();
+    reg();
     return card;
   }
   function renderLines() {
@@ -398,6 +454,8 @@ export function createReview(ui, t, lang, hooks = {}) {
     const vatPick = fieldChooser(vat, offer.vatIncluded, vatWord, () => { vat.querySelector("select").value = offer.vatIncluded.value == null ? "" : String(offer.vatIncluded.value); renderChip(vatChip, offer.vatIncluded); });
     numField(g, t("f_vat_rate"), offer.vatRatePct, { dec: true });
     selectField(g, t("f_topology"), TOPOLOGIES.map((x) => [x, t("tp_" + x)]), offer.topology, (v) => { offer.topology = v; });
+    // where the panels go: PVGIS counts panels built into the roof as warmer than any other (lib/offerModel.js pvgisMounting)
+    selectField(g, t("f_mounting"), MOUNTINGS.map((x) => [x, t("mnt_" + x)]), offer.mounting || "unknown", (v) => { if (v === "unknown") delete offer.mounting; else offer.mounting = v; });
     // the installer's company, as the offer names it (looked up later in CNED's register by the person)
     const sb = el("div", "fld", g), sid = uid();
     el("label", "", sb, t("f_seller")).htmlFor = sid;

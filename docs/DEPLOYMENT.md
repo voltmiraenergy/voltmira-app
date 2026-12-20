@@ -3,7 +3,6 @@
 ## 0. Accounts you need (all have free tiers)
 - Supabase (database + auth) — EU region (Frankfurt) for GDPR
 - Vercel (hosting Next.js) — set EU as primary region
-- Paddle (billing, merchant of record, so it handles EU VAT)
 - Resend (the emails: proposal opened, follow-ups, invites)
 - Anthropic (the AI features), Sentry (errors), Upstash (rate limits), Cloudflare Turnstile (bot check)
 
@@ -20,13 +19,9 @@
 3. Set `NEXT_PUBLIC_APP_URL` to your production URL.
 4. Domains → add `app.voltmira.com` → follow DNS instructions.
 
-## 3. Paddle
-1. Catalog → create the Pro, Team and Enterprise prices → copy the price ids
-   into `NEXT_PUBLIC_PADDLE_PRICE_*`.
-2. Developer tools → Authentication → client token → `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`.
-3. Notifications → new destination `https://voltmira.com/api/paddle/webhook`
-   → copy the signing secret to `PADDLE_WEBHOOK_SECRET`.
-4. `NEXT_PUBLIC_PADDLE_ENV=sandbox` while testing, `production` when live.
+## 3. Payments
+None. VoltMira is free, and Paddle was removed in December 2026: there are
+no `PADDLE_*` variables and no webhook to register.
 
 ## 4. Proposal PDF
 Rendered server-side from the live proposal page (`lib/renderProposalPdf.js`,

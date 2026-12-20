@@ -1,16 +1,22 @@
-// app/login/page.jsx: the installer sign-in / create-account page (VoltMira Studio). Redone 2026-12-08 to match the site as it is now:
-// the bar is the site's (the logo with "Studio" at the wordmark's own size, the way back, the language menu with flags) and stays at
-// the top; on the left the solar-carport photograph from Discover with its example card and the page's sentence, held in view while
-// the form scrolls, so nothing on it needs a scroll to be read; the form as a white card on warm paper. Flat, in the house rules
-// (small corners, amber only on the button that signs in). On a phone the photograph steps aside, as on /my/login.
+// app/login/page.jsx: the installer sign-in / create-account page (VoltMira Studio).
+// Redrawn 2026-12-16 as the sister of the homeowners' sign-in (/my/login): the same idea and the same motion, its own character.
+//   Same: the site's white bar on top, then one photograph across the whole screen under the homepage's dark shade, a kicker with a
+//   leaning stroke, one big sentence, words that rise in, the photograph settling into place.
+//   Its own: Studio's own photograph, the solar carport it showed before (the installers' own work), in place of the homeowners'
+//   sunset; the kicker's stroke is the logo's green, not
+//   amber; and the form, which has more to do here (two tabs, password, Google, the robot check), sits in a card that floats on the
+//   photograph instead of standing on it. On a phone the photograph is a band with the sentence on it and the card slides up over its
+//   foot; the longer line under the sentence and the line under the card's heading wait for a wider screen.
+// Flat, in the house rules (corners of 6 to 8 px, amber only on the button that signs in). Light unless the person chose dark (the moon).
 //
-// Split in two. This SERVER component owns the static half: language choice, the stylesheet and the photo pane. The interactive
-// half (Supabase auth, Turnstile, Google, the theme and language controls, the toast) lives in LoginForm.jsx. The photo is a
-// normal file served through next/image, so a phone downloads a phone-sized copy.
+// Split in two. This SERVER component owns the static half: language choice, the stylesheet, the photograph and its sentence. The
+// interactive half (Supabase auth, Turnstile, Google, the theme and language controls, the toast) lives in LoginForm.jsx; its pane
+// steps aside (display:contents) so its bar and its card take their places in this page's grid.
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm.jsx";
 import { supabaseServer } from "../../lib/supabase.js";
+import { PRO_BRAND } from "../../lib/brand.js";
 import { COPY, pickLoginLang } from "./copy.js";
 
 async function langFor(searchParams) {
@@ -32,10 +38,12 @@ export async function generateMetadata(props) {
   };
 }
 
+// Studio's photograph before the redraw, kept on the user's wish: a solar carport in evening light (Matt Bango, StockSnap, CC0; listed
+// on /credits), the same crop Discover serves, plus a 2800 px size from the original so it stays sharp across a wide screen
+const PHOTO = "/landing/v15/photo/array";
+const SIZES = "(max-width: 900px) 130vw, 100vw";
+
 const CSS = `
-/* The installer sign-in, redone 2026-12-06 in the build of the homeowners' sign-in (/my/login, public/vm/my.css): a white bar with the
-   logo and "Studio", the photograph on the left with one sentence at its foot, the form as a white card on warm paper. Flat: no shadows,
-   corners of 6 to 8 px, amber only on the one action that signs in. Light unless the person chose dark (the moon button). */
 :root{
   --paper:#F7F4ED; --paper-2:#FFFFFF; --paper-3:#F1EDE2;
   --ink:#10281D; --ink-2:#34473C; --muted:#5A675F; --faint:#8E9A91;
@@ -60,15 +68,16 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 ::selection{background:var(--amber-tint)}
 :focus-visible{outline:2.5px solid var(--amber);outline-offset:3px;border-radius:6px}
 
-/* the page: the bar across the top, then the photograph and the form. The form's pane steps aside (display:contents), so its bar
-   and its card take their places in this grid */
-.auth{--bar-h:73px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:100dvh;background:var(--paper)}
+/* the page: the bar across the top, then one stage. The photograph fills the stage from edge to edge; the sentence and the card stand
+   on it, in two columns that line up with a 1200 px page. */
+.auth{--bar-h:73px;--pad:clamp(20px,4vw,48px);display:grid;min-height:100dvh;background:var(--paper);
+  grid-template-columns:[full-start] minmax(var(--pad),1fr) [copy-start] minmax(0,600px) [copy-end] minmax(32px,112px) [card-start] minmax(0,440px) [card-end] minmax(var(--pad),1fr) [full-end];
+  grid-template-rows:[bar] auto [stage] minmax(calc(100dvh - var(--bar-h)),auto)}
 .fp{display:contents}
 
 /* ---------------- the bar ---------------- */
-/* the site's bar (public/landing/v12/site.css .nav): 72 px, the logo on the left, the way back and the language menu on the right; it stays
-   at the top, and the photograph sits under it */
-.fp-bar{grid-column:1 / -1;grid-row:1;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:72px;box-sizing:content-box;
+/* the site's bar (public/landing/v12/site.css .nav): the logo on the left, the way back, the language menu and the theme on the right */
+.fp-bar{grid-column:full;grid-row:bar;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:72px;box-sizing:content-box;
   padding:0 clamp(20px,3vw,40px);background:var(--paper-2);border-bottom:1px solid var(--line)}
 .fp-bar-r{display:flex;align-items:center;gap:clamp(12px,2vw,20px);margin-left:auto}
 /* the company logo, exactly as on the homepage (lib/Logo.jsx): ink "Volt", brand-green "Mira", never recoloured */
@@ -104,39 +113,37 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 :root[data-theme="dark"] .icon-btn .ic-sun{display:block}
 :root[data-theme="dark"] .icon-btn .ic-moon{display:none}
 
-/* ---------------- the photograph, its example card and the sentence ---------------- */
-/* exactly the screen under the bar, and held there while a long form scrolls: the card and the sentence are always in view */
-.lp{grid-column:1;grid-row:2;position:sticky;top:var(--bar-h);align-self:start;height:calc(100dvh - var(--bar-h));min-height:440px;
-  isolation:isolate;overflow:hidden;color:#fff;background:#10281D;display:flex;flex-direction:column;justify-content:flex-end;
-  gap:clamp(18px,3vh,30px);padding:clamp(20px,4vh,44px) clamp(24px,4vw,56px) clamp(24px,5vh,56px)}
-.lp-photo{position:absolute;inset:0;z-index:-1}
-.lp-photo img{width:100%;height:100%;object-fit:cover;object-position:46% 38%;display:block}
-.lp-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,13,0) 34%,rgba(8,20,13,.5) 58%,rgba(8,20,13,.86) 100%)}
-/* the example card, as on Discover: what one roof in Chisinau gives, marked as an example */
-.lp-ex{align-self:flex-start;display:grid;gap:12px;padding:16px 20px 18px;max-width:100%;background:#fff;color:#10281D;border:1px solid rgba(16,40,29,.12);
-  border-radius:6px;box-shadow:0 10px 30px -18px rgba(16,40,29,.5)}
-.lp-ex-k{margin:0;font:600 13px/1.2 var(--f-b);color:#8A5A0F}
-.lp-ex dl{margin:0;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
-.lp-ex dl>div{display:grid;gap:5px}
-.lp-ex dt{font-size:12.5px;color:#5A675F}
-.lp-ex dd{margin:0;font:700 25px/1 var(--f-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.lp-ex dd small{font:500 12.5px/1 var(--f-b);letter-spacing:0;color:#5A675F;margin-left:.3em}
-.lp-copy{display:grid;gap:12px;max-width:36rem}
-.lp-h{margin:0;font:600 clamp(28px,min(3.2vw,5.2vh),48px)/1.05 var(--f-d);letter-spacing:-.03em;text-wrap:balance}
+/* ---------------- the photograph and its sentence ---------------- */
+/* the homepage's shade, darkest behind the words on the left, a little at the foot; it settles into place as the page opens */
+.lp-photo{grid-column:full;grid-row:stage;position:relative;display:block;overflow:hidden;isolation:isolate;background:#0D2118}
+.lp-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 38%;display:block;animation:st-settle 2.4s var(--ease) both}
+.lp-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,18,20,.8) 0,rgba(6,18,20,.62) 42%,rgba(6,18,20,.3) 72%,rgba(6,18,20,.4) 100%),
+  linear-gradient(180deg,rgba(6,18,20,0) 58%,rgba(6,18,20,.45) 100%)}
+.lp-copy{grid-column:copy;grid-row:stage;align-self:center;position:relative;z-index:1;display:grid;gap:16px;padding-block:56px;color:#fff}
+.lp-copy>*{animation:st-rise .7s var(--ease) both}
+.lp-copy>:nth-child(2){animation-delay:.07s}
+.lp-copy>:nth-child(3){animation-delay:.14s}
+/* the kicker: the product's name with one leaning stroke in the logo's green (My VoltMira's is amber) */
+.lp-kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font:600 16px/1 var(--f-d);letter-spacing:-.005em;color:#fff}
+.lp-kicker::before{content:"";width:4px;height:18px;border-radius:1px;background:#3FAE6A;transform:skewX(-18deg)}
+.lp-h{margin:0;font:600 clamp(40px,4.6vw,68px)/1.02 var(--f-d);letter-spacing:-.03em;text-wrap:balance}
 .lp-h .hl{color:inherit}
-.lang-ru .lp-h{letter-spacing:-.02em}
-.lp-lead{margin:0;font-size:16px;line-height:1.5;color:rgba(255,255,255,.86);max-width:28rem}
+.lang-ru .lp-h{font-size:clamp(34px,3.9vw,56px);letter-spacing:-.02em}
+.lp-lead{margin:0;max-width:30rem;font-size:18px;line-height:1.5;color:rgba(255,255,255,.88);text-wrap:pretty}
 
-/* ---------------- the form, as a card ---------------- */
-.fp-main{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;padding:clamp(24px,4vw,48px) clamp(20px,5vw,64px)}
-.form{width:min(460px,100%);margin-block:auto;display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(26px,3.4vw,40px);
-  background:var(--paper-2);border:1px solid var(--line);border-radius:8px}
-.form-kicker{margin:0 0 10px;font:600 15px/1.3 var(--f-b);color:var(--green)}
-.form-h{margin:0 0 8px;font:600 clamp(30px,3vw,40px)/1.05 var(--f-d);letter-spacing:-.03em;text-wrap:balance}
-.form-sub{margin:0 0 24px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+/* ---------------- the form, as a card on the photograph ---------------- */
+.fp-main{grid-column:card;grid-row:stage;align-self:center;position:relative;z-index:2;display:grid;padding-block:40px}
+.form{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(24px,2.6vw,34px);background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+  animation:st-rise .8s var(--ease) .12s both}
+/* the heading and its line rise again when the tab changes (they are drawn anew) */
+.form-head{display:grid;gap:6px;margin-bottom:20px}
+.form-head>*{animation:st-rise .5s var(--ease) both}
+.form-head>:nth-child(2){animation-delay:.05s}
+.form-h{margin:0;font:600 clamp(26px,2.2vw,32px)/1.08 var(--f-d);letter-spacing:-.025em;text-wrap:balance}
+.form-sub{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
 
 /* sign in / create account: two flat tabs, the chosen one a white tile */
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;margin-bottom:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;margin-bottom:20px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
 .seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:4px;background:var(--paper-2);border:1px solid var(--line-2);
   transition:transform .3s var(--ease)}
 .seg.up .seg-thumb{transform:translateX(100%)}
@@ -166,7 +173,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .link-btn{position:relative;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--green);font:600 14px var(--f-b);
   text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;transition:text-decoration-color .2s}
 .link-btn:hover{text-decoration-color:var(--amber)}
-/* finger-sized targets for the two small text controls, without moving them */
+/* finger-sized targets for the small text control, without moving it */
 .link-btn::after{content:"";position:absolute;inset:-10px -8px}
 .strength{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:9px}
 .strength i{height:4px;border-radius:2px;background:var(--line);display:block;transition:background-color .25s}
@@ -184,11 +191,9 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .btn-line:hover{border-color:var(--ink)}
 .btn-line svg{width:18px;height:18px}
 
-.or-row{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:13.5px;font-weight:500}
+.or-row{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--muted);font-size:13.5px;font-weight:500}
 .or-row::before,.or-row::after{content:"";flex:1;height:1px;background:var(--line)}
-.switch-line{font-size:15px;color:var(--ink-2);margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);text-align:center}
-.switch-line .link-btn{font-size:15px}
-.fine{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
+.fine{margin:16px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
 .fine a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .fine a:hover{color:var(--ink)}
 /* on a phone the bar has no room for "Back to the site": it sits under the card instead (the logo also leads home) */
@@ -198,30 +203,42 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
   padding:13px 18px;border-radius:6px;z-index:600;transition:transform .32s var(--ease-out);max-width:calc(100vw - 32px);width:max-content}
 .toast.show{transform:translate(-50%,0)}
 
-/* a phone or a narrow window: no photograph (as on /my/login); the card under the bar, with the page's sentence in it */
+@keyframes st-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes st-settle{from{transform:scale(1.06)}to{transform:none}}
+
+/* a phone or a narrow window: the photograph becomes a band under the bar with the sentence on it, and the card slides up over the
+   band's foot; the longer line and the card's own line wait for a wider screen, so the fields come first */
 @media (max-width:900px){
-  .auth{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;--bar-h:61px}
-  .lp{display:none}
+  .auth{--bar-h:61px;
+    grid-template-columns:[full-start] 16px [copy-start card-start] minmax(0,1fr) [copy-end card-end] 16px [full-end];
+    grid-template-rows:[bar] auto [stage] minmax(176px,auto) [lap] 44px [rest] auto [tail] 1fr}
+  .lp-photo{grid-row:stage / rest}
+  .lp-photo img{object-position:40% 46%}
+  .lp-photo::after{background:linear-gradient(180deg,rgba(6,18,20,.42) 0,rgba(6,18,20,.66) 70%,rgba(6,18,20,.78) 100%)}
+  .lp-copy{grid-row:stage;align-self:end;gap:12px;padding:32px 0 22px}
+  .lp-h{font-size:clamp(30px,8.6vw,42px)}
+  .lang-ru .lp-h{font-size:clamp(26px,7.4vw,36px)}
+  .lp-lead{display:none}
+  .fp-main{grid-row:lap / tail;align-self:start;padding:0 0 8px}
+  .form{padding:22px 18px}
+  .form-head{margin-bottom:16px}
+  .form-sub{display:none}
   .fp-bar{padding:0 16px;gap:10px;height:60px}
   .fp-back{display:none}
-  .fp-main{grid-column:1;grid-row:2;padding:20px 16px 28px}
-  .form{margin-block:0;padding:24px 18px}
-  .form-h{font-size:clamp(28px,8vw,34px)}
-  .fp-back-m{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;color:var(--ink);font-weight:600;font-size:15px;
-    text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+  .fp-back-m{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:12px 0 16px;
+    color:var(--ink);font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
 }
-/* a short laptop screen: the form tighter, so it fits beside the photograph */
+/* a short laptop screen: the card tighter, so it fits beside the sentence */
 @media (min-width:901px) and (max-height:820px){
-  .fp-main{padding-block:20px}
-  .form{padding:24px 30px}
-  .form-sub{margin-bottom:16px}
-  .seg{margin-bottom:16px}
+  .fp-main{padding-block:24px}
+  .form{padding:22px 28px}
+  .form-head{margin-bottom:14px}
+  .seg{margin-bottom:14px}
   .field{margin-bottom:12px}
   .field input{min-height:48px}
   .btn{min-height:50px}
-  .lp-lead{font-size:15px}
+  .lp-lead{font-size:16px}
 }
-@media (max-height:620px){.lp-lead{display:none}}
 @media (max-width:420px){
   .fp-logo{font-size:18px;gap:8px}
   .fp-logo svg{width:28px;height:28px}
@@ -261,31 +278,17 @@ export default async function LoginPage(props) {
       {/* the fonts (Inter Tight, Inter) come from the root layout's /app/fonts.css, served by this site */}
 
       <main className={`auth lang-${lang}`}>
-        <section className="lp" aria-label="VoltMira">
-          {/* the photograph of Discover's example card (Wikimedia Commons, credited on /credits), in the sizes Discover already serves */}
-          <picture className="lp-photo">
-            {/* a phone hides the photograph: an empty picture there, so it is not downloaded */}
-            <source media="(max-width: 900px)" srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-            <source type="image/avif" srcSet="/landing/v15/photo/array-1200.avif 1200w, /landing/v15/photo/array-1800.avif 1800w" sizes="55vw" />
-            <source type="image/webp" srcSet="/landing/v15/photo/array-1200.webp 1200w, /landing/v15/photo/array-1800.webp 1800w" sizes="55vw" />
-            <img src="/landing/v15/photo/array-1200.webp" width="1200" height="713" alt="" fetchPriority="high" />
-          </picture>
+        <picture className="lp-photo">
+          <source type="image/avif" srcSet={`${PHOTO}-700.avif 700w, ${PHOTO}-1200.avif 1200w, ${PHOTO}-1800.avif 1800w, ${PHOTO}-2800.avif 2800w`} sizes={SIZES} />
+          <source type="image/webp" srcSet={`${PHOTO}-700.webp 700w, ${PHOTO}-1200.webp 1200w, ${PHOTO}-1800.webp 1800w, ${PHOTO}-2800.webp 2800w`} sizes={SIZES} />
+          <img src={`${PHOTO}-1800.webp`} width="2800" height="1664" alt="" fetchPriority="high" decoding="async" />
+        </picture>
 
-          {/* the example card: what Discover shows for its example roof, marked as an example */}
-          <div className="lp-ex">
-            <p className="lp-ex-k">{c.ex_k}</p>
-            <dl>
-              <div><dt>{c.ex_sys}</dt><dd>4<small>kWp</small></dd></div>
-              <div><dt>{c.ex_prod}</dt><dd>{c.ex_kwh}<small>{c.u_kwh}</small></dd></div>
-              <div><dt>{c.ex_pay}</dt><dd>{c.ex_yrs}<small>{c.u_yrs}</small></dd></div>
-            </dl>
-          </div>
-
-          <div className="lp-copy">
-            {/* one sentence at the photo's foot, wrapped by the browser: the copy's line breaks were for the old centred layout */}
-            <h1 className="lp-h" dangerouslySetInnerHTML={{ __html: (dev ? c.dev_h1 : c.h1).replace(/<br\s*\/?>/g, " ") }} />
-            <p className="lp-lead">{dev ? c.dev_lead : c.lead}</p>
-          </div>
+        <section className="lp-copy" aria-label={PRO_BRAND}>
+          <p className="lp-kicker">{PRO_BRAND}</p>
+          {/* one sentence, wrapped by the browser: the copy's line breaks were for the old centred layout */}
+          <h1 className="lp-h" dangerouslySetInnerHTML={{ __html: (dev ? c.dev_h1 : c.h1).replace(/<br\s*\/?>/g, " ") }} />
+          <p className="lp-lead">{dev ? c.dev_lead : c.lead}</p>
         </section>
 
         <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} />

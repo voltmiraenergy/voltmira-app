@@ -279,7 +279,6 @@ export default function Settings() {
       if (res.ok) { await clearOfflineData(); await sb.auth.signOut(); router.push("/login"); return; }
       const j = await res.json().catch(() => ({}));
       const ERR = {
-        active_subscription: t("s_delete_err_sub", lang),
         confirm_mismatch: t("s_delete_err_mismatch", lang),
         owner_only: t("s_delete_err_owner", lang),
         fees_owed: feeT("e_delete_fees", lang),

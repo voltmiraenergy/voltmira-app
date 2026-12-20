@@ -901,7 +901,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
               <option value="en">English</option><option value="ro">Română</option><option value="ru">Русский</option>
             </select></div>
           {/* a portfolio with plants: every download waits for its pack (components/portfolio/PackPay.jsx) */}
-          <PackPay portfolioId={portfolio.id} companyId={portfolio.company_id} lang={lang} disabled={exportsOff}>{(locked) => [
+          <PackPay portfolioId={portfolio.id} lang={lang} disabled={exportsOff}>{(locked) => [
             ["report", "primary", "ex_report", true], ["teaser", "ghost", "ex_teaser", true], ["model", "ghost", "ex_model", false], ["dataroom", "ghost", "ex_room", false],
           ].map(([path, kind, label, tab]) => (locked
             ? <span key={path} className={`btn ${kind} off pw-locked`} aria-disabled="true" title={bt("pw_locked_btn", lang)}><Lock size={14} aria-hidden="true" />{pt(label, lang)}</span>

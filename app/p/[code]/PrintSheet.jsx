@@ -55,7 +55,7 @@ export function RoofSnapshotSVG({ planes }) {
     <svg className="p-roof-svg" viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg">
       {planes.map((pl, i) => (
         <g key={i}>
-          <polygon points={pts(pl.outline)} fill="#FCFBF7" stroke="#8A8574" strokeWidth="1.5" />
+          <polygon points={pts(pl.outline)} fill="#FFFFFF" stroke="#8A8574" strokeWidth="1.5" />
           {pl.panels.map((ring, j) => (
             <polygon key={j} points={pts(ring)} fill="#1E6B4E" fillOpacity="0.6" stroke="#0F4E38" strokeWidth="0.5" />
           ))}
@@ -80,20 +80,22 @@ function subs(text) {
 // title are typed by people: quotes and backslashes are escaped, and "<" too, so nothing can close the <style>.
 const cssText = (s) => '"' + String(s || "").replace(/[\r\n]+/g, " ").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/</g, "\\3C ") + '"';
 
-// The proposal's palette (the brief): warm cream ground, white only where something must stand apart, forest,
+// The proposal's palette: white paper (since 2026-12-20), a light neutral tint where something must stand apart, forest,
 // charcoal, a muted amber for the one marker that matters (break-even). One family for every heading and figure:
 // Inter Tight, static cuts in lib/monoEmbed.js, Bold (700) for headings and money, Medium (500) for technical values
 // (kWh, %, kW). Inter for text (injected by the PDF route). Since Batch 7 there is no second face for figures: the user asked for one font.
 const D = "'Inter Tight','Inter',system-ui,sans-serif";
 const M = D;
-const CREAM = "#F7F5EF", FOREST = "#205B43", INK = "#242824", MUTED = "#6B6F68", LINE = "#E2DED2", SOFT = "#EFEBE1", AMBER = "#D99A42";
+// white paper (the user, 2026-12-20: "dont make them creme, make them white"); the tints and rules beside it neutral, so
+// nothing beige is left on the white
+const PAGE = "#FFFFFF", FOREST = "#205B43", INK = "#242824", MUTED = "#6B6F68", LINE = "#E0E3DC", SOFT = "#F1F3EF", AMBER = "#D99A42";
 
 function css({ headL, headR, footL, pageParts }) {
   const box = `font-family:Inter,system-ui,sans-serif;font-size:8pt;font-weight:400;color:${MUTED}`;
   const pageContent = `${cssText(pageParts[0])} counter(page) ${cssText(pageParts[1])} counter(pages) ${cssText(pageParts[2])}`;
   return `
   ${HEAD_EMBED_CSS}
-  @page{ size:A4; margin:17mm 15mm 16mm; background:${CREAM};
+  @page{ size:A4; margin:17mm 15mm 16mm; background:${PAGE};
     @top-left{content:${headL};${box};vertical-align:bottom;padding-bottom:5mm}
     @top-right{content:${headR};${box};vertical-align:bottom;padding-bottom:5mm}
     @bottom-left{content:${footL};${box};vertical-align:top;padding-top:5mm}
@@ -101,7 +103,7 @@ function css({ headL, headR, footL, pageParts }) {
   }
   /* the cover is a whole page of its own: no running header, no footer, no page number on it */
   @page :first{ @top-left{content:none} @top-right{content:none} @bottom-left{content:none} @bottom-right{content:none} }
-  html,body{background:${CREAM}!important;margin:0}
+  html,body{background:${PAGE}!important;margin:0}
   .print-sheet{width:180mm;max-width:100%;box-sizing:border-box;padding:12mm 0;margin:0 auto;color:${INK};
     font-family:Inter,system-ui,sans-serif;font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}
   .print-sheet *{box-sizing:border-box}
@@ -152,7 +154,7 @@ function css({ headL, headR, footL, pageParts }) {
   .q-intro .lead.own{font-size:11.5px;line-height:1.45;max-width:none}
   .q-intro .lead.own + .lead.own{margin-top:1.4mm!important}
   .q-deal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6mm;margin-top:5mm}
-  /* the price stands apart on a sand panel, never a white card on the cream page (the user, 2026-12-06) */
+  /* the price stands apart on a tinted panel, never a white card (the user, 2026-12-06) */
   .q-price{background:${SOFT};border-radius:3px;padding:5mm 6mm}
   .q-price span{display:block;font-size:10.5px;font-weight:600;color:${MUTED}}
   .q-price b{display:block;margin-top:1.5mm;font-family:${D};font-weight:700;font-size:34px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
@@ -184,9 +186,9 @@ function css({ headL, headR, footL, pageParts }) {
   .q-site{display:grid;grid-template-columns:58mm minmax(0,1fr);gap:6mm;align-items:stretch}
   .q-map{border-radius:3px;overflow:hidden;background:${SOFT};display:flex;align-items:center;justify-content:center}
   .q-map > svg{flex:none;width:100%!important;height:auto!important;max-width:none!important;border-radius:0!important}
-  .q-map > svg.p-roof-svg{background:#FCFBF7}
+  .q-map > svg.p-roof-svg{background:#FFFFFF}
   .q-map svg text{display:none}
-  .q-map.is-plan{background:#FCFBF7;border:1px solid ${LINE}}
+  .q-map.is-plan{background:#FFFFFF;border:1px solid ${LINE}}
   .q-map-cap{margin-top:1.2mm!important;font-size:8.5px;color:${MUTED}}
   .q-spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6mm;align-content:start}
   .q-spec > div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:1.55mm 0;border-bottom:1px solid ${LINE}}
@@ -199,7 +201,7 @@ function css({ headL, headR, footL, pageParts }) {
   .q-eq.compact > div{grid-template-columns:minmax(0,1fr) 10mm;gap:2.5mm;padding:.8mm 0}
   .q-eq.compact small{display:inline;margin-right:1.6mm}
   .q-eq.compact strong{display:inline;font-size:10.5px}
-  /* no white tile behind a product: the maker's photo (most are shot on white) is multiplied into the cream page */
+  /* no white tile behind a product: the maker's photo (most are shot on white) is multiplied into the white page */
   .q-img{width:11mm;height:11mm;display:flex;align-items:center;justify-content:center;color:${FOREST};overflow:hidden}
   .q-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
   .q-eq small{display:block;font-size:9px;color:${MUTED}}
@@ -534,7 +536,7 @@ export default function PrintSheet({ code = "", company, inputs, quote: q, lang,
                       {it.spec && <span className="sp"><span className="m">{subs(it.spec)}</span> <span className="src">{it.fromCat ? p("q4_src_cat") : p("q4_src_quote")}</span></span>}
                     </span>
                     {!many && <span className="w">{it.warranty ? tr("pdf_warranty_v", { n: it.warranty }) : <span>{p("q4_war_tbc")}</span>}</span>}
-                    <span className="qty m">× {it.qty}</span>
+                    <span className="qty m">{it.qtyText}</span>
                   </div>
                 );
               })}

@@ -11,16 +11,8 @@
 // removes every project, proposal, proposal_events, lead and profile that
 // belongs to this company. Verified directly against schema.sql, not assumed.
 //
-// What this does NOT do: cancel a live Paddle subscription. Paddle is the
-// merchant of record and subscription management is deliberately routed
-// through Paddle's own self-service portal (see the Refund Policy and
-// Settings' billing note) — this codebase has no server-side Paddle API key
-// to call their subscription-cancellation endpoint, and guessing at that
-// integration without a real sandbox to test against is exactly the kind of
-// unverified claim this project avoids making. So: if the company is on a
-// paid plan, this route refuses and tells the caller to cancel in Paddle
-// first — deleting the data while a subscription silently keeps charging
-// would be worse than refusing.
+// VoltMira is free: there is no subscription to cancel first. The fees
+// check below only applies while JOB_FEES is on.
 //
 // Other members of the company keep their own login (auth.users row) — only
 // their profile row (their membership in THIS company) is cascade-deleted,

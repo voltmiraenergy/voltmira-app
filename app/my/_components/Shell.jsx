@@ -10,9 +10,10 @@ import { homeFor } from "../../../lib/my/links.js";
 const NAV = [["home", PATHS.home, "nav_home"], ["properties", PATHS.properties, "nav_properties"], ["analyses", PATHS.analyses, "nav_analyses"], ["reports", PATHS.reports, "nav_reports"]];
 
 /**
- * @param {{ ctx: { lang: string, user: { email?: string } }, t: Function, active?: string, children: any }} p
+ * @param {{ ctx: { lang: string, user: { email?: string } }, t: Function, active?: string, busy?: boolean, children: any }} p
+ * busy: the page is still on its way (app/my/loading.jsx): the top bar stays, the main area holds the loader.
  */
-export default function Shell({ ctx, t, active, children }) {
+export default function Shell({ ctx, t, active, busy = false, children }) {
   const email = (ctx.user && ctx.user.email) || "";
   return (
     <>
@@ -43,7 +44,7 @@ export default function Shell({ ctx, t, active, children }) {
           </div>
         </div>
       </header>
-      <main id="main" className="my-main">{children}</main>
+      <main id="main" className={busy ? "my-main my-loading" : "my-main"} aria-busy={busy ? "true" : undefined}>{children}</main>
     </>
   );
 }

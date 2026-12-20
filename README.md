@@ -32,7 +32,7 @@ Chișinău installer, filled with a realistic pipeline.
 - **Anthropic API** for reading electricity bills, building a bill of
   materials, the proposal Q&A and the lead assistant. Each works from the
   engine's real numbers and never makes a figure up.
-- **Paddle** for billing, **Resend** for email, **Sentry** for errors,
+- **Resend** for email, **Sentry** for errors,
   **Upstash** for rate limits, **Cloudflare Turnstile** against bots.
 
 ```

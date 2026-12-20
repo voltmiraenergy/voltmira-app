@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { PREVIEW_CSS, PreviewNav, StudioClientProvider, tx } from "./studio-kit.jsx";
 import { PREVIEW_BASE } from "./features.js";
 import { hydrate } from "./studio-sync.js";
+import LogoLoader from "../../../components/LogoLoader.jsx";
 
 export default function StudioShell({ lang, demo = false, children }) {
   // The hub carries its own "Studio" header, so the kicker only shows on the tools.
@@ -26,7 +27,8 @@ export default function StudioShell({ lang, demo = false, children }) {
     return (
       <div className="pv-wrap" aria-busy="true">
         <style dangerouslySetInnerHTML={{ __html: PREVIEW_CSS }} />
-        <p className="pv-loading">{tx({ en: "Loading the Workshop…", ro: "Se încarcă Atelierul…", ru: "Загрузка Мастерской…", uk: "Завантаження Майстерні…" }, lang)}</p>
+        {/* the VoltMira mark writes itself while the workspace copy comes in */}
+        <LogoLoader label={tx({ en: "Loading the Workshop…", ro: "Se încarcă Atelierul…", ru: "Загрузка Мастерской…", uk: "Завантаження Майстерні…" }, lang)} />
       </div>
     );
   }

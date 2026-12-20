@@ -16,6 +16,7 @@ import { saveProjectRow } from "../../../../lib/projectSave.js";
 import { regenerateProposal, saveQuoteTemplate, markProjectWon, offerPhone, issueInvoice } from "../../../../lib/actions.js";
 import { sendOffer, feeHoldAnswer } from "../../../../lib/sendOffer.js";
 import { isStandalone, openPdfInApp } from "../../../../lib/openPdf.js";
+import { showPreparing } from "../../../../lib/preparingTab.js";
 import { aiOn } from "../../../../lib/featureFlags.js";
 import SiteDesigner from "../../../../components/SiteDesigner.jsx";
 import BackLink from "../../../../components/BackLink.jsx";
@@ -52,6 +53,8 @@ import { autoBom, recommendMount, findPanel } from "../../../../lib/supplierCata
 import { catalogBom } from "../../../../lib/quoteOptions.js";
 import { fmtDate } from "../../../../lib/tz.js";
 import { blendYields, fetchSideYield } from "../../../../lib/sideYield.js";
+import { withLoss } from "../../../../lib/skyShare.js";
+import { roofSummaryFor } from "../../../../lib/roofWiring.js";
 import { moneyFormatter, numFor } from "../../../../lib/money.js";
 import { effectiveOfferCurrency, currencyOnMarketChange, betterCurrencyFor, normCurrency } from "../../../../lib/offerCurrency.js";
 import { saveOutbox, readOutbox, clearOutbox, isNetworkError } from "../../../../lib/offline.js";
@@ -432,6 +435,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     });
   }
 
+  // A side's fresh PVGIS yield has no shade in it: the side's saved shade, month by month, is taken off again
+  // (lib/skyShare.js), so the quote never loses the shade the roof designer counted.
+  function shadedAgain(s) {
+    const w = Array.isArray(s.shadeLoss) ? withLoss(s, s.shadeLoss) : null;
+    return w ? { ...s, ...w } : s;
+  }
+
   async function fetchPVGIS() {
     if (!p.address && p.lat == null) { setFlowMsg({ text: tr("add_address") }); return; }
     setPvgisBusy(true);
@@ -441,7 +451,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       // holds); this button used to replace it with 35 degrees facing south and call it "this exact roof"
       const sides = (Array.isArray(p.siteDesign?.sides) ? p.siteDesign.sides : []).filter((s) => s.count > 0);
       if (sides.length && p.lat != null && p.lon != null) {
-        const got = await Promise.all(sides.map(async (s) => ({ ...s, ...(await fetchSideYield({ lat: p.lat, lon: p.lon, tiltDeg: s.tiltDeg, azimuthDeg: s.azimuthDeg })) })));
+        const got = await Promise.all(sides.map(async (s) => shadedAgain({ ...s, ...(await fetchSideYield({ lat: p.lat, lon: p.lon, tiltDeg: s.tiltDeg, azimuthDeg: s.azimuthDeg })) })));
         const b = blendYields(got);
         if (b.yieldOverride) {
           update({ yieldOverride: b.yieldOverride, ...(b.monthlyYieldShape ? { monthlyYieldShape: b.monthlyYieldShape } : {}) });
@@ -493,7 +503,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       // each side's own yield: the designer already looked it up while it was open; any side still without one is
       // looked up now
       const results = await Promise.all(layout.perPlane.filter((pl) => pl.count > 0).map(async (pl) =>
-        (pl.yieldPerKwp > 0 ? pl : { ...pl, ...(await fetchSideYield(pl)) })));
+        (pl.yieldPerKwp > 0 ? pl : shadedAgain({ ...pl, ...(await fetchSideYield(pl)) }))));
       const blend = blendYields(results);
       let patch = { kw: layout.kw };
       if (blend.yieldOverride) {
@@ -553,9 +563,17 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setEquipNote(true);
   }
 
+  // an offer refused because the electricity price is not a price for one kWh (lib/priceRange.js) says so; anything else
+  // keeps the message of the button that asked
+  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : fallback);
+
   async function makeProposal() {
     await ensureEquipment();
-    const code = await sendOffer(initial.id);
+    let code;
+    try { code = await sendOffer(initial.id); } catch (e) {
+      if (e?.message === "price_range") { setFlowMsg({ text: offerFail(e, "") }); return null; }
+      throw e;
+    }
     setPropUrl(`${location.origin}/p/${code}`);
     if (p.status === "draft") update({ status: "sent" });
     return code;
@@ -585,9 +603,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       } else {
         window.location.href = `viber://forward?text=${encodeURIComponent(msg)}`;
       }
-    } catch {
+    } catch (e) {
       if (tab) tab.close();
-      setFlowMsg({ text: tr("send_fail"), retry: () => sendVia(app) });
+      setFlowMsg({ text: offerFail(e, tr("send_fail")), retry: e?.message === "price_range" ? null : () => sendVia(app) });
     } finally {
       setSendingVia(null);
     }
@@ -608,7 +626,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       setRefreshMsg({ ok: r?.history === "saved", text: key ? ovt(key, lang, { n: r.version }) : tr("prop_refreshed") });
       setHistTick((n) => n + 1);
     } catch (e) {
-      setRefreshMsg({ ok: false, text: e.message === "already_accepted" ? tr("prop_refresh_accepted") : /^fee_hold/.test(e.message) ? feeT("e_hold_offers", lang) : tr("prop_refresh_err") });
+      setRefreshMsg({ ok: false, text: e.message === "already_accepted" ? tr("prop_refresh_accepted") : /^fee_hold/.test(e.message) ? feeT("e_hold_offers", lang) : offerFail(e, tr("prop_refresh_err")) });
     } finally {
       setRefreshing(false);
     }
@@ -620,22 +638,17 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const [histTick, setHistTick] = useState(0);
   async function openPreview() {
     const tab = window.open("", "_blank");
-    try { if (tab?.document) { tab.document.title = "VoltMira"; (tab.document.body || tab.document.documentElement).textContent = ovt("preparing", lang); } } catch { /* stays blank */ }
+    showPreparing(tab, { title: ovt("preparing", lang), note: ovt("preparing_note", lang), lang });
     clearTimeout(timer.current);
     try { await persist(pRef.current); } catch { /* the preview shows what is saved */ }
     const url = `/offer-preview/${initial.id}`;
     if (tab) { tab.opener = null; tab.location.href = url; } else router.push(url);
   }
 
-  // A tab opened inside the click (or a phone's popup blocker eats it) is blank while the PDF is made: it says so instead.
+  // A tab opened inside the click (or a phone's popup blocker eats it) is blank while the PDF is made: it shows the logo writing itself and
+  // a page being put together instead (lib/preparingTab.js).
   function preparing(tab) {
-    try {
-      if (!tab || !tab.document) return;
-      tab.document.title = "VoltMira";
-      const b = tab.document.body || tab.document.documentElement;
-      b.style.cssText = "margin:0;padding:32px 24px;font:500 16px/1.5 system-ui,sans-serif;color:#10281D;background:#fff";
-      b.textContent = tr("pdf_preparing");
-    } catch { /* another origin or a closed tab: it simply stays blank */ }
+    showPreparing(tab, { title: tr("pdf_preparing"), note: tr("pdf_preparing_note"), lang });
   }
 
   async function downloadPdf() {
@@ -644,7 +657,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // no way back.
     if (isStandalone()) {
       let code = propUrl ? propUrl.split("/p/")[1] : null;
-      if (!code) { try { code = await sendOffer(initial.id); } catch { setFlowMsg({ text: tr("pdf_fail"), retry: downloadPdf }); return; } }
+      if (!code) { try { code = await sendOffer(initial.id); } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: e?.message === "price_range" ? null : downloadPdf }); return; } }
       if (p.status === "draft") update({ status: "sent" });
       openPdfInApp(`/api/proposal/${code}/pdf`, p.title || "");
       return;
@@ -661,9 +674,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       // createProposal is idempotent (returns the existing code), so this does
       // NOT open the share modal — that's why it no longer mirrors "Generate".
       if (!code) code = await sendOffer(initial.id);
-    } catch {
+    } catch (e) {
       if (tab) tab.close();
-      setFlowMsg({ text: tr("pdf_fail"), retry: downloadPdf });
+      setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: e?.message === "price_range" ? null : downloadPdf });
       return;
     }
     if (p.status === "draft") update({ status: "sent" });
@@ -1051,6 +1064,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           }}
           onApply={applySiteDesignLayout} applying={siteDesignApplying}
           projectInputs={p} onComputeQuote={computeSiteDesignQuote} money={fmt}
+          // the roof plan PDF reads what is saved: the last edit goes now, not after the autosave's pause
+          onFlush={async () => { clearTimeout(timer.current); await persist(pRef.current); }}
           onClose={() => setSiteDesignerOpen(false)} />
       )}
 
@@ -1127,7 +1142,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           signNeeded={!!jobFee?.on && !jobFee?.sample && p.status !== "won"}
           docsNote={!!jobFee?.on && !jobFee?.sample && jobFee?.fee?.status === "due" && !jobFee?.fee?.docs_at}
           company={{ name: companyName, ...companyLegal }}
-          project={{ id: initial.id, clientName: signedOffer?.clientName ?? p.client, address: signedOffer?.address ?? p.address, kw: signedOffer?.kw ?? p.kw, price: signedOffer?.price ?? fmt.toLocal(q.e.cost), currency: signedOffer?.currency ?? fmt.currency, batt: signedOffer ? signedOffer.batt : p.batt, battKwh: signedOffer?.battKwh ?? p.battKwh, market: p.market, bom: signedOffer?.bom ?? p.bom, gridOperator: initial.install_progress?.gridFile?.operator, title: p.title }} />
+          project={{ id: initial.id, clientName: signedOffer?.clientName ?? p.client, address: signedOffer?.address ?? p.address, kw: signedOffer?.kw ?? p.kw, price: signedOffer?.price ?? fmt.toLocal(q.e.cost), currency: signedOffer?.currency ?? fmt.currency, batt: signedOffer ? signedOffer.batt : p.batt, battKwh: signedOffer?.battKwh ?? p.battKwh, market: p.market, bom: signedOffer?.bom ?? p.bom, gridOperator: initial.install_progress?.gridFile?.operator, title: p.title,
+            // the roof's strings: the ones frozen with the signed offer (none on an offer sent before they were kept), else the roof as drawn now
+            roof: signedOffer ? signedOffer.roofWiring || null : roofSummaryFor(p.siteDesign, { bom: p.bom, kw: p.kw, market: p.market }) }} />
       )}
 
       {/* proposal modal */}

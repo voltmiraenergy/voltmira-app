@@ -184,6 +184,8 @@ html[data-theme="dark"] .app .sd-shell { --sd-on-green: #07130D; }
 .app .sd-btn.primary:hover:not(:disabled) { background: var(--green-soft); border-color: var(--green-soft); color: var(--sd-on-green); }
 .app .sd-btn:disabled { opacity: .5; cursor: default; }
 .app .sd-btn[aria-busy="true"] { cursor: progress; }
+/* the map loading: the VoltMira mark over the empty map, gone as soon as the tools appear */
+.app .sd-loading { position: absolute; inset: 0; z-index: 900; display: grid; place-items: center; background: var(--paper-2, #F6F5F0); color: var(--ink-2, #3D4A43); pointer-events: none; }
 .app .sd-btn svg { flex: none; }
 .app .sd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
@@ -394,3 +396,163 @@ html[data-theme="dark"] .app .sd-shell { --sd-on-green: #07130D; }
 .app .sd-meter p { font-size: 12.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .app .sd-howbody { grid-template-columns: 1fr; } .app .sd-howfig { width: 120px; } }
 @media (prefers-reduced-motion: reduce) { .app .sd-meter-bar span { transition: none; } }
+
+/* ---- December 2026: roof shapes, edge lengths, moving the roof, the year's shade, strings and cables (SiteDesigner.jsx).
+   Four tabs now: roof, obstacles, panels, wiring. */
+/* each tab as wide as its name needs, the room left shared out: a long name ("Препятствия") is never cut */
+.app .sd-tabs { grid-template-columns: repeat(4, auto); gap: 3px; padding: 10px 10px; }
+.app .sd-tab { padding: 0 4px; font-size: 13px; }
+.app .sd-tab-tx small { font-size: 10.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* the roof's shape, as six small plans */
+.app .sd-shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.app .sd-shape {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 4px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  font-size: 13px; font-weight: 650; line-height: 1.2; text-align: center; transition: border-color .15s, background .15s, color .15s;
+}
+.app .sd-shape:hover { border-color: var(--green); color: var(--ink); }
+.app .sd-shape.on { background: var(--green-tint); border-color: var(--green); color: var(--ink); }
+.app .sd-shape svg { color: var(--green); flex: none; }
+
+/* a side's edges, each with its length on the slope */
+.app .sd-edges { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.app .sd-edges li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.app .sd-edges label { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.app .sd-edges .sd-num { width: 90px; }
+
+/* move and turn the whole roof */
+.app .sd-nudge { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+
+/* the year's shade */
+.app .sd-shade-all { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--ink); }
+.app .sd-shade-list { list-style: none; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .sd-shade-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 13.5px; }
+.app .sd-shade-list li + li { border-top: 1px solid var(--line); }
+.app .sd-shade-list b { font-variant-numeric: tabular-nums; }
+
+/* a string's number, on the map and in the table: the number carries it, the colour only marks it */
+.app .sd-str-icon { background: none; border: 0; }
+.app .sd-str {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px;
+  background: #fff; color: #142A21; border: 2px solid var(--c, #142A21);
+  font: 750 11px/1 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.app .sd-str-icon .sd-str { box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
+
+/* the inverter's inputs */
+.app .sd-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .sd-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.app .sd-table th, .app .sd-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.app .sd-table tbody tr:last-child th, .app .sd-table tbody tr:last-child td { border-bottom: 0; }
+.app .sd-table thead th { font-size: 11.5px; font-weight: 650; color: var(--muted); line-height: 1.3; }
+.app .sd-table tbody th { font-weight: 750; }
+.app .sd-table small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.app .sd-table tr.bad td, .app .sd-table tr.bad th { color: var(--red); }
+.app .sd-strs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* strings changed by hand: tap panels on the map, then the string they go on */
+.app .sd-wire { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.app .sd-wire > .sd-btn { align-self: flex-start; }
+.app .sd-wire-to { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.app .sd-str-btn { height: 36px; padding: 0 10px; gap: 6px; font-size: 13px; cursor: pointer; }
+.app .sd-str-btn small { font-weight: 600; color: var(--muted); }
+.app .sd-str-btn.bad { color: var(--red); }
+.app .sd-str-btn:disabled, .app .sd-chip-s:disabled { opacity: .5; cursor: default; }
+.app .sd-str-btn:focus-visible, .app .sd-linkbtn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.app .sd-chip-s { height: 36px; padding: 0 12px; font-size: 13px; box-shadow: none; }
+.app .sd-linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 650; color: var(--green); text-decoration: underline; cursor: pointer; }
+.app .sd-wire-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .sd-wire-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-size: 13px; }
+.app .sd-wire-list li + li { border-top: 1px solid var(--line); }
+.app .sd-wire-n { flex: 1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .sd-wire-list .sd-select { width: auto; flex: none; }
+
+/* cable routes */
+.app .sd-cable { flex-wrap: wrap; }
+.app .sd-cable .sd-select { flex: 1; min-width: 0; }
+.app .sd-row-ic.cable.dc { background: color-mix(in srgb, #E8642D 16%, transparent); color: #C2501F; }
+.app .sd-row-ic.cable.ac { background: color-mix(in srgb, #3B82D6 16%, transparent); color: #2A68B4; }
+.app .sd-cable-b { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 2px 50px; }
+.app .sd-cable-b b { font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .sd-cable-b .sd-numwrap { gap: 8px; }
+
+/* a word after something done on its own, or refused */
+.app .sd-hint.err { background: rgba(110, 30, 22, .95); }
+.app .sd-loading.err { color: var(--red); font-size: 14px; line-height: 1.5; padding: 24px; text-align: center; pointer-events: auto; }
+
+@media (max-width: 1020px) {
+  .app .sd-tab { font-size: 12.5px; }
+}
+@media (max-width: 420px) {
+  .app .sd-tab { font-size: 12px; height: 58px; }
+  .app .sd-tab-tx small { display: none; }
+  .app .sd-cable-b { padding-left: 0; }
+}
+
+/* round 2: the quick start on tab 1, four steps from the address to a designed roof; a step done has its number filled in */
+.app .sd-quick-h {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 2px; margin-bottom: -6px;
+  background: none; border: 0; color: var(--ink); text-align: left; cursor: pointer;
+}
+.app .sd-quick-h b { font-size: 15px; font-weight: 700; }
+.app .sd-quick-h small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .sd-quick-h svg { flex: none; color: var(--green); }
+.app .sd-quick-h:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.app .sd-quick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .sd-quick > li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
+.app .sd-quick > li + li { border-top: 1px solid var(--line); }
+.app .sd-quick-n {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  font-size: 12px; font-weight: 700; background: var(--paper-2); border: 1.5px solid var(--line); color: var(--muted);
+}
+.app .sd-quick > li.done .sd-quick-n { background: var(--green); border-color: var(--green); color: var(--sd-on-green); }
+.app .sd-quick-b { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.app .sd-quick-b > b { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.app .sd-quick-b > .sd-btn { align-self: stretch; margin-top: 4px; }
+.app .sd-hand-h { padding-top: 4px; }
+
+/* a roof's shape switched on its card: two by two, the figure beside the name */
+.app .sd-shapes.four { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
+.app .sd-shapes.four .sd-shape { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 6px 10px; text-align: left; }
+@media (max-width: 380px) {
+  .app .sd-shapes.four .sd-shape { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 4px; text-align: center; }
+}
+
+/* the common pitches, one tap each */
+.app .sd-pitches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.app .sd-pitch {
+  min-height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; transition: border-color .15s, background .15s, color .15s;
+}
+.app .sd-pitch:hover { border-color: var(--green); }
+.app .sd-pitch.on { background: var(--green-tint); border-color: var(--green); color: var(--green); }
+.app .sd-pitch:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* a pitch from two heights */
+.app .sd-heights { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); }
+.app .sd-heights .sd-grid2 { margin-top: 0; }
+.app .sd-heights .sd-num { width: 100%; max-width: 110px; }
+
+/* choices with long names (a side's panel direction, the panels laid): as many to a row as fit whole */
+.app .sd-seg.sd-seg-wrap { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+/* buttons side by side: a long name wraps to a second line rather than spilling */
+.app .sd-pair > .sd-btn:not(.big) { height: auto; min-height: 44px; padding: 8px 12px; line-height: 1.25; }
+
+/* the site check before "verified on site" */
+.app .sd-check-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .sd-check-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: 13.5px; color: var(--ink); }
+.app .sd-check-list li + li { border-top: 1px solid var(--line); }
+.app .sd-check-list b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.app .sd-check-list li.done b { color: var(--green); }
+.app .sd-seg button:disabled { opacity: .45; cursor: not-allowed; }
+.app .sd-seg button:disabled:hover { color: var(--muted); }
+
+/* an obstacle's height not typed: the kind's usual one, in grey */
+.app .sd-numwrap.usual .sd-num { color: var(--muted); font-style: italic; font-weight: 500; }
+
+/* closing with a roof and an offer that disagree: the choice, over the button that puts the roof in the offer */
+.app .sd-closeask { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 6px; background: var(--amber-tint); border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); }
+.app .sd-closeask p { font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.app .sd-closeask .sd-btn { width: 100%; height: auto; min-height: 44px; padding: 8px 12px; line-height: 1.25; }
+

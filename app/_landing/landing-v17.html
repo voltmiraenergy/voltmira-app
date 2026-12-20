@@ -28,13 +28,13 @@
 <!--FONT_PRELOAD-->
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
 <link rel="preload" as="image" type="image/avif" href="/landing/v17/video/poster-1600.avif" imagesrcset="/landing/v17/video/poster-960.avif 960w, /landing/v17/video/poster-1600.avif 1600w, /landing/v17/video/poster-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="/landing/v12/site.css?v=2">
+<link rel="stylesheet" href="/landing/v12/site.css?v=4">
 <link rel="stylesheet" href="/landing/v14/brand.css?v=2">
 <link rel="stylesheet" href="/landing/v14/day.css?v=1">
 <link rel="stylesheet" href="/landing/v15/photo.css?v=5">
 <link rel="stylesheet" href="/landing/v16/home16.css?v=5">
 <link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
-<link rel="stylesheet" href="/landing/v17/home17.css?v=15">
+<link rel="stylesheet" href="/landing/v17/home17.css?v=16">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
@@ -55,14 +55,13 @@
     </picture>
     <video class="h18-video" id="heroVideo" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture data-wide="/landing/v17/video/hero-1280" data-narrow="/landing/v17/video/hero-960"></video>
   <div class="wrap hero-in h17-in">
-    <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">The sun is free,</span> <span class="h17-l">and so is VoltMira.</span> <span class="h17-d">For your home and for the people who install the panels.</span></h1>
+    <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">The sun is free,</span> <span class="h17-l">and so is VoltMira.</span></h1>
     <form class="h18-form" id="heroForm" action="__P_discover__" method="get" novalidate>
       <label class="h18-label" for="heroAddr" data-i18n="v18_addr_label">The address of your home</label>
       <div class="h18-row">
         <input class="h18-input" id="heroAddr" name="addr" type="text" autocomplete="street-address" maxlength="200" placeholder="Street, number, town" data-i18n-ph="v18_addr_ph" data-addrpick="nomap">
         <button class="btn btn-amber h18-go" type="submit" data-i18n="v18_go">See your roof</button>
       </div>
-      <p class="h18-note" id="heroNote" data-i18n="v18_note">Free, no account. Next: your bill, and the estimate for your exact roof.</p>
       <p class="h18-links">
         <a href="__P_verify__" data-i18n="v18_offer">Already have an offer? Check it for free</a>
         <a href="#studio" data-i18n="v18_pro">Install panels? VoltMira Studio</a>
@@ -242,10 +241,10 @@
   <div class="wrap">
     <h2 class="d2" id="aH" data-i18n="v17_a_h">Two products, one standard</h2>
     <div class="a17-grid">
-      <div class="a17-qa"><h3 data-i18n="v17_q1">Is it really free?</h3><p data-i18n="v17_a1">Yes, on both sides. The estimate, the offer check and My VoltMira cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p></div>
+      <div class="a17-qa"><h3 data-i18n="v17_q1">Is it really free?</h3><!--MY_ON--><p data-i18n="v17_a1">Yes, on both sides. The estimate, the offer check and My VoltMira cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_ON--><!--MY_OFF--><p data-i18n="v17_a1_off">Yes, on both sides. The estimate and the offer check cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_OFF--></div>
       <div class="a17-qa"><h3 data-i18n="v17_q2">If installers use VoltMira Studio, is the check still independent?</h3><p data-i18n="v17_a2">Yes. Studio makes the installer's offer; the check reads it like any other offer, by the same published method, and does not know which tool made it. No installer can pay for a better result, and nobody pays us at all.</p></div>
       <div class="a17-qa"><h3 data-i18n="v17_q3">Can I check an offer made with VoltMira Studio?</h3><p data-i18n="v17_a3">Yes, like any other. The offer says it was prepared with VoltMira Studio, so you know it is the installer's own document and not a VoltMira check.</p></div>
-      <div class="a17-qa"><h3 data-i18n="v17_q4">Does my installer see what I save?</h3><p data-i18n="v17_a4">No. What you save in My VoltMira is kept in a database separate from VoltMira Studio, and only you can read it.</p></div>
+      <!--MY_ON--><div class="a17-qa"><h3 data-i18n="v17_q4">Does my installer see what I save?</h3><p data-i18n="v17_a4">No. What you save in My VoltMira is kept in a database separate from VoltMira Studio, and only you can read it.</p></div><!--/MY_ON--><!--MY_OFF--><div class="a17-qa"><h3 data-i18n="v17_q4_off">Do I need an account?</h3><p data-i18n="v17_a4_off">No. The estimate and the offer check work without an account or a password.</p></div><!--/MY_OFF-->
     </div>
     <p class="a17-more"><a href="__P_faq__" data-i18n="v12_tr_l_faq">All questions</a></p>
   </div>

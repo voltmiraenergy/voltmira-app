@@ -83,7 +83,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
 
   if (printMode) {
     return (
-      <main lang={lang} style={{ background: "#F7F5EF", minHeight: "100vh" }}>
+      <main lang={lang} style={{ background: "#FFFFFF", minHeight: "100vh" }}>
         <HtmlLang lang={lang} />
         <PrintSheet code={refCode} intro={intro} company={company} inputs={inputs} quote={q} lang={lang} sentAt={sentAt} preparedBy={preparedBy} bom={bom}
           roofAreaM2={roofAreaM2} roofOrientation={roofOrientation} roofPlanes={roofPlanes} roofSat={roofSat} roofSite={roofSite} roofPhoto={roofPhoto} roofPhotoPlace={roofPhotoPlace} roofSides={roofSides} roofStatus={roofStatus}
@@ -360,7 +360,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                             )}
                           </div>
                           <span className="po-eq-w">{it.warranty ? tr("pdf_warranty_v", { n: it.warranty }) : <i>{p("q4_war_tbc")}</i>}</span>
-                          <span className="po-eq-q po-m"><span className="pp-sr">{ppt("qty", lang)}: </span>× {it.qty}</span>
+                          <span className="po-eq-q po-m"><span className="pp-sr">{ppt("qty", lang)}: </span>{it.qtyText}</span>
                         </li>
                       );
                     })}

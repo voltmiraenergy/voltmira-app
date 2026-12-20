@@ -8,7 +8,10 @@ import { requireMy, myContext } from "../../lib/my/server.js";
 import { tFor } from "../../lib/my/copy.js";
 import { PATHS, analysisPath } from "../../lib/my/paths.js";
 import { discoverFor, verifyFor } from "../../lib/my/links.js";
-import { activityFeed } from "../../lib/my/views.js";
+import { activityFeed, analysisTitle, fmtDate, fmtDay, fmtMonth, fmtNum, fmtPrice } from "../../lib/my/views.js";
+import { propertyPath } from "../../lib/my/paths.js";
+import { reminderKey } from "../../lib/my/home.js";
+import { dashboardHome } from "../../lib/my/homeData.js";
 import { assessmentOf } from "../../lib/my/snapshots.js";
 import * as repo from "../../lib/my/repo.js";
 import Shell, { PageHead } from "./_components/Shell.jsx";
@@ -24,8 +27,8 @@ export default async function Dashboard() {
   const ctx = await requireMy(PATHS.home);
   const { lang, db } = ctx;
   const t = tFor(lang);
-  const [counts, props, all, unlinked] = await Promise.all([
-    repo.counts(db), repo.listProperties(db, { from: 0, to: 3, order: "updated_at" }), repo.listAnalyses(db, { from: 0, to: 199 }), repo.countUnlinked(db),
+  const [counts, props, all, unlinked, home] = await Promise.all([
+    repo.counts(db), repo.listProperties(db, { from: 0, to: 3, order: "updated_at" }), repo.listAnalyses(db, { from: 0, to: 199 }), repo.countUnlinked(db), dashboardHome(db, lang),
   ]);
 
   if (!counts.ok) {
@@ -87,6 +90,22 @@ export default async function Dashboard() {
                 <OfferLabel assessment={lastAssessment} lang={lang} mini />
                 <p className="fine">{t("dash_label_note")}</p>
                 <Link className="btn btn-ghost btn-sm" href={analysisPath(lastOffer.id)}>{t("dash_label_open")}</Link>
+              </section>
+            ) : null}
+            {/* coming up: warranties ending and services due from the home files, questions still open with an installer, the last bill (lib/my/homeData.js) */}
+            {!home.off ? (
+              <section className="card" aria-labelledby="cu-h">
+                <h2 className="h3" id="cu-h">{t("cu_h")}</h2>
+                {home.due.length || home.open.length || home.bill ? (
+                  <ul className="act">
+                    {home.due.map((r) => {
+                      const it = home.items.find((i) => i.id === r.itemId) || {};
+                      return <li key={`${r.itemId}-${r.what}`}><Link href={propertyPath(r.propertyId)}>{[t("hf_kind_" + r.kind), it.maker].filter(Boolean).join(", ")}: {t(reminderKey(r), { date: fmtDay(r.date, lang) })}</Link></li>;
+                    })}
+                    {home.open.map((a) => <li key={a.id}><Link href={analysisPath(a.id)}>{t("cu_questions", { n: a.n })}</Link><time>{analysisTitle(a, t, lang)}, {fmtDate(a.created_at, lang)}</time></li>)}
+                    {home.bill ? <li><Link href={propertyPath(home.bill.property_id)}>{t("cu_bill", { month: fmtMonth(home.bill.month, lang), kwh: fmtNum(home.bill.kwh, lang), amount: `${fmtPrice(home.bill.amount, lang)} ${home.bill.currency}` })}</Link></li> : null}
+                  </ul>
+                ) : <p className="muted">{t("cu_none")}</p>}
               </section>
             ) : null}
             <section className="card" aria-labelledby="recent-h">

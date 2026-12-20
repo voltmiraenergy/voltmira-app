@@ -25,6 +25,17 @@ configured.
 | `delete_my_data()` | the caller's properties and analyses (security invoker; the account stays). |
 | `delete_my_account()` | the caller's sign-in (security definer, owner `postgres`); every row goes with it by `on delete cascade`. |
 
+`002_my_home.sql` (2026-12-20) adds the home after the check, four tables with the same rules (owner-only row level security, column-level
+update grants, composite keys to the owner's own property or analysis, row caps, `on delete cascade`, so `delete_my_data()` and
+`delete_my_account()` carry them with no change):
+
+| Object | Purpose |
+|---|---|
+| `home_bills` | one electricity bill per property and month: kWh, amount, currency (MDL, RON, EUR). At most 1,200 per person. |
+| `home_readings` | one production reading per property and month, in kWh. At most 1,200 per person. |
+| `home_items` | the home energy file: type, maker, model, serial, quantity, install, warranty and service dates, installer and contact, a note. No documents. At most 300 per person. |
+| `question_states` | where each installer question of a saved check stands (asked, answered, settled) with the person's note of the answer. At most 3,000 per person. |
+
 Authorization is the database's, not the app's: every row has `owner_id = auth.uid()`; the `anon` role has no privileges; the
 `authenticated` role has column-level grants (it cannot change `owner_id`, nor an analysis's results); the property and the older
 version an analysis points at must belong to the same person (composite keys include the owner). The application talks to the database
@@ -41,6 +52,7 @@ version an analysis points at must belong to the same person (composite keys inc
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | before launch | without them the sign-in limiter counts per server instance only, which is weak |
 | service-role key | **no** | My VoltMira does not use it. Do not add it to the app's environment for this feature |
 | `MY_TEST_INBOX_URL` | **local only** | `http://127.0.0.1:54399/inbox`, the page of the local sign-in look-alike (`scripts/my-fake-supabase.mjs`) that lists the codes it "e-mailed". The sign-in page then shows a "Local test mode" notice. Ignored unless the consumer database is that look-alike, so it does nothing against a staging or production project. Never set it on a deployment |
+| `MY_GOOGLE` | optional | `on` shows "Continue with Google" on the sign-in page. Switch it on only after step 8 below is done on the same project, or the button ends on a Supabase error |
 
 Set these **before the deployment is built**: the static homepage decides at build time whether to show My VoltMira (on Vercel the
 variables are the same at build and run time; change them, then redeploy).
@@ -50,7 +62,8 @@ variables are the same at build and run time; change them, then redeploy).
 My VoltMira is passwordless: an e-mail code or an e-mail link. No password, no phone number. Dashboard names vary a little between
 versions.
 
-1. **Providers.** Keep Email on. Turn every other provider off (no OAuth, no phone). Turn anonymous sign-ins off. Leave "Allow new
+1. **Providers.** Keep Email on. Google is the only other provider allowed, and only together with `MY_GOOGLE=on` (step 8). Turn every
+   other provider off (no other OAuth, no phone). Turn anonymous sign-ins off. Leave "Allow new
    users to sign up" on: a first sign-in creates the account.
 2. **E-mail templates.** Both the "Magic Link" template and the "Confirm signup" template (a new person receives the second) must show
    the code **and** carry a link. The application sends `emailRedirectTo` as `<origin>/my/auth/confirm?next=<path>`, so the link is:
@@ -80,12 +93,23 @@ versions.
    accounts that bypasses the app's limits. Supabase's Auth rate limits are the control until CAPTCHA is wired.
 7. **Sessions.** The cookie lasts 30 days and is renewed while the workspace is in use. Supabase's access token lifetime (default one
    hour) and refresh-token rotation can stay at their defaults.
+8. **Google (optional).** In Google Cloud, create an OAuth client of type Web application whose authorized redirect URI is
+   `https://<project-ref>.supabase.co/auth/v1/callback`. In Supabase, Authentication, Providers, Google: turn it on and paste the
+   client ID and secret. In URL configuration add `<origin>/api/my/auth/callback**` for each origin: the application sends
+   `redirectTo` as `<origin>/api/my/auth/callback?next=<path>`, and the `**` lets the query string through. Then set `MY_GOOGLE=on`
+   and redeploy. The flow is PKCE: the verifier sits in the HttpOnly cookie `vm-my-auth-code-verifier` for at most 10 minutes, so a
+   code carried to another browser cannot finish, and a code works once. Google passes the account's name and picture to Supabase
+   Auth with the address; My VoltMira reads only the address. Supabase links a Google sign-in to an existing e-mail account with the
+   same verified address. **Tested only against the local look-alike's simulated Google** (`lib/my/google.test.js`, e2e journey 1):
+   do one real round trip on staging, including the same-address link and the Cancel button, before switching it on live.
 
 ## Run the migration
 
 1. Open the **staging** project's SQL editor.
 2. Paste the whole of `001_my_voltmira.sql` and run it. It is one transaction: it completes or leaves nothing behind.
 3. Run it a second time: it must complete without error (it is idempotent).
+4. Then paste the whole of `002_my_home.sql` and run it, also twice. It touches only its own four tables, their policies and triggers.
+   Until it has run, the property page says the home sections wait for the database update, and everything else works as before.
 
 ## Verify on staging (not done yet)
 

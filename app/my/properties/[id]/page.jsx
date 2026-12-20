@@ -8,12 +8,16 @@ import { tFor, pick } from "../../../../lib/my/copy.js";
 import { cleanId, PATHS, propertyPath, editPropertyPath, analysisPath } from "../../../../lib/my/paths.js";
 import { discoverFor, verifyFor } from "../../../../lib/my/links.js";
 import { verifyStrings } from "../../../../lib/my/verifyStrings.js";
-import { analysisTitle, summaryLine, energyUseLine, fmtDate, fmtNum } from "../../../../lib/my/views.js";
+import { analysisTitle, summaryLine, energyUseLine, fmtDate, fmtNum, unitKwh } from "../../../../lib/my/views.js";
 import * as repo from "../../../../lib/my/repo.js";
 import Shell, { PageHead } from "../../_components/Shell.jsx";
 import Icon from "../../_components/Icon.jsx";
 import PropertyActions from "../../_components/PropertyActions.jsx";
 import Journey from "../../_components/Journey.jsx";
+import BillTracker from "../../_components/BillTracker.jsx";
+import PromiseTracker from "../../_components/PromiseTracker.jsx";
+import HomeFile from "../../_components/HomeFile.jsx";
+import { propertyHome, todayIso, lastMonth } from "../../../../lib/my/homeData.js";
 
 export async function generateMetadata() {
   const { lang } = await myContext();
@@ -34,7 +38,10 @@ export default async function PropertyPage({ params }) {
   const p = got.row;
   const t = tFor(lang);
   const vt = verifyStrings(lang);
-  const [an, reports] = await Promise.all([repo.listAnalyses(db, { from: 0, to: 49, propertyId: id }), repo.listReports(db)]);
+  const [an, reports, home] = await Promise.all([repo.listAnalyses(db, { from: 0, to: 49, propertyId: id }), repo.listReports(db), propertyHome(db, id)]);
+  // the words the home sections need in the browser (lib/my/copy.js pick: functions cannot cross to the browser)
+  const homeCopy = (...keys) => pick(lang, ...keys, "month_l", "saved_ok", "replaced_ok", "deleted_ok", "fe_*", "err_*", "delete", "cancel", "working", "loading", "save", "edit");
+  const thisMonth = lastMonth();
   const analyses = an.ok ? an.rows : [];
   const ids = new Set(analyses.map((a) => a.id));
   const myReports = reports.ok ? reports.rows.filter((r) => ids.has(r.analysis_id)) : [];
@@ -48,7 +55,7 @@ export default async function PropertyPage({ params }) {
   const system = [
     eq.solarKwp != null ? [bare(t("pf_solar")), `${fmtNum(eq.solarKwp, lang, 2)} kWp`] : null,
     eq.inverterKw != null ? [bare(t("pf_inverter")), `${fmtNum(eq.inverterKw, lang, 2)} kW`] : null,
-    eq.batteryKwh != null ? [bare(t("pf_battery")), `${fmtNum(eq.batteryKwh, lang, 2)} kWh`] : null,
+    eq.batteryKwh != null ? [bare(t("pf_battery")), `${fmtNum(eq.batteryKwh, lang, 2)} ${unitKwh(lang)}`] : null,
     eq.evCharger ? [t("pf_ev"), ""] : null,
     eq.heatPump ? [t("pf_heatpump"), ""] : null,
   ].filter(Boolean);
@@ -88,6 +95,15 @@ export default async function PropertyPage({ params }) {
           ) : <p className="muted">{t("pd_reports_none")}</p>}
         </section>
       </div>
+
+      {/* the home after the check: bills, production against the offer, the home energy file (lib/my/home.js); left out until the database has them */}
+      {home.off ? <p className="fine" style={{ marginBottom: "clamp(24px,4vw,40px)" }}>{t("home_off")}</p> : (
+        <div className="home-secs">
+          <BillTracker copy={homeCopy("hb_*", "cur_*")} lang={lang} propertyId={id} bills={home.bills} estimate={home.estimate} defaultMonth={thisMonth} />
+          <PromiseTracker copy={homeCopy("pp_*")} lang={lang} propertyId={id} readings={home.readings} promise={home.promise} promiseReason={home.promiseReason} hasPlace={home.hasPlace} defaultMonth={thisMonth} />
+          <HomeFile copy={homeCopy("hf_*")} lang={lang} propertyId={id} items={home.items} offerItems={home.offerItems} today={todayIso()} />
+        </div>
+      )}
 
       <section aria-labelledby="an-h" style={{ marginBottom: "clamp(24px,4vw,40px)" }}>
         <div className="sec-h"><h2 className="h2" id="an-h">{t("pd_analyses")}</h2></div>

@@ -10,7 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const wanted = process.argv.slice(2).filter((a) => /^[1-7]$/.test(a));
 const list = wanted.length ? wanted : ["1", "2", "3", "4", "5", "6", "7"];
 const TITLES = {
-  1: "sign-in (code, wrong code, link), properties, sign-out, link sign-in keeps its destination",
+  1: "sign-in (code, wrong code, link), properties, sign-out, link sign-in keeps its destination, Continue with Google (where switched on)",
   2: "Discover with a property prefilled, saved from the result page",
   3: "Verify saved, shown by the shared renderer, signed-out path saves after sign-in",
   4: "every page at 320 to 1920 px in English, Romanian and Russian: no overflow, no CSP violation, no console error",

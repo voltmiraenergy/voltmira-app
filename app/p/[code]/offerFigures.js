@@ -62,16 +62,26 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
         : l.kind === "battery" ? [pr.kwh ? `${nf(pr.kwh, 2)} ${kwhU}` : "", pr.chem || ""]
           : [localSpec(pr.type || l.spec || "", lang)]).filter(Boolean).join(", ") : "";
     const warranty = pr && pr.warrantyYears > 0 && pr.warrantyVerified !== false ? pr.warrantyYears : null;
+    // the starter equipment (lib/supplierCatalog.js autoBom, lib/quoteOptions.js catalogBom) counts mounting per kWp of the
+    // system it holds: shown as that power ("6,60 kWp"), never as "× 6.6" pieces
+    const perKwp = l.kind === "mounting" && kw > 0 && Math.abs(Number(l.qty) - Math.round(kw * 10) / 10) < 1e-9;
     return {
       kind: l.kind, label: kindLabel(l.kind, lang), name: [l.brand, l.model].filter(Boolean).join(" ").trim() || localSpec(l.spec, lang),
-      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), warranty,
+      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), qtyText: perKwp ? kwp : `× ${Number(l.qty)}`, warranty,
       photo: pr ? photos?.[pr.photoUrl] || null : null, photoUrl: pr?.photoUrl || null, productUrl: pr?.productUrl || null,
     };
   });
 
   // ---- the technical summary, from the quoted equipment where it says so; otherwise "to be confirmed" (null), never a guess
-  const dc = designCheck({ bom: lines, kw, battKwh, consKwh: consEff, market: inputs.market });
-  const acKw = dc.fromBom?.inverter ? dc.acKw : null;
+  // with the roof's strings frozen in the offer (lib/proposalSnapshot.js roofWiring), the checks run on them; an offer sent
+  // before they were kept has none, and keeps its even split
+  const dc = designCheck({ bom: lines, kw, battKwh, consKwh: consEff, market: inputs.market, roof: inputs.roofWiring && typeof inputs.roofWiring === "object" ? inputs.roofWiring : null });
+  // AC power: the datasheet register's (designCheck), else the maker's catalogue for that exact model (the same source the
+  // equipment list prints "6,0 kW AC" from); with neither it stays "to be confirmed", never the line's own words or a guess
+  const invLine = lines.find((l) => l.kind === "inverter");
+  const invCat = invLine ? productOf(invLine) : null;
+  const acKw = dc.fromBom?.inverter ? dc.acKw
+    : invCat && Number(invCat.kw) > 0 ? Number(invCat.kw) * Math.max(1, Math.round(Number(invLine.qty) || 0)) : null;
   const ratio = acKw > 0 ? kw / acKw : null;
   const panelQty = lines.filter((l) => l.kind === "panel").reduce((s, l) => s + (Number(l.qty) || 0), 0);
   const inv = inverterFacts(lines);

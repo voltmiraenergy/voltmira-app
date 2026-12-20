@@ -9,7 +9,7 @@
 //   4 the label    the offer label and the offer sheet (results.js)
 // After a result, "the installer answered" brings the offer back to step 2; the next result says what changed.
 // Nothing is stored: the offer lives in this page and goes nowhere unless the person downloads, copies or saves it.
-import { $, strings } from "./dom.js";
+import { $, strings, loaderLine } from "./dom.js";
 import { classifyFile } from "../../lib/docLimits.js";
 import { emptyOffer, normalizeOffer, parseNumberLoose, MAX_DOCS } from "../../lib/offerModel.js";
 import { readingOrder, specPages } from "../../lib/docSet.js";
@@ -19,6 +19,7 @@ import { createPreview } from "./preview.js";
 import { createReview } from "./review.js";
 import { createCheck } from "./check.js";
 import { renderKeyCards } from "./keycards.js";
+import { renderUnderstood } from "./understood.js";
 import { takeHandoff } from "./handoff.js";
 import { renderCompare, removeFromCompare, clearCompare } from "./compare.js";
 import DEMOS from "./demoData.json";
@@ -35,7 +36,7 @@ const ui = {
     docs: $("#pvDocs"), addMore: $("#pvAddMore"), addIn: $("#pvAddIn"), docErr: $("#pvDocErr"), pages: $("#pvPages"), masked: $("#pvMasked"), total: $("#pvTotal"),
     imgNote: $("#pvImgNote"), sendImg: $("#pvSendImg"), consent: $("#pvConsent"), consentText: $("#pvConsentText"), go: $("#pvGo"), back: $("#pvBack"), err: $("#pvErr"),
   },
-  rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), confirmBox: $("#rvConfirmBox"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp"), key: $("#rvKey"), more: $("#rvMore") },
+  rv: { banner: $("#rvBanner"), flags: $("#rvFlags"), form: $("#rvForm"), confirm: $("#rvConfirm"), confirmBox: $("#rvConfirmBox"), notice: $("#rvNotice"), err: $("#rvErr"), done: $("#rvDone"), exp: $("#rvExp"), key: $("#rvKey"), more: $("#rvMore"), summary: $("#rvSummary") },
   live: $("#live"),
 };
 
@@ -75,7 +76,14 @@ function applyStatus() {
 let mode = null;            // where the offer under review came from: "file", "demo", "manual", "revise"
 let confirmed = null;       // the offer as confirmed, the one the check assesses
 const preview = createPreview(ui.pv, t, lang);
-const drawCards = () => renderKeyCards(ui.rv.key, review.getOffer(), { t, lang, onFix: () => { ui.rv.more.open = true; ui.rv.more.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); } });
+// "what we understood" (Phase 7): one sentence above the cards, and how many questions about the home step 3 will put (check.js planFor)
+const drawCards = () => {
+  const o = review.getOffer();
+  let asked = null;
+  try { asked = check.planFor(o).ask.length; } catch { asked = null; }
+  renderUnderstood(ui.rv.summary, o, { t, lang, asked });
+  renderKeyCards(ui.rv.key, o, { t, lang, onFix: () => { ui.rv.more.open = true; ui.rv.more.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); } });
+};
 const review = createReview({ ...ui.rv }, t, lang, { onChange: () => drawCards() });
 const check = createCheck({
   t, T, lang, getOffer: () => confirmed, back: () => go("review"), announce: (m) => { ui.live.textContent = m; },
@@ -207,9 +215,8 @@ document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("clic
 
 // ---------- the preview: send what was approved, one document at a time (offers first, the first is the main one; then datasheets, told
 // which models the offers name), and put the readings together (lib/docMerge.js)
-const busy = document.createElement("p");
-busy.className = "vnote";
-busy.setAttribute("role", "status");
+// while the documents are read: the VoltMira mark writing itself beside what is being read (public/vm/loader.css)
+const { box: busy, text: busyText } = loaderLine("vnote");
 busy.hidden = true;
 ui.pv.err.before(busy);
 ui.pv.back.addEventListener("click", () => { preview.reset(); ui.pv.docErr.textContent = ""; go("add"); });
@@ -239,7 +246,7 @@ ui.pv.go.addEventListener("click", async () => {
   let mock = false;
   const models = () => [...new Set(offers.flatMap((o) => o.offer.lines.filter((l) => EQUIPMENT.has(l.category) && l.model).map((l) => l.model)))].slice(0, 12);
   for (const [i, d] of order.entries()) {
-    busy.textContent = (status.mock ? t("pv_mock") + " " : "") + t(order.length > 1 ? "pv_reading_n" : "pv_reading", { name: d.name, n: i + 1, total: order.length });
+    busyText.textContent = (status.mock ? t("pv_mock") + " " : "") + t(order.length > 1 ? "pv_reading_n" : "pv_reading", { name: d.name, n: i + 1, total: order.length });
     let body;
     try { body = await preview.payload(d.id); } catch (e) { failed.push({ id: d.id, code: e && e.message === "too_large" ? "too_large" : "failed" }); continue; }
     const common = { consent: true, lang, fileName: d.name, doc: d.id, ...body };
@@ -253,7 +260,7 @@ ui.pv.go.addEventListener("click", async () => {
     // a datasheet bound into the offer: its pages with technical data are read for the equipment's values too (nothing more is sent)
     const tech = new Set(d.mode === "text" ? specPages(body.pages) : []);
     if (tech.size) {
-      busy.textContent = t("pv_reading_tech", { name: d.name });
+      busyText.textContent = t("pv_reading_tech", { name: d.name });
       const r2 = await post("/api/offer-read?role=datasheet", { ...common, pages: body.pages.filter((p) => tech.has(p.n)), models: models() });
       if (r2.ok && Array.isArray(r2.body.sheets)) sheets.push({ doc: d.id, sheets: r2.body.sheets, flags: r2.body.flags || [] });
     }
