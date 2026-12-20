@@ -1,7 +1,7 @@
 // app/my/_components/DiscoverView.jsx: a saved Discover result, drawn from the row exactly as it was saved: the figures, the three scenarios, the options
 // compared, what the person entered, and what the result rests on (assumptions and sources, each as the engine recorded it). Nothing is recomputed
 // or looked up again. Server component: everything here is text from the row, escaped by React.
-import { fmtNum, fmtMoney } from "../../../lib/my/views.js";
+import { fmtNum, fmtMoney, unitKwh } from "../../../lib/my/views.js";
 
 const SCEN = [["pess", "p"], ["expc", "e"], ["opti", "o"]];
 
@@ -47,8 +47,8 @@ export default function DiscoverView({ row, t, lang }) {
         <h2 className="h2" id="dv-h">{t("dv_h")}</h2>
         <dl className="facts">
           <div><dt>{t("dv_rec")}</dt><dd>{fmtNum(r.recommendedKw, lang)} kWp</dd></div>
-          <div><dt>{t("dv_prod")}</dt><dd>{fmtNum(r.prodKwh, lang, 0)} kWh <small>{t("per_year")}</small></dd></div>
-          <div><dt>{t("dv_use")}</dt><dd>{fmtNum(r.annualConsKwh, lang, 0)} kWh <small>{t("per_year")}</small></dd></div>
+          <div><dt>{t("dv_prod")}</dt><dd>{fmtNum(r.prodKwh, lang, 0)} {unitKwh(lang)} <small>{t("per_year")}</small></dd></div>
+          <div><dt>{t("dv_use")}</dt><dd>{fmtNum(r.annualConsKwh, lang, 0)} {unitKwh(lang)} <small>{t("per_year")}</small></dd></div>
           <div><dt>{t("dv_cost")}</dt><dd>{money(r.cost && r.cost.local)}{r.cost && r.cost.eur != null ? <small>{fmtMoney(r.cost.eur, "EUR", lang)}</small> : null}</dd></div>
           <div><dt>{t("dv_save")}</dt><dd>{money(r.annualSavings && r.annualSavings.local)}</dd></div>
           {r.baseline && r.baseline.annualLocal != null ? <div><dt>{t("dv_baseline")}</dt><dd>{money(r.baseline.annualLocal)}</dd></div> : null}

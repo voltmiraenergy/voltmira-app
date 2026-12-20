@@ -39,7 +39,7 @@ const MOLDOVA = [
   { title: "Paneles solares en Cariñena, España (solar trackers, Spain)", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Paneles_solares_en_Cari%C3%B1ena,_Espa%C3%B1a,_2015-01-08,_DD_09-12_PAN.JPG", where: "Homepage, the band above the independence statement" },
   { title: "Solaranlage auf einem Hausdach (solar panels on a house roof, Germany)", author: "Jürgen Striewski", href: "https://commons.wikimedia.org/wiki/File:Solaranlage_auf_einem_Hausdach.jpg", where: "Discover page" },
   // the sign-in page (2026-11-11): a wind farm in Calabria, same licence, cropped to its right half and resized
-  { title: "Montebello Jonico, Parco Eolico di Fucidà (a wind farm on a hill above the sea, Italy)", author: "Benjamin Smith", href: "https://commons.wikimedia.org/wiki/File:Montebello_Jonico_-_Parco_Eolico_di_Fucid%C3%A0.jpg", where: "Sign-in page (cropped to the right half)" },
+  { title: "Montebello Jonico, Parco Eolico di Fucidà (a wind farm on a hill above the sea, Italy)", author: "Benjamin Smith", href: "https://commons.wikimedia.org/wiki/File:Montebello_Jonico_-_Parco_Eolico_di_Fucid%C3%A0.jpg", where: "The My VoltMira sign-in page until 15 December 2026 (cropped to the right half)" },
 ];
 
 const PHOTOS = [
@@ -65,7 +65,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-EFYB8VJXNT",
     licence: CC0,
-    where: "Homepage, the estimate card, and the Discover page",
+    where: "Homepage, the estimate card, the Discover page, and the VoltMira Studio sign-in page",
   },
   {
     title: "Solar panels (a field under green hills)",
@@ -123,6 +123,15 @@ const PHOTOS = [
     href: "https://commons.wikimedia.org/wiki/File:20131002_xl_wiki_5191.JPG",
     licence: CCBYSA3,
     where: "The homepage's first screen until 7 December 2026, and the link previews shared before then (resized and converted to modern image formats; the adapted image is shared under the same licence)",
+  },
+  // the My VoltMira sign-in page (2026-12-16): a giant solar canopy in Barcelona, first published on Unsplash under CC0
+  {
+    title: "Barcelona, Spain (a giant solar canopy against an evening sky)",
+    author: "Biel Morro",
+    source: "Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:Barcelona,_Spain_(Unsplash_HCha-UHkIg8).jpg",
+    licence: CC0,
+    where: "The My VoltMira sign-in page",
   },
   // the homepage's first screen as video (Batch 14, 2026-12-07): two clips cut into one silent loop
   {

@@ -11,6 +11,8 @@ import { clientIp } from "../../../lib/ratelimit.js";
 import { consumerLimited } from "../../../lib/consumerLimit.js";
 import { memoryCache, getClippingCurve, getSolarYield, getHourlyPerKwp } from "@voltmira/engine/pvgis";
 import { getSiteClimate } from "@voltmira/engine/siteClimate";
+import { after } from "next/server";
+import { countingOn, countStep } from "../../../lib/funnelCount.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,4 +39,6 @@ export const POST = (req) => handleOfferAssess(req, {
   yieldFor: (lat, lon, o) => getSolarYield(lat, lon, { ...o, cache, timeoutMs: 8_000 }),
   // PVGIS's hourly year, only when a smart meter's hours came with the check
   seriesFor: (lat, lon, o) => getHourlyPerKwp(lat, lon, { ...o, cache, timeoutMs: 15_000 }),
+  // one more completed check in today's total, after the answer has gone; off until lib/funnelCount.js's three locks are open
+  onDone: ({ lang }) => { if (countingOn()) after(() => countStep("check_done", lang)); },
 });

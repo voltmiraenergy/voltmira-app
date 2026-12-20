@@ -251,7 +251,7 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
           <>
             <div className="ld-warn"><b>{t("ld_warn_title", lang)}</b> {t("ld_diagram_note", lang)}</div>
             <SingleLineDiagram lang={lang} bom={project.bom} kw={project.kw} battKwh={project.battKwh}
-              hasBattery={!!project.batt} phases={undefined} market={project.market}
+              hasBattery={!!project.batt} phases={undefined} market={project.market} roof={project.roof || null}
               projectTitle={project.clientName} projectAddress={project.address} />
             <div className="ld-foot">
               <button type="button" className="btn ghost" onClick={onClose}>{t("cat_det_close", lang)}</button>
@@ -275,7 +275,7 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
           {docType === "commissioning" && <pre className="ld-print-doc">{commissioningText}</pre>}
           {docType === "diagram" && (
             <SingleLineDiagram lang={lang} bom={project.bom} kw={project.kw} battKwh={project.battKwh}
-              hasBattery={!!project.batt} phases={undefined} market={project.market}
+              hasBattery={!!project.batt} phases={undefined} market={project.market} roof={project.roof || null}
               projectTitle={project.clientName} projectAddress={project.address} />
           )}
         </div>

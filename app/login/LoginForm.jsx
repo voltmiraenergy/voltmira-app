@@ -20,7 +20,6 @@ import { supabaseBrowser } from "../../lib/supabase-browser.js";
 import { LOGIN_LANGS, SITE_PATH } from "./copy.js";
 import { bootstrapWorkspace } from "../../lib/bootstrapWorkspace.js";
 import PhoneField from "../../components/PhoneField.jsx";
-import { PRO_BRAND } from "../../lib/brand.js";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -112,7 +111,12 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   // Back from a Google round trip that didn't complete (/auth/callback sends ?error=auth).
-  useEffect(() => { if (error && M[error]) toast(M[error]); }, [error, M, toast]);
+  // (in a callback, after the first paint, so the notice slides in rather than being set during the effect)
+  useEffect(() => {
+    if (!error || !M[error]) return undefined;
+    const id = setTimeout(() => toast(M[error]), 0);
+    return () => clearTimeout(id);
+  }, [error, M, toast]);
 
   // The root layout renders <html lang="en">; screen readers should hear this page's language.
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -293,9 +297,11 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
 
         <div className="fp-main">
           <form className="form" onSubmit={submit}>
-            <p className="form-kicker">{PRO_BRAND}</p>
-            <h2 className="form-h">{isUp ? (dev ? c.dev_h : c.signup_h) : c.signin_h}</h2>
-            <p className="form-sub">{isUp ? (dev ? c.dev_sub : c.signup_sub) : c.signin_sub}</p>
+            {/* the product's name is on the photograph now; the heading and its line are drawn anew (and rise in) when the tab changes */}
+            <div className="form-head" key={mode}>
+              <h2 className="form-h">{isUp ? (dev ? c.dev_h : c.signup_h) : c.signin_h}</h2>
+              <p className="form-sub">{isUp ? (dev ? c.dev_sub : c.signup_sub) : c.signin_sub}</p>
+            </div>
 
             <div className={`seg ${isUp ? "up" : ""}`} role="tablist" aria-label={c.tabs_label}>
               <span className="seg-thumb" aria-hidden="true" />
@@ -364,13 +370,6 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
               </svg>
               {c.google}
             </button>
-
-            <p className="switch-line">
-              {isUp ? c.have_q : c.new_q}{" "}
-              <button type="button" className="link-btn" onClick={() => switchMode(isUp ? "signin" : "signup")}>
-                {isUp ? c.have_a : c.new_a}
-              </button>
-            </p>
 
             <p className="fine" dangerouslySetInnerHTML={{ __html: c.fine }} />
           </form>

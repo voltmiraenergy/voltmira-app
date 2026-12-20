@@ -20,9 +20,9 @@
 .ck-err{min-height:0;font-size:.92rem;font-weight:500;color:var(--pess-ink)}
 .ck-err:empty{display:none}
 .ck-fine{font-size:.86rem;line-height:1.5;color:var(--muted);max-width:52ch}
-.spin{display:none;width:18px;height:18px;animation:spin .8s linear infinite}
-[aria-busy="true"]>.spin{display:block}
-@keyframes spin{to{transform:rotate(360deg)}}
+/* a busy button shows the VoltMira mark writing itself (public/vm/loader.css) in place of a spinner */
+.vm-ld.btn-busy{display:none}
+[aria-busy="true"]>.vm-ld.btn-busy{display:inline-flex}
 .chk{display:flex;align-items:center;gap:11px;font-size:.95rem;cursor:pointer}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--green);flex:none}
 .more{border-top:1px solid var(--line)}

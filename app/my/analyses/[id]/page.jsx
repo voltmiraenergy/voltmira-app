@@ -19,6 +19,8 @@ import Icon from "../../_components/Icon.jsx";
 import AnalysisMeta from "../../_components/AnalysisMeta.jsx";
 import DiscoverView from "../../_components/DiscoverView.jsx";
 import ViewerLoader from "../../_components/ViewerLoader.jsx";
+import QuestionTracker from "../../_components/QuestionTracker.jsx";
+import { checkHome } from "../../../../lib/my/homeData.js";
 
 export async function generateMetadata() {
   const { lang } = await myContext();
@@ -43,6 +45,8 @@ export default async function AnalysisPage({ params, searchParams }) {
   const title = analysisTitle({ ...row, title: null }, t, lang);
   const isVerify = row.kind === "verify";
   const view = isVerify ? assessmentOf(row) : null;
+  // the questions for the installer with where each stands, and what changed since the property's check before this one (lib/my/homeData.js)
+  const home = isVerify ? await checkHome(db, row, lang) : null;
 
   return (
     <Shell ctx={ctx} t={t} active="analyses">
@@ -82,11 +86,24 @@ export default async function AnalysisPage({ params, searchParams }) {
           </>
         ) : <DiscoverView row={row} t={t} lang={lang} />}
 
+        {home && !home.off ? (
+          <QuestionTracker copy={pick(lang, "iq_*", "saved_ok", "fe_*", "err_*", "working")} analysisId={id} questions={home.questions} />
+        ) : null}
+
+        {home && !home.off && home.changes ? (
+          <section className="card stack no-print" aria-labelledby="dc-h">
+            <h2 className="h3" id="dc-h">{home.changes.lines.heading}</h2>
+            <p className="fine"><Link className="link" href={analysisPath(home.changes.id)}>{t("dc_prev", { date: fmtDate(home.changes.savedAt, lang) })}</Link></p>
+            {home.changes.lines.items.length ? <ul className="bullets">{home.changes.lines.items.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="muted">{home.changes.lines.none}</p>}
+          </section>
+        ) : null}
+
         <section className="card stack no-print" aria-labelledby="again-h">
-          <h2 className="h3" id="again-h">{t("ad_again")}</h2>
-          <p className="fine">{t("ad_again_note")}</p>
+          <h2 className="h3" id="again-h">{isVerify ? t("iq_recheck_h") : t("ad_again")}</h2>
+          <p className="fine">{isVerify ? t("iq_recheck_p") : t("ad_again_note")}</p>
+          {isVerify && !linked ? <p className="fine">{t("iq_recheck_link")}</p> : null}
           <div className="row">
-            <a className="btn btn-amber" href={isVerify ? verifyFor(lang, row.property_id) : discoverFor(lang, row.property_id)}>{t("ad_again")}</a>
+            <a className="btn btn-amber" href={isVerify ? verifyFor(lang, row.property_id) : discoverFor(lang, row.property_id)}>{isVerify ? t("iq_recheck_btn") : t("ad_again")}</a>
             {linked ? <Link className="btn btn-ghost" href={propertyPath(linked.id)}>{t("ad_view_property")}</Link> : null}
             <Link className="btn btn-ghost" href={PATHS.analyses}>{t("back")}</Link>
           </div>

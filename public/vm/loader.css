@@ -1,0 +1,61 @@
+/* public/vm/loader.css: the one VoltMira loading mark, used by every wait on the site (the installer app, My VoltMira, Discover, the offer
+   check, the roof designer). The exact logo tile (lib/Logo.jsx) writes its three strokes, red, amber, green, the sun lights up on the
+   amber one, then they wipe away and write again; under the page loader a red, amber and green band runs in step. It is the opening
+   screen of the installed app (components/BootSplash.jsx) set on a loop.
+
+   Markup (components/LogoLoader.jsx makes it in React; static pages write it by hand):
+     <span class="vm-ld [vm-ld-page|vm-ld-inline|vm-ld-btn]" role="status">
+       <svg class="vm-ld-mark" viewBox="0 0 34 34" aria-hidden="true"> tile, 3 paths with pathLength="1", the sun circle </svg>
+       <span class="vm-ld-band" aria-hidden="true"><i></i><i></i><i></i></span>   (page size only)
+       <span class="vm-ld-text">Se încarcă</span>                                    (visually hidden on the button size)
+     </span>
+   Under reduced motion nothing moves: the mark stands whole and the words say what is happening. */
+
+.vm-ld{display:inline-flex;align-items:center;gap:10px;color:inherit;font:inherit;line-height:1.3}
+.vm-ld[hidden]{display:none}
+.vm-ld-mark{display:block;flex:none;width:28px;height:28px;overflow:visible}
+.vm-ld-mark path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 3;stroke-dashoffset:1.05;
+  animation:vm-ld-write 1.9s cubic-bezier(.45,.05,.3,1) infinite}
+.vm-ld-mark path:nth-of-type(2){animation-delay:.14s}
+.vm-ld-mark path:nth-of-type(3){animation-delay:.28s}
+.vm-ld-mark circle{transform-box:fill-box;transform-origin:center;opacity:0;animation:vm-ld-sun 1.9s ease-out infinite}
+.vm-ld-text{font-weight:500}
+
+/* the page loader: the mark larger, the band under it, the words under the band, all centred in the space it is given */
+.vm-ld-page{flex-direction:column;justify-content:center;gap:16px;width:100%;min-height:min(62vh,520px);padding:24px 0;text-align:center;
+  /* a page that comes in quickly just appears: the loader shows only if the wait passes 0.3 s, so a fast click never flashes an empty tile */
+  animation:vm-ld-in .25s ease-out .3s both}
+.vm-ld-page .vm-ld-mark{width:56px;height:56px}
+.vm-ld-band{display:flex;gap:4px;width:96px;height:4px}
+.vm-ld-band i{flex:1;border-radius:99px;background:rgba(20,42,33,.12);position:relative;overflow:hidden}
+.vm-ld-band i::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;animation:vm-ld-fill 1.9s ease-in-out infinite}
+.vm-ld-band i:nth-child(1)::after{background:#C4543B}
+.vm-ld-band i:nth-child(2)::after{background:#E89B2D;animation-delay:.14s}
+.vm-ld-band i:nth-child(3)::after{background:#3FAE6A;animation-delay:.28s}
+.vm-ld-page .vm-ld-text{font-size:.95rem;opacity:.72}
+
+/* inline, beside a sentence ("Reading the offer..."): the mark at text height plus a little */
+.vm-ld-inline .vm-ld-mark{width:24px;height:24px}
+
+/* inside a button: the mark alone, the words kept for screen readers */
+.vm-ld-btn{gap:0}
+.vm-ld-btn .vm-ld-mark{width:20px;height:20px}
+.vm-ld-btn .vm-ld-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* on the installer app's dark theme (the only dark page) the band's empty track is light */
+html[data-theme="dark"] .vm-ld-band i{background:rgba(255,255,255,.14)}
+
+/* write (0 to 34%), hold (to 70%), wipe from the start (to 92%), rest */
+/* the gap is three lengths long, so neither end ever shows a stray round cap */
+@keyframes vm-ld-in{from{opacity:0}to{opacity:1}}
+@keyframes vm-ld-write{0%{stroke-dashoffset:1.05}34%{stroke-dashoffset:0}70%{stroke-dashoffset:0}92%,100%{stroke-dashoffset:-1.2}}
+@keyframes vm-ld-sun{0%,30%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.15)}46%,70%{opacity:1;transform:none}86%,100%{opacity:0;transform:scale(.6)}}
+@keyframes vm-ld-fill{0%{transform:scaleX(0);opacity:1}40%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+
+@media (prefers-reduced-motion: reduce){
+  .vm-ld-mark path,.vm-ld-mark circle,.vm-ld-band i::after{animation:none!important}
+  .vm-ld-mark path{stroke-dashoffset:0}
+  .vm-ld-mark circle{opacity:1;transform:none}
+  .vm-ld-band i::after{transform:none}
+  .vm-ld-page{animation:vm-ld-in 1ms linear .3s both}   /* still waits, then simply appears: no fade */
+}

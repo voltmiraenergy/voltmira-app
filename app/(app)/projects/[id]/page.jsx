@@ -108,6 +108,7 @@ export default async function ProjectPage(props) {
         price: f.toLocal(qq.e.cost), currency: f.currency,
         kw: Number(snap.kw) || null, batt: !!snap.batt, battKwh: snap.battKwh != null ? Number(snap.battKwh) : null,
         bom: Array.isArray(snap.bom) ? snap.bom : null, clientName: snap.client || null, address: snap.address || null,
+        roofWiring: snap.roofWiring && typeof snap.roofWiring === "object" ? snap.roofWiring : null,
       };
     } catch (e) { console.error("[contract] signed offer not rebuilt:", e?.message); }
   }

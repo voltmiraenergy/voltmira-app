@@ -13,7 +13,7 @@ import { NextResponse } from "next/server";
 import { loadPortfolio } from "../../../../../lib/portfolioLoad.js";
 import { findPlant } from "../../../../../lib/bankPack.js";
 import { loadPackAccess, loadPortfolioAccess, openRequest } from "../../../../../lib/packAccess.js";
-import { paywallOn, PACK_TIERS, localSwitch } from "../../../../../lib/packPricing.js";
+import { paywallOn, PACK_TIERS } from "../../../../../lib/packPricing.js";
 import { currentUser } from "../../../../../lib/session.js";
 import { supabaseAdmin } from "../../../../../lib/supabase.js";
 import { sendEmail } from "../../../../../lib/email.js";
@@ -54,8 +54,6 @@ export async function GET(req, props) {
     paywall: paywallOn(), open: access.open, reason: access.reason, tier: access.tier, priceEur: access.priceEur, renewal: access.renewal,
     expiresAt: access.unlock?.expires_at || null, requestedAt: pending?.created_at || null,
     scope: access.scope, payPlantId, plantName: plant?.name || (payPlantId ? real.find((p) => String(p.id) === payPlantId)?.name || "" : ""),
-    // a local machine may try the card payment without Paddle (lib/packPricing.js localSwitch)
-    testPay: localSwitch("PACK_TEST_PAY"),
   }, { headers: { "cache-control": "no-store" } });
 }
 

@@ -237,6 +237,7 @@ export const RO = {
   v8_f_a8: "Încă nu. Azi estimarea este pentru sisteme conectate la rețea, fără baterie. Analiza hibrid și off-grid este planificată, iar un sistem off-grid nu va fi dimensionat niciodată doar din producția anuală.",
   v8_f_q9: "Cât costă?",
   v8_f_a9: "Nimic. VoltMira e gratuit: estimarea, verificarea ofertei și My VoltMira pentru proprietari, și VoltMira Studio pentru instalatori. Nu există abonament sau comision, și nimeni nu poate plăti ca să schimbe ce arată o verificare.",
+  v8_f_a9_off: "Nimic. VoltMira e gratuit: estimarea și verificarea ofertei pentru proprietari, și VoltMira Studio pentru instalatori. Nu există abonament sau comision, și nimeni nu poate plăti ca să schimbe ce arată o verificare.",
   v8_fin_h: "Înainte să semnezi, cere o a doua părere.",
   v8_fin_p: "Gratuit, independent și fără cont.",
   v8_ft_blurb: "Consilierul tău energetic independent. Fără comisioane, fără panouri de vândut.",

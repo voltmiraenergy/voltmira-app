@@ -4,6 +4,7 @@
 // offer is measured against these, so they come before the system is sized.
 import NumInput from "../../../../../components/NumInput.jsx";
 import { CheckRow, LocalMoneyInput, monthLabels } from "./shared.jsx";
+import { PRICE_MAX_EUR, priceInRange } from "../../../../../lib/priceRange.js";
 
 export default function ConsumptionStep({ c }) {
   const { lang, tr, p, pRef, update, fmt, num } = c;
@@ -45,8 +46,10 @@ export default function ConsumptionStep({ c }) {
         {/* typed in the offer's currency (lei, hryvnia or euro); stored in EUR */}
         <div className="field qs-narrow"><label>{fmt.local ? tr("elec_price_local", { u: fmt.unit }) : tr("elec_price")}</label>
           {fmt.local
-            ? <LocalMoneyInput eur={p.price} fmt={fmt} onEur={(v) => update({ price: v })} />
-            : <NumInput className="input" step="0.01" min="0.01" max="5" value={p.price} onValue={(v) => update({ price: v })} />}</div>
+            ? <LocalMoneyInput eur={p.price} fmt={fmt} maxEur={PRICE_MAX_EUR} onEur={(v) => update({ price: v })} />
+            : <NumInput className="input" step="0.01" min="0.01" max={PRICE_MAX_EUR} value={p.price} onValue={(v) => update({ price: v })} />}</div>
+        {/* a saved price that is not a price for one kWh (lib/priceRange.js): the offer refuses it, so say so here first */}
+        {!priceInRange(p.price) && <p className="warn-card" role="note" style={{ marginTop: 12 }}>{tr("elec_price_check", { max: fmt.perKwh(PRICE_MAX_EUR) })}</p>}
         {/* Moldova's day/night plan (ANRE-approved): self-consumption is mostly daytime, so it makes solar worth more; off by default */}
         {p.market === "MD" && <CheckRow on={p.tariffMode === "differentiated"} label={tr("md_tariff_diff")} sub={tr("md_tariff_diff_sub")}
           onChange={(v) => update({ tariffMode: v ? "differentiated" : "flat" })} />}

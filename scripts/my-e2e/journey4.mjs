@@ -1,6 +1,6 @@
 // Journey 4: every page at 320, 390, 768, 1024, 1440 and 1920 px: no horizontal overflow, no console error, no CSP violation; and the workspace in Romanian and Russian.
 import fs from "node:fs";
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
 
 const demos = JSON.parse(fs.readFileSync(DEMO_DATA, "utf8"));
 const email = `journey4.${Date.now() % 100000}@example.test`;
@@ -33,6 +33,7 @@ try {
   await type(page, "input[name=code]", mailCode(email));
   await click(page, "form button[type=submit]");
   await page.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
+  await settled(page);
 
   // data: a property, a Discover result and a Verify result, saved as the pages would (the engine's own signed answers)
   const made = await page.evaluate(async (demo) => {

@@ -1,6 +1,6 @@
 // Journey 3: Verify a (mock-read) offer and save it signed in; view it saved with the shared renderer; then the SIGNED-OUT path: run Discover with no account, sign in
 // from the save panel, and have the analysis saved by the same page.
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, FIXTURE_CSV, fakeIp } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, FIXTURE_CSV, fakeIp, settled } from "./lib.mjs";
 
 // How the offer gets into Verify. "mock" (default): the development-only simulated reader (OFFER_READ=mock, refused in production by design) reads a small file.
 // "manual": the offer is entered by hand, which works in every mode, including `next start`. Set E2E_READER=manual for a production-mode run.
@@ -19,6 +19,7 @@ try {
   await type(page, "input[name=code]", mailCode(email));
   await click(page, "form button[type=submit]");
   await page.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
+  await settled(page);
 
   await page.goto(BASE + "/en/verify", { waitUntil: "networkidle2" });
   if (READER === "manual") {

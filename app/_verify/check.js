@@ -219,7 +219,8 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     const timer = setTimeout(() => ctrl.abort(), 65000);
     let res = null, json = {};
     try {
-      res = await fetch("/api/offer-assess", { method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      // the page language goes along only to be filed under, if the daily totals are on (lib/funnelCount.js); the check never uses it
+      res = await fetch("/api/offer-assess", { method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...body, lang }) });
       json = await res.json().catch(() => ({}));
     } catch { res = null; }
     clearTimeout(timer);

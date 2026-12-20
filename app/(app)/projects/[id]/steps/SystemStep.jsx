@@ -144,7 +144,7 @@ export default function SystemStep({ c }) {
       </section>
 
       {/* whether it can be built, on the equipment actually in the list */}
-      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} />
+      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner} />
 
       {/* the other inverters that fit these panels: folded by itself until opened; picking one replaces the list's inverter */}
       <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />

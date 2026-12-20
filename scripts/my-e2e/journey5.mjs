@@ -1,7 +1,7 @@
 // Journey 5: Settings. Language switch (ro, ru, en), delete saved data (account stays), delete account (typed e-mail, confirm, signed out, nothing left,
 // the old ids find nothing, signing in again with the same address starts empty).
 import fs from "node:fs";
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
 
 const demos = JSON.parse(fs.readFileSync(DEMO_DATA, "utf8"));
 const email = `journey5.${Date.now() % 100000}@example.test`;
@@ -21,6 +21,7 @@ async function signIn(addr) {
   await type(page, "input[name=code]", mailCode(addr));
   await click(page, "form button[type=submit]");
   await page.waitForFunction(() => location.pathname === "/my/settings", { timeout: 30000 });
+  await settled(page);
   await page.waitForSelector("h1", { visible: true });   // the address changes before the new page has streamed in
 }
 const api = (method, url, body) => page.evaluate(async (m, u, b) => {
@@ -109,6 +110,7 @@ try {
   await page.waitForSelector("dialog[open]", { timeout: 10000 });
   await clickText("dialog[open] .btn-danger-solid", /./);
   await page.waitForFunction(() => location.pathname === "/my/login", { timeout: 30000 });
+  await settled(page);
   ok("delete account: signed out and sent to the sign-in page", new URL(page.url()).pathname === "/my/login");
   const me = await api("GET", "/api/my/session");
   ok("delete account: the session is gone", me.s === 200 && me.j.signedIn === false, JSON.stringify(me.j).slice(0, 160));

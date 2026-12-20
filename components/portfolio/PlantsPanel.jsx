@@ -571,7 +571,7 @@ function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target,
           )}
         </div>
         <p className="pl-line">{miss.count === 0 ? bt("pack_missing_0", lang) : bt("pack_missing", lang, { n: missNames.length, x: namesList(missNames, lang, 4) })}</p>
-        <PackPay portfolioId={portfolioId} plantId={id} companyId={companyId} lang={lang} disabled={packOff}>{(locked) => (
+        <PackPay portfolioId={portfolioId} plantId={id} lang={lang} disabled={packOff}>{(locked) => (
         <div className="pl-row">
           {locked
             ? <span className="btn primary sm off pw-locked" aria-disabled="true"><Lock size={14} aria-hidden="true" />{bt("pk_dl_locked", lang)}</span>

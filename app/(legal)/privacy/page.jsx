@@ -21,12 +21,12 @@ const PROVIDERS = [
   ["Cloudflare Turnstile", "Telling people from bots on the sign-in page"],
   ["Upstash", "Rate limiting, to stop abuse of public forms and the demo"],
   ["Sentry", "Error reports: what broke and on which page, when enabled"],
-  ["Google", "Sign in with Google, if you choose it, and map imagery in the roof designer when enabled"],
+  ["Google", "Sign in with Google, in VoltMira Studio or My VoltMira, if you choose it, and map imagery in the roof designer when enabled"],
   ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer, the portfolio maps, and the address map of the homepage, Discover and the offer check (map requests only)"],
   ["OpenStreetMap tile server", "The street map of the address map on Discover and the offer check, when you switch to it (map requests only)"],
   ["OpenStreetMap Nominatim", "Turning an address or a place name into map coordinates, and a point into a village name (the text or the coordinates only)"],
-  ["OpenStreetMap Overpass API", "Where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent"],
-  ["NASA POWER", "Wind data for a plant's site, for the wind screening, and recorded temperatures for the proposal check when technical details are entered (coordinates only)"],
+  ["OpenStreetMap Overpass API", "The buildings around a project's address when the roof designer looks for the client's house, where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the power grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent for it"],
+  ["NASA POWER", "Wind data for a plant's site, for the wind screening, recorded temperatures for the proposal check when technical details are entered, and how sunny each month was at a My VoltMira property, to weigh the production readings typed there (coordinates only)"],
   ["European Commission JRC (PVGIS)", "Solar irradiance data for a location (coordinates only)"],
 ];
 
@@ -38,7 +38,7 @@ const OPTIONAL = [
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="12 December 2026">
+    <LegalShell title="Privacy Policy" updated="20 December 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -123,13 +123,20 @@ export default function Privacy() {
         <li>
           <b>My VoltMira accounts</b> (optional, for homeowners, businesses and farms): your email address,
           which we use to send you a sign-in code and link (there is no password and no phone number), and
-          your language. Only what you choose to save is kept: the properties you add (a name, a type, the
+          your language. If you choose &ldquo;Continue with Google&rdquo; instead, Google confirms your email
+          address to our sign-in provider and also passes on the name and picture of your Google account;
+          My VoltMira uses only the email address. Only what you choose to save is kept: the properties you add (a name, a type, the
           address or place, yearly electricity use, roof tilt and direction, electricity supplier, how much
           power you use in the daytime, existing solar capacity, and whether you have a car charger;
           whatever you leave empty stays empty), and the analyses you press Save on (the values you
           confirmed, the results, findings, assumptions and sources as VoltMira calculated them, short
           excerpts of an offer beside each value it was read from, and the version of the method). Nothing
-          is saved until you press Save, and the original offer or bill file is never saved. This data lives in a database project separate from VoltMira Studio, the installer app, and
+          is saved until you press Save, and the original offer or bill file is never saved. If you use the home tools of a property, what you
+          type there is kept too: each month&rsquo;s electricity bill (kWh, amount and currency), each month&rsquo;s production reading, the
+          equipment you list (type, maker, model, serial number, quantity, install, warranty and service dates, the installer&rsquo;s name and
+          contact, and a note), and where each question to an installer stands, with your note of the answer. To weigh production readings
+          against the weather, the coordinates of the property&rsquo;s saved estimate go to NASA POWER, and the answer is kept only in our
+          server&rsquo;s memory. This data lives in a database project separate from VoltMira Studio, the installer app, and
           each person can read only their own records.
         </li>
       </ul>
@@ -140,7 +147,7 @@ export default function Privacy() {
         on personal data protection.
       </p>
       <ul>
-        <li><b>Running your My VoltMira account</b> (sign-in, language, and the properties and analyses you
+        <li><b>Running your My VoltMira account</b> (sign-in, language, and the properties, analyses and home records you
           choose to save): performance of our contract with you. You can delete all of it at any time in
           Settings.</li>
         <li><b>Providing the service you signed up for</b> (accounts, quotes, proposals, alerts and
@@ -258,7 +265,7 @@ export default function Privacy() {
       <ul>
         <li>Account and workspace data, including clients, leads and proposals: while the account is
           open, then deleted within 30 days of closing it.</li>
-        <li>My VoltMira: your email, language, properties and saved analyses are kept while you keep the
+        <li>My VoltMira: your email, language, properties, saved analyses and home records are kept while you keep the
           account; there is no automatic expiry in this version. In Settings you can delete your saved
           data, or the whole account, at any time. Deletion is immediate in the live database; the
           database provider&rsquo;s own backups age out on its schedule, and we cannot restore one

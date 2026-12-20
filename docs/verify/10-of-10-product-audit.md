@@ -64,7 +64,7 @@ Three rules from the brief govern everything below:
 | Fields to extract | Implemented, not validated | `lib/offerReader.js` | Customer details are masked, not extracted, on purpose. |
 | Field states and corrections beside the original | Complete (logic), browser-tested | `lib/fieldState.js`, `normalizeOffer` `_orig` | |
 | Only essential questions, one at a time, skippable | Partial | `lib/clarify.js` (place, use, supplier, orientation, profile, kind) | Single or three phase, and wanting backup power, are not asked. Add them only where a test shows they change an area label. |
-| Result understood in 30 seconds | Implemented, not validated | headline, the four blocks (`lib/offerSummary.js`, A4), seven areas | Real users in the pilot (A7). |
+| Result understood in 30 seconds | Implemented, not validated | headline, the four blocks (`lib/offerSummary.js`, A4), seven areas | Measured by the 30-second test in `docs/validation/pilot-session-script.md` (A7); not run yet. |
 | Action plan, questions easy to copy | Complete | `app/_verify/results.js` (copy button) | |
 | No sign-up before a preliminary check | Complete | | |
 | Mobile, no overflow at 320 px | Implemented, browser-tested | the sweeps at 1440, 390 and 320 px | |
@@ -131,9 +131,9 @@ Three rules from the brief govern everything below:
 |---|---|---|---|
 | Where each value came from | Complete | field states and basis (register, confirmed, datasheet, typed) | |
 | A source beside every conclusion | Implemented | the "Based on" lines | |
-| A methodology page | Partial | `app/_landing/page-methodology.html` (method, sources, independence, privacy) | Add what can and cannot be verified, and corrections (A6). |
+| A methodology page | Implemented | `app/_landing/page-methodology.html` (A6, 2026-12-15): the seven areas and five labels in /verify's own words, the seven kinds of source from the strongest, what a check can and cannot tell, the reader's untested state, the corrections, the sources (NASA POWER and the equipment register added), independence and privacy kept | `lib/methodologyPage.test.js`: area and label names equal /verify's in en, ro and ru; counts; the mailbox equals `MISTAKE_TO`; every key translated; no "four questions" left. Browser sweep at 1440, 390 and 320. Legal wording still needs counsel. |
 | Report a mistake | Implemented, not validated | `mistakeHref` in `lib/offerSummary.js`; the result's "What this check does not cover" panel; section 7 of the report | An e-mail from the person's own mail with the input fingerprint (and, in the report, the report code) only; nothing stored, no database change. Tested for no offer or address content. |
-| A correction and review process | Missing | | A6. |
+| A correction and review process | Implemented, not validated | the methodology page, `#corrections`: report by e-mail, find the cause (reading, rule or data), correct it for everyone with an invented regression offer that reproduces it, run the check again; no answer time promised | These are commitments the owner keeps by hand; nothing in the code enforces them. Not yet exercised on a real report. |
 | Escalation to an engineer | Not needed now | | No engineer partner exists. Not built or advertised. |
 | No claim of engineer review or certification | Complete | wording rules, `lib/independence.test.js` | |
 
@@ -157,8 +157,9 @@ Three rules from the brief govern everything below:
 | Secrets on the server; nothing sensitive in logs | Complete | `lib/sentryScrub.js` | |
 | Least content to the AI provider | Implemented | `lib/redact.js`, consent preview | |
 | Bill PDFs parsed on the server beside the keys | Unsafe to release | `lib/billRoute.js` | Keep `BILL_READ` off in production until option A of `docs/engineering/bill-pdf-sandbox.md` is built. |
-| Separate development, staging and production | Partial | the local look-alike; the guard against the old production project (`lib/my`) | No staging consumer project yet. |
+| Separate development, staging and production | Partial | the local look-alike; the guard against the old production project (`lib/my`) | No staging consumer project yet. The staging checklist is in `docs/verify/pilot-readiness.md` (A7). |
 | Privacy text reviewed by counsel | Missing | `app/(legal)/privacy` | |
+| Anonymous usage counts | Implemented, not validated (locked) | `lib/funnelCount.js`, the four consumer routes, `lib/funnelCount.test.js`, `scripts/funnel-counts.mjs`, `docs/verify/funnel-counts.md`: daily totals per step and language, server side, in Upstash, nothing per person | Counts nothing until three locks open: the privacy page carries the paragraph (`PRIVACY_COVERS_COUNTS`, tied to the page by a test), `FUNNEL_COUNT=on`, and Upstash. Still needs the owner's approval of the design, counsel's review of the paragraph, and staging part B step 12. |
 
 ### Brief sections 14 to 16: look, testing, market
 
@@ -166,9 +167,9 @@ Three rules from the brief govern everything below:
 |---|---|---|---|
 | Brand, flat, amber and green, Inter | Complete | the brandRules guard test | JetBrains Mono is not in the live font system; no third font without a reason. |
 | Unit, integration and regression tests | Complete | 2,243 tests, 14 regression offers | |
-| Journeys end to end | Implemented, not validated | journeys 2 and 3 and the sweeps, on the look-alike | Staging journeys are missing. |
+| Journeys end to end | Implemented, not validated | journeys 2 and 3 and the sweeps, on the look-alike | Staging journeys are missing: part B of the staging checklist, by hand unless the preview's automation bypass is set. |
 | Engineer comparison on real offers | Missing | | |
-| Pilot and market validation | Missing | | A7. |
+| Pilot and market validation | Implemented (documents), not run | `docs/verify/pilot-readiness.md` (a free pilot in two rounds, the gates, the staging checklist), `docs/validation/pilot-session-script.md`, `free-pilot-log.csv` | `lib/validationKit.test.js`. Needs real people; nothing is measured yet. |
 
 ## 4. Bugs and risks, most serious first
 
@@ -208,8 +209,8 @@ Three rules from the brief govern everything below:
 | A3 | Reader evaluation doc; the measures added; production switch tied to G1; injection test | Tests pass on invented truth files; the switch is tested. |
 | A4 | Result top blocks, report order, sources page, "Report a mistake" | Browser sweeps at 3 widths in 3 languages; the report read page by page. |
 | A5 | Source register fields (Moldova) | Shown in the result and the report; no value invented. |
-| A6 | Methodology: what can and cannot be verified, corrections | The page is built and sweeps pass. |
-| A7 | Pilot readiness without payments | Staging checklist, funnel-count design, interview script. |
+| A6 | Methodology: what can and cannot be verified, corrections | Built 2026-12-15, tests and sweeps pass; awaiting the owner's OK. |
+| A7 | Pilot readiness without payments | Built 2026-12-15 (documents and a test); awaiting the owner's OK. |
 
 ## 7. Not to build
 
