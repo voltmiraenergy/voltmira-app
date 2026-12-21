@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoltMira, verifică o ofertă solară (concept nou)</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/landing/v8/fonts/inter-tight-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/landing/v8/fonts/inter-latin.woff2">
+<link rel="stylesheet" href="/concepts/verify2/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#" id="home" aria-label="VoltMira">
+      <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#142A21"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/></svg>
+      <span>Volt<span class="m">Mira</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="#" data-t="nav_disc">Descoperă</a>
+      <a href="#" aria-current="page" data-t="nav_verify">Verifică o ofertă</a>
+      <a href="#" data-t="nav_how">Cum verificăm</a>
+    </nav>
+    <div class="top-r">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="ro" aria-pressed="true">RO</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ START: what this is, and the two ways in ============ -->
+<div id="start">
+  <section class="start">
+    <div class="wrap start-grid">
+      <div>
+        <p class="kicker" data-t="kicker">Verificare independentă și gratuită</p>
+        <h1 class="h1"><span data-t="h1a">Ai primit o ofertă solară?</span> <span class="g" data-t="h1b">Verific-o înainte să semnezi.</span></h1>
+        <p class="lead" data-t="lead">Încarcă oferta și spune-ne unde e acoperișul. În trei minute afli dacă producția, economia și prețul țin, și ce să-l întrebi pe instalator.</p>
+
+        <div class="drop" id="drop">
+          <div class="drop-top">
+            <span class="drop-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E6B4E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+            <div>
+              <p class="drop-h" data-t="drop_h">Pune aici oferta</p>
+              <p class="drop-p" data-t="drop_p">PDF, Excel sau poze cu paginile. Se citește în browserul tău.</p>
+            </div>
+          </div>
+          <div class="drop-act">
+            <label class="btn btn-sun btn-big" for="fileIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg><span data-t="drop_pick">Alege fișierul</span></label>
+            <label class="btn btn-line btn-big" for="camIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="drop_cam">Fotografiază oferta</span></label>
+          </div>
+          <input class="sr" type="file" id="fileIn" multiple accept=".pdf,.xlsx,.csv,.jpg,.jpeg,.png,.webp">
+          <input class="sr" type="file" id="camIn" accept="image/*" capture="environment">
+        </div>
+
+        <p class="or" data-t="or">sau</p>
+        <button class="type-go" type="button" id="typeGo">
+          <span><b data-t="type_h">Scrie cifrele de mână</b><span data-t="type_p">Doar prețul și puterea panourilor sunt obligatorii. Durează un minut.</span></span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F241B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+
+        <ul class="facts">
+          <li data-t="f1">Nu vindem panouri și nu luăm comision de la instalatori.</li>
+          <li data-t="f2">Date de soare PVGIS pentru adresa ta, cu sursa la fiecare cifră.</li>
+          <li data-t="f3">Fișierul rămâne la tine. Nu păstrăm nimic fără acordul tău.</li>
+        </ul>
+      </div>
+
+      <aside class="peek">
+        <figure class="peek-ph">
+          <picture>
+            <source type="image/webp" srcset="/concepts/verify2/img/house-800.webp 800w, /concepts/verify2/img/house-1280.webp 1280w, /concepts/verify2/img/house-1920.webp 1920w" sizes="(min-width:1000px) 46vw, 100vw">
+            <img src="/concepts/verify2/img/house-1280.webp" width="1920" height="990" alt="" data-alt="alt_house" fetchpriority="high" decoding="async">
+          </picture>
+        </figure>
+        <div class="mini" aria-labelledby="peekCap">
+          <div class="mini-top">
+            <p class="mini-k" id="peekCap" data-t="peek_cap">Răspunsul, pe o ofertă exemplu</p>
+            <p class="mini-v" data-t="peek_v">Nu semna încă. Două cifre din ofertă nu se adună.</p>
+          </div>
+          <div class="mini-rows" id="peekRows"></div>
+          <div class="mini-foot"><span data-t="peek_q">6 întrebări gata de trimis instalatorului</span><button type="button" class="tlink" id="peekGo" data-t="peek_go">Vezi exemplul</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="md">
+    <picture>
+      <source type="image/webp" srcset="/landing/v11/photo/orhei-1000.webp 1000w, /landing/v11/photo/orhei-1600.webp 1600w, /landing/v11/photo/orhei-2400.webp 2400w" sizes="100vw">
+      <img src="/landing/v11/photo/orhei-1600.webp" width="2400" height="1600" alt="" data-alt="alt_orhei" loading="lazy" decoding="async">
+    </picture>
+    <div class="wrap md-in">
+      <div class="md-box">
+        <h2 data-t="md_h">Soarele de deasupra casei tale, nu o medie pe țară</h2>
+        <p data-t="md_p">Producția depinde de locul exact, de direcția și de înclinarea acoperișului. De aceea verificăm fiecare ofertă pentru adresa ta, cu datele de soare PVGIS ale Comisiei Europene.</p>
+        <p class="md-cap" data-t="md_cap">Orheiul Vechi. Foto: Diego Delso, CC BY-SA 4.0, decupată.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="wrap">
+      <div class="sh"><h2 data-t="how_h">Trei pași, fără cont</h2><p data-t="how_p">Nu-ți cerem nume, telefon sau e-mail. Ne trebuie oferta și acoperișul.</p></div>
+      <ol class="steps3">
+        <li><span class="n">1</span><h3 data-t="s1_h">Oferta</h3><p data-t="s1_p">Încarci fișierul sau scrii cifrele. Tu confirmi ce am citit.</p><span class="t" data-t="s1_t">Un minut</span></li>
+        <li><span class="n">2</span><h3 data-t="s2_h">Casa ta</h3><p data-t="s2_p">Adresa, încotro privește acoperișul și cât plătești pe lumină.</p><span class="t" data-t="s2_t">Un minut</span></li>
+        <li><span class="n">3</span><h3 data-t="s3_h">Verdictul</h3><p data-t="s3_p">Ce e în regulă, ce trebuie clarificat și întrebările gata de trimis pe WhatsApp.</p><span class="t" data-t="s3_t">Pe loc</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ex">
+    <div class="wrap">
+      <div class="sh"><h2 data-t="ex_h">N-ai o ofertă la îndemână?</h2><p data-t="ex_p">Deschide un exemplu și vezi cum arată verificarea de la cap la coadă.</p></div>
+      <div class="ex-grid" id="exGrid"></div>
+      <p class="ex-note" data-t="ex_note">Ofertele exemplu sunt inventate pentru demonstrație. Nu sunt ale unui instalator real.</p>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <div class="sh"><h2 data-t="faq_h">Întrebări frecvente</h2></div>
+      <div class="faq-grid">
+        <details><summary data-t="q1">Costă ceva?</summary><p data-t="a1">Nu. Verificarea e gratuită, iar VoltMira nu primește bani de la instalatori.</p></details>
+        <details><summary data-t="q2">Ce se întâmplă cu fișierul meu?</summary><p data-t="a2">Fișierul e citit în browserul tău. Înainte să trimitem ceva, îți arătăm exact ce pleacă și poți acoperi numele, adresa sau semnătura.</p></details>
+        <details><summary data-t="q3">Îmi spuneți dacă prețul e corect?</summary><p data-t="a3">Îți arătăm prețul pe kWp și îl comparăm cu alte oferte pe care le verifici. Un preț de piață cu sursă publică nu există încă în Moldova, așa că nu dăm un verdict pe preț fără el.</p></details>
+        <details><summary data-t="q4">Înlocuiește un inginer?</summary><p data-t="a4">Nu. E o verificare preliminară a cifrelor ofertei, din date publice. Proiectul tehnic rămâne treaba instalatorului.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ THE FLOW: one thing per screen ============ -->
+<div class="flow" id="flow" hidden>
+  <div class="fbar">
+    <div class="wrap fbar-in">
+      <button class="back" type="button" id="fBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-t="back">Înapoi</span></button>
+      <div class="prog" id="prog" aria-label="Progress">
+        <span data-step="1" data-t="p1">1. Oferta</span>
+        <span data-step="2" data-t="p2">2. Casa ta</span>
+        <span data-step="3" data-t="p3">3. Verdictul</span>
+      </div>
+      <button class="exit" type="button" id="fExit"><span data-t="exit">Ieși</span> <span aria-hidden="true">&times;</span></button>
+    </div>
+  </div>
+
+  <!-- 1a. we read the offer: confirm what matters -->
+  <section class="screen" id="sRead" hidden>
+    <div class="pane">
+      <h2 class="ph" tabindex="-1" data-t="rd_h">Am citit oferta. Uită-te peste cifrele care contează.</h2>
+      <p class="pp" id="rdSum"></p>
+      <p class="concept" id="rdConcept"><span class="sq"></span><span data-t="concept_file">În acest concept, orice fișier deschide oferta exemplu. Pe site, oferta ta e citită pe bune.</span></p>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="act"><div class="act-in"><p data-t="rd_act_p">Le poți corecta oricând, și din rezultat.</p><button class="btn btn-sun btn-big" type="button" id="rdGo" data-t="rd_go">Cifrele sunt corecte</button></div></div>
+  </section>
+
+  <!-- 1b. type the numbers -->
+  <section class="screen" id="sType" hidden>
+    <div class="pane">
+      <h2 class="ph" tabindex="-1" data-t="ty_h">Scrie cifrele din ofertă</h2>
+      <p class="pp" data-t="ty_p">Le găsești de obicei pe prima pagină. Cu cât scrii mai multe, cu atât verificăm mai mult.</p>
+      <form class="card form" id="tyForm" novalidate>
+        <div class="fld">
+          <label for="tyPrice" data-t="ty_price">Prețul total, cu TVA</label>
+          <div class="fgrid">
+            <div class="unit"><input class="inp num" id="tyPrice" inputmode="decimal" autocomplete="off" placeholder="72 967"><em id="tyCurU">MDL</em></div>
+            <div class="seg" id="tyCur" role="group"><button type="button" data-v="MDL" aria-pressed="true">MDL</button><button type="button" data-v="EUR" aria-pressed="false">EUR</button></div>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fld"><label for="tyKwp" data-t="ty_kwp">Puterea panourilor</label><div class="unit"><input class="inp num" id="tyKwp" inputmode="decimal" autocomplete="off" placeholder="6,6"><em>kWp</em></div><p class="hint" data-t="ty_kwp_h">Numărul de panouri ori puterea unuia, de exemplu 12 x 550 W = 6,6 kWp.</p></div>
+          <div class="fld"><span class="lbl" data-t="ty_bat">Baterie</span>
+            <div class="seg" id="tyBatYN" role="group"><button type="button" data-v="0" aria-pressed="true" data-t="ty_bat_no">Fără</button><button type="button" data-v="1" aria-pressed="false" data-t="ty_bat_yes">Cu baterie</button></div>
+            <div class="unit" id="tyBatF" hidden><input class="inp num" id="tyBat" inputmode="decimal" autocomplete="off" placeholder="10"><em>kWh</em></div>
+          </div>
+        </div>
+        <p class="derived" id="tyDer" hidden><span class="sq ok"></span><span id="tyDerT"></span></p>
+        <details class="more-f" open>
+          <summary data-t="ty_more">Ce promite oferta (opțional, dar util)</summary>
+          <div class="fgrid">
+            <div class="fld"><label for="tyProd" data-t="ty_prod">Producție pe an</label><div class="unit"><input class="inp num" id="tyProd" inputmode="decimal" autocomplete="off"><em>kWh</em></div></div>
+            <div class="fld"><label for="tySave" data-t="ty_save">Economie pe an</label><div class="unit"><input class="inp num" id="tySave" inputmode="decimal" autocomplete="off"><em id="tySaveU">MDL</em></div></div>
+            <div class="fld"><label for="tyPay" data-t="ty_pay">Se amortizează în</label><div class="unit"><input class="inp num" id="tyPay" inputmode="decimal" autocomplete="off"><em data-t="years">ani</em></div></div>
+            <div class="fld"><label for="tySeller"><span data-t="ty_seller">Instalatorul</span> <span class="opt" data-t="opt">(opțional)</span></label><input class="inp" id="tySeller" autocomplete="off" maxlength="80"></div>
+          </div>
+        </details>
+        <p class="err" id="tyErr" role="alert"></p>
+      </form>
+    </div>
+    <div class="act"><div class="act-in"><p data-t="ty_act_p">Nimic nu pleacă de pe telefonul tău până nu ceri verificarea.</p><button class="btn btn-sun btn-big" type="submit" form="tyForm" id="tyGo" data-t="next">Mai departe</button></div></div>
+  </section>
+
+  <!-- 2. your home -->
+  <section class="screen" id="sHome" hidden>
+    <div class="pane">
+      <h2 class="ph" tabindex="-1" data-t="hm_h">Unde e acoperișul și cât consumi?</h2>
+      <p class="pp" data-t="hm_p">Comparăm oferta cu soarele de deasupra casei tale și cu tariful pe care îl plătești. Dacă nu știi un răspuns, lasă-l așa.</p>
+      <div class="home-grid">
+        <div class="card blk">
+          <h3 class="blk-h"><span class="n">1</span><span data-t="hm_addr">Adresa acoperișului</span></h3>
+          <div class="addr-row">
+            <input class="inp" id="hmAddr" autocomplete="street-address" data-ph="hm_addr_ph" placeholder="Strada, numărul, localitatea">
+            <button class="btn btn-line" type="button" id="hmLoc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-t="hm_loc">Locația mea</span></button>
+          </div>
+          <p class="found" id="hmFound" hidden><span class="sq ok"></span><span id="hmFoundT"></span></p>
+          <div class="supp"><span data-t="hm_sup">Furnizorul de energie:</span>
+            <div class="seg" id="hmSup" role="group"><button type="button" data-v="premier" aria-pressed="true">Premier Energy</button><button type="button" data-v="nord" aria-pressed="false">RED Nord</button><button type="button" data-v="x" aria-pressed="false" data-t="dk">Nu știu</button></div>
+          </div>
+        </div>
+
+        <div class="card blk">
+          <h3 class="blk-h"><span class="n">2</span><span data-t="hm_roof">Acoperișul</span></h3>
+          <div class="roof">
+            <div>
+              <p class="lbl" style="margin:0 0 8px" data-t="hm_dir">Încotro privește</p>
+              <div class="compass" id="hmDir" role="group"></div>
+            </div>
+            <div>
+              <p class="lbl" style="margin:0 0 8px" data-t="hm_tilt">Cât e de înclinat</p>
+              <div class="tilts" id="hmTilt" role="group"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card blk">
+          <h3 class="blk-h"><span class="n">3</span><span data-t="hm_use">Cât curent folosești</span></h3>
+          <div class="seg" id="hmUseMode" role="group" style="margin-bottom:16px"><button type="button" data-v="bill" aria-pressed="true" data-t="hm_bill_m">Factura pe lună</button><button type="button" data-v="kwh" aria-pressed="false" data-t="hm_kwh_m">kWh pe an</button></div>
+          <div class="range" id="hmBillF">
+            <div class="range-v"><span class="num" id="hmBillV">550</span><small id="hmBillU">MDL pe lună, în medie</small></div>
+            <input type="range" id="hmBill" min="100" max="4000" step="50" value="550" aria-labelledby="hmBillU">
+            <p class="hint" id="hmBillH"></p>
+          </div>
+          <div class="fld" id="hmKwhF" hidden><label for="hmKwh" data-t="hm_kwh">Consum pe an</label><div class="unit"><input class="inp num" id="hmKwh" inputmode="decimal" autocomplete="off"><em>kWh</em></div><p class="hint" data-t="hm_kwh_h">E pe factura de la sfârșitul anului, sau adună cele 12 facturi.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="act"><div class="act-in"><p data-t="hm_act_p">Adresa merge la OpenStreetMap și PVGIS. Nu o păstrăm.</p><button class="btn btn-sun btn-big" type="button" id="hmGo" data-t="hm_go">Arată verdictul</button></div></div>
+  </section>
+
+  <!-- working on it -->
+  <section class="screen" id="sLoad" hidden>
+    <div class="load-wrap">
+    <figure class="load-ph"><img src="/landing/v11/photo/kite-1600.webp" srcset="/landing/v11/photo/kite-1000.webp 1000w, /landing/v11/photo/kite-1600.webp 1600w" sizes="(min-width:900px) 50vw, 100vw" width="1600" height="900" alt="" decoding="async"><figcaption data-t="kite_cap">Apus în Moldova. Foto: Evghenii Pitica, CC BY-SA 4.0.</figcaption></figure>
+    <div class="load">
+      <h2 data-t="ld_h">Verificăm oferta</h2>
+      <ol id="ldList">
+        <li><span class="sq"></span><span data-t="ld1">Găsim acoperișul pe hartă</span></li>
+        <li><span class="sq"></span><span data-t="ld2">Luăm datele de soare PVGIS pentru el</span></li>
+        <li><span class="sq"></span><span data-t="ld3">Calculăm producția și economia</span></li>
+        <li><span class="sq"></span><span data-t="ld4">Comparăm cu ce promite oferta</span></li>
+      </ol>
+      <div class="bar"><i id="ldBar"></i></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 3. the verdict -->
+  <section class="screen res" id="sResult" hidden>
+    <div class="verdict">
+      <div class="wrap verdict-in">
+        <div>
+          <p class="v-meta" id="vMeta"></p>
+          <h2 class="v-h" tabindex="-1"><span class="big" id="vSq"></span><span id="vH"></span></h2>
+          <p class="v-p" id="vP"></p>
+          <p class="v-demo" id="vDemo" data-t="v_demo">Ofertă inventată pentru demonstrație. În concept, cifrele sunt aproximative.</p>
+        </div>
+        <div class="v-act">
+          <a class="btn btn-sun btn-big" href="#qBox" id="vAsk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span id="vAskT"></span></a>
+          <button class="btn btn-line" type="button" id="vCmp" data-t="v_cmp">Compară cu altă ofertă</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="score" id="score"></div>
+      <div class="rgrid">
+        <div class="rcol">
+          <div class="card sec" id="probBox"></div>
+          <div class="card sec">
+            <h3 class="sec-h" data-t="nl_h">Promisiunile ofertei, față de datele noastre</h3>
+            <p class="sec-p" data-t="nl_p">Banda verde e ce iese din datele de soare pentru acoperișul tău și din tariful tău. Bara e ce promite oferta.</p>
+            <div class="lines" id="lines"></div>
+            <div class="legend"><span><i class="lg-band"></i><span data-t="lg_band">Intervalul nostru</span></span><span><i class="lg-off"></i><span data-t="lg_off">Ce promite oferta</span></span></div>
+          </div>
+          <div class="card sec">
+            <h3 class="sec-h" data-t="cov_h">Ce include oferta</h3>
+            <p class="sec-p" data-t="cov_p">Ce scrie de obicei într-o ofertă completă, rând cu rând.</p>
+            <ul class="cov" id="cov"></ul>
+          </div>
+          <div class="card sec">
+            <h3 class="sec-h" data-t="ar_h">Toate verificările</h3>
+            <p class="sec-p" data-t="ar_p">Șapte domenii. Deschide unul ca să vezi ce am verificat și de unde vine cifra.</p>
+            <div class="areas" id="areas"></div>
+          </div>
+        </div>
+        <div class="rcol">
+          <div class="card sec" id="qBox">
+            <h3 class="sec-h"><span data-t="q_h">Întreabă-l pe instalator</span><span class="cnt ask" id="qCnt"></span></h3>
+            <p class="sec-p" data-t="q_p">Gata scrise. Atinge o întrebare ca s-o scoți din listă.</p>
+            <ol class="qs" id="qs"></ol>
+            <div class="q-act">
+              <a class="btn btn-dark" id="qWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="btn btn-line" id="qMail" href="#">E-mail</a>
+              <button class="btn btn-line" type="button" id="qCopy" data-t="q_copy">Copiază</button>
+            </div>
+            <p class="q-tip" id="qTip" data-t="q_tip">Un instalator serios răspunde în scris. Când primești răspunsul, verifică oferta nouă și vezi ce s-a schimbat.</p>
+          </div>
+          <div class="card sec">
+            <h3 class="sec-h" data-t="os_h">Oferta pe scurt</h3>
+            <dl class="offer-sum" id="osum"></dl>
+            <button class="tlink" type="button" id="osEdit" style="margin-top:14px" data-t="os_edit">Corectează cifrele sau casa</button>
+          </div>
+          <div class="card sec">
+            <h3 class="sec-h" data-t="lim_h">Ce nu acoperă verificarea</h3>
+            <ul class="limits">
+              <li data-t="lim1">Proiectul tehnic detaliat: stringuri, cabluri, protecții, umbre.</li>
+              <li data-t="lim2">Dacă operatorul de rețea aprobă racordarea.</li>
+              <li data-t="lim3">Dacă prețul e corect pentru piață, fără un preț de referință cu sursă.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="r-end">
+        <button class="btn btn-line" type="button" id="rPrint" data-t="r_print">Salvează ca PDF</button>
+        <button class="btn btn-line" type="button" id="rNew" data-t="r_new">Verifică altă ofertă</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- compare two offers -->
+  <section class="screen" id="sCompare" hidden>
+    <div class="pane pane-wide">
+      <h2 class="ph" tabindex="-1" data-t="cp_h">Două oferte, rând cu rând</h2>
+      <p class="pp" data-t="cp_p">Aceleași rânduri pentru fiecare ofertă. Pătratul verde arată unde o ofertă e mai bună.</p>
+      <div class="cmp"><table id="cmpT"></table></div>
+      <div class="cmp-sum" id="cmpSum"></div>
+      <div class="r-end"><button class="btn btn-line" type="button" id="cpBack" data-t="cp_back">Înapoi la verdict</button></div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span data-t="foot1">VoltMira. Consilier energetic independent. Fără comisioane, fără panouri de vândut.</span>
+    <span data-t="foot2">Concept de design, 21 decembrie 2026</span>
+    <span class="foot-cr" data-t="foot3">Fotografii: Robert So (Pexels), Matt Bango (StockSnap, CC0), Diego Delso și Evghenii Pitica (Wikimedia Commons, CC BY-SA 4.0), redimensionate și decupate.</span>
+  </div>
+</footer>
+
+<script src="/concepts/verify2/app.js"></script>
+</body>
+</html>
