@@ -3,6 +3,9 @@
 // the installer with ways to send them, then seven areas kept apart (lib/offerVerdicts.js), each finding as one sentence and one word for its
 // state, with the evidence behind it one click away (what it rests on, where each input came from, the rule, assumptions, limits, what is
 // missing). Everything from the assessment goes in with textContent.
+// Since the redesign (2026-12-22): under the headline, one bar shows what the verdict rests on (how many findings are supported, need
+// clarification, show a problem, or lack data); after the four blocks, where the energy goes in the central case; and the label is
+// introduced as the offer's promises against our data, beside the questions.
 import { el, clear } from "./dom.js";
 import { sentenceOf, noteText, questionText, missingText, inputLabel, inputValue, formats, layoutText, claimIsMeasured, unitText, completenessText, sourceName, sourceFacts, isRegisterSource } from "./facts.js";
 import { ruleKey } from "../../lib/assessCodes.js";
@@ -376,6 +379,45 @@ function summary(parent, a, o, ctx) {
   }
 }
 
+/** What the verdict rests on: the findings of each kind as parts of one bar (the words are the tally above it). */
+function evidenceBar(parent, counts, total, ctx) {
+  if (!total) return;
+  const box = el("div", "rs-ev", parent);
+  el("p", "rs-ev-h", box, ctx.t("ev_h"));
+  const bar = el("div", "ev-bar", box);
+  if (bar.setAttribute) bar.setAttribute("aria-hidden", "true");
+  for (const [k, cls] of [["ok", "ev-ok"], ["attention", "ev-att"], ["problem", "ev-bad"], ["incomplete", "ev-nd"]]) {
+    if (!counts[k]) continue;
+    const i = el("i", cls, bar);
+    if (i.style) i.style.width = `${((counts[k] / total) * 100).toFixed(2)}%`;
+  }
+}
+
+/** Where the energy goes in the central case (the fin.flows finding): one bar and its four parts in words; nothing when it could not be worked out. */
+function energyFlow(parent, rec, ctx) {
+  const s = rec && rec.status !== "incomplete" && rec.result && rec.result.scenarios && rec.result.scenarios.central;
+  if (!s || !(s.productionKwh > 0)) return;
+  const { t } = ctx;
+  const { n0 } = formats(ctx.lang);
+  const r100 = (v) => Math.round((v || 0) / 100) * 100;
+  const sec = el("section", "rs-panel rs-flow", parent);
+  el("h3", "vh3", sec, t("fl_h"));
+  el("p", "fine", sec, t("fl_p", { p: n0(r100(s.productionKwh)) }));
+  const parts = [["directKwh", "fl-direct", "fl_direct"], ["batteryKwh", "fl-bat", "fl_bat"], ["exportKwh", "fl-exp", "fl_exp"], ["batteryLossKwh", "fl-loss", "fl_loss"]].filter(([k]) => s[k] > 0);
+  const sum = parts.reduce((x, [k]) => x + s[k], 0) || 1;
+  const bar = el("div", "fl-bar", sec);
+  if (bar.setAttribute) bar.setAttribute("aria-hidden", "true");
+  for (const [k, cls] of parts) { const i = el("i", cls, bar); if (i.style) i.style.width = `${((s[k] / sum) * 100).toFixed(2)}%`; }
+  const ul = el("ul", "fl-leg", sec);
+  for (const [k, cls, key] of parts) {
+    const li = el("li", "", ul);
+    el("i", cls, li);
+    el("span", "", li, t(key));
+    el("b", "", li, `${n0(r100(s[k]))} ${t("un_kwh")}, ${n0(Math.round((s[k] / sum) * 100))} %`);
+  }
+  if (s.importKwh != null) el("p", "fl-buy", sec, t("fl_buy", { v: n0(r100(s.importKwh)) }));
+}
+
 /** The completeness table (lib/offerVerdicts.js): item, status, and what it means or what to ask. */
 const CM_CLS = { in_offer: "v-green", other_doc: "v-green", not_in_quote: "v-orange", not_shown: "v-orange", confirmed_missing: "v-orange", conflicting: "v-orange" };
 function completenessTable(parent, a, ctx) {
@@ -433,16 +475,19 @@ export function renderAssessment(root, a, notices, o) {
   const conf = a.confidence && a.confidence.level;
   if (conf) { el("b", "", meta, t("as_conf_h") + ": "); meta.append(t("as_conf_" + conf) + ". "); }
   meta.append(t("as_tally", { ok: n0(counts.ok), attention: n0(counts.attention), problem: n0(counts.problem), incomplete: n0(counts.incomplete) }));
+  evidenceBar(top, counts, a.records.length, ctx);
 
   // before anything else: what was found, what needs attention (the most severe first), what is still unknown, what to do next
   summary(wrap, a, o, ctx);
   const v = verdictsOf(a);
 
   if (o.diff) changes(wrap, o.diff, a, ctx);
+  energyFlow(wrap, byId.get("fin.flows"), ctx);
 
   // the offer label (the same rows for every offer, the promises on number lines) beside the questions to send: the two things to read first
   const duo = el("div", "rs-duo", wrap);
   const lcol = el("div", "rs-label", duo);
+  el("h3", "vh3 rs-label-h", lcol, t("rs_label_h"));
   renderLabel(lcol, a, { t, lang, date: a.asOf });
   renderLabelKey(lcol, { t });
   el("p", "fine rs-label-note", lcol, t("sh_label_note"));

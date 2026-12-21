@@ -525,3 +525,167 @@ fieldset.use-months{border:0;margin:0;padding:0;min-width:0}
 .un-box{margin:0 0 16px;max-width:70ch}
 .un-sum{margin:0 0 4px;color:var(--ink);line-height:1.6}
 .un-next{margin:0}
+
+/* =====================================================================================================================================
+   The design of 2026-12-22 (the offer check made over at the owner's request). Every movement here is one VoltMira already has: the sun
+   path that draws itself (homepage v7 and v8, keyframes arc and fadein), the roof outline with its panels going on one by one (homepage v8
+   and v10, xdraw, xfill, xshow, xplace), the amber line that reads a document (homepage v13, xrScan) and the logo loader (public/vm/loader.css).
+   Under reduced motion each stands still in its finished state. */
+
+/* ---------- the first screen: the sun path behind it, the house photograph with the engine's answer for an example offer in front */
+.vx-hero{position:relative;overflow:hidden}
+.vx-hero .wrap{position:relative;z-index:1}
+.vx-sun{position:absolute;left:50%;top:0;z-index:0;width:max(1440px,100%);height:760px;transform:translateX(-50%);pointer-events:none;opacity:.5}
+.vx-sun .sp{fill:none;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:arc 2.6s cubic-bezier(.2,.8,.2,1) forwards}
+.vx-sun .sp-hi{stroke:#3FAE6A;opacity:.62}
+.vx-sun .sp-mid{stroke:#E89B2D;opacity:.9;animation-delay:.15s}
+.vx-sun .sp-lo{stroke:#C4543B;opacity:.5;animation-delay:.3s}
+.vx-sun .sp-tick{fill:none;stroke:var(--ink);stroke-opacity:.4;stroke-width:8;stroke-dasharray:1.1 58;opacity:0;animation:fadein 1.2s ease 1.6s forwards}
+.vx-sun .sun{opacity:0;animation:fadein 1.2s ease 1.6s forwards}
+.vx-sun .sun-dot{fill:var(--amber)}
+.vx-sun .sun-halo{fill:var(--amber);opacity:.2}
+@keyframes arc{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vx-sun .sp{stroke-dashoffset:0;animation:none}.vx-sun .sp-tick,.vx-sun .sun{opacity:1;animation:none}}
+@media (max-width:760px){.vx-sun{left:0;top:40px;width:100%;height:260px;transform:none}}
+.vx-cta{margin-top:2px}
+.vx-fig{display:block;max-width:640px;justify-self:stretch}
+.vx-fig picture{display:block;aspect-ratio:16 / 11;border-radius:8px;overflow:hidden;background:var(--paper-2)}
+.vx-fig img{object-position:50% 60%}
+.vx-peek{position:relative;z-index:2;margin:-72px 0 0 clamp(12px,3vw,28px);width:min(calc(100% - 24px),400px)}
+@media (max-width:999px){.vx-fig{max-width:none}.vx-fig picture{aspect-ratio:16 / 9}.vx-peek{margin-top:-48px}}
+/* the example answer: the sentence, four areas each with its word, the bar of what it rests on */
+.vx-v{display:grid;gap:12px;padding:18px 20px 16px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-card);animation:vxRise .6s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes vxRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vx-v{animation:none}}
+.vx-v-k{margin:0;font-size:.84rem;font-weight:600;color:var(--green)}
+.vx-v-h{margin:0;font:600 1.06rem/1.35 var(--fd);letter-spacing:-.01em;color:var(--ink)}
+.vx-rows{display:grid;border-top:1px solid var(--line)}
+.vx-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.vx-row-k{color:var(--ink-2)}
+.vx-v-f{margin:0;font-size:.84rem;line-height:1.45;color:var(--ink-2)}
+.vx-v-ex{margin:0;font-size:.8rem;color:var(--muted)}
+
+/* ---------- what the verdict rests on: one bar, its parts in the four states' colours (the words are the tally above it) */
+.ev-bar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--line)}
+.ev-bar i{display:block;height:100%;transform-origin:left;animation:evIn .8s cubic-bezier(.2,.8,.2,1) both}
+.ev-bar .ev-ok{background:var(--v-green-ink)}
+.ev-bar .ev-att{background:var(--amber)}
+.ev-bar .ev-bad{background:var(--pess-ink)}
+.ev-bar .ev-nd{background:var(--line-2)}
+@keyframes evIn{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.ev-bar i{animation:none}}
+.vx-v .ev-bar i.w1{width:5%}.vx-v .ev-bar i.w2{width:10%}.vx-v .ev-bar i.w3{width:15%}.vx-v .ev-bar i.w4{width:20%}.vx-v .ev-bar i.w5{width:25%}
+.vx-v .ev-bar i.w6{width:30%}.vx-v .ev-bar i.w7{width:35%}.vx-v .ev-bar i.w8{width:40%}.vx-v .ev-bar i.w9{width:45%}.vx-v .ev-bar i.w10{width:50%}
+.vx-v .ev-bar i.w11{width:55%}.vx-v .ev-bar i.w12{width:60%}.vx-v .ev-bar i.w13{width:65%}.vx-v .ev-bar i.w14{width:70%}.vx-v .ev-bar i.w15{width:75%}
+.vx-v .ev-bar i.w16{width:80%}.vx-v .ev-bar i.w17{width:85%}.vx-v .ev-bar i.w18{width:90%}.vx-v .ev-bar i.w19{width:95%}.vx-v .ev-bar i.w20{width:100%}
+.rs-ev{display:grid;gap:8px;margin-top:4px;max-width:560px}
+.rs-ev-h{margin:0;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+
+/* ---------- the examples: each with its photograph */
+.demo-card{padding:0;overflow:hidden}
+.demo-card .demo-img{display:block;aspect-ratio:16 / 9;overflow:hidden;background:var(--paper-2)}
+.demo-card .demo-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease-out,ease)}
+.demo-card:hover .demo-img img{transform:scale(1.03)}
+.demo-card b,.demo-card>span:not(.demo-img){padding-inline:16px}
+.demo-card>span:last-child{padding-bottom:14px}
+@media (prefers-reduced-motion:reduce){.demo-card .demo-img img{transition:none}}
+
+/* ---------- reading: the first page under VoltMira's amber scan line, beside the logo loader and what is looked for */
+#stepPreview.is-reading>*:not(.pv-reading):not(h2){display:none}
+.pv-reading{display:grid;gap:clamp(20px,3vw,40px);align-items:center;margin-top:18px}
+@media (min-width:860px){.pv-reading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.xr-doc{position:relative;overflow:hidden;min-height:340px;padding:24px 22px;background:#fff;border:1px solid var(--line-2);border-radius:3px;font:400 .76rem/1.62 var(--fm,ui-monospace,monospace);color:var(--ink-2)}
+.xr-doc p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xr-doc p.xr-blank{height:.9em;margin:.35em 0;background:var(--paper-2);border-radius:2px;width:80%}
+.xr-doc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(245,168,58,0) 0,rgba(245,168,58,0) calc(100% - 90px),rgba(245,168,58,.2) calc(100% - 3px),rgba(232,155,45,.95) calc(100% - 2px),rgba(232,155,45,.95) 100%);transform:translateY(-100%);animation:xrScan 2.6s cubic-bezier(.45,0,.25,1) .2s infinite}
+@keyframes xrScan{0%{transform:translateY(-100%);opacity:0}8%{opacity:1}72%{opacity:1}86%,100%{transform:translateY(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.xr-doc::after{animation:none;opacity:0}}
+.pv-reading-r{display:grid;gap:10px;align-content:start}
+.pv-reading-r .vh3,.pv-reading-r .vtext{margin:0}
+.rd-list-h{margin:6px 0 0}
+.rd-list{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--ink-2)}
+.pv-reading-r .vm-ld{margin-top:8px;font-weight:600}
+
+/* ---------- the example roof outline under the address (homepage v8: the line draws, the area fills, the corners show, the panels go on) */
+.ck-roof{margin:14px 0 0;max-width:640px}
+.ck-roof .roof{position:relative;aspect-ratio:16 / 10;overflow:hidden;border-radius:8px;background:var(--paper-2);box-shadow:none}
+.ck-roof .roof-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ck-roof .x-ov{position:absolute;inset:0;width:100%;height:100%}
+.ck-roof .x-fill{fill:var(--amber);fill-opacity:0}
+.ck-roof .x-line{fill:none;stroke:var(--amber);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.ck-roof .x-hs circle{fill:#fff;stroke:var(--amber);stroke-width:3;opacity:0}
+.ck-roof .x-pr{fill:#1B3F73;fill-opacity:.94;stroke:rgba(255,255,255,.55);stroke-width:1.2}
+.ck-roof .x-pl{fill:none;stroke:rgba(255,255,255,.28);stroke-width:.8}
+.ck-roof .x-p{opacity:0}
+.ck-roof .x-p.x-gone{display:none}
+.ck-roof .roof.go .x-line{animation:xdraw 2.3s cubic-bezier(.2,.8,.2,1) .2s both}
+.ck-roof .roof.go .x-fill{animation:xfill .9s ease 1.9s both}
+.ck-roof .roof.go .x-hs circle{animation:xshow .5s ease 2.2s both}
+.ck-roof .roof.go .x-p{animation:xplace .5s cubic-bezier(.2,.8,.2,1) calc(2.6s + var(--i) * 55ms) both}
+@keyframes xdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes xfill{from{fill-opacity:0}to{fill-opacity:.16}}
+@keyframes xshow{from{opacity:0}to{opacity:1}}
+@keyframes xplace{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ck-roof .roof.go .x-line,.ck-roof .roof.go .x-fill,.ck-roof .roof.go .x-hs circle,.ck-roof .roof.go .x-p{animation:none}.ck-roof .x-line{stroke-dashoffset:0}.ck-roof .x-fill{fill-opacity:.16}.ck-roof .x-hs circle,.ck-roof .x-p{opacity:1}}
+.ck-roof figcaption{margin-top:6px}
+
+/* ---------- check your answers */
+.ck-sum{display:grid;gap:12px}
+.ck-sum-h{margin:0}
+.ck-sum .vtext{margin:0}
+.answers{display:grid;margin:6px 0 0;border-top:1px solid var(--line)}
+.answers>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:6px 16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.answers dt{color:var(--ink-2);font-size:.94rem}
+.answers dd{margin:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.answers dd.cs-skip{font-weight:500;color:var(--expc-ink)}
+.answers dd.cs-none{font-weight:500;color:var(--muted)}
+.answers dd.cs-act{font-weight:500}
+@media (max-width:560px){.answers>div{grid-template-columns:minmax(0,1fr) auto}.answers dd:not(.cs-act){grid-column:1 / -1;grid-row:2}}
+
+/* ---------- where the energy goes */
+.rs-flow{display:grid;gap:10px}
+.rs-flow .vh3,.rs-flow .fine{margin:0}
+.fl-bar{display:flex;height:30px;border-radius:4px;overflow:hidden;background:var(--line)}
+.fl-bar i{display:block;height:100%;transform-origin:left;animation:evIn .8s cubic-bezier(.2,.8,.2,1) both}
+.fl-direct{background:var(--v-green-ink)}
+.fl-bat{background:var(--green)}
+.fl-exp{background:var(--amber)}
+.fl-loss{background:var(--line-2)}
+@media (prefers-reduced-motion:reduce){.fl-bar i{animation:none}}
+.fl-leg{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:8px}
+.fl-leg li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.94rem}
+.fl-leg li i{width:12px;height:12px;border-radius:2px}
+.fl-leg b{font-variant-numeric:tabular-nums;font-weight:600}
+.fl-buy{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line);font-weight:600;color:var(--ink-2)}
+
+/* ---------- the promises against our data: its own heading, so the box under it reads as figures, not as a label */
+.rs-label-h{margin:0 0 10px}
+.rs-label .lb-title{display:none}
+
+/* ---------- under the check, on the first step: the sun above your home, the four steps, the questions people ask */
+.vx-more{padding-bottom:clamp(56px,7vw,104px)}
+.vx-band{position:relative;min-height:clamp(340px,42vw,520px);display:grid;align-items:end;overflow:hidden;color:#fff}
+.vx-band picture{position:absolute;inset:0}
+.vx-band img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.vx-band-in{position:relative;padding-block:clamp(26px,4vw,52px)}
+.vx-band-box{max-width:560px;padding:clamp(20px,2.4vw,30px);background:rgba(15,36,27,.86);border-radius:8px}
+.vx-band-box .vh2{color:#fff;margin:0 0 10px}
+.vx-band-box .vtext{color:rgba(255,255,255,.86);margin:0}
+.vx-how,.vx-faq{padding-top:clamp(56px,7vw,96px)}
+.vx-sh{max-width:640px;margin-bottom:clamp(20px,2.6vw,32px)}
+.vx-sh .vh2{margin:0 0 8px}
+.vx-sh .vtext{margin:0}
+.vx-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+@media (min-width:720px){.vx-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.vx-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+.vx-steps li{padding:24px 22px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.vx-steps .n{display:block;margin-bottom:12px;font:600 2.6rem/1 var(--fd);letter-spacing:-.04em;color:var(--amber)}
+.vx-steps .vh3{margin:0}
+.vx-steps .vtext{margin:8px 0 0}
+.vx-faq-grid{display:grid;gap:10px;max-width:860px}
+.vx-faq-grid details{border:1px solid var(--line);border-radius:8px;background:#fff}
+.vx-faq-grid summary{padding:16px 18px;font:600 1rem/1.35 var(--fd);cursor:pointer;list-style:none}
+.vx-faq-grid summary::-webkit-details-marker{display:none}
+.vx-faq-grid details[open] summary{border-bottom:1px solid var(--line)}
+.vx-faq-grid .vtext{margin:0;padding:14px 18px 18px}
