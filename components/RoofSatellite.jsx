@@ -15,8 +15,12 @@ import { SAT_TILES as SAT } from "../lib/satZoom.js";
  * @param {number} [p.width]
  * @param {number} [p.height]
  * @param {string} [p.credit]  the imagery credit line
+ * @param {number} [p.boost]   how many levels past the deepest real photo it may zoom: 1, or 1.5 for the offer's cover, where the house
+ *   must fill the picture (the drawn roof and panels stay sharp; 2 levels made the photograph under them too soft to read)
+ * @param {boolean} [p.fill]   fill the box it sits in and crop the edges, rather than leave bands (the PDF cover, whose height is
+ *   whatever the page has left); the roof stays in the middle, so only the surroundings are cropped
  */
-export default function RoofSatellite({ roof, width = 680, height = 380, credit = "Imagery © Esri, Maxar" }) {
+export default function RoofSatellite({ roof, width = 680, height = 380, credit = "Imagery © Esri, Maxar", boost = 1, fill = false }) {
   const outlines = (roof?.planes || []).map((pl) => pl.outline).filter((r) => Array.isArray(r) && r.length >= 3);
   const center = roof?.center && Number.isFinite(Number(roof.center.lat)) && Number.isFinite(Number(roof.center.lon))
     ? { lat: Number(roof.center.lat), lon: Number(roof.center.lon), approx: !!roof.center.approx } : null;
@@ -25,13 +29,17 @@ export default function RoofSatellite({ roof, width = 680, height = 380, credit 
   const pts = outlines.length ? outlines.flat().map(([lat, lon]) => ({ lat, lon })) : [center];
   // a little of the street around the roof, so the client recognises the house;
   // at most one level past the deepest real imagery here (lib/satZoom.js), as
-  // stretching zoom-18 tiles four times over shows only blur
+  // stretching zoom-18 tiles four times over shows only blur. The tiles always
+  // come from that deepest level, the photograph the installer drew the roof on
+  // (components/SiteDesigner.jsx): a shallower level is another photograph,
+  // metres off, and would show the outline beside the house.
   const tz = [18, 19, 20].includes(roof.tileZoom) ? roof.tileZoom : 18;
-  const v = fitView(pts, { width, height, pad: Math.round(Math.min(width, height) * 0.22), maxZoom: tz + 1, maxTileZoom: tz, tiles: { base: SAT, ref: SAT } });
+  const v = fitView(pts, { width, height, pad: Math.round(Math.min(width, height) * 0.22), maxZoom: tz + (boost === 1.5 ? 1.5 : 1), maxTileZoom: tz, minTileZoom: tz, tiles: { base: SAT, ref: SAT } });
   if (!v) return null;
   const ring = (r) => r.map(([lat, lon]) => v.xy(lat, lon).map((n) => n.toFixed(1)).join(",")).join(" ");
   return (
-    <svg className="roof-sat" viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={credit}
+    <svg className={fill ? "roof-sat is-fill" : "roof-sat"} viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={credit}
+      preserveAspectRatio={fill ? "xMidYMid slice" : undefined}
       style={{ display: "block", maxWidth: width, borderRadius: 8, background: "#20261F" }} xmlns="http://www.w3.org/2000/svg">
       <defs><clipPath id="roof-sat-clip"><rect width={width} height={height} rx="10" /></clipPath></defs>
       <g clipPath="url(#roof-sat-clip)">
@@ -59,7 +67,8 @@ export default function RoofSatellite({ roof, width = 680, height = 380, credit 
         {(roof.obstacles || []).map((r, j) => (
           <polygon key={j} points={ring(r)} fill="rgba(229,72,77,.35)" stroke="#E5484D" strokeWidth="1.2" strokeDasharray="3 2" />
         ))}
-        <text x={width - 8} y={height - 7} textAnchor="end" fontSize="10" fill="#fff" stroke="rgba(0,0,0,.65)" strokeWidth="2.4" paintOrder="stroke" fontFamily="sans-serif">{credit}</text>
+        {/* filled and cropped, the corner may fall outside the box: the caption under the cover carries the credit there */}
+        {!fill && <text x={width - 8} y={height - 7} textAnchor="end" fontSize="10" fill="#fff" stroke="rgba(0,0,0,.65)" strokeWidth="2.4" paintOrder="stroke" fontFamily="sans-serif">{credit}</text>}
       </g>
     </svg>
   );

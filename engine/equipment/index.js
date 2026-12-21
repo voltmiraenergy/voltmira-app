@@ -18,7 +18,7 @@ import { SOURCES, SOURCE_ORDER, NOT_IN_REGISTER } from "./sources.js";
 export { SOURCES, SOURCE_ORDER, NOT_IN_REGISTER, MODULES, INVERTERS, BATTERIES };
 
 /** The version of the register's contents, recorded in every run manifest. Move it with any entry, value or matching rule. */
-export const EQUIPMENT_VERSION = "2026-12-12.1";
+export const EQUIPMENT_VERSION = "2026-12-20.2";
 
 export const EQUIPMENT = [...MODULES, ...INVERTERS, ...BATTERIES];
 export const KINDS = ["module", "inverter", "battery"];
@@ -31,6 +31,7 @@ export const CAVEATS = {
   max_dc_v_from_range: "The datasheet prints the PV input voltage as \"370 (125-500)\" V. 500 V is the top of that range; no separate maximum is printed.",
   current_hardware_version: "The same model name is also sold in a standard version with lower input currents; these are the High Current Version's. A current finding on these figures is never more than a question.",
   full_load_mppt_range: "Full power from 278 to 800 V; the inverter tracks from 80 V at less than full power (usable MPP range 80 to 800 V).",
+  full_load_mppt_in_manual: "The datasheet prints the MPPT operating range and refers to the user manual for the range at full power; the operating range is used.",
   compatibility_ask_engineer: "The maker lists the inverters this battery works with and adds: \"Please contact a local engineer for compatibility information.\"",
 };
 

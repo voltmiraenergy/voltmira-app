@@ -27,12 +27,12 @@ import "./SiteDesigner.css";
 import {
   X, Undo2, Redo2, Pentagon, Box, TreeDeciduous, Ruler, Plug, Move, LocateFixed, Trash2,
   House, ChevronDown, ChevronRight, Info, Eye, Signpost, ImagePlus, Search,
-  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw, RotateCw, Grid2x2, Cable, Sun, FileText, Waypoints, Spline,
+  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw, RotateCw, Grid2x2, Cable, Sun, FileText, Waypoints, Spline, WandSparkles,
 } from "lucide-react";
 import { labelLayer, LABEL_TILES, namesPref, setNamesPref } from "../lib/mapLabels.js";
 import { loadGoogleSatelliteLayer } from "../lib/googleSatellite.js";
 import { tilesAround, postTiles } from "../lib/tileWarm.js";
-import { deepestImageryZoom } from "../lib/satZoom.js";
+import { imageryLevel } from "../lib/satZoom.js";
 
 const SAT_ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 import { compassLabel, project, unproject, hullXY, slopeAreaM2, facingFromShape, limitPanels, fitSidesFor, presetRing, OBSTACLE_PRESETS, OBSTACLE_HEIGHT_DEFAULT, shadeElevationDeg, RACK_ROOFS, cleanSkip } from "../lib/roofLayout.js";
@@ -40,7 +40,7 @@ import { ROOF_SHAPES, squareRing, roofFromOutline, edgeLengths, edgeStretch, app
 import { siteCheck } from "../lib/siteCheck.js";
 import { roofShade, shadedPanels } from "../lib/roofShade.js";
 import { cableRuns, routeLengthM, savedWiring, movePanels, setStringInput, trackersFor } from "../lib/roofStrings.js";
-import { wiringGear, stringsFor, quotePanels } from "../lib/roofWiring.js";
+import { wiringGear, stringsFor, quotePanels, autoRoofCount } from "../lib/roofWiring.js";
 import { measurePhoneTilt } from "../lib/phoneTilt.js";
 import { blendYields, sideSummaries, sideKey, fetchSideYield } from "../lib/sideYield.js";
 import { directShares, lossOf, withLoss, roofShadePct, stepsAt, fetchSky } from "../lib/skyShare.js";
@@ -173,7 +173,9 @@ const TX = {
   q1: { en: "Find the house", ro: "Găsește casa", ru: "Найдите дом" },
   q1p: { en: "The buildings OpenStreetMap has near the pin show on the map. Click the client's house and its roof is made from the outline.", ro: "Clădirile din OpenStreetMap din jurul punctului apar pe hartă. Apasă pe casa clientului și acoperișul se face din contur.", ru: "Здания из OpenStreetMap рядом с точкой появятся на карте. Нажмите на дом клиента, и крыша построится по контуру." },
   findBtn: { en: "Find the house on the map", ro: "Găsește casa pe hartă", ru: "Найти дом на карте" },
-  findBusy: { en: "Looking for buildings near the pin", ro: "Caut clădirile din jurul punctului", ru: "Ищем здания рядом с точкой" },
+  findBusy: { en: "Looking for the house on the map", ro: "Căutăm casa pe hartă", ru: "Ищем дом на карте" },
+  // the building lookup failed or found nothing: a ready roof is set on the pin instead of leaving corner-by-corner drawing (Studio review, 2026-12-20)
+  findFailReady: { en: "We could not find the house's outline. A ready roof is on the pin: move it over the roof with the arrows on the right and drag its corners to fit.", ro: "Nu am găsit conturul casei. Am pus o formă de acoperiș pe punct: mut-o peste acoperiș cu săgețile din dreapta și trage de colțuri până se potrivește.", ru: "Не удалось найти контур дома. На точке стоит готовая крыша: передвиньте её на крышу стрелками справа и потяните за углы, чтобы совпала." },
   findStop: { en: "Stop choosing", ro: "Renunță la alegere", ru: "Отменить выбор" },
   findNone: { en: "OpenStreetMap has no building within 40 m of the pin. Draw the roof by hand below.", ro: "OpenStreetMap nu are nicio clădire la mai puțin de 40 m de punct. Desenează acoperișul de mână, mai jos.", ru: "В OpenStreetMap нет зданий в пределах 40 м от точки. Нарисуйте крышу вручную ниже." },
   findFail: { en: "The building map could not be reached. Try again, or draw the roof by hand below.", ro: "Harta clădirilor nu a putut fi accesată. Încearcă din nou sau desenează acoperișul de mână, mai jos.", ru: "Карта зданий недоступна. Попробуйте ещё раз или нарисуйте крышу вручную ниже." },
@@ -376,6 +378,28 @@ const TX = {
   planP: { en: "A printable plan for the crew: the outline with its lengths, the panels numbered by string, obstacles, shade, rails and cables, and the parts list.", ro: "Un plan de tipărit pentru echipă: conturul cu lungimile, panourile numerotate pe șiruri, obstacolele, umbra, șinele și cablurile, plus lista de piese.", ru: "План для бригады: контур с длинами, панели с номерами цепочек, препятствия, тень, рельсы и кабели, список деталей." },
   planBtn: { en: "Open the roof plan (PDF)", ro: "Deschide planul acoperișului (PDF)", ru: "Открыть план крыши (PDF)" },
   planBusy: { en: "Preparing the roof plan...", ro: "Se pregătește planul acoperișului...", ru: "Готовим план крыши..." },
+  // the roof designed on its own (lib/roofWiring.js autoRoofCount, lib/roofLayout.js pack "best")
+  autoBtn: { en: "Design it for me", ro: "Proiectează automat", ru: "Спроектировать автоматически" },
+  autoHelp: { en: "Places as many of the quote's panels as fit, each row packed and centred on its own, both ways round, with the setback and the clearance round obstacles kept. Then wires every one of them into strings within the inverter's limits, each string on one facing; a side too small for a string stays empty.", ro: "Așază cât mai multe din panourile ofertei: fiecare rând așezat și centrat separat, în ambele poziții, cu distanța de la margine și din jurul obstacolelor păstrată. Apoi le leagă pe toate în șiruri care respectă limitele invertorului, fiecare șir pe o singură orientare; o parte prea mică pentru un șir rămâne liberă.", ru: "Ставит как можно больше панелей из расчёта: каждый ряд раскладывается и центрируется отдельно, в обоих положениях, с отступом от края и вокруг препятствий. Затем собирает все панели в цепочки в пределах инвертора, каждую цепочку на одном направлении; скат, слишком малый для цепочки, остаётся пустым." },
+  autoDone: { en: "Designed: {np} on the roof, all wired into {ns} within the inverter's limits.", ro: "Proiectat: {np} pe acoperiș, toate legate în {ns}, în limitele invertorului.", ru: "Готово: {np} на крыше, все собраны в цепочки ({s}) в пределах инвертора." },
+  autoDoneNoWire: { en: "Designed: {np} on the roof. The strings are planned once the quote has an inverter and a panel from the equipment register.", ro: "Proiectat: {np} pe acoperiș. Șirurile se planifică după ce oferta are un invertor și un panou din registrul de echipamente.", ru: "Готово: {np} на крыше. Цепочки планируются, когда в расчёте есть инвертор и панель из реестра оборудования." },
+  autoDoneLeft: { en: "Designed: {np} on the roof, but not all of them can be wired on this inverter. Choose another inverter in the quote.", ro: "Proiectat: {np} pe acoperiș, dar nu toate pot fi legate pe acest invertor. Alege alt invertor în ofertă.", ru: "Готово: {np} на крыше, но не все можно подключить к этому инвертору. Выберите другой инвертор в расчёте." },
+  autoShort: { en: "The roof holds {cap} of the quote's {m}. Use {n} in the quote with the button below, or draw more roof.", ro: "Pe acoperiș încap {cap} din cele {m} din ofertă. Folosește {n} în ofertă cu butonul de mai jos, sau desenează mai mult acoperiș.", ru: "На крыше помещается {cap} из {m} в расчёте. Перенесите {n} в расчёт кнопкой ниже или нарисуйте больше крыши." },
+  autoFewer: { en: "{k} fewer than {m}, so that every panel is on a string within the inverter's limits.", ro: "Cu {k} mai puține decât {m}, ca fiecare panou să fie legat într-un șir, în limitele invertorului.", ru: "На {k} меньше, чем {m}, чтобы каждая панель была в цепочке в пределах инвертора." },
+  autoSmall: { en: "Left empty: {list}. A string needs at least {min} panels facing the same way.", ro: "Rămân libere: {list}. Un șir are nevoie de cel puțin {min} panouri orientate la fel.", ru: "Остаются пустыми: {list}. Цепочке нужно не меньше {min} панелей с одним направлением." },
+  autoInputs: { en: "Also left empty: {list}. The inverter has no input left for another facing.", ro: "Rămân libere și: {list}. Invertorul nu mai are o intrare pentru încă o orientare.", ru: "Также остаются пустыми: {list}. У инвертора нет свободного входа для ещё одного направления." },
+  autoSide: { en: "the {dir} side (room for {n})", ro: "partea spre {dir} (încap {n})", ru: "скат на {dir} (помещается {n})" },
+  autoUse: { en: "To make the quote match, use the button below: it puts {n} in the quote.", ro: "Ca oferta să se potrivească, folosește butonul de mai jos: trece {n} în ofertă.", ru: "Чтобы предложение совпало, нажмите кнопку ниже: она перенесёт {n} в предложение." },
+  capLine: { en: "At most {n} here, set by the automatic design.", ro: "Cel mult {n} aici, din proiectarea automată.", ru: "Здесь не больше {n}, по автоматическому проекту." },
+  capNone: { en: "No panels here, by the automatic design.", ro: "Fără panouri aici, din proiectarea automată.", ru: "Здесь без панелей, по автоматическому проекту." },
+  capOff: { en: "Use every place", ro: "Folosește toate locurile", ru: "Занять все места" },
+  autoNoRoof: { en: "Draw the roof first (step 1): the design needs its sides.", ro: "Desenează întâi acoperișul (pasul 1): proiectarea are nevoie de părțile lui.", ru: "Сначала нарисуйте крышу (шаг 1): для проекта нужны её скаты." },
+  wireAllOk: { en: "All {np} are wired into {ns}, within the inverter's limits.", ro: "Toate cele {np} sunt legate în {ns}, în limitele invertorului.", ru: "Все {np} собраны в цепочки ({s}) в пределах инвертора." },
+  wireIssues: { en: "The strings need a look:", ro: "Șirurile au nevoie de atenție:", ru: "Цепочки требуют внимания:" },
+  packLbl: { en: "Packing", ro: "Așezarea panourilor", ru: "Раскладка панелей" },
+  packBest: { en: "Most panels, rows centred", ro: "Cele mai multe, rânduri centrate", ru: "Больше всего, ряды по центру" },
+  packGrid: { en: "Aligned grid", ro: "Grilă aliniată", ru: "Ровная сетка" },
+  packHelp: { en: "Most panels: each row is packed and centred on its own, so a hip or a slanted side holds more. The grid keeps the panels in straight columns.", ro: "Cele mai multe: fiecare rând e așezat și centrat separat, așa că o parte în trapez sau oblică ține mai multe. Grila ține panourile în coloane drepte.", ru: "Больше всего: каждый ряд раскладывается и центрируется отдельно, на вальмовом или скошенном скате помещается больше. Сетка держит панели ровными столбцами." },
 };
 
 function makeT(lang) {
@@ -395,6 +419,15 @@ function panelsNoun(n, lang) {
   }
   if (lang === "ro") return n === 1 ? "panou" : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? "de panouri" : "panouri";
   return n === 1 ? "panel" : "panels";
+}
+// "3 strings" / "3 șiruri" / "20 de șiruri" / "3 цепочки" / "5 цепочек"
+function stringsNoun(n, lang) {
+  if (lang === "ru" || lang === "uk") {
+    const m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? "цепочка" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "цепочки" : "цепочек";
+  }
+  if (lang === "ro") return n === 1 ? "șir" : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? "de șiruri" : "șiruri";
+  return n === 1 ? "string" : "strings";
 }
 function yearsLabel(y, lang) {
   if (y == null) return lang === "ro" ? "25+ ani" : lang === "ru" ? "25+ лет" : lang === "uk" ? "25+ років" : "25+ years";
@@ -639,6 +672,8 @@ const photoFields = (ph) => ({ photoUrl: ph?.url || null, photoPlace: ph?.place 
 export default function SiteDesigner({
   lang, lat, lon, address = "", siteDesign, onChange, onApply, applying = false, projectId = null,
   projectInputs = {}, onComputeQuote, onClose, money, onFlush,
+  // opened from the design checks' "Design the roof for me": the roof is designed on its own as soon as it is loaded
+  autoStart = false,
 }) {
   const tr = useMemo(() => makeT(lang), [lang]);
   const L3 = (o) => o[lang] || o.en;
@@ -807,7 +842,13 @@ export default function SiteDesigner({
   // the distance kept round vents and chimneys: none on a roof drawn before the setting existed (its panels do not
   // move), 15 cm on a new one
   const [clearanceCm, setClearanceCm] = useState(() => savedNum(saved.obstacleClearanceCm, Array.isArray(siteDesign?.planes) && siteDesign.planes.length ? 0 : 15));
-  const settings = { panelId, orientation, rowSpacingCm, colSpacingCm, setbackCm, clusterMaxW, clusterMaxH, clusterGap, fill, fillOwn, fillCount, obstacleClearanceCm: clearanceCm };
+  // how the panels are packed (lib/roofLayout.js fitOptions pack): the best packing on a new roof; a roof drawn before it
+  // existed keeps its grid (and so its panels) until it is redesigned or switched
+  const [pack, setPack] = useState(() => (saved.pack === "best" || saved.pack === "grid" ? saved.pack
+    : Array.isArray(siteDesign?.planes) && siteDesign.planes.length ? "grid" : "best"));
+  // what the last automatic design did (autoRoofCount), said under the result until the roof is changed by hand
+  const [autoNote, setAutoNote] = useState(null);
+  const settings = { panelId, orientation, rowSpacingCm, colSpacingCm, setbackCm, clusterMaxW, clusterMaxH, clusterGap, fill, fillOwn, fillCount, obstacleClearanceCm: clearanceCm, pack };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   // The quote's inverter, for the strings: the equipment register's entry (its limits per tracker), else the catalog's.
@@ -876,7 +917,7 @@ export default function SiteDesigner({
       markerLayers.current.set(mid, m);
       return m;
     }
-    function attachPlane(layer, id, { tilt = 35, az = 0, roofType = "tile", guessed = false, heightM = 0, tiltSource = "estimated", group = null, shape = null, ridge = null, flip = false, skip = null, edgesMeasured = null, orient = null } = {}) {
+    function attachPlane(layer, id, { tilt = 35, az = 0, roofType = "tile", guessed = false, heightM = 0, tiltSource = "estimated", group = null, shape = null, ridge = null, flip = false, skip = null, edgesMeasured = null, orient = null, maxPanels = null } = {}) {
       layer._sdKind = "plane"; layer._sdId = id;
       layer._sdHeight = clampNum(heightM, 0, 30);
       layer._sdTiltSrc = ["estimated", "measured", "typed"].includes(tiltSource) ? tiltSource : "estimated";
@@ -892,6 +933,8 @@ export default function SiteDesigner({
       layer._sdSkip = cleanSkip(skip);
       layer._sdEdges = Array.isArray(edgesMeasured) ? edgesMeasured.slice(0, 64).map(Boolean) : [];
       layer._sdOrient = ORIENTS.includes(orient) ? orient : null;
+      // at most this many panels on the side, set by the roof designed on its own (lib/roofLayout.js capSide)
+      layer._sdMax = Number.isInteger(maxPanels) && maxPanels >= 0 ? maxPanels : null;
       layer.setStyle(styleOf(layer));
       // geoman fires its edit events on the shape itself, never on the map; a side reshaped by hand no longer has the
       // lengths measured on site
@@ -961,6 +1004,7 @@ export default function SiteDesigner({
           ...(l._sdSkip?.length ? { skip: l._sdSkip } : {}),
           ...(l._sdEdges?.some(Boolean) ? { edgesMeasured: l._sdEdges } : {}),
           ...(l._sdOrient ? { orient: l._sdOrient } : {}),
+          ...(l._sdMax != null ? { maxPanels: l._sdMax } : {}),
         })),
         obstacles: [...obstacleLayers.current.entries()].map(([id, l]) => ({ id, polygon: ringToLatLon(l), kind: l._sdObstacleKind, heightM: l._sdHeight ?? 0, ...(l._sdHTyped ? { heightTyped: true } : {}) })),
         markers: [...markerLayers.current.entries()].map(([id, m]) => { const ll = m.getLatLng(); return { id, type: m._sdMarkerType, lat: ll.lat, lon: ll.lng }; }),
@@ -972,7 +1016,7 @@ export default function SiteDesigner({
       setShapes({
         planes: [...planeLayers.current.entries()].map(([id, l]) => ({
           id, tilt: l._sdTilt, az: l._sdAzimuth, roofType: l._sdRoofType, guessed: !!l._sdAzGuess, heightM: l._sdHeight || 0, tiltSource: l._sdTiltSrc || "estimated", area: slopeAreaM2(ringToLatLon(l), RACK_ROOFS.includes(l._sdRoofType) ? 0 : l._sdTilt ?? 35),
-          polygon: ringToLatLon(l), group: l._sdGroup, shape: l._sdShape, ridge: l._sdRidge, flip: !!l._sdFlip, skipN: l._sdSkip?.length || 0, edges: l._sdEdges || [], orient: l._sdOrient || null,
+          polygon: ringToLatLon(l), group: l._sdGroup, shape: l._sdShape, ridge: l._sdRidge, flip: !!l._sdFlip, skipN: l._sdSkip?.length || 0, edges: l._sdEdges || [], orient: l._sdOrient || null, maxPanels: l._sdMax ?? null,
         })),
         obstacles: [...obstacleLayers.current.entries()].map(([id, l]) => ({ id, kind: l._sdObstacleKind, heightM: l._sdHeight ?? 0, heightTyped: !!l._sdHTyped })),
         markers: [...markerLayers.current.entries()].map(([id, m]) => ({ id, type: m._sdMarkerType })),
@@ -996,7 +1040,7 @@ export default function SiteDesigner({
         // a roof drawn before the pitch was marked as an estimate or measured counts as one the installer entered
         attachPlane(L.polygon(pl.polygon).addTo(map), pl.id || uid(), {
           tilt: pl.tiltDeg ?? 35, az: pl.azimuthDeg ?? 0, roofType: pl.roofType, heightM: pl.heightM ?? 0, tiltSource: pl.tiltSource || "typed",
-          group: pl.group, shape: pl.shape, ridge: pl.ridge, flip: pl.flip, skip: pl.skip, edgesMeasured: pl.edgesMeasured, orient: pl.orient,
+          group: pl.group, shape: pl.shape, ridge: pl.ridge, flip: pl.flip, skip: pl.skip, edgesMeasured: pl.edgesMeasured, orient: pl.orient, maxPanels: pl.maxPanels,
         });
       });
       (snap?.obstacles || []).forEach((ob) => {
@@ -1045,6 +1089,8 @@ export default function SiteDesigner({
     function commit({ geometry }) {
       const snap = snapshotShapes();
       mirror();
+      // the roof changed by hand: what the automatic design said is no longer about this roof
+      setAutoNote(null);
       onChangeRef.current?.({ ...snap, layout: settingsRef.current, sides: sidesRef.current, ...statusRef.current, ...photoFields(photoRef.current), ...wiringFields(handRef.current) });
       renderDimensionLabels();
       pushHistory(snap);
@@ -1148,6 +1194,8 @@ export default function SiteDesigner({
       if (patch.az != null && Number.isFinite(patch.az)) { l._sdAzimuth = Math.round(clampNum(patch.az, -180, 180)); l._sdAzGuess = false; }
       // the panels' direction is the side's own
       if ("orient" in patch) l._sdOrient = ORIENTS.includes(patch.orient) ? patch.orient : null;
+      // the limit the roof designed on its own set, taken off by hand
+      if ("maxPanels" in patch) l._sdMax = Number.isInteger(patch.maxPanels) && patch.maxPanels >= 0 ? patch.maxPanels : null;
       mirror();
       // a slider sends many small moves: save and remember the last one
       clearTimeout(commitTimer.current);
@@ -1255,6 +1303,27 @@ export default function SiteDesigner({
       setShapeKind("sides");
       startTool("plane");
       setNotice("osmByHand");
+    }
+
+    // No outline to take (the building map failed or has nothing at the pin): a ready gable roof, 12 by 9 m (a common
+    // Moldovan house), set on the pin for the installer to move over the photo and reshape, instead of corner by corner.
+    // Never over a roof already drawn.
+    function readyRoof() {
+      const L = Lref.current, map = mapRef.current;
+      if (!L || !map || planeLayers.current.size) return false;
+      endTool();
+      clearGuide();
+      const ring = unproject([[-6, -4.5], [6, -4.5], [6, 4.5], [-6, 4.5]], lat, lon);
+      const res = addRoof("gable", ring, { ridge: "long" });
+      if (res.error) return false;
+      selectedRef.current = res.ids[0];
+      setSelectedId(res.ids[0]);
+      setShapeKind("gable");
+      setStep(1);
+      restyle();
+      commit({ geometry: true });
+      map.fitBounds(L.featureGroup([...planeLayers.current.values()]).getBounds(), { padding: [110, 110], maxZoom: 20 });
+      return true;
     }
 
     // Turn a gable's or a hip's ridge to the other walls, or slope a shed roof the other way: the roof is split again from
@@ -1400,9 +1469,19 @@ export default function SiteDesigner({
       clearTimeout(commitTimer.current);
       commitTimer.current = setTimeout(() => { commitTimer.current = null; commit({ geometry: false }); }, 280);
     }
+    // every side's limit at once, as the roof designed on its own chose them (none: all that fit); remembered for undo, saved
+    // by the caller with the settings it changes
+    function setSideCaps(caps) {
+      for (const [id, l] of planeLayers.current) {
+        const n = caps && Object.prototype.hasOwnProperty.call(caps, id) ? caps[id] : null;
+        l._sdMax = Number.isInteger(n) && n >= 0 ? n : null;
+      }
+      mirror();
+      pushHistory(snapshotShapes());
+    }
     api.current = {
-      ...api.current, commitNow: () => commit({ geometry: false }), undo, redo, startTool, endTool, removeShape, focusShape, recenter, updatePlane, updateObstacle, restyle, setDimensions, snapshotShapes, scheduleLayout,
-      canReshape, reshapeRoof, squarePlane, setEdgeLength, shiftRoof, tapPanel, skipPoints, putBack, updateCable, showBuildings, clearGuide,
+      ...api.current, commitNow: () => commit({ geometry: false }), setSideCaps, undo, redo, startTool, endTool, removeShape, focusShape, recenter, updatePlane, updateObstacle, restyle, setDimensions, snapshotShapes, scheduleLayout,
+      canReshape, reshapeRoof, squarePlane, setEdgeLength, shiftRoof, tapPanel, skipPoints, putBack, updateCable, showBuildings, clearGuide, readyRoof,
     };
 
     async function init() {
@@ -1429,15 +1508,35 @@ export default function SiteDesigner({
       if (googleLayer) googleLayer.addTo(map);
       else {
         // Esri has real imagery to z18 everywhere in Moldova and Romania, and
-        // to z19 or z20 over some towns. The layer starts at z18 (no grey "no
-        // data" filler, the last real tile is upscaled), then asks Esri once
-        // how deep this house really goes and sharpens to that level.
-        const esri = L.tileLayer(SAT_ESRI, { maxZoom: 21, maxNativeZoom: 18, attribution: "Tiles &copy; Esri" }).addTo(map);
-        deepestImageryZoom(lat, lon).then((z) => {
+        // to z19 or z20 over some towns. But each level can be a different
+        // photograph: over Chișinău z19 is a 2018 photo stated to ±10 m and
+        // z18 a 2025 one to ±5 m, a few metres apart, so a roof drawn on one
+        // landed beside the house on the other and zooming in or out moved the
+        // picture under the drawing. So every zoom a roof is drawn at (18 and
+        // in) shows ONE photograph: the level lib/satZoom.js imageryLevel()
+        // picks (the deeper level only when it is the same photo as z18's or
+        // newer), which the offer stores too (lib/proposalSnapshot.js), so the
+        // client sees the roof on the photograph it was drawn on.
+        // The base layer stops at z18 (no grey "no data" filler: the last real
+        // tile is upscaled), so where z18 is the level it is already one
+        // photograph at every working zoom. Where a deeper level is picked, a
+        // second layer pinned to it covers zooms 18 to 21, drawn from the deep
+        // tiles even at zoom 18; further out, where the house is a few pixels,
+        // the ordinary overview shows. Both sit at zIndex 0, under the street
+        // names (lib/mapLabels.js, the default 1) that are added first.
+        const esri = L.tileLayer(SAT_ESRI, { maxZoom: 21, maxNativeZoom: 18, zIndex: 0, attribution: "Tiles &copy; Esri" }).addTo(map);
+        // The level is remembered per place, and its tiles kept for the offline
+        // worker: on a roof with no signal the check cannot run, and falling
+        // back to z18 would bring back the other photograph.
+        const levelKey = `vm-sat-level:${lat.toFixed(4)},${lon.toFixed(4)}`;
+        let known = 18;
+        try { known = Number(localStorage.getItem(levelKey)) || 18; } catch { /* private mode */ }
+        (navigator.onLine === false ? Promise.resolve(known) : imageryLevel(lat, lon)).catch(() => 18).then((z) => {
+          try { localStorage.setItem(levelKey, String(z)); } catch { /* private mode */ }
           if (cancelled || z <= 18 || !map.hasLayer(esri)) return;
-          esri.options.maxNativeZoom = z;
-          esri.redraw();
-        }).catch(() => { /* keeps z18 */ });
+          L.tileLayer(SAT_ESRI, { minZoom: 18, maxZoom: 21, minNativeZoom: z, maxNativeZoom: z, zIndex: 0, attribution: "Tiles &copy; Esri" }).addTo(map);
+          postTiles(tilesAround({ lat, lon }, 150, [z], [SAT_ESRI], 200));
+        });
       }
       if (cancelled || !mapEl.current) return;
       namesLayer.current = labelLayer(L);
@@ -1693,6 +1792,47 @@ export default function SiteDesigner({
     restring(setStringInput(wireBase(), no, mppt));
   }
   function wireAuto() { setWirePick([]); restring(null); }
+
+  // The roof designed on its own: every side packed its best way (lib/roofLayout.js pack "best"), both ways round; the quote's
+  // panels, or as many as fit; and of those the most that can all be wired into strings on the quote's inverter, no string
+  // across two facings, a side too small for a string left empty (lib/roofWiring.js autoRoofCount; the sides' limits are
+  // site_design plane.maxPanels, lib/roofLayout.js capSide). The setback, the clearance round obstacles and the panels taken out by hand stay: they
+  // are the installer's choices. Strings set by hand were made for the panels as they were, so the automatic ones return.
+  function autoDesign() {
+    if (!api.current.snapshotShapes || planeLayers.current.size === 0) { setNotice("autoNoRoof"); return; }
+    const s = { ...settingsRef.current, pack: "best", orientation: "auto" };
+    const pnl = findPanel(s.panelId) || recommendPanel();
+    // planned on every place that fits: the limits an earlier automatic design set on the sides go first
+    const snap = api.current.snapshotShapes();
+    const free = { ...snap, planes: (snap.planes || []).map(({ maxPanels, ...pl }) => pl) };
+    const fits = fitSidesFor({ ...free, layout: s }, pnl.dimensionsMm || { w: 1909, h: 1134 });
+    const g = gearRef.current;
+    const wireGear = { panel: g.regPanel ? { ...g.regPanel, dimensionsMm: pnl.dimensionsMm } : pnl, inverter: g.inverter, inverters: g.count || 1, market: marketRef.current };
+    const want = quoteN || targetPanels || 0;
+    const r = autoRoofCount(fits, want, wireGear);
+    // how many panels each side holds, where the plan leaves a side empty or part full (none: every side all that fits)
+    api.current.setSideCaps?.(r.caps);
+    handRef.current = null;
+    setPack("best");
+    setOrientation("auto");
+    if (r.count > 0 && r.count === targetPanels) setFill("target");
+    else if (!want && r.count === r.capacity) setFill("roof");
+    else { setFillOwn(r.count); setFill("own"); }
+    setAutoNote(r);
+    setCloseAsk(false);
+    setNotice("");
+    setStep(3);
+    // saved and drawn with the new settings (a roof already set this way changes no setting: its strings still return)
+    setTimeout(() => { if (aliveRef.current) { saveDesign(); api.current.scheduleLayout?.(0); } }, 0);
+  }
+  // opened to design the roof on its own: once, as soon as the roof is loaded
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoStart || !ready || autoRan.current) return;
+    autoRan.current = true;
+    autoDesign();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, ready]);
 
   // The quote's inverter changed (the roof was applied to the quote, say): the strings are planned again.
   const gearKey = `${gear.name}|${gear.count}|${gear.inverter?.id || ""}`;
@@ -2024,6 +2164,15 @@ export default function SiteDesigner({
   };
   // Find the house: the buildings OpenStreetMap has round the pin, drawn on the map to click one (once per place)
   const hasPin = Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && !(Number(lat) === 0 && Number(lon) === 0);
+  // The designer starts by itself (Studio review, 2026-12-20): opened on a pinned address with nothing drawn, it looks for
+  // the house straight away, once per opening; a failed or empty lookup sets the ready roof (readyRoof above).
+  const autoFind = useRef(false);
+  useEffect(() => {
+    if (autoFind.current || !ready || !hasPin || shapes.planes.length > 0 || siteDesign?.planes?.length > 0) return;
+    autoFind.current = true;
+    findHouse();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, hasPin]);
   async function findHouse() {
     if (!ready || !hasPin || osm === "loading") return;
     if (tool === "find") { api.current.endTool?.(); setOsm(""); return; }
@@ -2037,10 +2186,10 @@ export default function SiteDesigner({
         const j = r.ok ? await r.json() : null;
         list = Array.isArray(j?.buildings) ? j.buildings.filter((b) => Array.isArray(b?.ring) && b.ring.length >= 3) : null;
       } catch { list = null; }
-      if (!list) { setOsm("failed"); return; }
+      if (!list) { setOsm(api.current.readyRoof?.() ? "ready" : "failed"); return; }
       OSM_MEMO.set(key, list);
     }
-    if (!list.length) { setOsm("none"); return; }
+    if (!list.length) { setOsm(api.current.readyRoof?.() ? "ready" : "none"); return; }
     setOsm("ok");
     setStep(1);
     api.current.startTool?.("find");
@@ -2093,6 +2242,19 @@ export default function SiteDesigner({
   const onRoofN = layout?.totalCount || 0;
   const roofDiffers = fitsAny && offerN > 0 && onRoofN !== offerN;
   const roofFull = roofDiffers && onRoofN < offerN && (layout?.fitCount ?? 0) <= onRoofN;
+  // the automatic design's note, while the roof is still as it left it (same count, packing and strings not set by hand)
+  const autoNoteNow = autoNote && layout && layout.totalCount === autoNote.count && pack === "best" && orientation === "auto" && !wiring?.hand ? autoNote : null;
+  // the sides the automatic design left empty: too small for a string, or no inverter input left for their facing (said only
+  // when the roof holds fewer than wanted)
+  const autoEmpty = { small: [], inputs: [] };
+  if (autoNoteNow && Array.isArray(autoNoteNow.empty)) {
+    const fewer = autoNoteNow.count < Math.min(autoNoteNow.wanted, autoNoteNow.capacity);
+    for (const e of autoNoteNow.empty) {
+      const item = tr("autoSide", { dir: compassLabel(e.azimuthDeg, lang).toLowerCase(), n: e.n });
+      if (e.small && autoNoteNow.min) autoEmpty.small.push(item);
+      else if (fewer) autoEmpty.inputs.push(item);
+    }
+  }
   function requestClose() {
     if (roofDiffers && !closeAsk && !applying) { setCloseAsk(true); return; }
     onClose?.();
@@ -2354,6 +2516,12 @@ export default function SiteDesigner({
                 <button type="button" className="sd-btn" onClick={() => api.current.putBack?.(pl.id)}>{tr("putBack")}</button>
               </div>
             )}
+            {pl.maxPanels != null && (
+              <div className="sd-lbl-row">
+                <span className="sd-note">{pl.maxPanels === 0 ? tr("capNone") : tr("capLine", { n: `${pl.maxPanels} ${panelsNoun(pl.maxPanels, lang)}` })}</span>
+                <button type="button" className="sd-btn" onClick={() => api.current.updatePlane?.(pl.id, { maxPanels: null })}>{tr("capOff")}</button>
+              </div>
+            )}
           </div>
         )}
       </article>
@@ -2493,6 +2661,7 @@ export default function SiteDesigner({
                         {!hasPin && <p className="sd-note">{tr("findNoPin")}</p>}
                         {osm === "none" && <p className="sd-guess" role="status"><Info size={15} aria-hidden="true" />{tr("findNone")}</p>}
                         {osm === "failed" && <p className="sd-warn" role="alert">{tr("findFail")}</p>}
+                        {osm === "ready" && <p className="sd-guess" role="status"><Info size={15} aria-hidden="true" />{tr("findFailReady")}</p>}
                         {guideOn && <button type="button" className="sd-linkbtn" onClick={() => api.current.clearGuide?.()}>{tr("guideOff")}</button>}
                       </div>
                     </li>
@@ -2729,6 +2898,12 @@ export default function SiteDesigner({
                     <p>{tr("st3p")}</p>
                   </header>
                   <div className="sd-field">
+                    <button type="button" className="sd-btn big key" onClick={autoDesign} disabled={!ready || !hasPlanes}>
+                      <WandSparkles size={19} aria-hidden="true" />{tr("autoBtn")}
+                    </button>
+                    <span className="sd-note">{tr("autoHelp")}</span>
+                  </div>
+                  <div className="sd-field">
                     <span className="sd-lbl" id="sd-fill">{tr("howMany")}</span>
                     <div className="sd-seg" role="radiogroup" aria-labelledby="sd-fill">
                       {targetPanels > 0 && <button type="button" role="radio" aria-checked={fill === "target"} className={fill === "target" ? "on" : ""} onClick={() => setFill("target")}>{tr("fillTarget", { n: targetPanels })}</button>}
@@ -2857,6 +3032,15 @@ export default function SiteDesigner({
                   )}
                   <details className="sd-more">
                     <summary><ChevronDown size={17} aria-hidden="true" />{tr("more")}</summary>
+                    <div className="sd-field">
+                      <span className="sd-lbl" id="sd-pack">{tr("packLbl")}</span>
+                      <div className="sd-seg sd-seg-wrap" role="radiogroup" aria-labelledby="sd-pack">
+                        {["best", "grid"].map((k) => (
+                          <button key={k} type="button" role="radio" aria-checked={pack === k} className={pack === k ? "on" : ""} onClick={() => setPack(k)}>{tr(k === "best" ? "packBest" : "packGrid")}</button>
+                        ))}
+                      </div>
+                      <span className="sd-note">{tr("packHelp")}</span>
+                    </div>
                     <div className="sd-grid2">
                       <label className="sd-field"><span className="sd-lbl">{tr("rowGap")} (cm)</span>
                         <NumInput className="sd-num wide" min="0" max="20" value={rowSpacingCm} onValue={setRowSpacingCm} /></label>
@@ -3056,6 +3240,30 @@ export default function SiteDesigner({
                     : skyState === "failed" ? <p className="sd-warn" role="status">{tr("shadeNoSky")}</p>
                     : shadeIn > 0 ? <p className="sd-help">{tr("shadeResult", { p: nf(shadeIn, 1) })}</p> : null)}
                   {layout.fitCount > layout.totalCount && layout.totalCount > 0 && <p className="sd-help">{tr("spareLine", { fit: layout.fitCount, free: layout.fitCount - layout.totalCount })}</p>}
+                  {/* what the automatic design did, while the roof is as it left it; else what the strings are now */}
+                  {autoNoteNow ? (
+                    <div className="sd-autonote" role="status">
+                      <p className={autoNoteNow.wired === false ? "sd-warn" : autoNoteNow.wired ? "sd-okline" : "sd-help"}>
+                        {autoNoteNow.wired === true ? tr("autoDone", { np: `${autoNoteNow.count} ${panelsNoun(autoNoteNow.count, lang)}`, ns: `${autoNoteNow.strings} ${stringsNoun(autoNoteNow.strings, lang)}`, s: autoNoteNow.strings })
+                          : autoNoteNow.wired === false ? tr("autoDoneLeft", { np: `${autoNoteNow.count} ${panelsNoun(autoNoteNow.count, lang)}` })
+                            : tr("autoDoneNoWire", { np: `${autoNoteNow.count} ${panelsNoun(autoNoteNow.count, lang)}` })}
+                      </p>
+                      {autoNoteNow.count < Math.min(autoNoteNow.wanted, autoNoteNow.capacity) && (
+                        <p className="sd-help">{tr("autoFewer", { k: Math.min(autoNoteNow.wanted, autoNoteNow.capacity) - autoNoteNow.count, m: Math.min(autoNoteNow.wanted, autoNoteNow.capacity), n: autoNoteNow.count })}</p>
+                      )}
+                      {autoEmpty.small.length > 0 && <p className="sd-help">{tr("autoSmall", { list: autoEmpty.small.join(", "), min: autoNoteNow.min })}</p>}
+                      {autoEmpty.inputs.length > 0 && <p className="sd-help">{tr("autoInputs", { list: autoEmpty.inputs.join(", ") })}</p>}
+                      {autoNoteNow.capacity < autoNoteNow.wanted ? (
+                        <p className="sd-help">{tr("autoShort", { cap: autoNoteNow.capacity, m: autoNoteNow.wanted, n: autoNoteNow.count })}</p>
+                      ) : quoteN > 0 && autoNoteNow.count !== quoteN ? (
+                        <p className="sd-help">{tr("autoUse", { n: `${autoNoteNow.count} ${panelsNoun(autoNoteNow.count, lang)}` })}</p>
+                      ) : null}
+                    </div>
+                  ) : fitsAny && wiring?.mppts && !wiring.error ? (
+                    wiring.leftover.length === 0 && wiring.mppts.length > 0 && wiring.mppts.every((m) => m.ok) && wiring.strings.every((st) => st.ok !== false)
+                      ? <p className="sd-okline" role="status">{tr("wireAllOk", { np: `${onRoofN} ${panelsNoun(onRoofN, lang)}`, ns: `${nStrings} ${stringsNoun(nStrings, lang)}`, s: nStrings })}</p>
+                      : <p className="sd-warn" role="status">{tr("wireIssues")} <button type="button" className="sd-linkbtn" onClick={() => setStep(4)}>{tr("st4h")}</button></p>
+                  ) : null}
                   {quoteResult && (
                     <dl className="sd-metrics">
                       <div><dt>{tr("price")}</dt><dd>{fmtMoney(quoteResult.e.cost)}</dd></div>

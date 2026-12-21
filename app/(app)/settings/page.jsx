@@ -145,7 +145,8 @@ export default function Settings() {
   const load = () => sb.from("companies").select("*").single().then(({ data }) => setCo(data));
 
   useEffect(() => {
-    document.title = "Settings | VoltMira Studio";
+    // Until the company row is in, the page language (set from the visitor's choice) names the tab, never English.
+    document.title = `${t("nav_settings", normLang(document.documentElement.lang || "ro"))} | VoltMira Studio`;
     load();
     getMyRole().then(r => setIsOwner(r === "owner")).catch(() => {});
     try {
@@ -380,8 +381,11 @@ export default function Settings() {
 
   const isDataLogo = /^data:image\//i.test(co.logo_url || "");
   const hasLogo = /^(https:\/\/|data:image\/)/i.test(co.logo_url || "");
+  // Screen readers name each cell by its column and row, never the internal keys ("pess ym").
+  const BAND_COL = { pess: "st_col_pess", expc: "st_col_exp", opti: "st_col_opt" };
+  const BAND_ROW = { ym: "st_band_yield", degr: "st_band_degr", infl: "st_band_infl" };
   const bandInput = (band, k, step) => (
-    <input className="input" type="number" step={step} value={eng.bands[band][k]} onChange={setBand(band, k)} aria-label={`${band} ${k}`} />
+    <input className="input" type="number" step={step} value={eng.bands[band][k]} onChange={setBand(band, k)} aria-label={`${t(BAND_COL[band], lang)}: ${t(BAND_ROW[k], lang)}`} />
   );
   const ownerOnly = (
     <section className="dx-card st-card">
@@ -557,7 +561,7 @@ export default function Settings() {
         </Card>
         <Card title={t("st_grp_finance", lang)} desc={t("st_finance_note", lang)}>
           <div className="set-grid">
-            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, "%/yr", setEng("financeRatePct"))}
+            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, t("opex_unit", lang), setEng("financeRatePct"))}
             {numField("eFinTerm", t("e_finance_term", lang), eng.financeTermYears ?? 10, 1, t("unit_years", lang), setEng("financeTermYears"))}
           </div>
         </Card>
@@ -574,7 +578,7 @@ export default function Settings() {
                 <tr>
                   <td className="rlbl">{t("st_band_yield", lang)}</td>
                   <td>{bandInput("pess", "ym", 0.01)}</td>
-                  <td className="locked">1.00</td>
+                  <td className="locked">{lang === "en" ? "1.00" : "1,00"}</td>
                   <td>{bandInput("opti", "ym", 0.01)}</td>
                 </tr>
                 <tr>

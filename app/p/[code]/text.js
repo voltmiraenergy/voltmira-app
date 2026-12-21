@@ -135,7 +135,7 @@ const T = {
 
   // ---- money
   money_h: { en: "Your money over {y}", ro: "Banii dumneavoastră în {y}", ru: "Ваши деньги за {y}", uk: "Ваші гроші за {y}" },
-  sc_pess: { en: "Pessimistic", ro: "Pesimist", ru: "Пессимистичный", uk: "Песимістичний" },
+  sc_pess: { en: "Conservative", ro: "Prudent", ru: "Осторожный", uk: "Обережний" },
   sc_expc: { en: "Expected", ro: "Așteptat", ru: "Ожидаемый", uk: "Очікуваний" },
   sc_opti: { en: "Optimistic", ro: "Optimist", ru: "Оптимистичный", uk: "Оптимістичний" },
   sc_prod: { en: "Production {y}", ro: "Producție {y}", ru: "Выработка {y}", uk: "Генерація {y}" },
@@ -517,6 +517,7 @@ const T = {
   w4_pdf_h: { en: "The offer as a PDF", ro: "Oferta în PDF", ru: "Предложение в PDF", uk: "Пропозиція в PDF" },
   w4_pdf_s: { en: "The same offer as an A4 document, to keep or print.", ro: "Aceeași ofertă ca document A4, de păstrat sau de tipărit.", ru: "То же предложение в виде документа A4, чтобы сохранить или распечатать.", uk: "Та сама пропозиція як документ A4, щоб зберегти або надрукувати." },
   w4_est_note: { en: "Savings and payback are estimates from the expected scenario in part 3, not guaranteed results.", ro: "Economia și amortizarea sunt estimări din scenariul așteptat din partea 3, nu rezultate garantate.", ru: "Экономия и окупаемость являются оценками ожидаемого сценария из части 3, а не гарантированными результатами.", uk: "Економія та окупність є оцінками очікуваного сценарію з частини 3, а не гарантованими результатами." },
+  w4_acc_stmt_np: { en: "By signing, you accept this offer, with the system, price and terms on this page, the same as in the PDF.", ro: "Prin semnătură, acceptați această ofertă, cu sistemul, prețul și condițiile de pe această pagină, aceleași ca în PDF.", ru: "Подписывая, вы принимаете это предложение с системой, ценой и условиями на этой странице, такими же, как в PDF.", uk: "Підписуючи, ви приймаєте цю пропозицію із системою, ціною та умовами на цій сторінці, такими самими, як у PDF." },
   w4_acc_stmt: { en: "By signing, you accept offer {r}, with the system, price and terms on this page, the same as in the PDF.", ro: "Prin semnătură, acceptați oferta {r}, cu sistemul, prețul și condițiile de pe această pagină, aceleași ca în PDF.", ru: "Подписывая, вы принимаете предложение {r} с системой, ценой и условиями на этой странице, такими же, как в PDF.", uk: "Підписуючи, ви приймаєте пропозицію {r} із системою, ціною та умовами на цій сторінці, такими самими, як у PDF." },
   q4_eq_war: { en: "Each item's warranty is in the table on page 5.", ro: "Garanția fiecărui echipament este în tabelul de pe pagina 5.", ru: "Гарантия на каждое оборудование указана в таблице на странице 5.", uk: "Гарантія на кожне обладнання вказана в таблиці на сторінці 5." },
   q4_eq_src: { en: "“Maker's data” means the figures come from the manufacturer's catalogue for that exact model; “as quoted” means the installer's own description.", ro: "„Date producător” înseamnă că cifrele vin din catalogul producătorului pentru modelul exact; „conform ofertei” este descrierea instalatorului.", ru: "«Данные производителя» означает, что цифры взяты из каталога производителя для этой модели; «по предложению» означает описание установщика.", uk: "«Дані виробника» означає, що цифри взято з каталогу виробника для цієї моделі; «за пропозицією» означає опис установника." },
@@ -542,6 +543,7 @@ const T = {
   q4_of_use: { en: "{p}% of consumption", ro: "{p}% din consum", ru: "{p}% потребления", uk: "{p}% споживання" },
   q4_sc_h: { en: "Three scenarios", ro: "Trei scenarii", ru: "Три сценария", uk: "Три сценарії" },
   q4_sc_s: { en: "Only these three inputs change between the scenarios; everything else stays the same.", ro: "Între scenarii se schimbă doar acești trei parametri; restul rămâne la fel.", ru: "Между сценариями меняются только эти три параметра; всё остальное одинаково.", uk: "Між сценаріями змінюються лише ці три параметри; решта однакова." },
+  g_mount_set: { en: "1 set, for {p}", ro: "1 set, pentru {p}", ru: "1 комплект на {p}", uk: "1 комплект на {p}" },
   q4_cons: { en: "Conservative", ro: "Prudent", ru: "Осторожный", uk: "Обережний" },
   q4_expc: { en: "Expected", ro: "Așteptat", ru: "Ожидаемый", uk: "Очікуваний" },
   q4_opti: { en: "Optimistic", ro: "Optimist", ru: "Оптимистичный", uk: "Оптимістичний" },
@@ -573,9 +575,11 @@ const T = {
   q4_s4: { en: "Installation", ro: "Montajul", ru: "Монтаж", uk: "Монтаж" },
   q4_s5: { en: "Commissioning", ro: "Punerea în funcțiune", ru: "Ввод в эксплуатацию", uk: "Введення в експлуатацію" },
   q4_s6: { en: "Handover", ro: "Predarea", ru: "Передача", uk: "Передача" },
+  q4_grid_typical: { en: "Our experience in the {area} area: from signing to the grid connection usually takes {days} ({jobs} of ours connected in the last 12 months). Not a promised date.", ro: "Experiența noastră în zona {area}: de la semnarea contractului până la racordarea la rețea trec de obicei {days} ({jobs} ale noastre racordate în ultimele 12 luni). Nu este un termen garantat.", ru: "Наш опыт ({area}): от подписания договора до подключения к сети обычно проходит {days} (наших объектов, подключённых за последние 12 месяцев: {jobs}). Это не гарантированный срок.", uk: "Наш досвід ({area}): від підписання договору до підключення до мережі зазвичай минає {days} (наших об’єктів, підключених за останні 12 місяців: {jobs}). Це не гарантований строк." },
   q4_pay_h: { en: "Payment schedule", ro: "Graficul de plată", ru: "График оплаты", uk: "Графік оплати" },
   q4_pay_total: { en: "Total", ro: "Total", ru: "Итого", uk: "Разом" },
   q4_acc_h: { en: "Acceptance of the offer", ro: "Acceptarea ofertei", ru: "Принятие предложения", uk: "Прийняття пропозиції" },
+  q4_acc_stmt_np: { en: "By signing, the client accepts this offer, with the system, price and terms set out in it.", ro: "Prin semnătură, clientul acceptă această ofertă, cu sistemul, prețul și condițiile descrise în ea.", ru: "Подписывая, клиент принимает это предложение с системой, ценой и условиями, изложенными в нём.", uk: "Підписуючи, клієнт приймає цю пропозицію із системою, ціною та умовами, викладеними в ній." },
   q4_acc_stmt: { en: "By signing, the client accepts offer {r}, with the system, price and terms set out in this offer.", ro: "Prin semnătură, clientul acceptă oferta {r}, cu sistemul, prețul și condițiile descrise în această ofertă.", ru: "Подписывая, клиент принимает предложение {r} с системой, ценой и условиями, изложенными в этом предложении.", uk: "Підписуючи, клієнт приймає пропозицію {r} із системою, ціною та умовами, викладеними в цій пропозиції." },
   q4_acc_online: { en: "Accepting online at {u} is a simple electronic signature: a typed name and a drawn signature.", ro: "Acceptarea online la {u} este o semnătură electronică simplă: numele scris și semnătura desenată.", ru: "Принятие онлайн по ссылке {u} является простой электронной подписью: введённое имя и нарисованная подпись.", uk: "Прийняття онлайн за посиланням {u} є простим електронним підписом: введене ім'я та намальований підпис." },
   q4_client: { en: "Client", ro: "Client", ru: "Клиент", uk: "Клієнт" },
@@ -629,6 +633,21 @@ export function yearsN(n, lang = "en") {
   const forms = YEAR_FORMS[l];
   const cat = new Intl.PluralRules(LOC[l]).select(v);
   return `${v.toLocaleString(LOC[l], { maximumFractionDigits: 1 })} ${forms[cat] || forms.other}`;
+}
+
+const PANEL_FORMS = {
+  en: { one: "panel", other: "panels" },
+  ro: { one: "panou", few: "panouri", other: "de panouri" },
+  ru: { one: "панель", few: "панели", many: "панелей", other: "панели" },
+  uk: { one: "панель", few: "панелі", many: "панелей", other: "панелі" },
+};
+
+/** panelsN(14, "ro") -> "14 panouri"; panelsN(21, "ro") -> "21 de panouri"; panelsN(13, "ru") -> "13 панелей". */
+export function panelsN(n, lang = "en") {
+  const l = PANEL_FORMS[lang] ? lang : "en";
+  const v = Math.round(Number(n) || 0);
+  const forms = PANEL_FORMS[l];
+  return `${v} ${forms[new Intl.PluralRules(LOC[l]).select(v)] || forms.other}`;
 }
 
 /** The energy units in the reader's language. */

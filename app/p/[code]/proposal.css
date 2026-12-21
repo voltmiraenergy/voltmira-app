@@ -875,6 +875,8 @@
 .po-photo { margin: 0; }
 .po-photo img, .po-photo svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--paper); }
 @media (min-width: 640px) { .po-photo img, .po-photo svg { aspect-ratio: 2.3 / 1; } }
+/* the client's roof from above as the first picture: its own drawing keeps its proportions (a forced box would letterbox it) */
+.po-photo svg.roof-sat { aspect-ratio: auto; max-width: none !important; }
 .po-photo figcaption, .po-map figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
 .po-h1 { margin: 22px 0 10px; font-family: var(--f-d); font-weight: 700; letter-spacing: -0.028em; line-height: 1.06; font-size: clamp(30px, 6.4vw, 46px); text-wrap: balance; overflow-wrap: anywhere; }
 .po-for { margin-top: 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }

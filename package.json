@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:my": "node scripts/dev-my.mjs",
     "vendor:verify": "node scripts/vendor-verify.mjs",
     "regression:update": "node scripts/regression-update.mjs",
     "review:pack": "node scripts/review-pack.mjs",

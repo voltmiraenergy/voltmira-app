@@ -11,7 +11,7 @@ import { t } from "../../../lib/i18n.js";
 import { qft } from "../../../lib/quoteFastText.js";
 import MoreMenu from "../../../components/MoreMenu.jsx";
 
-export default function LeadActions({ id, status, projectId, lang, onEdit, onVisit, editing = false, fromEstimate = false }) {
+export default function LeadActions({ id, status, projectId, lang, onEdit, onVisit, editing = false, fromEstimate = false, moreFirst = false }) {
   const router = useRouter();
   const [pending, start] = useTransition();
 
@@ -34,8 +34,11 @@ export default function LeadActions({ id, status, projectId, lang, onEdit, onVis
     { label: t("lead_delete", lang), onClick: remove, danger: true },
   ];
 
+  const menu = <MoreMenu items={more} label={t("more_actions", lang)} disabled={pending} />;
   return (
     <div className="lead-acts" aria-busy={pending}>
+      {/* the lead card puts "more" before the main button, so the main button closes the row (the Leads design, 2026-12-20) */}
+      {moreFirst && menu}
       {status === "converted" && projectId ? (
         <button type="button" className="dx-btn primary" disabled={pending} onClick={() => router.push(`/projects/${projectId}`)}>
           {t("lead_open_quote", lang)}
@@ -44,7 +47,7 @@ export default function LeadActions({ id, status, projectId, lang, onEdit, onVis
         // a lead from the estimate page becomes a quote with its options already filled in
         <button type="button" className="dx-btn primary" disabled={pending} onClick={convert}>{fromEstimate ? qft("from_estimate", lang) : t("lead_make_quote", lang)}</button>
       )}
-      <MoreMenu items={more} label={t("more_actions", lang)} disabled={pending} />
+      {!moreFirst && menu}
     </div>
   );
 }

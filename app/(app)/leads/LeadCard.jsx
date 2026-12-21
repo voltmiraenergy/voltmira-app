@@ -32,7 +32,6 @@ import { visitIcs } from "../../../lib/ics.js";
 import { waNumber } from "../../../lib/contactLinks.js";
 import LeadActions from "./LeadActions.jsx";
 import { qft } from "../../../lib/quoteFastText.js";
-import { scoreBand } from "../../../lib/leadScore.js";
 
 // The technical origin, with a small glyph. Anything unexpected falls back to
 // "manual", which is also what a hand-typed lead is.
@@ -50,7 +49,10 @@ const I = {
   clock: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6h4" /></>,
   flame: <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />,
   cal: <><path d="M8 2v4M16 2v4" /><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18" /></>,
+  viber: <><path d="M12 2.5c-5 0-8.5 2.9-8.5 7.6 0 2.6 1 4.6 2.8 5.9v4.5l3.2-2.4c.8.2 1.6.2 2.5.2 5 0 8.5-2.9 8.5-8.2s-3.5-7.6-8.5-7.6Z" /><path d="M13 6.5a3.5 3.5 0 0 1 3.5 3.5M13 9a1 1 0 0 1 1 1" /></>,
 };
+// the client's note in the reader's own quotation marks
+const QUOTES = { ro: ["\u201E", "\u201D"], en: ["\u201C", "\u201D"], ru: ["\u00AB", "\u00BB"], uk: ["\u00AB", "\u00BB"] };
 const Svg = ({ children, size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
@@ -73,9 +75,8 @@ function toLocalInput(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export default function LeadCard({ lead, lang, company = "", score = null, why = null, market = "MD" }) {
+export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   const [editing, setEditing] = useState(false);
-  const [whyOpen, setWhyOpen] = useState(false);
   const [name, setName] = useState(lead.name || "");
   const [phone, setPhone] = useState(lead.phone || "");
   const [email, setEmail] = useState(lead.email || "");
@@ -146,100 +147,79 @@ export default function LeadCard({ lead, lang, company = "", score = null, why =
   }
   function cancel() { setEditing(false); }
 
+  // what the estimate page showed, then when they want it and whether they asked about instalments, as one plain line
+  const est = lead.estimate?.kw ? `${Number(lead.estimate.kw).toLocaleString(locale, { maximumFractionDigits: 1 })} kW, ${new Intl.NumberFormat(locale, {
+    style: "currency", currency: lead.estimate.currency || ({ MD: "MDL", RO: "RON", UA: "UAH" }[market] || "EUR"), maximumFractionDigits: 0,
+  }).format(Number(lead.estimate.costLocal) || 0)}` : "";
+  const asks = [lead.timeline ? qft("when_" + lead.timeline, lang) : "", lead.wants_financing ? qft("fin_yes", lang) : ""].filter(Boolean);
+  const [qo, qc] = QUOTES[lang] || QUOTES.en;
+  const tel = lead.phone ? lead.phone.replace(/\s+/g, "") : "";
+
+  // The card (the Leads design, 2026-12-20): the initials tile, the name and how long they have waited; under the name
+  // the channel and the number; then what they asked for and their own words, no boxes; then one row of ways to reach
+  // them as icons, and the main button last.
   return (
     <article className={`lead-card ld-card s-${status}${editing ? " editing" : ""}${lead.hot ? " hot" : ""}`}>
       <div className="ld-top">
-        <Avatar name={lead.name || "?"} size={40} />
+        <Avatar name={lead.name || "?"} size={44} />
         <div className="ld-main">
           <div className="ld-name-row">
             <h3 className="ld-name">{lead.name || emptyName(lang)}</h3>
-            {lead.hot && <span className="dx-hot ld-hot" title={t("lead_hot", lang)}><Svg size={11}>{I.flame}</Svg>{t("hot", lang)}</span>}
-            {/* a button, so the breakdown opens with a tap on a phone too (there is no hover there) */}
-            {score != null && (
-              <button type="button" className={"ld-score " + scoreBand(score)} title={qft("badge_title", lang, { n: score })}
-                aria-expanded={whyOpen} aria-controls={"ld-why-" + lead.id} onClick={() => setWhyOpen((v) => !v)}>
-                {qft("badge", lang, { n: score })}
-              </button>
-            )}
-            <span className={"ld-status s-" + status}>{t("lead_" + status, lang)}</span>
-            <time className="ld-time" dateTime={lead.created_at} suppressHydrationWarning>{mounted ? relTime(lead.created_at, locale) : ""}</time>
+            {lead.hot && <span className="ld-hot" title={t("lead_hot", lang)}><Svg size={12}>{I.flame}</Svg>{t("hot", lang)}</span>}
+            {wait
+              ? <span className={"ld-when ld-wait" + waitTier}><Svg size={14}>{I.clock}</Svg>{t("lead_waiting", lang, { dur: wait.text })}</span>
+              : <time className="ld-when" dateTime={lead.created_at} suppressHydrationWarning>{mounted ? relTime(lead.created_at, locale) : ""}</time>}
           </div>
-
-          <div className="ld-meta">
-            {/* A website-form lead starts on the "website form" channel: the same two words twice in a row is
-                noise, so the read-only source badge only shows when it tells something the channel does not. */}
-            {/* where it came from: the glyph only, the words in its tooltip (and for a screen reader) */}
-            {!(src === "widget" && ch === "website") && (
-              <span className="lead-src is-icon" title={`${t("lead_source", lang)}: ${t(SOURCE_KEY[src], lang)}`}>
-                <Svg size={13}>{SOURCE_ICON[src]}</Svg><span className="sr">{t(SOURCE_KEY[src], lang)}</span>
-              </span>
-            )}
+          <div className="ld-sub">
             <span className="lead-chan" title={t("lead_set_channel", lang)}>
-              <span className="lead-chan-dot" aria-hidden="true"
-                style={{ background: CHANNEL_DOT[ch], boxShadow: `0 0 0 3px ${CHANNEL_DOT[ch]}22` }} />
+              <span className="lead-chan-dot" aria-hidden="true" style={{ background: CHANNEL_DOT[ch] }} />
               <select value={ch} disabled={pending} aria-label={t("lead_channel", lang)}
                 onChange={e => setChannel(e.target.value)}>
                 {CHANNEL_ORDER.map(k => <option key={k} value={k}>{t("lead_ch_" + k, lang)}</option>)}
               </select>
-              <span className="caret" aria-hidden="true">▾</span>
             </span>
-            {wait && <span className={"ld-wait" + waitTier}><Svg size={12}>{I.clock}</Svg>{t("lead_waiting", lang, { dur: wait.text })}</span>}
+            {lead.phone ? <span className="ld-phone">{lead.phone}</span> : null}
+            {/* the technical origin as a glyph, only when it says something the channel does not */}
+            {src !== "manual" && !(src === "widget" && ch === "website") && (
+              <span className="lead-src is-icon" title={`${t("lead_source", lang)}: ${t(SOURCE_KEY[src], lang)}`}>
+                <Svg size={13}>{SOURCE_ICON[src]}</Svg><span className="sr">{t(SOURCE_KEY[src], lang)}</span>
+              </span>
+            )}
           </div>
-          {/* what made the score: each sign's points of the 100 (lib/leadScore.js scorePoints) */}
-          {whyOpen && why?.length > 0 && (
-            <div className="ld-why" id={"ld-why-" + lead.id}>
-              <p>{qft("why_h", lang, { n: score })}</p>
-              <ul>
-                {why.map((w) => (
-                  <li key={w.key} className={w.got > 0 ? "" : "zero"}>
-                    <span>{qft("sig_" + w.key, lang)}</span><b>{qft("why_pts", lang, { a: w.got, b: w.of })}</b>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/settings?tab=estimate">{qft("why_set", lang)}</Link>
+        </div>
+      </div>
+
+      {(est || asks.length || lead.address || lead.visit_at || lead.note) ? (
+        <div className="ld-body">
+          {(est || asks.length) ? (
+            <p className="ld-ask" title={est ? qft("est_seen", lang) : undefined}>
+              {est ? <b>{est}</b> : null}{est && asks.length ? ", " : ""}{asks.join(", ")}
+            </p>
+          ) : null}
+          {lead.address ? <p className="ld-address"><Svg size={13}>{I.pin}</Svg>{lead.address}</p> : null}
+          {lead.visit_at ? (
+            <div className="ld-visit">
+              <span className="ld-visit-when"><Svg size={14}>{I.cal}</Svg><b>{t("lead_visit", lang)}:</b>&nbsp;{visitWhen}</span>
+              <span className="ld-visit-acts">
+                <button type="button" className="ld-reach" onClick={addToCalendar}>{t("lead_visit_cal", lang)}</button>
+                <a className="ld-reach vb" href={`viber://forward?text=${encodeURIComponent(visitMsg)}`} title={t("lead_visit_confirm", lang)}>Viber</a>
+                {wa ? <a className="ld-reach wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(visitMsg)}`} target="_blank" rel="noopener noreferrer" title={t("lead_visit_confirm", lang)}>WhatsApp</a> : null}
+              </span>
             </div>
-          )}
+          ) : null}
+          {lead.note ? <p className="ld-note">{qo}{lead.note}{qc}</p> : null}
         </div>
-      </div>
-
-      <div className="ld-body">
-        <div className="ld-contact">
-          {lead.phone ? <a className="ld-reach" href={`tel:${lead.phone.replace(/\s+/g, "")}`}><Svg>{I.phone}</Svg>{lead.phone}</a> : null}
-          {wa ? <a className="ld-reach wa" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><Svg>{I.chat}</Svg>WhatsApp</a> : null}
-          {lead.email ? <a className="ld-reach" href={`mailto:${lead.email}`}><Svg>{I.mail}</Svg>{lead.email}</a> : null}
-          {!lead.email && !lead.phone ? <span className="ld-none">{t("lead_no_contact", lang)}</span> : null}
-        </div>
-
-        {/* Shown even collapsed: whether a lead HAS an address is exactly
-            what decides if "Generate offer" sizes a real system or just
-            opens a blank quote — worth seeing without opening Edit. */}
-        {lead.address ? <div className="ld-address"><Svg size={13}>{I.pin}</Svg>{lead.address}</div> : null}
-        {/* what the estimate page showed and learned (add-quote-fast.sql) */}
-        {(lead.estimate?.kw || lead.timeline || lead.wants_financing) ? (
-          <div className="ld-est">
-            {lead.estimate?.kw ? <span>{qft("est_line", lang, {
-              kw: Number(lead.estimate.kw).toLocaleString(locale, { maximumFractionDigits: 1 }),
-              price: new Intl.NumberFormat(locale, { style: "currency", currency: lead.estimate.currency || ({ MD: "MDL", RO: "RON", UA: "UAH" }[market] || "EUR"), maximumFractionDigits: 0 }).format(Number(lead.estimate.costLocal) || 0),
-            })}</span> : null}
-            {lead.timeline ? <span className="ld-chip">{qft("when_" + lead.timeline, lang)}</span> : null}
-            {lead.wants_financing ? <span className="ld-chip">{qft("fin_yes", lang)}</span> : null}
-          </div>
-        ) : null}
-        {lead.visit_at ? (
-          <div className="ld-visit">
-            <span className="ld-visit-when"><Svg size={14}>{I.cal}</Svg><b>{t("lead_visit", lang)}:</b>&nbsp;{visitWhen}</span>
-            <span className="ld-visit-acts">
-              <button type="button" className="ld-reach" onClick={addToCalendar}>{t("lead_visit_cal", lang)}</button>
-              <a className="ld-reach vb" href={`viber://forward?text=${encodeURIComponent(visitMsg)}`} title={t("lead_visit_confirm", lang)}>Viber</a>
-              {wa ? <a className="ld-reach wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(visitMsg)}`} target="_blank" rel="noopener noreferrer" title={t("lead_visit_confirm", lang)}>WhatsApp</a> : null}
-            </span>
-          </div>
-        ) : null}
-        {lead.note ? <p className="ld-note">{lead.note}</p> : null}
-      </div>
+      ) : null}
 
       <div className="ld-foot">
-        <LeadActions id={lead.id} status={status} projectId={lead.project_id} lang={lang} fromEstimate={!!lead.estimate?.kw}
+        <div className="ld-icons">
+          {tel ? <a className="ld-ic" href={`tel:${tel}`} aria-label={`${t("lead_field_phone", lang)}: ${lead.phone}`} title={lead.phone}><Svg size={17}>{I.phone}</Svg></a> : null}
+          {wa ? <a className="ld-ic wa" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><Svg size={17}>{I.chat}</Svg></a> : null}
+          {wa ? <a className="ld-ic vb" href={`viber://chat?number=${encodeURIComponent("+" + wa)}`} aria-label="Viber" title="Viber"><Svg size={17}>{I.viber}</Svg></a> : null}
+          {lead.email ? <a className="ld-ic" href={`mailto:${lead.email}`} aria-label={`${t("lead_field_email", lang)}: ${lead.email}`} title={lead.email}><Svg size={17}>{I.mail}</Svg></a> : null}
+          {!lead.email && !lead.phone ? <span className="ld-none">{t("lead_no_contact", lang)}</span> : null}
+        </div>
+        <LeadActions id={lead.id} status={status} projectId={lead.project_id} lang={lang} fromEstimate={!!lead.estimate?.kw} moreFirst
           onEdit={editing ? cancel : open} editing={editing}
           onVisit={!lead.visit_at && status !== "converted" && status !== "archived" && !editing ? bookVisit : null} />
       </div>

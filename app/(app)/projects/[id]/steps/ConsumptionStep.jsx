@@ -5,6 +5,7 @@
 import NumInput from "../../../../../components/NumInput.jsx";
 import { CheckRow, LocalMoneyInput, monthLabels } from "./shared.jsx";
 import { PRICE_MAX_EUR, priceInRange } from "../../../../../lib/priceRange.js";
+import { st } from "./text.js";
 
 export default function ConsumptionStep({ c }) {
   const { lang, tr, p, pRef, update, fmt, num } = c;
@@ -16,6 +17,7 @@ export default function ConsumptionStep({ c }) {
           <div className="field qs-narrow"><label>{tr("annual_cons")}</label>
             <NumInput className="input" step="100" min="1" max="50000000" value={p.cons} onValue={(v) => update({ cons: v })} /></div>
         )}
+        {c.consDefault && <p className="qs-default-note">{st("cons_default", lang)}</p>}
         <CheckRow on={p.useMonthly} label={tr("use_monthly")} sub={tr("use_monthly_sub")}
           onChange={(v) => update(v
             ? { useMonthly: true, consMonthly: (Array.isArray(p.consMonthly) && p.consMonthly.length === 12) ? p.consMonthly : Array(12).fill(Math.round((p.cons || 5000) / 12)) }

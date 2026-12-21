@@ -28,7 +28,7 @@ export default function LiveEngineSidebar({ job, derived, lang }) {
   const share = (v) => (costEur > 0 ? Math.max(1.5, (v / costEur) * 100) : 0);
 
   const bands = [
-    ["p", t({ en: "Pessimistic", ro: "Pesimist", ru: "Пессимист.", uk: "Песиміст." }), "var(--amber)"],
+    ["p", t({ en: "Conservative", ro: "Prudent", ru: "Осторожн.", uk: "Обережн." }), "var(--amber)"],
     ["e", t({ en: "Expected", ro: "Așteptat", ru: "Ожидаемо", uk: "Очікувано" }), "var(--green)"],
     ["o", t({ en: "Optimistic", ro: "Optimist", ru: "Оптимист.", uk: "Оптиміст." }), "color-mix(in srgb, var(--green) 45%, var(--line))"],
   ];

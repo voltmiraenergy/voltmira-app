@@ -109,9 +109,10 @@ text or the pictures), and every value read from a document names it in `source.
 
 ### 1.5 The equipment register and where a technical value comes from (`engine/equipment/`, `lib/equipmentLines.js`, Phases 3 and 4)
 
-The register holds 29 models read from their makers' own documents (11 panels: Jinko Tiger Neo 425 to 445 W, Trina Vertex S+ 450 to 475 W;
-15 inverters: Deye SG04LP3 and SG03LP1, Huawei SUN2000 KTL-M1, Fronius Symo GEN24 10.0 Plus; 3 Huawei LUNA2000 batteries), each value with its
-unit, its source document, the date it was read and any caveat the document itself raises. `EQUIPMENT_VERSION` (2026-12-12.1) is in every run
+The register holds 46 models read from their makers' own documents (21 panels: Jinko Tiger Neo 425 to 445 W, Trina Vertex S+ 450 to 475 W,
+Phono Solar Draco N 96-16BB 440 to 460 W in its 1000 V and 1500 V versions; 22 inverters: Deye SG04LP3, SG03LP1 and SG04LP1, Huawei SUN2000 KTL-M1,
+Fronius Symo GEN24 10.0 Plus, Sungrow SH5.0 to SH10RT-20; 3 Huawei LUNA2000 batteries), each value with its
+unit, its source document, the date it was read and any caveat the document itself raises. `EQUIPMENT_VERSION` (2026-12-20.2) is in every run
 manifest. A value the datasheet does not print is not in the register.
 
 - **Matching never guesses.** An offer line matches an entry only when it contains the exact model identifier (case, spaces and separators

@@ -121,14 +121,18 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 .app .qb .btn.qb-expand:hover::after { border-color: var(--green); }
 .app .qb .ds-closed { padding: 0; background: none; border: none; box-shadow: none; }
 
+/* the Offer step has its own Send button: the header's would be a second one on the same screen */
+.app .qb-actions .qb-go.is-here { display: none; }
+
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 768px) {
   .app .qb-title-wrap { width: 100%; }
   .app .qb-title-wrap::after, .app .qb .qb-title { font-size: 23px; }
-  /* on a phone: Send full width on top, Preview and More side by side under it */
+  /* on a phone: Preview and More side by side; Send waits in the Offer step, after the steps (a review, 2026-12-20: the biggest
+     button on the page was Send, above the steps, before anything was filled in) */
   .app .qb-actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .app .qb-actions .qb-tpl { grid-column: 1 / -1; }
-  .app .qb-actions .qb-go { grid-column: 1 / -1; order: -1; height: 46px; justify-content: center; }
+  .app .qb-actions .qb-go { display: none; }
   .app .qb-actions .qb-prev, .app .qb-actions .mm-text { height: 44px; justify-content: center; }
   .app .qb-pin { top: 6px; gap: 6px; }
   .app .qb #workflow { scroll-margin-top: 130px; }
@@ -242,6 +246,12 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 }
 .app .qs-tab[aria-selected="true"] .qs-n { border-color: var(--green); color: var(--green); }
 .app .qs-tab.is-done .qs-n { background: var(--green); border-color: var(--green); color: var(--dx-on-green); }
+/* a step still on a starting value: its number on amber, "to check" in its tooltip and for a screen reader */
+.app .qs-tab.is-check .qs-n { border-color: var(--amber); color: var(--ink); background: var(--amber-tint); }
+/* a quote with no system yet (lib/newQuote.js BLANK_QUOTE): one line in the System step and one in the summary, never zeros */
+.app .qs-empty-sys { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: var(--amber-tint); color: var(--ink); font-size: 13.5px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app .qb .qsum-empty { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.app .qs-default-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 6px; background: var(--amber-tint); color: var(--ink); font-size: 13px; line-height: 1.45; max-width: 60ch; }
 .app .qs-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* a step: its cards, then Back and Continue */

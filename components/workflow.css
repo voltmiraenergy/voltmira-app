@@ -74,6 +74,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfr-next { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
 .app .wfr-next-tx { flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
 .app .wfr-stage { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.app .wfr-next-k { font-weight: 600; color: var(--muted); }
 .app .wfr-next.gap .wfr-stage { color: var(--red); }
 .app .wfr-why { flex: 1 1 200px; min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--wf-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .wfr-pill {

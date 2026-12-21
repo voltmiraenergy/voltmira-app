@@ -63,7 +63,8 @@ const today = () => mdDayKey(Date.now());
 /** Two actions that do the same thing are shown once. */
 const sig = (a) => (a ? [a.type, a.step || a.stage || a.phone || a.href || "", a.done === false || a.clear ? "undo" : ""].join(":") : "");
 
-export default function WorkflowRail({ projectId, lang = "en", status, refreshKey, onAction, onChange }) {
+// hideSend: the rail sits under the Offer step's own Send button, so it does not offer a second one
+export default function WorkflowRail({ projectId, lang = "en", status, refreshKey, onAction, onChange, hideSend = false }) {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -218,12 +219,13 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
   // own fixes, or, on a done step, the undo.
   const buttons = [];
   if (onTarget && w.next) {
-    if (w.next.act) buttons.push({ a: w.next.act, label: d.next });
-    if (w.next.alt) buttons.push({ a: w.next.alt, label: d.alt || actLabel(w.next.altKey, null, lang) });
+    if (w.next.act && !(hideSend && w.next.act.type === "send")) buttons.push({ a: w.next.act, label: d.next });
+    if (w.next.alt && !(hideSend && w.next.alt.type === "send")) buttons.push({ a: w.next.alt, label: d.alt || actLabel(w.next.altKey, null, lang) });
   }
   if (open) {
     for (const f of open.fix || []) {
       if (buttons.some((b) => sig(b.a) === sig(f.act))) continue;
+      if (hideSend && f.act?.type === "send") continue;
       buttons.push({ a: f.act, label: actLabel(f.key, f.vars, lang) });
     }
   }
@@ -286,7 +288,8 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
         <div className="wfr-next-tx">
           {onTarget ? (
             <>
-              <b className="wfr-stage">{open ? stageName(open.id, lang, w.market, true) : d.stageLong}</b>
+              {/* "Next:" before the step's name, so "Offer sent" beside "Draft, not sent yet" reads as the step to do, not as done */}
+              <b className="wfr-stage">{open ? <>{open.state !== "done" && <span className="wfr-next-k">{wt("rl_next", lang)}: </span>}{stageName(open.id, lang, w.market, true)}</> : d.stageLong}</b>
               {d.why && <span className="wfr-why" title={d.why}>{d.why}</span>}
               {d.wait && <span className={"wfr-pill w-" + w.waitingOn}>{d.wait}</span>}
               {d.days && <span className="wfr-pill">{d.days}</span>}

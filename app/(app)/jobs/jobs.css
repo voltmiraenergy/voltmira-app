@@ -20,6 +20,11 @@
 .app .jb-name:hover{text-decoration:underline}
 .app .jb-next{color:var(--app-ok)!important;font-weight:600}
 .app .jb-site{color:var(--app-text)!important}
+/* a card past the working rule for its next step (lib/jobBoard.js stuckOf): an amber edge and one line saying how long, and where to act */
+.app .jb-card.is-stuck{border-left:3px solid var(--amber);padding-left:9px}
+.app .jb-stuck{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;line-height:1.4;font-weight:600;color:var(--amber-ink)}
+.app .jb-stuck svg{flex:none}
+.app .jb-stuck a{font-weight:600;color:var(--app-text);text-decoration:underline;text-underline-offset:2px}
 .app .jb-move select{margin-top:6px;width:100%;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid var(--app-line);background:var(--app-surface);color:var(--app-text);font:inherit;font-size:12.5px}
 
 /* the week */

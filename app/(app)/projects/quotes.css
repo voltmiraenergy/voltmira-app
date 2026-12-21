@@ -77,6 +77,14 @@
 .app .q-tbl td.c-quote { min-width: 190px; }
 .app .q-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .app .q-title-row .note-dot { margin-left: 0; color: var(--muted); display: inline-grid; }
+/* The title runs as text, and the market tag and note icon follow its last
+   word: as flex items they floated off to the far edge of a wrapped title. */
+.app .q-tbl td.c-quote .q-title-row { display: block; }
+.app .q-tbl td.c-quote .t-title { display: inline; min-height: 0; }
+.app .q-tbl td.c-quote .q-title-row .q-tag { margin-left: 6px; }
+.app .q-tbl td.c-quote .q-title-row .note-dot { margin-left: 6px; vertical-align: -2px; }
+/* "Payback" before the years: only on the card layout, which has no header */
+.app .q-tbl .q-k { display: none; }
 .app .q-tag {
   display: inline-flex; align-items: center; margin-left: 7px; padding: 1px 6px; border-radius: 4px;
   font-size:12.5px; font-weight: 700; letter-spacing:0;  line-height: 1.5;
@@ -154,39 +162,71 @@
    sidebar on a tablet or a small laptop (1280px included) without scrolling
    sideways. */
 @media (max-width: 1365px) {
-  /* who and how much on top, the rest beneath */
+  /* Three lines, each starting under the title and ending at the same right
+     edge, the same at every width:
+       1  tile, title, client ................... age, status
+       2  value, kW, payback, opens
+       3  stage, progress, next step ............ row icons
+     A wrapping flex row, not a grid, so lines 2 and 3 flow and wrap on a
+     phone instead of pinning "6.0 kW" and "6.5 yrs" to opposite edges. The
+     two zero-height pseudo-elements are the line breaks (flex items take
+     `order` like any child). The checkbox sits in the left gutter.
+     Cell rules say `td.c-…` to outrank the desktop table's own `td.c-…`
+     widths above (a 230px cap on the next step, 190px under the title). */
   .app .q-card { padding: 2px 14px 0; }
   .app .q-tbl thead { display: none; }
   .app .q-tbl, .app .q-tbl tbody { display: block; }
   .app .q-tbl tr {
-    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 9px;
-    grid-template-areas: "sel quote val" ". sys pb" ". st op" ". next next" ". act act";
-    padding: 14px 0; border-bottom: 1px solid var(--line);
+    position: relative; display: flex; flex-wrap: wrap; align-items: center;
+    column-gap: 14px; row-gap: 10px;
+    padding: 16px 0 16px 34px; border-bottom: 1px solid var(--line);
   }
+  .app .q-tbl tr::before, .app .q-tbl tr::after { content: ""; flex-basis: 100%; height: 0; }
+  .app .q-tbl tr::before { order: 2; }
+  .app .q-tbl tr::after { order: 6; }
   .app .q-tbl tbody tr:last-child { border-bottom: none; }
   .app .q-tbl tbody tr:hover { background: none; }
-  .app .q-tbl td { display: block; padding: 0; border: none; }
+  .app .q-tbl td { display: block; padding: 0; border: none; min-width: 0; }
+  .app .q-tbl td:empty { display: none; }
+  /* a hot row is marked by its amber opens meter here, not a cell edge */
   .app .q-tbl tr.hot td.c-sel { box-shadow: none; }
-  .app .q-tbl .c-sel { grid-area: sel; padding-top: 9px; }
-  .app .q-tbl .c-quote { grid-area: quote; min-width: 0; }
-  .app .q-tbl .c-val { grid-area: val; font-weight: 700; padding-top: 8px; }
-  .app .q-tbl .c-sys { grid-area: sys; color: var(--muted); }
-  .app .q-tbl .c-pb { grid-area: pb; text-align: right; color: var(--muted); }
-  .app .q-tbl .c-st { grid-area: st; }
-  /* the age sits beside the status chip here, not under it: give it room */
-  .app .q-tbl .c-st .age { margin: 0 0 0 8px; vertical-align: middle; }
-  .app .q-tbl .c-op { grid-area: op; text-align: right; }
-  .app .q-tbl .c-op .q-eng-top { justify-content: flex-end; }
-  .app .q-tbl .c-op .q-eng .t-sub { white-space: nowrap; max-width: none; }
-  .app .q-tbl .c-next { grid-area: next; max-width: none; }
-  .app .q-tbl .c-next .q-wf {
-    padding: 9px 11px; border-radius:6px; background: var(--paper); border: 1px solid var(--line);
+  .app .q-tbl td.c-sel { position: absolute; left: 0; top: 16px; height: 36px; display: flex; align-items: center; }
+
+  /* line 1: who, and where it stands. The tile stays level with the checkbox however
+     long the title runs; a short title still sits centred on it. */
+  .app .q-tbl td.c-quote { order: 1; flex: 1 1 0; min-width: 0; }
+  .app .q-tbl td.c-quote .row-id { align-items: flex-start; }
+  .app .q-tbl td.c-quote .row-id-tx { min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
+  .app .q-tbl td.c-st {
+    order: 1; flex: none; align-self: flex-start; min-height: 36px;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 4px 10px;
   }
-  .app .q-tbl .c-next .q-wf-bar { max-width: none; }
-  .app .q-tbl .c-act { grid-area: act; }
-  .app .q-tbl .q-act { justify-content: flex-start; }
-  .app .q-tbl .row-acts { justify-content: flex-start; opacity: 1; }
+  .app .q-tbl td.c-st .age { margin: 0; }
+
+  /* line 2: the money first, then the facts, quiet and side by side */
+  .app .q-tbl td.c-val { order: 3; flex: none; font-family: var(--font-d); font-size: 15px; font-weight: 700; color: var(--ink); }
+  .app .q-tbl td.c-sys, .app .q-tbl td.c-pb, .app .q-tbl td.c-op { order: 4; flex: none; font-size: 13px; color: var(--muted); }
+  .app .q-tbl td.c-sys .q-tag { display: inline-flex; width: auto; margin: 0 0 0 7px; }
+  .app .q-tbl .q-k { display: inline; }
+  .app .q-tbl td.c-op .q-eng { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+  .app .q-tbl td.c-op .q-eng b { font-size: 13px; }
+  .app .q-tbl td.c-op .q-eng .t-sub { margin: 0; white-space: nowrap; max-width: none; }
+
+  /* line 3: where the job stands, in one quiet line, then the row icons */
+  .app .q-tbl td.c-next { order: 7; flex: 1 1 300px; min-width: 0; max-width: none; }
+  .app .q-tbl td.c-next .q-wf { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .app .q-tbl td.c-next .q-wf-bar { width: 112px; max-width: 112px; flex: none; }
+  .app .q-tbl td.c-next .q-wf-next, .app .q-tbl td.c-next .q-wf-none { margin-top: 0; }
+  .app .q-tbl td.c-act { order: 7; flex: none; margin-left: auto; }
+  .app .q-tbl .q-act { justify-content: flex-end; }
+  .app .q-tbl .row-acts { justify-content: flex-end; opacity: 1; margin-right: -6px; }
   .app .q-foot { padding: 10px 0; }
+}
+/* On a phone the age goes under the status chip, so the title keeps its room. */
+@media (max-width: 560px) {
+  .app .q-tbl td.c-st { flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+  .app .q-tbl td.c-st .age { max-width: 104px; white-space: normal; text-align: right; line-height: 1.3; }
+  .app .q-tbl td.c-val { font-size: 14.5px; }
 }
 
 @media (max-width: 760px) {
@@ -202,4 +242,59 @@
 @media (pointer: coarse) {
   .app .q-tbl .row-acts { opacity: 1; }
   .app .q-view { height: 40px; }
+}
+
+/* ---------------------------------------------------------------- list or map (?show=map), and the map itself
+   Phases are told apart by shape as well as colour: offers a hollow ring, signed a dot, building a diamond, running
+   a square. Colours checked for colour-blind readers on the light and the dark base map (2026-12-20). */
+.app .q-show { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--paper-2); }
+.app .q-show a { display: inline-flex; align-items: center; height: 32px; padding: 0 13px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.app .q-show a + a { border-left: 1px solid var(--line); }
+.app .q-show a:hover { color: var(--ink); }
+.app .q-show a.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 -2px 0 var(--green); }
+.app .q-mapcard { padding: 14px; }
+.app .q-map-note { margin: 10px 2px 0; font-size: 12.5px; color: var(--muted); }
+.app .pm-wrap { --pm-sell: #8A949A; --pm-close: #2E62C9; --pm-build: #D9822B; --pm-run: #0F6B45; --pm-ring: var(--paper-2); display: flex; flex-direction: column; gap: 10px; }
+html[data-theme="dark"] .app .pm-wrap { --pm-sell: #9AA3A9; --pm-close: #5B86E0; --pm-build: #F2B36B; --pm-run: #2E9466; }
+.app .pm-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.app .pm-key { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.app .pm-key b { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.app .pm-key[aria-pressed="false"] { color: var(--muted); background: var(--paper); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.app .pm-key[aria-pressed="false"] .pm-pin { opacity: .35; }
+.app .pm-key:disabled { cursor: default; opacity: .55; }
+.app .pm-key:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.app .pm-map { height: 540px; width: 100%; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); z-index: 0; }
+.app .pm-pin-wrap { background: none; border: 0; display: grid; place-items: center; }
+.app .pm-pin { display: inline-block; flex: none; width: 13px; height: 13px; box-sizing: border-box; box-shadow: 0 0 0 2px var(--pm-ring), 0 1px 3px rgba(0, 0, 0, .35); }
+.app .pm-keys .pm-pin, .app .pm-pop-ph .pm-pin { width: 11px; height: 11px; box-shadow: none; }
+.app .pm-sell { border-radius: 50%; background: var(--pm-ring); border: 3.5px solid var(--pm-sell); }
+.app .pm-keys .pm-sell, .app .pm-pop-ph .pm-sell { border-width: 3px; background: transparent; }
+.app .pm-close { border-radius: 50%; background: var(--pm-close); }
+.app .pm-build { border-radius: 2px; background: var(--pm-build); transform: rotate(45deg) scale(.88); }
+.app .pm-run { border-radius: 2px; background: var(--pm-run); }
+.app .leaflet-marker-icon:focus-visible .pm-pin { box-shadow: 0 0 0 2px var(--pm-ring), 0 0 0 4px var(--amber); }
+.app .pm-tip { padding: 5px 9px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); box-shadow: 0 4px 14px rgba(20, 42, 33, .16); }
+.app .pm-tip::before { display: none; }
+.app .pm-tip b { display: block; font-size: 12px; font-weight: 650; }
+.app .pm-tip span { display: block; font-size: 11px; color: var(--muted); }
+.app .pm-pop-wrap .leaflet-popup-content-wrapper { border-radius: 6px; background: var(--paper-2); color: var(--ink); box-shadow: 0 8px 26px rgba(20, 42, 33, .2); }
+.app .pm-pop-wrap .leaflet-popup-tip { background: var(--paper-2); }
+.app .pm-pop-wrap .leaflet-popup-content { margin: 11px 13px; font-family: inherit; }
+.app .pm-pop { display: flex; flex-direction: column; gap: 2px; min-width: 210px; }
+.app .pm-pop > b { font-size: 13.5px; font-weight: 650; }
+.app .pm-pop > span { font-size: 12px; color: var(--muted); }
+.app .pm-pop-ph { display: inline-flex; align-items: center; gap: 7px; margin: 6px 0; font-style: normal; font-size: 12px; font-weight: 600; }
+.app .pm-pop table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.app .pm-pop th { text-align: left; font-weight: 500; color: var(--muted); padding: 3px 12px 3px 0; border-top: 1px solid var(--line); }
+.app .pm-pop td { text-align: right; font-weight: 600; padding: 3px 0; border-top: 1px solid var(--line); }
+.app .pm-pop a { margin-top: 8px; align-self: flex-start; font-size: 12.5px; font-weight: 650; color: var(--green); }
+.app .pm-map .leaflet-control-zoom { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.app .pm-map .leaflet-control-zoom a { background: var(--paper-2); color: var(--ink); border-bottom-color: var(--line); }
+@media (max-width: 720px) {
+  .app .q-show { margin-left: 0; }
+  .app .pm-map { height: 420px; }
+  .app .q-mapcard { padding: 10px; }
+}
+@media (pointer: coarse) {
+  .app .q-show a, .app .pm-key { height: 40px; }
 }

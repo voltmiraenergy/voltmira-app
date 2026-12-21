@@ -6,8 +6,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, KanbanSquare, Wallet, Plus, ChevronLeft, ChevronRight, Users, Mail, PenLine } from "lucide-react";
-import { BOARD_COLUMNS, boardOf } from "../../../lib/jobBoard.js";
+import { CalendarDays, KanbanSquare, Wallet, Plus, ChevronLeft, ChevronRight, Users, Mail, PenLine, Hourglass } from "lucide-react";
+import { BOARD_COLUMNS, boardOf, moveTo } from "../../../lib/jobBoard.js";
 import { VISIT_KINDS, visitsByDay, mondayOf } from "../../../lib/crewVisits.js";
 import { jt } from "../../../lib/jobText.js";
 import { dayKeyOf, fmtDate, fmtTime } from "../../../lib/tz.js";
@@ -33,14 +33,14 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
   const [crewEdit, setCrewEdit] = useState(null);
 
   const crewById = useMemo(() => new Map((data?.crews || []).map((c) => [c.id, c])), [data]);
-  const board = useMemo(() => boardOf(projects, data?.upcoming || []), [projects, data]);
+  const board = useMemo(() => boardOf(projects, data?.upcoming || [], data?.today || null), [projects, data]);
   const day = (iso) => fmtDate(iso, loc, { weekday: "short", day: "numeric", month: "short" });
 
   if (data?.error) return <div className="dx"><p className="dx-muted-note">{data.error}</p></div>;
 
   async function move(id, column) {
     const before = projects;
-    setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: movedProg(p.install_progress, column, data.today) } : p)));
+    setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: moveTo(p.install_progress, column, data.today, p.market) } : p)));
     const r = await moveJob(id, column).catch(() => ({ ok: false }));
     if (!r.ok) { setProjects(before); setMsg(J("e_move")); }
     else setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: r.install_progress } : p)));
@@ -87,10 +87,17 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
                     const site = data.sites?.[c.id];
                     const waited = daysBetween(c.since, data.today);
                     return (
-                      <article key={c.id} className="jb-card" draggable onDragStart={() => setDrag({ id: c.id, from: col })} onDragEnd={() => setDrag(null)}>
+                      <article key={c.id} className={"jb-card" + (c.stuck ? " is-stuck" : "")} draggable onDragStart={() => setDrag({ id: c.id, from: col })} onDragEnd={() => setDrag(null)}>
                         <Link href={`/projects/${c.id}`} className="jb-name">{c.client_name || c.title}</Link>
                         <small>{c.title && c.client_name ? c.title + ", " : ""}{Number(c.kw).toLocaleString(loc, { maximumFractionDigits: 1 })} kW</small>
-                        {waited != null && <small>{J("days_here", { n: waited })}</small>}
+                        {c.stuck ? (
+                          // waited past the working rule for the next step (lib/jobBoard.js stuckOf): said, with where to act
+                          <p className="jb-stuck" role="status">
+                            <Hourglass size={13} aria-hidden="true" />
+                            <span>{c.stuck.grid ? J("stuck_op", { n: c.stuck.days }) : J("stuck_at", { n: c.stuck.days, col: J("col_" + c.stuck.column) })}</span>
+                            <Link href={c.stuck.grid ? "/grid" : `/projects/${c.id}#workflow`}>{J("stuck_next")}</Link>
+                          </p>
+                        ) : waited != null && <small>{J("days_here", { n: waited })}</small>}
                         {c.nextVisit && <small className="jb-next"><CalendarDays size={12} aria-hidden="true" />{J("next_visit", { d: `${day(c.nextVisit.starts_at)}, ${fmtTime(c.nextVisit.starts_at, loc)}` })}</small>}
                         {site && (site.done > 0 || site.signed) && <small className="jb-site">{site.signed ? <><PenLine size={12} aria-hidden="true" />{J("signed_by_client")}</> : J("record_n", { d: site.done, t: site.total })}</small>}
                         <label className="jb-move">
@@ -164,14 +171,6 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
       {crewEdit && <CrewDialog lang={lang} crew={crewEdit} onClose={() => setCrewEdit(null)} onSaved={() => { setCrewEdit(null); router.refresh(); }} />}
     </div>
   );
-}
-
-// the board's optimistic move, the same rule as lib/jobBoard.js moveTo
-function movedProg(prog, column, today) {
-  const at = BOARD_COLUMNS.indexOf(column);
-  const out = { ...(prog || {}) };
-  BOARD_COLUMNS.slice(1).forEach((s, i) => { if (i < at) { if (!out[s]) out[s] = today; } else delete out[s]; });
-  return out;
 }
 
 function blankVisit(data) {

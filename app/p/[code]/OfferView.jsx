@@ -40,6 +40,7 @@ import HtmlLang from "../../../lib/HtmlLang.jsx";
 import { t, normLang } from "../../../lib/i18n.js";
 import { ct } from "../../../lib/cnedText.js";
 import { raionName } from "../../../lib/mdRaions.js";
+import { gridTimingVars } from "../../../lib/gridTiming.js";
 import { fmtDate } from "../../../lib/tz.js";
 import { productOf } from "../../../lib/offerTerms.js";
 import { pt } from "../../../lib/payText.js";
@@ -72,7 +73,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
   const { after = null, company, inputs, quote: q, accepted, sentAt, preparedBy = null, options = [], bom = [], signedName = null, signedAt = null, fx = null,
     offer = null, chosenOption = null, cned = null, support = null, tariff = null, referral = null, financing = null, signature = null, qsign = null,
     roofAreaM2 = null, roofOrientation = null, roofPlanes = null, roofSat = null, roofSite = null, roofPhoto = null, roofPhotoPlace = null, roofSides = null, roofStatus = null,
-    nearby = null, tracking = false, demo = false, legal = null, vatRatePct = 0, paySchedule = null, terms = null, expired: offerExpired = false, version = 1, intro = null } = data;
+    nearby = null, tracking = false, demo = false, legal = null, vatRatePct = 0, paySchedule = null, terms = null, expired: offerExpired = false, version = 1, intro = null, gridTiming = null } = data;
   // The client reads this in the installer's language, not always English.
   const lang = normLang(company.lang);
   // the reference the client reads and signs: the code, and the version from the second one on (lib/proposalVersions.js)
@@ -85,11 +86,11 @@ export default async function OfferView({ data, code, searchParams = {}, preview
     return (
       <main lang={lang} style={{ background: "#FFFFFF", minHeight: "100vh" }}>
         <HtmlLang lang={lang} />
-        <PrintSheet code={refCode} intro={intro} company={company} inputs={inputs} quote={q} lang={lang} sentAt={sentAt} preparedBy={preparedBy} bom={bom}
+        <PrintSheet code={refCode} draft={!!preview?.ref} intro={intro} company={company} inputs={inputs} quote={q} lang={lang} sentAt={sentAt} preparedBy={preparedBy} bom={bom}
           roofAreaM2={roofAreaM2} roofOrientation={roofOrientation} roofPlanes={roofPlanes} roofSat={roofSat} roofSite={roofSite} roofPhoto={roofPhoto} roofPhotoPlace={roofPhotoPlace} roofSides={roofSides} roofStatus={roofStatus}
           acceptUrl={`${(process.env.NEXT_PUBLIC_APP_URL || "https://voltmira.com").replace(/\/+$/, "")}/p/${params.code}`} fx={fx} support={support} tariff={tariff}
           signed={accepted && signedName ? { name: signedName, date: signedDate, ...signature } : null}
-          legal={legal} vatRatePct={vatRatePct} options={options} paySchedule={paySchedule} terms={terms} expired={offerExpired} photos={await inlinePhotos(bom.map((l) => productOf(l)?.photoUrl))} />
+          legal={legal} vatRatePct={vatRatePct} options={options} paySchedule={paySchedule} terms={terms} expired={offerExpired} gridTiming={gridTiming} photos={await inlinePhotos(bom.map((l) => productOf(l)?.photoUrl))} />
         {/* The PDF route drives printing through CDP and passes auto=0:
             window.print() inside headless Chromium blocks rather than returns. */}
         {searchParams?.auto !== "0" && <AutoPrint />}
@@ -126,16 +127,21 @@ export default async function OfferView({ data, code, searchParams = {}, preview
 
   // the photograph: the installer's own of this roof, else a representative one, said so under it (as the PDF)
   const roofCount = (r) => r.quoted || r.planes.reduce((s, pl) => s + pl.panels.length, 0);
+  // no photo of their own, but the roof was drawn: the client's own house from above, with the panels on it (offers from 2026-12-20)
+  const satCover = !roofPhoto && !!roofSat?.cover;
   const cover = roofPhoto && roofPhotoPlace && roofSat
     ? { el: <RoofPhotoPlan photo={roofPhoto} place={roofPhotoPlace} roof={roofSat} />, cap: tr("pdf_roof_photo_plan_note", { n: roofCount(roofSat) }), own: true }
     : roofPhoto
       // eslint-disable-next-line @next/next/no-img-element
       ? { el: <img src={roofPhoto} alt={tr("pdf_roof_photo_note")} />, cap: tr("pdf_roof_photo_note"), own: true }
-      // eslint-disable-next-line @next/next/no-img-element
-      : { el: <img src={F.kw > 30 ? REP_FIELD : REP_HOME} alt="" />, cap: p("q4_photo_rep") };
+      : satCover
+        ? { el: <RoofSatellite roof={roofSat} width={640} height={280} boost={1.5} />, cap: tr("pdf_roof_sat_note", { n: roofCount(roofSat) }), own: true }
+        // eslint-disable-next-line @next/next/no-img-element
+        : { el: <img src={F.kw > 30 ? REP_FIELD : REP_HOME} alt="" />, cap: p("q4_photo_rep") };
   // part 2: the property from above (the drawn roof, else the pin, else the area of the address)
   const hasRoof = Array.isArray(roofPlanes) && roofPlanes.length > 0;
-  const above = roofSat && !(roofPhoto && roofPhotoPlace)
+  // (when the roof from above is already the first picture, this part shows the plan of the panels instead)
+  const above = roofSat && !(roofPhoto && roofPhotoPlace) && !satCover
     ? { el: <RoofSatellite roof={roofSat} width={900} height={400} />, cap: tr("pdf_roof_sat_note", { n: roofCount(roofSat) }) }
     : hasRoof
       ? { el: <RoofSnapshotSVG planes={roofPlanes} />, cap: tr("pdf_roof_snap_note", { n: roofPlanes.reduce((s, pl) => s + pl.panels.length, 0) }) }
@@ -153,7 +159,9 @@ export default async function OfferView({ data, code, searchParams = {}, preview
     { icon: Scale, ok: dcRows[0].ok, warn: dcRows[0].warn, title: tr("pdf2_fit_match"), line: tr("pdf2_fit_match_l", { dc: nf(dc.dcKw, 1), ac: nf(dc.acKw, 1) }) },
     { icon: Snowflake, ok: dcRows[1].ok, warn: dcRows[1].warn, title: tr("pdf2_fit_cold"), line: tr("pdf2_fit_cold_l", { v: Math.round(dc.vString), t: dc.coldT, max: dc.maxDcV }) },
     ...(dc.stringRangeInfo ? [{ icon: ThermometerSun, ok: dcRows[2].ok, warn: dcRows[2].warn, title: tr("pdf2_fit_hot"), line: tr("pdf2_fit_hot_l", { n: dc.perString, t: dc.hotT }) }] : []),
-    ...(battKwh > 0 ? [{ icon: Moon, ok: dcRows[battIdx].ok, warn: dcRows[battIdx].warn, title: tr("pdf2_fit_batt"), line: tr("pdf2_fit_batt_l", { b: nf(battKwh, 1), e: nf(dc.eveningKwh, 1) }) }] : []),
+    // the battery row is information, never a fault (lib/designCheck.js): one smaller than the estimated evening says it
+    // covers part of it, never that it covers the evenings
+    ...(battKwh > 0 ? [{ icon: Moon, ok: dcRows[battIdx].ok, warn: dcRows[battIdx].warn, title: tr(dc.battSmall ? "pdf2_fit_batt_part" : "pdf2_fit_batt"), line: tr("pdf2_fit_batt_l", { b: nf(battKwh, 1), e: nf(dc.eveningKwh, 1) }) }] : []),
   ] : [];
 
   // what doing nothing costs over the horizon: the client's own consumption bought from the grid at today's price,
@@ -631,6 +639,8 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                 <ol className="po-steps">
                   {[1, 2, 3, 4, 5, 6].map((i) => <li key={i}><span className="po-m">{i}</span>{p("q4_s" + i)}</li>)}
                 </ol>
+                {/* the installer's own record near the client, frozen with the offer (lib/gridTiming.js); experience, not a promise */}
+                {gridTiming && <p className="po-note">{p("q4_grid_typical", gridTimingVars(gridTiming, lang))}</p>}
               </div>
 
               <div className="po-block">
@@ -652,7 +662,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
             {/* Accept and sign: the entire point of the LIVE offer versus the PDF is that the client can act on it here. */}
             <section id="accept" className="po-part po-accept" aria-labelledby="pp-acc-h">
               <h2 className="po-h2" id="pp-acc-h" tabIndex={-1}>{p("q4_acc_h")}</h2>
-              <p className="po-lead">{p("w4_acc_stmt", { r: refCode })}</p>
+              <p className="po-lead">{preview?.ref ? p("w4_acc_stmt_np") : p("w4_acc_stmt", { r: refCode })}</p>
               <div className="po-sum">
                 <div>
                   <span className="po-k">{p("q4_total")}</span>
