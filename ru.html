@@ -446,7 +446,7 @@ main{overflow-x:clip}
 .v19-words h1 .h17-l + .h17-l{color:var(--green)}
 html[lang="ru"] .v19-words h1{font-size:clamp(2.15rem,7.4vw,3rem);letter-spacing:-.02em}
 .v19-lead{margin:0;max-width:31rem;font-size:clamp(1.08rem,1.4vw,1.28rem);line-height:1.5;color:var(--ink-2)}
-.v19-photo{aspect-ratio:4/3;max-height:62vh;overflow:hidden}
+.v19-photo{aspect-ratio:16/11;max-height:56vh;overflow:hidden}
 
 .v19-doors{position:relative;z-index:2;display:grid;gap:14px;padding-bottom:0;margin-bottom:-56px}
 .v19-door{position:relative;display:grid;align-content:start;gap:12px;padding:clamp(22px,2.6vw,34px);border-radius:6px}
@@ -515,7 +515,15 @@ html[lang="ru"] .v19-words h1{font-size:clamp(2.15rem,7.4vw,3rem);letter-spacing
 .v19-sheet tr.miss td:nth-child(2){color:var(--red);font-weight:600}
 .v19-sheet tr.miss td:last-child{color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:520px){.v19-sheet{font-size:.92rem}.v19-sheet tbody th{width:34%}.v19-nums{gap:8px}.v19-nums dt{font-size:.8rem}}
+@media (max-width:560px){
+  .v19-sheet,.v19-sheet thead,.v19-sheet tbody{display:block}
+  .v19-sheet tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+  .v19-sheet thead th:first-child{display:none}
+  .v19-sheet tbody th{grid-column:1/-1;padding:12px 0 2px}
+  .v19-sheet td{padding:2px 0 12px}
+  .v19-nums{gap:8px}.v19-nums dt{font-size:.8rem}
+  .v19-row .v19-go{flex:1 1 100%}
+}
 
 /* ---------- 3. why it is free, and who checks: a photograph of Moldova, the three pledges, the founder, 0 MDL */
 .v19-trust{padding-bottom:clamp(56px,7vw,104px);background:#fff}
