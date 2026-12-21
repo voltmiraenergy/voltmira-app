@@ -31,7 +31,7 @@ const CCBYSA3 = { name: "Creative Commons Attribution-ShareAlike 3.0 licence (CC
 // The changes are listed once below the list: resized, colour-adjusted, and (the dawn photograph only) a second layer cut from its dark shapes.
 const MOLDOVA = [
   { title: "Pragurile Nistrului. Dimineața pe răcoare. 2", author: "Alexandru Damashkan", href: "https://commons.wikimedia.org/wiki/File:Pragurile_nistrului._Dimineata_pe_racoare_._2.jpg", where: "Homepage, first screen: the sky and the river, under the moving sun" },
-  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "Homepage, the band above the comparison of the sun in Europe" },
+  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "Homepage, the band above the comparison of the sun in Europe; from 21 December 2026, the band about why VoltMira is free (cropped)" },
   { title: "Lacul Comsomolistilor mun. Balti", author: "Bogachuk Anya", href: "https://commons.wikimedia.org/wiki/File:Lacul_Comsomolistilor_mun._Balti.jpg", where: "Homepage, the band about who pays" },
   { title: "Sunset Moldova", author: "Evghenii Pitica", href: "https://commons.wikimedia.org/wiki/File:Sunset_Moldova.jpg", where: "Homepage, closing section" },
   // homepage v14 and the sign-in page: three photographs of solar installations (Germany and Spain), same licence, cropped and resized
@@ -97,7 +97,7 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/houses-with-solar-panels-on-roofs-6233727/",
     licence: PEXELS,
-    where: "Homepage, the band between the estimate and the offer check (shown mirrored)",
+    where: "Homepage, the band between the estimate and the offer check (shown mirrored); from 21 December 2026, the closing section (mirrored, darkened)",
   },
   {
     title: "Solar Panels during Dusk",
@@ -106,6 +106,14 @@ const PHOTOS = [
     href: "https://www.pexels.com/photo/solar-panels-during-dusk-6729427/",
     licence: PEXELS,
     where: "Homepage, closing section",
+  },
+  {
+    title: "Solar Panels on Tiled Roofs in Residential Area",
+    author: "Lena Netkach",
+    source: "Pexels",
+    href: "https://www.pexels.com/photo/solar-panels-on-tiled-roofs-in-residential-area-38021376/",
+    licence: PEXELS,
+    where: "Homepage, first screen (cropped), from 21 December 2026",
   },
   {
     title: "Aerial View of House with Solar Panels in Suburban Area",
@@ -160,7 +168,7 @@ const FONTS = [
 
 export default function Credits() {
   return (
-    <LegalShell title="Photo Credits" updated="9 November 2026">
+    <LegalShell title="Photo Credits" updated="21 December 2026">
       <p className="note">
         The photographs on our homepage and sign-in page come from Wikimedia Commons, Unsplash and Pexels. The Unsplash and Pexels licences
         allow free commercial use without attribution, but the photographers deserve the credit, so
