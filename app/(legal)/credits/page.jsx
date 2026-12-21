@@ -140,7 +140,7 @@ const PHOTOS = [
     source: "Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Wind_farms_Tattendorf_and_Pottendorf_in_Lower_Austria,_Austria-hover_VNr%C2%B00012.webm",
     licence: CCBYSA4,
-    where: "Homepage, first screen video, and the link previews of every page (a 7.8 second cut, resized, without sound, joined to the clip below with crossfades; one frame is the still picture; the adapted video and pictures are shared under the same licence)",
+    where: "Homepage, first screen video from 7 to 21 December 2026, and the link previews of every page (a 7.8 second cut, resized, without sound, joined to the clip below with crossfades; one frame is the still picture; the adapted video and pictures are shared under the same licence)",
   },
   {
     title: "Agrivoltaics pilot plant at Heggelbach Farm in Germany 05 (video)",
@@ -148,7 +148,7 @@ const PHOTOS = [
     source: "Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Agrivoltaics_pilot_plant_at_Heggelbach_Farm_in_Germany_05.webm",
     licence: CC0,
-    where: "Homepage, first screen video, the solar panels over a wheat field (a 7.8 second cut, resized, without sound)",
+    where: "Homepage, first screen video from 7 to 21 December 2026, the solar panels over a wheat field (a 7.8 second cut, resized, without sound)",
   },
 ];
 
