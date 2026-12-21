@@ -65,7 +65,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-EFYB8VJXNT",
     licence: CC0,
-    where: "Homepage, the estimate card, the Discover page, and the VoltMira Studio sign-in page",
+    where: "Homepage, first screen (cropped), from 21 December 2026; before that the estimate card, the Discover page, and the VoltMira Studio sign-in page",
   },
   {
     title: "Solar panels (a field under green hills)",
@@ -97,7 +97,7 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/houses-with-solar-panels-on-roofs-6233727/",
     licence: PEXELS,
-    where: "Homepage, the band between the estimate and the offer check (shown mirrored)",
+    where: "Homepage, the band between the estimate and the offer check (shown mirrored); from 21 December 2026, the closing section (mirrored, darkened)",
   },
   {
     title: "Solar Panels during Dusk",
@@ -106,6 +106,14 @@ const PHOTOS = [
     href: "https://www.pexels.com/photo/solar-panels-during-dusk-6729427/",
     licence: PEXELS,
     where: "Homepage, closing section",
+  },
+  {
+    title: "A House with Solar Panel on the Roof",
+    author: "Robert So",
+    source: "Pexels",
+    href: "https://www.pexels.com/photo/a-house-with-solar-panel-on-the-roof-12243093/",
+    licence: PEXELS,
+    where: "Homepage, the band about why VoltMira is free (cropped), from 21 December 2026",
   },
   {
     title: "Aerial View of House with Solar Panels in Suburban Area",
@@ -160,7 +168,7 @@ const FONTS = [
 
 export default function Credits() {
   return (
-    <LegalShell title="Photo Credits" updated="9 November 2026">
+    <LegalShell title="Photo Credits" updated="21 December 2026">
       <p className="note">
         The photographs on our homepage and sign-in page come from Wikimedia Commons, Unsplash and Pexels. The Unsplash and Pexels licences
         allow free commercial use without attribution, but the photographers deserve the credit, so

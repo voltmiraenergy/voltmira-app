@@ -16,6 +16,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm.jsx";
 import { supabaseServer } from "../../lib/supabase.js";
+import { isDemoEmail } from "../../lib/demo.js";
 import { PRO_BRAND } from "../../lib/brand.js";
 import { COPY, pickLoginLang } from "./copy.js";
 
@@ -266,7 +267,9 @@ export default async function LoginPage(props) {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
     let user = null;
     try { ({ data: { user } } = await (await supabaseServer()).auth.getUser()); } catch { /* no session */ }
-    if (user) redirect(dev ? "/portfolios/start" : "/dashboard");
+    // ...except a practice account from /demo: someone who tried the demo and then chose to sign in or sign up
+    // must reach the form, not be sent back into the demo (found in the workflow review of 2026-12-21).
+    if (user && !isDemoEmail(user.email)) redirect(dev ? "/portfolios/start" : "/dashboard");
   }
 
   return (

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My VoltMira and VoltMira Studio: solar on honest numbers</title>
+<meta name="description" content="Two free products: My VoltMira for homeowners who want panels or have an offer to check, and VoltMira Studio for the installers and engineers who build them.">
+<meta name="author" content="Bogdan Toctarov">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0d2118">
+<script>(function(){try{if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true){location.replace("/dashboard");return;}}catch(e){}document.documentElement.classList.add("js");})();</script>
+
+<link rel="canonical" href="https://voltmira.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VoltMira">
+<meta property="og:url" content="https://voltmira.com/">
+<meta property="og:title" content="VoltMira: solar on honest numbers">
+<meta property="og:description" content="Two free products: My VoltMira for homeowners who want panels or have an offer to check, and VoltMira Studio for the installers and engineers who build them.">
+<meta property="og:image" content="https://voltmira.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoltMira: solar on honest numbers">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VoltMira: solar on honest numbers">
+<meta name="twitter:description" content="Two free products: My VoltMira for homeowners who want panels or have an offer to check, and VoltMira Studio for the installers and engineers who build them.">
+<meta name="twitter:image" content="https://voltmira.com/og.png">
+<!--FONT_PRELOAD-->
+<link rel="preload" as="image" type="image/avif" imagesrcset="/landing/v19/photo/canopy-m-1000.avif 1000w" imagesizes="100vw" media="(max-width:999px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="/landing/v19/photo/canopy-1280.avif 1280w, /landing/v19/photo/canopy-1920.avif 1920w" imagesizes="100vw" media="(min-width:1000px)" fetchpriority="high">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
+<link rel="stylesheet" href="/landing/v12/site.css?v=4">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=2">
+<link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
+<link rel="stylesheet" href="/landing/v19/home19.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
+
+<!--INCLUDE:nav-->
+
+<main id="main">
+
+<!-- v19 (2026-12-21, the user's pick "Two doors", built out as a whole page at his request: "an amazing landing page, not a confusing one").
+     The first screen is one real photograph of a raised roof of panels in low evening sun (Matt Bango, StockSnap, CC0), the headline beside it, and the two doors
+     a homeowner comes through: "I want panels" (the address) and "I got an offer" (the check). Installers have their own band further down. -->
+<section class="v19-hero" id="hero" aria-labelledby="h1">
+  <picture class="v19-photo">
+    <source type="image/avif" media="(max-width:999px)" srcset="/landing/v19/photo/canopy-m-1000.avif 1000w" sizes="100vw">
+    <source type="image/webp" media="(max-width:999px)" srcset="/landing/v19/photo/canopy-m-1000.webp 1000w" sizes="100vw">
+    <source type="image/avif" srcset="/landing/v19/photo/canopy-800.avif 800w, /landing/v19/photo/canopy-1280.avif 1280w, /landing/v19/photo/canopy-1920.avif 1920w" sizes="100vw">
+    <source type="image/webp" srcset="/landing/v19/photo/canopy-800.webp 800w, /landing/v19/photo/canopy-1280.webp 1280w, /landing/v19/photo/canopy-1920.webp 1920w" sizes="100vw">
+    <img src="/landing/v19/photo/canopy-1920.webp" width="1920" height="990" alt="A raised roof of solar panels in low evening sun, with autumn trees behind" data-i18n-alt="v19_alt_canopy" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="wrap v19-words">
+    <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">The sun is free,</span> <span class="h17-l">and so is VoltMira.</span></h1>
+    <p class="v19-lead" data-i18n="v19_lead">See what your roof can make, or check the offer you were given, before you sign. We sell no panels.</p>
+  </div>
+  <div class="wrap v19-doors" id="start">
+    <div class="v19-door v19-want">
+      <p class="v19-n" aria-hidden="true">1</p>
+      <h2 class="v19-dh" data-i18n="v19_want_h">I want panels</h2>
+      <p class="v19-dp" data-i18n="v19_want_p">Write the address of your home. You'll see what your roof makes in a year, what it costs and when the money comes back.</p>
+      <form class="v19-form" id="heroForm" action="__P_discover__" method="get" novalidate>
+        <label class="v19-label" for="heroAddr" data-i18n="v18_addr_label">The address of your home</label>
+        <div class="v19-row">
+          <input class="v19-input" id="heroAddr" name="addr" type="text" autocomplete="street-address" maxlength="200" placeholder="Street, number, town" data-i18n-ph="v18_addr_ph" data-addrpick="nomap">
+          <button class="btn btn-amber v19-go" type="submit" data-i18n="v18_go">See your roof</button>
+        </div>
+      </form>
+    </div>
+    <div class="v19-door v19-offer">
+      <p class="v19-n" aria-hidden="true">2</p>
+      <h2 class="v19-dh" data-i18n="v19_offer_h">I got an offer</h2>
+      <p class="v19-dp" data-i18n="v19_offer_p">Put the installer's figures next to real sun data. You'll see what is promised too high, what is missing and what is right.</p>
+      <div class="v19-act">
+        <a class="btn btn-amber v19-go" href="__P_verify__" data-i18n="v19_offer_go">Check my offer</a>
+        <a class="v19-more" href="/my/login" data-i18n="v17_n3_t">I already have panels</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- what you get: the two answers as they really come out, from the engine's sample for Chișinău (the estimate) and the sample offer report -->
+<section class="v19-proof" id="example" aria-labelledby="pH">
+  <div class="wrap">
+    <div class="v19-sh">
+      <h2 class="d2" id="pH" data-i18n="v19_p_h">This is what an answer looks like</h2>
+      <p data-i18n="v19_p_p">Figures, not promises. Below are a 4 kW roof in Chișinău and a sample offer, both worked out by VoltMira.</p>
+    </div>
+    <div class="v19-pgrid">
+      <article class="v19-est" aria-labelledby="eH">
+        <p class="v19-tag" data-i18n="v19_e_tag">I want panels: the estimate</p>
+        <h3 class="v19-ch" id="eH" data-i18n="v19_e_h">A family house in Chișinău, 4 kW on the roof</h3>
+        <dl class="v19-nums">
+          <div><dt data-i18n="v19_e_k1">a year, from this roof</dt><dd><b data-i18n="v19_e_v1">4,888</b> <span data-i18n="v19_kwh">kWh</span></dd></div>
+          <div><dt data-i18n="v19_e_k2">saved on bills each year</dt><dd><b data-i18n="v19_e_v2">14,200</b> <span data-i18n="v19_cur">MDL</span></dd></div>
+          <div><dt data-i18n="v19_e_k3">until the money comes back</dt><dd><b>5&ndash;7</b> <span data-i18n="v19_years">years</span></dd></div>
+        </dl>
+        <div class="v19-bars" role="img" aria-label="Production month by month, from 164 kWh in December to 601 kWh in July" data-i18n-aria="v19_bars_aria">
+          <span style="--v:175"><i data-i18n="v19_mo1">J</i></span><span style="--v:230"><i data-i18n="v19_mo2">F</i></span><span style="--v:423"><i data-i18n="v19_mo3">M</i></span><span style="--v:505"><i data-i18n="v19_mo4">A</i></span><span style="--v:552"><i data-i18n="v19_mo5">M</i></span><span style="--v:565"><i data-i18n="v19_mo6">J</i></span><span style="--v:601" class="hi"><i data-i18n="v19_mo7">J</i></span><span style="--v:594"><i data-i18n="v19_mo8">A</i></span><span style="--v:494"><i data-i18n="v19_mo9">S</i></span><span style="--v:378"><i data-i18n="v19_mo10">O</i></span><span style="--v:209"><i data-i18n="v19_mo11">N</i></span><span style="--v:164"><i data-i18n="v19_mo12">D</i></span>
+        </div>
+        <p class="v19-src" data-i18n="v19_e_src">Month by month, from the European Commission's PVGIS sun data for the address. A system of this size costs about 83,160 MDL.</p>
+        <a class="v19-link" href="__P_discover__" data-i18n="v19_e_go">Do it for my roof</a>
+      </article>
+      <article class="v19-chk" aria-labelledby="cH">
+        <p class="v19-tag" data-i18n="v19_c_tag">I got an offer: the check</p>
+        <h3 class="v19-ch" id="cH" data-i18n="v19_c_h">An offer for 6 kW at 95,000 MDL promises more than the roof can give</h3>
+        <table class="v19-sheet">
+          <thead><tr><th scope="col"><span class="sr" data-i18n="v19_c_what">What</span></th><th scope="col" data-i18n="v19_c_says">The offer says</th><th scope="col" data-i18n="v19_c_real">Realistic</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="v19_c_r1">Production a year</th><td><s data-i18n="v19_c_r1a">8,300 kWh</s></td><td data-i18n="v19_c_r1b">6,746 to 7,919 kWh</td></tr>
+            <tr><th scope="row" data-i18n="v19_c_r2">Savings a year</th><td><s data-i18n="v19_c_r2a">30,000 MDL</s></td><td data-i18n="v19_c_r2b">22,900 to 24,900 MDL</td></tr>
+            <tr><th scope="row" data-i18n="v19_c_r3">Money back in</th><td><s data-i18n="v19_c_r3a">3.2 years</s></td><td data-i18n="v19_c_r3b">4 to 5 years</td></tr>
+            <tr class="ok"><th scope="row" data-i18n="v19_c_r4">Size for the house</th><td data-i18n="v19_c_r4a">6 kW</td><td data-i18n="v19_c_r4b">Right for the bill</td></tr>
+            <tr class="miss"><th scope="row" data-i18n="v19_c_r5">Warranty</th><td data-i18n="v19_c_r5a">Not written</td><td data-i18n="v19_c_r5b">Ask for it in writing</td></tr>
+          </tbody>
+        </table>
+        <p class="v19-src" data-i18n="v19_c_src">A sample offer, checked by the same published method as yours would be. The check never knows which installer made the offer.</p>
+        <a class="v19-link" href="__P_verify__" data-i18n="v19_c_go">Check the offer I got</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- why it is free and who is behind it: a sunny tiled roof with black panels (Robert So, Pexels, cropped), the pledges, the founder -->
+<section class="v19-trust" id="trust" aria-labelledby="trH">
+  <figure class="v19-band">
+    <picture>
+      <source type="image/avif" srcset="/landing/v19/photo/house-800.avif 800w, /landing/v19/photo/house-1280.avif 1280w, /landing/v19/photo/house-1920.avif 1920w" sizes="100vw">
+      <source type="image/webp" srcset="/landing/v19/photo/house-800.webp 800w, /landing/v19/photo/house-1280.webp 1280w, /landing/v19/photo/house-1920.webp 1920w" sizes="100vw">
+      <img src="/landing/v19/photo/house-1280.webp" width="1920" height="990" alt="Black solar panels on the clay tile roof of a family house, on a sunny hillside" data-i18n-alt="v19_alt_house" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+  <div class="wrap v19-tgrid">
+    <div class="v19-pledge">
+      <h2 class="d2" id="trH" data-i18n="v12_tr_h">We don't sell solar. We check it.</h2>
+      <ul>
+        <li data-i18n="v19_t1">No commission from installers, and no panels to sell you.</li>
+        <li data-i18n="v19_t2">Every figure comes from public data, and we show where.</li>
+        <li data-i18n="v19_t3">Nobody can pay to change what a check says.</li>
+      </ul>
+      <p class="v19-links"><a href="__P_methodology__" data-i18n="v12_tr_l_method">Methodology</a> <a href="__P_methodology__#sources" data-i18n="v12_tr_l_src">Sources and references</a> <a href="/privacy" data-i18n="v12_tr_l_priv">Privacy policy</a></p>
+    </div>
+    <div class="v19-who">
+      <div class="v19-me"><span class="v19-tile" aria-hidden="true">BT</span><div><p class="v19-name">Bogdan Toctarov</p><p class="v19-role" data-i18n="v16_w_role">Founder of VoltMira</p></div></div>
+      <p data-i18n="v16_w_p">I built VoltMira so that anyone in Moldova who receives a solar offer can understand it before signing: checked figures, sources in plain sight, clear questions.</p>
+      <p class="v19-small" data-i18n="v16_w_eng">A review of the method by a qualified engineer is under way. We will publish their name here.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="v19-free" id="pricing">
+      <p class="v19-zero">0 <small data-i18n="v19_cur">MDL</small></p>
+      <div>
+        <h2 class="v19-fh" data-i18n="fr_h">Everything is free</h2>
+        <p data-i18n="v19_free_p">For your home and for installers. No subscription, no fee per job, no commission, and no account needed to start.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- installers: VoltMira Studio, kept out of the first screen so a homeowner is never asked to choose between two products -->
+<section class="v19-studio" id="studio" aria-labelledby="sH">
+  <div class="wrap v19-sgrid">
+    <div class="v19-stext">
+      <p class="v19-sk" data-i18n="nv_pro">For installers</p>
+      <h2 class="d2" id="sH">VoltMira Studio</h2>
+      <p class="v19-sp" data-i18n="v19_s_p">Leads, offers, the roof drawing, the grid connection papers and service, in one place. Free, like everything here.</p>
+      <ul class="v19-slist">
+        <li data-i18n="v19_s1">An offer with real sun data in minutes</li>
+        <li data-i18n="v19_s2">Every job from the first call to the handover</li>
+        <li data-i18n="v19_s3">Studio never changes what a homeowner's check says</li>
+      </ul>
+      <div class="v19-sact">
+        <a class="btn btn-amber" href="/demo" data-i18n="v17_m_demo">Try the demo</a>
+        <a class="btn v19-ghost" href="/login" data-i18n="v19_s_in">Sign in or create an account</a>
+      </div>
+    </div>
+    <figure class="v19-shot">
+      <img src="/landing/v17/studio-__SHOT__-900.webp" srcset="/landing/v17/studio-__SHOT__-900.webp 900w, /landing/v17/studio-__SHOT__-1400.webp 1400w" sizes="(min-width:1000px) 640px, 92vw" width="1400" height="875" alt="The VoltMira Studio dashboard of a demo workspace, with invented clients" data-i18n-alt="v17_m_alt" loading="lazy" decoding="async">
+    </figure>
+  </div>
+</section>
+
+<section class="v19-qa" id="answers" aria-labelledby="aH">
+  <div class="wrap">
+    <h2 class="d2" id="aH" data-i18n="v19_a_h">Questions people ask us</h2>
+    <div class="v19-qgrid">
+      <div><h3 data-i18n="v17_q1">Is it really free?</h3><!--MY_ON--><p data-i18n="v17_a1">Yes, on both sides. The estimate, the offer check and My VoltMira cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_ON--><!--MY_OFF--><p data-i18n="v17_a1_off">Yes, on both sides. The estimate and the offer check cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_OFF--></div>
+      <div><h3 data-i18n="v19_q5">Where do the numbers come from?</h3><p data-i18n="v19_a5">From PVGIS, the European Commission's sun data for your exact place, and from the tariffs and prices we publish with their sources. The method page shows every step.</p></div>
+      <div><h3 data-i18n="v17_q2">If installers use VoltMira Studio, is the check still independent?</h3><p data-i18n="v17_a2">Yes. Studio makes the installer's offer; the check reads it like any other offer, by the same published method, and does not know which tool made it. No installer can pay for a better result, and nobody pays us at all.</p></div>
+      <!--MY_ON--><div><h3 data-i18n="v17_q4">Does my installer see what I save?</h3><p data-i18n="v17_a4">No. What you save in My VoltMira is kept in a database separate from VoltMira Studio, and only you can read it.</p></div><!--/MY_ON--><!--MY_OFF--><div><h3 data-i18n="v17_q4_off">Do I need an account?</h3><p data-i18n="v17_a4_off">No. The estimate and the offer check work without an account or a password.</p></div><!--/MY_OFF-->
+    </div>
+    <p class="v19-all"><a href="__P_faq__" data-i18n="v12_tr_l_faq">All questions</a></p>
+  </div>
+</section>
+
+<!-- the end of the page: the two doors once more, over houses with panels in the evening (Marianne Rixhon, Pexels) -->
+<section class="v19-end" aria-labelledby="zH">
+  <picture class="v19-endph">
+    <img src="/landing/v8/photo/roofs-dusk-2000.webp" srcset="/landing/v8/photo/roofs-dusk-1000.webp 1000w, /landing/v8/photo/roofs-dusk-2000.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" loading="lazy" decoding="async">
+  </picture>
+  <div class="wrap v19-ein">
+    <h2 class="d2" id="zH" data-i18n="v19_z_h">Start with your roof, or with your offer</h2>
+    <div class="v19-eact">
+      <a class="btn btn-amber" href="#start" data-i18n="v19_want_h">I want panels</a>
+      <a class="btn v19-light" href="__P_verify__" data-i18n="v19_offer_h">I got an offer</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!--INCLUDE:footer-->
+
+<script src="/landing/v12/site.js?v=2" defer></script>
+<script src="/landing/v12/addrpick.js?v=2" defer></script>
+<script src="/landing/v19/hero.js?v=1" defer></script>
+</body>
+</html>
