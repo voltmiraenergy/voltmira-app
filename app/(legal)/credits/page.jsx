@@ -113,7 +113,7 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/a-house-with-solar-panel-on-the-roof-12243093/",
     licence: PEXELS,
-    where: "Homepage, first screen (cropped), from 21 December 2026",
+    where: "Homepage, the band about why VoltMira is free (cropped), from 21 December 2026",
   },
   {
     title: "Modern Solar-Powered Homes with Red Tile Roofs",
@@ -121,7 +121,7 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/modern-solar-powered-homes-with-red-tile-roofs-38041368/",
     licence: PEXELS,
-    where: "Homepage, the band about why VoltMira is free (cropped), from 21 December 2026",
+    where: "Homepage, first screen (cropped), from 21 December 2026",
   },
   {
     title: "Aerial View of House with Solar Panels in Suburban Area",
