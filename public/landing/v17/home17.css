@@ -22,14 +22,14 @@
 .h17 h1{max-width:none;font-size:clamp(2.6rem,4.5vw,5.2rem)}
 .h17 h1 .h17-l{display:block}
 
-/* ---------- 1b. the first screen as video (Batch 14, 2026-12-07): a silent loop, wind turbines and then solar panels over wheat, behind the
-   same headline, with the address of your home as the one thing to do. The still frame (.ph-bg) is the video's first frame, shown whole
-   (no zoom), so the moment the video takes over is invisible; public/landing/v17/hero.js fades the video in once it plays. The shade is a
-   little deeper than for the photo because the field and the address sit on it too. */
+/* ---------- 1b. the first screen (Batch 14, 2026-12-07; a still photo since Batch 15, 2026-12-21): a family house seen from above with
+   panels on its roof, behind the same headline, with the address of your home as the one thing to do. The shade is a little deeper than for
+   the older photo because the field and the address sit on it too. The wide crop keeps the roof on the right, so a narrower window keeps the
+   right side (60%); phones get their own tall crop, centred on the roof. */
 .hero.ph-hero.h17.h18{min-height:clamp(580px,90svh,880px);align-content:center;padding-top:calc(68px + clamp(28px,5vw,64px));padding-bottom:clamp(96px,11vw,128px)}
 .h18 .ph-bg img{object-position:50% 50%;transform:none}
-.h18-video{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .9s ease;pointer-events:none}
-.h18-video.on{opacity:1}
+.h19 .ph-bg img{object-position:60% 50%}
+@media (max-width:700px){.h19 .ph-bg img{object-position:50% 50%}}
 .ph-hero.h17.h18::after{background:linear-gradient(180deg,rgba(6,18,20,.66) 0,rgba(6,18,20,.5) 50%,rgba(6,18,20,.6) 100%)}
 @media (min-width:900px){.ph-hero.h17.h18::after{background:linear-gradient(90deg,rgba(6,18,20,.72) 0,rgba(6,18,20,.52) 40%,rgba(6,18,20,.08) 78%),
   linear-gradient(180deg,rgba(6,18,20,0) 60%,rgba(6,18,20,.4) 100%)}}
@@ -49,16 +49,6 @@
 .h18 .ac-list{text-align:left}
 @media (max-width:560px){.h18-row{grid-template-columns:minmax(0,1fr)}.btn.h18-go{width:100%}}
 /* the foot of the first screen: Pause on the left (moving pictures longer than five seconds need one), the credit on the right */
-.h18-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--pad) 16px;pointer-events:none}
-.h18-foot>*{pointer-events:auto}
-.h18-pause{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(6,18,20,.5);color:#fff;cursor:pointer}
-.h18-pause[hidden]{display:none}
-.h18-pause:hover{border-color:#fff}
-.h18-pause:focus-visible{outline:3px solid var(--amber,#E89B2D);outline-offset:2px}
-.h18-pause svg{width:18px;height:18px}
-.h18-pause .i-play,.h18-pause.is-paused .i-pause{display:none}
-.h18-pause.is-paused .i-play{display:block}
-@media (prefers-reduced-motion: reduce){.h18-video{display:none}}
 
 /* ---------- 2. the two products */
 .n17{background:#fff;padding-block:clamp(40px,5vw,72px)}
