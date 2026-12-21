@@ -8,7 +8,7 @@ export const I18N_V19 = {
   en: {},
   ro: {
     v19_alt_house: "Panouri solare negre pe acoperișul din țiglă al unei case, pe un deal însorit",
-    v19_alt_panels: "Un acoperiș întreg de panouri solare pe țiglă roșie, cu alte panouri pe casele din spate",
+    v19_alt_canopy: "Un acoperiș înalt de panouri solare în soarele de seară, cu copaci de toamnă în spate",
     v19_lead: "Vezi ce poate face acoperișul tău sau verifică oferta primită, înainte să semnezi. Nu vindem panouri.",
     v19_want_h: "Vreau panouri",
     v19_want_p: "Scrie adresa casei. Vezi cât produce acoperișul într-un an, cât costă și când îți recuperezi banii.",
@@ -70,7 +70,7 @@ export const I18N_V19 = {
   },
   ru: {
     v19_alt_house: "Чёрные солнечные панели на черепичной крыше частного дома, на солнечном холме",
-    v19_alt_panels: "Целая крыша солнечных панелей на красной черепице, за ней ещё панели на соседних домах",
+    v19_alt_canopy: "Высокий навес из солнечных панелей в вечернем солнце, за ним осенние деревья",
     v19_lead: "Узнайте, что может дать ваша крыша, или проверьте полученное предложение, прежде чем подписывать. Мы не продаём панели.",
     v19_want_h: "Хочу панели",
     v19_want_p: "Напишите адрес дома. Вы увидите, сколько крыша даёт за год, сколько это стоит и когда вернутся деньги.",

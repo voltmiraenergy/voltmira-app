@@ -65,7 +65,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-EFYB8VJXNT",
     licence: CC0,
-    where: "Homepage, the estimate card, the Discover page, and the VoltMira Studio sign-in page",
+    where: "Homepage, first screen (cropped), from 21 December 2026; before that the estimate card, the Discover page, and the VoltMira Studio sign-in page",
   },
   {
     title: "Solar panels (a field under green hills)",
@@ -114,14 +114,6 @@ const PHOTOS = [
     href: "https://www.pexels.com/photo/a-house-with-solar-panel-on-the-roof-12243093/",
     licence: PEXELS,
     where: "Homepage, the band about why VoltMira is free (cropped), from 21 December 2026",
-  },
-  {
-    title: "Modern Solar-Powered Homes with Red Tile Roofs",
-    author: "Lena Netkach",
-    source: "Pexels",
-    href: "https://www.pexels.com/photo/modern-solar-powered-homes-with-red-tile-roofs-38041368/",
-    licence: PEXELS,
-    where: "Homepage, first screen (cropped), from 21 December 2026",
   },
   {
     title: "Aerial View of House with Solar Panels in Suburban Area",

@@ -10,7 +10,7 @@ main{overflow-x:clip}
 /* ---------- 1. the first screen: words on paper, a photograph of real roofs, and the two doors across both */
 .v19-hero{position:relative;padding-top:68px;background:#fff;color:var(--ink)}
 .v19-photo{display:block}
-.v19-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:58% 50%;background:var(--sand)}
+.v19-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 60%;background:var(--sand)}
 .v19-words{position:relative;display:grid;gap:clamp(14px,1.6vw,22px);padding-top:clamp(28px,4vw,40px);padding-bottom:clamp(26px,3.6vw,36px)}
 .v19-words h1{margin:0;font:700 clamp(2.45rem,8.4vw,3.4rem)/1.02 var(--fd);letter-spacing:-.03em;text-wrap:balance}
 .v19-words h1 .h17-l{display:block}
