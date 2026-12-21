@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Солнечные панели в Молдове: расчёт и проверка предложения | VoltMira</title>
+<meta name="description" content="Бесплатно и независимо: узнайте, сколько солнечные панели выработают на вашей крыше по реальным данным PVGIS, и проверьте предложение монтажника до подписания. Для монтажников есть VoltMira Studio, тоже бесплатно.">
+<meta name="author" content="Bogdan Toctarov">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0d2118">
+<script>(function(){try{if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true){location.replace("/dashboard");return;}}catch(e){}document.documentElement.classList.add("js");})();</script>
+
+<link rel="canonical" href="https://voltmira.com/ru">
+<link rel="alternate" hreflang="ro" href="https://voltmira.com/">
+<link rel="alternate" hreflang="en" href="https://voltmira.com/en">
+<link rel="alternate" hreflang="ru" href="https://voltmira.com/ru">
+<link rel="alternate" hreflang="x-default" href="https://voltmira.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VoltMira">
+<meta property="og:url" content="https://voltmira.com/ru">
+<meta property="og:title" content="Солнце бесплатно, VoltMira тоже.">
+<meta property="og:description" content="Бесплатно и независимо: узнайте, сколько солнечные панели выработают на вашей крыше по реальным данным PVGIS, и проверьте предложение монтажника до подписания. Для монтажников есть VoltMira Studio, тоже бесплатно.">
+<meta property="og:image" content="https://voltmira.com/landing/v17/og/og-ru.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Солнце бесплатно, VoltMira тоже.">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Солнце бесплатно, VoltMira тоже.">
+<meta name="twitter:description" content="Бесплатно и независимо: узнайте, сколько солнечные панели выработают на вашей крыше по реальным данным PVGIS, и проверьте предложение монтажника до подписания. Для монтажников есть VoltMira Studio, тоже бесплатно.">
+<meta name="twitter:image" content="https://voltmira.com/landing/v17/og/og-ru.jpg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-tight-cyrillic.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-cyrillic.woff2">
+<link rel="preload" as="image" type="image/avif" imagesrcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-m-1000.avif 1000w" imagesizes="100vw" media="(max-width:999px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1280.avif 1280w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1920.avif 1920w" imagesizes="100vw" media="(min-width:1000px)" fetchpriority="high">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
+<style>/* VoltMira v12: site.css. Assembled from the v11 stylesheet's own rules (unchanged) plus the v12 rules at the end of the file. */
+/* VoltMira landing v11. The first part is v10's stylesheet unchanged (it styles the two tools); the v11 layer below it is new. */
+/* ==========================================================================
+   VoltMira landing, v10: the independent energy advisor, calmly.
+   One coherent system. Cream ground, white working surfaces, forest ink; amber is for the one primary action of a screen and nothing else; green is for
+   what is good and for focus; the verdict colours (green, amber, red, gray) appear only on verdicts. Type is the product's own: Inter Tight for display (the face of
+   the logo), Inter for text, JetBrains Mono for small labels and sources, all served from this site (public/landing/v8/fonts). The logo's three strokes are the
+   three payback scenarios and the verdict scale; a verdict is marked by one leaning stroke, never a dot.
+   Radius rule: controls 12px, cards 18px, large surfaces 22px, chips full. Light page; the closing block is the one deliberate dark moment.
+   ========================================================================== */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-tight-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-tight-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/jetbrains-mono-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 800;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/inter-tight-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/fonts/jetbrains-mono-ro.woff2) format('woff2');unicode-range:U+0102-0103,U+0218-021B}
+:root{
+  --paper:#F7F4ED; --paper-2:#EEEADF; --bg:#FFFFFF; --bg-2:#F7F4ED; --bg-3:#EEEADF;
+  --ink:#0F241B; --ink-2:#33463C; --muted:#5C6A61; --faint:#8B968E;
+  --line:#E4E0D4; --line-2:#D2CDBE;
+  --forest:#0D2118; --forest-2:#143124; --on-forest:#EDF2EC; --on-forest-2:#A9BAAE;
+  --green:#1E6B4E; --green-2:#2E9A5E; --green-tint:#E4EEE6;
+  --amber:#E89B2D; --amber-2:#F0A945; --amber-ink:#1B1305; --amber-tint:#FBF0DD;
+  --pess:#C4543B; --expc:#E89B2D; --opti:#2E9A5E;
+  --pess-ink:#A8432E; --expc-ink:#8F5609; --opti-ink:#1E6B4E;
+  --v-green-ink:#1E6B4E; --v-green-bg:#E4EEE6;
+  --v-orange-ink:#8F5609; --v-orange-bg:#FBF0DD;
+  --v-red-ink:#A8432E; --v-red-bg:#F7E6E1;
+  --v-gray-ink:#4B5A51; --v-gray-bg:#EEEADF;
+  --r-ctl:12px; --r-card:18px; --r-big:22px;
+  --max:1200px; --pad:clamp(20px,4vw,48px); --sec:clamp(64px,7.4vw,108px);
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --fd:'Inter Tight','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,.9,.28,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  --shadow-card:0 44px 80px -52px rgba(15,36,27,.5),0 10px 24px -16px rgba(15,36,27,.14);
+  --shadow-soft:0 28px 56px -38px rgba(15,36,27,.4);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:92px;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.62 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+b,strong{font-weight:600}
+button,input,select{font-family:inherit}
+::selection{background:var(--amber);color:var(--amber-ink)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-64px;z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r-ctl);text-decoration:none;font-weight:600;transition:top .2s}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.sec{padding-block:var(--sec)}
+.num,.kpi b,.pay-big b,.opt-r,.rc-big b,.price-n{font-variant-numeric:tabular-nums}
+#top{height:12px;margin-bottom:-12px;pointer-events:none}
+
+/* ---------- type */
+.h-xxl{font:600 clamp(2.4rem,5.3vw,4.6rem)/1.02 var(--fd);letter-spacing:-.034em;text-wrap:balance}
+.d2{font:600 clamp(1.95rem,3.6vw,3.05rem)/1.06 var(--fd);letter-spacing:-.03em;text-wrap:balance}
+.h-md{font:600 clamp(1.25rem,1.8vw,1.55rem)/1.2 var(--fd);letter-spacing:-.02em;text-wrap:balance}
+html[lang="ro"] .h-xxl{font-size:clamp(2.25rem,4.8vw,4.15rem)}
+html[lang="ru"] .h-xxl,html[lang="uk"] .h-xxl{font-size:clamp(2.1rem,4.4vw,3.85rem);letter-spacing:-.028em}
+html[lang="ru"] .d2,html[lang="uk"] .d2{letter-spacing:-.024em}
+.lead{font-size:clamp(1.06rem,1.45vw,1.24rem);line-height:1.56;color:var(--ink-2);text-wrap:pretty}
+.label{font:500 .72rem/1.3 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:.95rem;font-weight:500;color:var(--green);text-wrap:balance}
+.eyebrow::before{content:"";flex:none;width:22px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2.5 12.5 6.5 2' stroke='%23C4543B' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M9 12.5 13 2' stroke='%23E89B2D' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15.5 12.5 19.5 2' stroke='%233FAE6A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain}
+.ul{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:.06em;text-underline-offset:.15em;text-decoration-skip-ink:none}
+
+/* ---------- verdict marker: one leaning stroke, the logo's own shape, never a dot */
+.v-green{--vink:var(--v-green-ink);--vbg:var(--v-green-bg)}
+.v-orange{--vink:var(--v-orange-ink);--vbg:var(--v-orange-bg)}
+.v-red{--vink:var(--v-red-ink);--vbg:var(--v-red-bg)}
+.v-gray{--vink:var(--v-gray-ink);--vbg:var(--v-gray-bg)}
+.vm{display:inline-block;flex:none;width:.5em;height:.9em;border-radius:2px;background:currentColor;transform:skewX(-18deg)}
+.pill{display:inline-flex;align-items:center;gap:.6em;padding:.4em .85em .4em .72em;border-radius:999px;background:var(--vbg);color:var(--vink);font:600 .78rem/1.2 var(--f);white-space:nowrap}
+.st{display:inline-block;padding:5px 10px;border-radius:999px;font:600 .72rem/1.1 var(--f);letter-spacing:.02em}
+.st-ok{background:var(--green-tint);color:var(--opti-ink)}
+.st-dev{background:var(--amber-tint);color:var(--expc-ink)}
+.st-plan{background:var(--paper-2);color:var(--ink-2)}
+
+/* ---------- reveal on view (content is visible without script) */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .75s var(--ease),transform .85s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv.d1s{transition-delay:.07s}.js .rv.d2s{transition-delay:.14s}.js .rv.d3s{transition-delay:.21s}.js .rv.d4s{transition-delay:.28s}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;max-width:100%;padding:0 22px;border-radius:var(--r-ctl);border:1px solid transparent;font:600 .97rem/1 var(--f);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),border-color .2s,transform .2s var(--ease),box-shadow .2s,color .2s}
+.btn-lg{min-height:56px;padding:0 28px;font-size:1.04rem}
+.btn-sm{min-height:40px;padding:0 16px;font-size:.9rem}
+.btn-amber{background:var(--amber);color:var(--amber-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 28px -16px rgba(232,155,45,.95)}
+.btn-amber:hover{background:var(--amber-2);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#1B3B2D}
+.btn-light{background:#fff;color:var(--ink)}
+.btn-light:hover{background:#F2F0E8}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn[disabled]{cursor:progress}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s,color .2s}
+.link:hover{text-decoration-color:var(--amber);color:var(--ink)}
+
+
+/* ---------- nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;transition:background .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(247,244,237,.96);box-shadow:0 1px 0 var(--line)}
+.nav-in{display:flex;align-items:center;gap:20px;height:72px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1;flex:none}
+.logo b{font-weight:800;color:#142A21}
+.logo .wm-2{color:#1E6B4E}
+.nav-links{display:none;align-items:center;gap:clamp(14px,1.9vw,30px);margin-left:clamp(12px,3vw,44px)}
+.nav-links>a,.nv-btn{position:relative;display:inline-flex;align-items:center;gap:5px;text-decoration:none;font:500 .95rem/1.2 var(--f);color:var(--ink-2);padding:6px 0;white-space:nowrap;transition:color .2s}
+.nv-btn{border:0;background:none;cursor:pointer}
+.nav-links>a::after,.nv-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.nav-links>a:hover,.nv-btn:hover,.nv-btn[aria-expanded="true"]{color:var(--ink)}
+.nav-links>a:hover::after,.nav-links>a[aria-current="true"]::after,.nv-btn[aria-expanded="true"]::after,.nv-group.has-cur .nv-btn::after{transform:scaleX(1)}
+/* the header's three menus (Batch 14): a flat white panel under each name, every entry a name and one line about it */
+.nv-group{position:relative}
+.nv-chev{width:14px;height:14px;opacity:.6;transition:transform .25s var(--ease)}
+.nv-btn[aria-expanded="true"] .nv-chev{transform:rotate(180deg)}
+.nv-h{display:none}
+.nv-panel{display:none;position:absolute;top:calc(100% + 16px);left:-14px;z-index:60;width:min(380px,calc(100vw - 32px));margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:8px;box-shadow:0 18px 36px -22px rgba(15,36,27,.45)}
+.nv-group.open .nv-panel{display:grid;gap:2px}
+.nv-item{display:grid;gap:3px;padding:10px 12px;border-radius:4px;text-decoration:none;color:var(--ink)}
+.nv-item b{font-weight:600;font-size:.95rem;line-height:1.3}
+.nv-item span{font-size:.84rem;line-height:1.4;color:var(--muted)}
+.nv-item:hover,.nv-item:focus-visible{background:var(--paper-2)}
+.nv-item[aria-current="page"] b{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:4px}
+html.nav-lock{overflow:hidden}
+.nav-links>a.only-m{display:none}
+.only-m{display:none}
+.nav-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.cta-short{display:none}
+.nav-signin{display:none;text-decoration:none;font-size:.95rem;font-weight:600;color:var(--ink-2);margin-right:8px}
+.nav-signin:hover{color:var(--ink)}
+.nav-account{font-weight:600}
+/* "My account" (2026-12-08): a menu like the three, asking which sign-in; it opens leftwards from the right edge */
+.nv-acct{display:none;margin-right:6px}
+.nv-acct-btn{font-weight:600}
+.nv-acct .nv-panel{left:auto;right:-14px;width:min(340px,calc(100vw - 32px))}
+.nv-acct-m .nv-item.nav-account{font-weight:inherit}
+/* My VoltMira at the top of every page, at every width (2026-12-20, the user: clients find their sign-in at the top, on a computer too):
+   framed like the language button; the name from 640px, the person alone below it (the name is still read out). On a computer it takes the
+   place of the "My account" menu, which only repeated it (installers sign in from "For installers"); on a narrow computer the amber Start
+   uses its short words, so the bar keeps to one line in Russian too. The phone's sheet keeps both sign-ins */
+.nv-me{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-ctl);
+  background:#fff;color:var(--ink-2);font:600 .86rem/1 var(--f);text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
+.nv-me:hover{border-color:var(--ink);color:var(--ink)}
+.nv-me-i{width:18px;height:18px;flex:none}
+@media (min-width:1020px){.has-me .nv-acct{display:none}}
+@media (min-width:1020px) and (max-width:1199px){.has-me .cta-long{display:none}.has-me .cta-short{display:inline}}
+@media (min-width:1020px) and (max-width:1279px){.has-me .nav-in{gap:14px}.has-me .nav-links{gap:clamp(12px,1.5vw,22px);margin-left:clamp(8px,1.6vw,24px)}.has-me .nav-tools{gap:6px}}
+@media (min-width:1020px) and (max-width:1099px){.has-me .lang-btn:not(.no-flag) .lang-code,.has-me .lang-chev{display:none}.has-me .lang-btn{padding:0 9px}}
+@media (max-width:639px){.nv-me{width:40px;padding:0}.nv-me-t{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+.burger{flex:none;width:40px;height:40px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:#fff;display:inline-grid;place-content:center;gap:6px;cursor:pointer;padding:0}
+.burger i{display:block;width:18px;height:1.8px;background:var(--ink);border-radius:2px;transition:transform .25s var(--ease)}
+.nav.open .burger i:first-of-type{transform:translateY(3.9px) rotate(45deg)}
+.nav.open .burger i:last-of-type{transform:translateY(-3.9px) rotate(-45deg)}
+@media (min-width:1020px){.nav-links{display:flex}.nav-signin{display:inline}.nv-acct{display:block}.burger{display:none}}
+@media (max-width:1019px){
+  /* the phone menu: a sheet from under the bar to the bottom of the screen, with the three groups open */
+  .nav.open{background:var(--paper);box-shadow:0 1px 0 var(--line)}
+  .nav.open .nav-links{display:flex;flex-direction:column;align-items:stretch;position:fixed;top:72px;left:0;right:0;bottom:0;gap:0;margin:0;padding:4px var(--pad) calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border-top:1px solid var(--line)}
+  .nav.open .nv-btn{display:none}
+  .nav.open .nv-h{display:block;margin:20px 0 2px;font:600 .82rem/1.3 var(--f);color:var(--muted)}
+  .nav.open .nv-panel{display:grid;gap:0;position:static;width:auto;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+  .nav.open .nv-item{min-height:50px;align-content:center;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0}
+  .nav.open .nv-item:hover{background:transparent}
+  .nav.open .nv-item span{display:none}
+  .nav.open .nv-item b{font-size:1.05rem;font-weight:500}
+  .nav.open .nav-links>a{padding:15px 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
+  .nav.open .nav-links>a:first-of-type{margin-top:16px;border-top:1px solid var(--line)}
+  .nav.open .nav-links>a::after{display:none}
+  .nav.open .only-m,.nav.open .nav-links>a.only-m{display:block}
+}
+.lang{position:relative;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:#fff;cursor:pointer;font:600 .84rem/1 var(--f);color:var(--ink-2);transition:border-color .2s}
+.lang-btn:hover{border-color:var(--ink)}
+.lang-flag{display:inline-flex}
+.lf{width:19px;height:14px;border-radius:2.5px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lf-none{box-shadow:none;flex:none}
+.lang-btn.no-flag .lang-flag{display:none}
+.lang-chev{width:14px;height:14px;opacity:.55;transition:transform .25s var(--ease)}
+.lang.open .lang-chev{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;padding:6px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 26px 50px -22px rgba(15,36,27,.4);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}
+.lang.open .lang-menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.lang-opt{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:transparent;cursor:pointer;font:500 .95rem/1.2 var(--f);color:var(--ink);text-align:left}
+.lang-opt:hover{background:var(--paper)}
+.lang-opt span{flex:1}
+.lang-tick{width:16px;height:16px;color:var(--green);opacity:0;flex:none}
+.lang-opt[aria-selected="true"] .lang-tick{opacity:1}
+@media (max-width:520px){.cta-long{display:none}.cta-short{display:inline}}
+@media (max-width:340px){.nav-in{gap:6px}.nav-tools{gap:4px}.btn-sm.nav-cta{padding:0 9px;font-size:.8rem}.lang-btn{padding:0 6px;gap:4px}.lang-btn:not(.no-flag) .lang-code{display:none}.burger{width:36px}.nv-me{width:36px}}
+@media (max-width:360px){.lang-chev{display:none}.logo{font-size:18px;gap:8px}.logo svg{width:28px;height:28px}}
+/* with My VoltMira in the top bar (2026-12-20) a phone has room for the flag alone: the language's code and arrow stay in its menu. Below
+   390px the four buttons sit a little closer; below 341px (the smallest phones) the amber "Start" gives its place to the sign-in: Discover
+   is the first item of the menu, and on the homepage the address field just under the bar does the same */
+@media (max-width:599px){.has-me .lang-btn:not(.no-flag) .lang-code,.has-me .lang-chev{display:none}.has-me .lang-btn{padding:0 9px}}
+@media (max-width:389px){.has-me .nav-tools{gap:4px}.has-me .nv-me,.has-me .burger{width:36px}.has-me .lang-btn{padding:0 6px}}
+@media (max-width:340px){.has-me .nav-cta{display:none}}
+@media (max-width:420px){.nav-in{gap:8px}.nav-tools{gap:6px}.btn-sm.nav-cta{padding:0 12px}.lang-btn{padding:0 8px;gap:5px}}
+
+/* ---------- section heads */
+.sec-head{display:grid;gap:16px;max-width:46rem;margin-bottom:clamp(30px,4vw,52px)}
+.sec-head .lead{max-width:40rem}
+
+
+.cta-row{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:8px}
+footer{background:var(--forest);color:var(--on-forest);padding:0 0 28px}
+footer .wrap{border-top:1px solid rgba(255,255,255,.14);padding-top:clamp(40px,5vw,64px)}
+.ft-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media (min-width:860px){.ft-grid{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}}
+footer .logo b{color:#fff}
+footer .logo .wm-2{color:#5FCB8B}
+.ft-brand p{margin-top:14px;max-width:34ch;font-size:.94rem;color:var(--on-forest-2)}
+.ft-col h4{font:500 .7rem/1.3 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--on-forest-2);margin-bottom:14px}
+.ft-col ul{display:grid;gap:10px}
+.ft-col a{text-decoration:none;font-size:.95rem;color:var(--on-forest);transition:color .2s}
+.ft-col a:hover{color:var(--amber)}
+.ft-bottom{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:clamp(36px,5vw,56px);padding-top:22px;border-top:1px solid rgba(255,255,255,.14);font-size:.84rem;color:var(--on-forest-2)}
+.ft-bottom .sp{flex:1}
+.ft-bottom a{color:var(--on-forest-2);text-decoration:none}
+.ft-bottom a:hover{color:#fff}
+.founder a{color:var(--on-forest)}
+.ft-trust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px;font-size:.8rem;color:var(--on-forest-2)}
+.ft-trust svg{width:15px;height:15px}
+
+/* ==========================================================================
+   v11 layer: the sun itself.
+   Everything above is v10's, which styles the two working tools (the estimate report, the offer check). Everything below is new: a hero in which the real sun moves
+   along its real path over a Moldovan dawn, a night-coloured instrument that shows a day and a year of real output, the same panel compared across Europe, the offer
+   check shown as an X-ray, photographic bands. Forest and night, one sun colour for light and data, paper for reading. Amber is still only for the one action of a view.
+   ========================================================================== */
+:root{
+  --night:#07120D; --night-2:#0B1B14; --night-3:#10261C;
+  --sun:#F5A83A; --sun-hi:#FFD58A; --sun-pale:#FFF1D2;
+  --on-night:#F3F0E6; --on-night-2:#AEBBB1; --line-night:rgba(255,255,255,.14);
+  --sec:clamp(76px,8.6vw,132px);
+  --strokes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2.5 12.5 6.5 2' stroke='%23C4543B' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M9 12.5 13 2' stroke='%23E89B2D' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15.5 12.5 19.5 2' stroke='%233FAE6A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html{scroll-padding-top:88px}
+.d2{font:600 clamp(2.1rem,4.3vw,3.75rem)/1.02 var(--fd);letter-spacing:-.038em;text-wrap:balance}
+html[lang="ru"] .d2,html[lang="uk"] .d2{font-size:clamp(1.95rem,3.9vw,3.3rem);letter-spacing:-.03em}
+.d3{font:600 clamp(1.55rem,2.7vw,2.3rem)/1.08 var(--fd);letter-spacing:-.03em;text-wrap:balance}
+.kicker{display:inline-flex;align-items:center;gap:10px;font:500 .74rem/1.2 var(--fm);letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+.kicker::before{content:"";flex:none;width:22px;height:14px;background:var(--strokes) no-repeat center/contain}
+.kicker.on-dark{color:var(--sun-hi)}
+.credit{font:500 .7rem/1.3 var(--fm);letter-spacing:.03em;color:rgba(255,255,255,.9)}
+.credit a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.55)}
+
+/* ---------- navigation: a paper pill that floats over the photograph (the logo is always on paper) */
+.nav{top:12px;pointer-events:none;background:transparent !important;box-shadow:none !important}
+.nav>.wrap{padding-inline:clamp(10px,2vw,24px)}
+.nav-in{pointer-events:auto;height:60px;padding:0 10px 0 18px;border-radius:18px;background:rgba(247,244,237,.97);box-shadow:0 22px 44px -22px rgba(8,14,11,.6),0 0 0 1px rgba(255,255,255,.45) inset}
+@media (max-width:1019px){
+  .nav.open .nav-links{top:calc(100% + 8px);left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);padding:6px 18px 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 34px 50px -30px rgba(8,14,11,.55);pointer-events:auto}
+}
+
+
+
+/* ==========================================================================
+   v12: shared rules for every page. One system: cream paper, white working surfaces, deep green, a single amber for the one action of a view.
+   Fonts are the product's own (Inter Tight, Inter, JetBrains Mono), served from this site. No dots, check marks or em dashes anywhere.
+   ========================================================================== */
+.nav-links>a[aria-current="page"]{color:var(--ink)}
+.nav-links>a[aria-current="page"]::after{transform:scaleX(1)}
+.nav-cta{white-space:nowrap}
+
+/* a page that is not the homepage opens with its own header, clear of the floating navigation */
+.ph{padding:calc(12px + 60px + clamp(40px,5.4vw,88px)) 0 clamp(28px,3.6vw,56px)}
+.ph-in{display:grid;gap:clamp(14px,1.8vw,22px);max-width:52rem}
+.ph .kicker{justify-self:start}
+.ph-h{font:600 clamp(2.2rem,4.8vw,3.9rem)/1.02 var(--fd);letter-spacing:-.034em;text-wrap:balance}
+html[lang="ru"] .ph-h,html[lang="uk"] .ph-h{font-size:clamp(2rem,4.2vw,3.4rem);letter-spacing:-.026em}
+.ph .lead{max-width:40rem}
+.ph-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
+.ph-links a{font-weight:600;color:var(--green);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ph-links a:hover{color:var(--ink)}
+
+/* the way on, at the foot of a page: one action, then one quieter one */
+.next{background:var(--paper-2);padding-block:clamp(48px,6vw,84px)}
+.next-in{display:grid;gap:18px;justify-items:start}
+.next h2{font:600 clamp(1.7rem,3vw,2.5rem)/1.08 var(--fd);letter-spacing:-.03em;text-wrap:balance;max-width:20em}
+.next p{max-width:40rem;color:var(--ink-2)}
+
+/* small print that sits on a photograph */
+.credit-on-photo{position:absolute;z-index:3;margin:0;padding:5px 9px;border-radius:7px;background:rgba(8,14,11,.5)}
+
+/* the language menu and the account link read well on the paper pill at every width; the narrowest phones keep one row */
+@media (max-width:1019px){.nav-in{gap:10px}}
+
+/* a long button label (Russian and Romanian run long) wraps inside the button on a phone instead of pushing the page wider */
+@media (max-width:640px){.btn-lg{white-space:normal;text-align:center;line-height:1.2;padding-block:10px;max-width:100%}.cta-row .btn-lg,.sm-cta .btn-lg{width:100%}}
+</style>
+<style>/* VoltMira brand layer (v14), loaded after site.css on every public page. One system, flat and printed-looking: white paper, forest green, sun yellow.
+   Straight bar navigation, squared buttons, one type family doing all the work (no monospace labels, no uppercase tracking), no pills, glows or gradients.
+   The logo's three leaning strokes are the brand's graphic. */
+:root{
+  --paper:#FFFFFF; --paper-2:#F4F1E8; --sand:#F4F1E8;
+  --ink:#10281D; --ink-2:#34473C; --muted:#5A675F;
+  --forest:#123324; --sunb:#F6B93B;
+  --line:#DDD9CC; --line-2:#C9C4B4;
+  --fm:var(--f);
+  --r-ctl:6px; --r-card:6px; --r-big:8px;
+  --shadow-card:none; --shadow-soft:none;
+}
+body{background:#fff;color:var(--ink);font-size:1.0625rem}
+.d2,.d3,.ph-h,.dc-h{letter-spacing:-.018em !important;line-height:1.08}
+.h-md{letter-spacing:-.01em}
+.label,.kicker{font:600 .9rem/1.3 var(--f) !important;letter-spacing:0 !important;text-transform:none !important;color:var(--green)}
+.kicker::before{display:none}
+.st{border-radius:4px;font:600 .8rem/1.2 var(--f);letter-spacing:0;padding:4px 8px}
+.pill{border-radius:4px}
+
+/* navigation: a plain white bar across the page */
+.nav{top:0 !important;pointer-events:auto;background:#fff !important;box-shadow:0 1px 0 var(--line) !important}
+.nav>.wrap{padding-inline:var(--pad)}
+.nav-in{height:68px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+.nav-links>a,.nv-btn{font-weight:500;color:var(--ink)}
+.nav-links>a::after,.nv-btn::after{background:var(--ink);height:2px;border-radius:0}
+.lang-btn,.burger{border-radius:6px}
+@media (max-width:1019px){.nav.open .nav-links{top:68px;left:0;right:0;bottom:0;padding:4px var(--pad) calc(28px + env(safe-area-inset-bottom,0px));border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:#fff}}
+.nv-panel{top:calc(100% + 18px)}
+html{scroll-padding-top:84px}
+
+/* buttons: squared, flat */
+.btn{border-radius:6px;box-shadow:none !important;font-weight:600}
+.btn-amber{background:var(--amber);color:var(--amber-ink)}
+.btn-amber:hover{background:#D88A1C;transform:none}
+.btn-light,.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn-light:hover,.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn:active{transform:translateY(1px)}
+.inp{border-radius:6px}
+
+/* pages under the bar */
+.ph{padding-top:calc(68px + clamp(40px,5vw,80px))}
+.dc{padding-top:calc(68px + clamp(36px,4.6vw,72px))}
+.page-sun .sun{padding-top:calc(68px + clamp(40px,5vw,80px))}
+.page-insights .eu-photo{margin-top:68px}
+.next{background:var(--sand)}
+.est,.sheet,.receipt,.dates{border-radius:8px;box-shadow:none}
+.roof{border-radius:8px;box-shadow:none}
+.peek{border-radius:6px;box-shadow:0 10px 30px -18px rgba(16,40,29,.5)}
+.dial{border-radius:8px}
+
+/* footer */
+footer{background:var(--forest)}
+.ft-col h4{font:600 .9rem/1.3 var(--f);letter-spacing:0;text-transform:none;color:#fff}
+
+/* Discover: the example's three figures sit inside the photograph's corner on wide screens (never hanging off its edge), and under it on phones */
+@media (min-width:1000px){.dc-fig .peek{left:16px;right:auto;bottom:16px}}
+.roof-pv{object-position:50% 50%}
+.hero-cap::before{display:none}
+</style>
+<style>/* VoltMira: the address picker of the homepage, Discover and /verify (public/landing/v12/addrpick.js, 2026-12-06; the map 2026-12-07).
+   OpenStreetMap places under the field, then, after a pick, the map of the place with the pin in the middle. Uses the tokens of site.css. */
+.ac{position:relative}
+.ac-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-ctl);box-shadow:0 18px 36px -22px rgba(15,36,27,.45);max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.ac-list li{display:grid;gap:2px;align-content:center;min-height:44px;padding:9px 12px;border-radius:4px;cursor:pointer;text-align:left}
+.ac-list li b{font-weight:600;font-size:.95rem;line-height:1.3;color:var(--ink)}
+.ac-list li span{font-size:.8rem;line-height:1.3;color:var(--muted)}
+.ac-list li[aria-selected="true"],.ac-list li:not(.ac-none):hover{background:var(--paper-2)}
+.ac-list li.ac-none{cursor:default;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.ac-map{position:relative;height:320px;margin-top:10px;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden;background:var(--paper-2);isolation:isolate}
+@media (max-width:600px){.ac-map{height:260px}}
+.ac-canvas{position:absolute;inset:0;z-index:0;background:var(--paper-2);font:inherit}
+.ac-canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.ac-tiles{position:absolute;inset:0}
+.ac-tiles img{position:absolute;width:256px;height:256px;max-width:none}
+.ac-credit{position:absolute;right:0;bottom:0;padding:2px 6px;font-size:11px;line-height:1.4;color:var(--ink-2);background:rgba(255,255,255,.8)}
+.ac-credit a{color:inherit}
+.ac-mark{position:absolute;z-index:1;left:50%;top:50%;margin:-27px 0 0 -11px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.ac-layers{position:absolute;z-index:2;top:10px;left:10px;display:flex;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-ctl);overflow:hidden}
+.ac-layers button{min-height:36px;padding:0 12px;border:0;background:#fff;color:var(--ink);font-family:inherit;font-weight:600;font-size:.85rem;line-height:1;cursor:pointer}
+.ac-layers button+button{border-left:1px solid var(--line-2)}
+.ac-layers button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ac-layers button:focus-visible{outline:3px solid var(--amber,#E8A33D);outline-offset:-3px}
+.ac-map .leaflet-control-zoom{border:1px solid var(--line-2);border-radius:var(--r-ctl);box-shadow:none}
+.ac-map .leaflet-control-zoom a{width:36px;height:36px;line-height:34px;color:var(--ink)}
+.ac-map .leaflet-control-attribution{font-size:11px}
+.ac-hint{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:8px 0 0;font-size:.85rem;line-height:1.4;color:var(--ink-2)}
+.ac-at{color:var(--muted);font-variant-numeric:tabular-nums}
+.ac-hint[hidden],.ac-map[hidden]{display:none}
+.ac-map .leaflet-control-attribution a{color:inherit}
+</style>
+<style>/* VoltMira homepage v19 (2026-12-21): the two doors, built out as a whole page. Loaded after site.css and brand.css.
+   One real photograph per section, the brand's three colours, flat and squared: no glows, gradients, pills or uppercase tracking.
+   Order: the photo and the two doors, the two answers as they really come out, why it is free and who checks, VoltMira Studio,
+   the questions, and the two doors once more. */
+
+:root{--red:#C4543B}
+main{overflow-x:clip}
+.v19-hero h1,.v19-hero h2,.v19-proof h2,.v19-proof h3,.v19-trust h2,.v19-studio h2,.v19-qa h2,.v19-qa h3,.v19-end h2{color:inherit}
+
+/* ---------- 1. the first screen: words on paper, a photograph of real roofs, and the two doors across both */
+.v19-hero{position:relative;padding-top:68px;background:#fff;color:var(--ink)}
+.v19-photo{display:block}
+.v19-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:44% 50%;background:var(--sand)}
+.v19-words{position:relative;display:grid;gap:clamp(14px,1.6vw,22px);padding-top:clamp(28px,4vw,40px);padding-bottom:clamp(26px,3.6vw,36px)}
+.v19-words h1{margin:0;font:700 clamp(2.45rem,8.4vw,3.4rem)/1.02 var(--fd);letter-spacing:-.03em;text-wrap:balance}
+.v19-words h1 .h17-l{display:block}
+.v19-words h1 .h17-l + .h17-l{color:var(--green)}
+html[lang="ru"] .v19-words h1{font-size:clamp(2.15rem,7.4vw,3rem);letter-spacing:-.02em}
+.v19-lead{margin:0;max-width:31rem;font-size:clamp(1.08rem,1.4vw,1.28rem);line-height:1.5;color:var(--ink-2)}
+.v19-photo{aspect-ratio:4/3;max-height:62vh;overflow:hidden}
+
+.v19-doors{position:relative;z-index:2;display:grid;gap:14px;padding-bottom:0;margin-bottom:-56px}
+.v19-door{position:relative;display:grid;align-content:start;gap:12px;padding:clamp(22px,2.6vw,34px);border-radius:6px}
+.v19-want{background:#fff;border:1px solid var(--line-2)}
+.v19-offer{background:var(--forest);color:#fff}
+.v19-n{position:absolute;top:clamp(14px,1.8vw,22px);right:clamp(18px,2.2vw,28px);margin:0;font:700 clamp(2.6rem,4vw,3.6rem)/1 var(--fd);letter-spacing:-.04em;color:var(--amber);font-variant-numeric:tabular-nums}
+.v19-dh{margin:0;padding-right:3.2rem;font:700 clamp(1.6rem,2.4vw,2.1rem)/1.08 var(--fd);letter-spacing:-.022em}
+.v19-dp{margin:0;max-width:30rem;font-size:1.02rem;line-height:1.5;color:var(--ink-2)}
+.v19-offer .v19-dp{color:rgba(255,255,255,.82)}
+.v19-form{display:grid;gap:8px;margin-top:6px}
+.v19-label{font:600 .92rem/1.3 var(--f);color:var(--ink)}
+.v19-row{display:flex;flex-wrap:wrap;gap:10px}
+.v19-input{flex:1 1 15rem;min-width:0;height:56px;padding:0 16px;border:1px solid var(--line-2);border-radius:6px;background:#fff;color:var(--ink);font:500 1.05rem/1 var(--f)}
+.v19-input:focus{outline:3px solid var(--sunb);outline-offset:1px;border-color:var(--ink)}
+.v19-input[aria-invalid="true"]{border-color:var(--red)}
+.v19-go{min-height:56px;padding:0 24px;font-size:1.02rem}
+.v19-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:auto;padding-top:14px}
+.v19-more{color:#fff;font-weight:600;text-underline-offset:4px}
+.v19-more:hover{color:var(--sunb)}
+
+@media (min-width:1000px){
+  .v19-hero{display:grid;grid-template-rows:auto auto;min-height:min(100vh,900px)}
+  .v19-photo{position:absolute;top:68px;left:50%;right:0;bottom:84px;aspect-ratio:auto;max-height:none}
+  .v19-words{align-content:center;min-height:clamp(420px,calc(100vh - 68px - 330px),560px);padding-top:clamp(40px,5vh,72px);padding-bottom:clamp(36px,5vh,64px)}
+  .v19-words{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .v19-words > *{grid-column:1;padding-right:clamp(24px,3.4vw,56px)}
+  .v19-words h1{font-size:clamp(3rem,4.6vw,4.7rem)}
+  html[lang="ru"] .v19-words h1{font-size:clamp(2.6rem,3.9vw,3.9rem)}
+  .v19-doors{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-self:end}
+  .v19-door{min-height:300px}
+}
+
+/* ---------- 2. what you get: the estimate and the offer check, as they really come out */
+.v19-proof{padding:calc(56px + clamp(48px,6vw,88px)) 0 clamp(56px,7vw,104px);background:var(--sand)}
+.v19-sh{display:grid;gap:12px;max-width:44rem;margin-bottom:clamp(28px,3.4vw,44px)}
+.v19-sh .d2{margin:0}
+.v19-sh p{margin:0;font-size:1.1rem;line-height:1.5;color:var(--ink-2)}
+.v19-pgrid{display:grid;gap:18px}
+@media (min-width:1000px){.v19-pgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
+.v19-est,.v19-chk{display:grid;align-content:start;gap:18px;padding:clamp(22px,2.8vw,36px);background:#fff;border:1px solid var(--line);border-radius:6px}
+.v19-tag{display:flex;align-items:center;gap:10px;margin:0;font:600 .92rem/1.2 var(--f);color:var(--muted)}
+.v19-tag::before{content:"";width:12px;height:12px;background:var(--amber);flex:none}
+.v19-chk .v19-tag::before{background:var(--forest)}
+.v19-ch{margin:0;font:700 clamp(1.3rem,1.9vw,1.65rem)/1.18 var(--fd);letter-spacing:-.016em;text-wrap:balance}
+.v19-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.v19-nums div{display:flex;flex-direction:column-reverse;gap:4px;min-width:0}
+.v19-nums dt{font-size:.88rem;line-height:1.3;color:var(--muted)}
+.v19-nums dd{margin:0;white-space:nowrap}
+.v19-nums b{font:700 clamp(1.6rem,3vw,2.5rem)/1 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.v19-nums dd span{font-weight:600;font-size:.95rem;color:var(--ink-2)}
+.v19-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:clamp(4px,.7vw,8px);height:150px;padding-bottom:24px;margin-top:4px;border-bottom:2px solid var(--ink)}
+.v19-bars span{position:relative;display:block;height:calc(var(--v) / 601 * 100%);background:var(--sunb)}
+.v19-bars span.hi{background:var(--amber)}
+.v19-bars i{position:absolute;left:0;right:0;bottom:-24px;font:600 .78rem/1 var(--f);font-style:normal;text-align:center;color:var(--muted)}
+.v19-src{margin:0;font-size:.92rem;line-height:1.5;color:var(--muted)}
+.v19-link{justify-self:start;font-weight:700;color:var(--green);text-underline-offset:5px;text-decoration-thickness:2px}
+.v19-link::after{content:" \2192"}
+.v19-link:hover{color:var(--ink)}
+.v19-sheet{width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}
+.v19-sheet thead th{padding:0 0 10px;font:600 .86rem/1.2 var(--f);color:var(--muted);text-align:left;border-bottom:2px solid var(--ink)}
+.v19-sheet tbody th{padding:13px 12px 13px 0;font-weight:600;text-align:left;color:var(--ink);vertical-align:top}
+.v19-sheet td{padding:13px 12px 13px 0;vertical-align:top;border-bottom:0}
+.v19-sheet tbody tr{border-bottom:1px solid var(--line)}
+.v19-sheet td:last-child{font-weight:700;color:var(--green)}
+.v19-sheet s{color:var(--red);text-decoration-thickness:2px;text-decoration-color:var(--red)}
+.v19-sheet tr.miss td:nth-child(2){color:var(--red);font-weight:600}
+.v19-sheet tr.miss td:last-child{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.v19-sheet{font-size:.92rem}.v19-sheet tbody th{width:34%}.v19-nums{gap:8px}.v19-nums dt{font-size:.8rem}}
+
+/* ---------- 3. why it is free, and who checks: a photograph of Moldova, the three pledges, the founder, 0 MDL */
+.v19-trust{padding-bottom:clamp(56px,7vw,104px);background:#fff}
+.v19-band{margin:0}
+.v19-band img{display:block;width:100%;height:clamp(240px,38vw,520px);object-fit:cover;object-position:50% 58%}
+.v19-tgrid{display:grid;gap:clamp(28px,4vw,64px);padding-top:clamp(40px,5vw,72px)}
+@media (min-width:1000px){.v19-tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}}
+.v19-pledge .d2{margin:0 0 22px}
+.v19-pledge ul{margin:0;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.v19-pledge li{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font:600 clamp(1.08rem,1.5vw,1.3rem)/1.35 var(--fd);letter-spacing:-.008em}
+.v19-pledge li::before{content:"";flex:none;width:18px;height:4px;background:var(--amber);transform:translateY(-4px)}
+.v19-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:20px 0 0}
+.v19-links a{color:var(--green);font-weight:600;text-underline-offset:4px}
+.v19-who{display:grid;gap:14px;padding:clamp(22px,2.6vw,32px);background:var(--sand);border-radius:6px}
+.v19-who p{margin:0;line-height:1.55;color:var(--ink-2)}
+.v19-me{display:flex;align-items:center;gap:14px}
+.v19-tile{display:grid;place-items:center;width:52px;height:52px;border-radius:6px;background:var(--forest);color:var(--sunb);font:700 1.1rem/1 var(--fd)}
+.v19-who .v19-name{font:700 1.12rem/1.2 var(--fd);color:var(--ink)}
+.v19-who .v19-role{font-size:.92rem;color:var(--muted)}
+.v19-who .v19-small{font-size:.92rem;color:var(--muted)}
+.v19-free{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(20px,3vw,44px);margin-top:clamp(36px,4.6vw,64px);padding:clamp(22px,2.6vw,32px) clamp(22px,3vw,40px);border:2px solid var(--ink);border-radius:6px;scroll-margin-top:90px}
+.v19-zero{margin:0;font:700 clamp(3.6rem,7vw,5.6rem)/.9 var(--fd);letter-spacing:-.05em;color:var(--forest)}
+.v19-zero small{font-size:.32em;letter-spacing:0;color:var(--ink-2)}
+.v19-free > div{flex:1 1 20rem;display:grid;gap:6px}
+.v19-fh{margin:0;font:700 clamp(1.4rem,2vw,1.8rem)/1.1 var(--fd);letter-spacing:-.016em}
+.v19-free p{margin:0;line-height:1.5;color:var(--ink-2)}
+
+/* ---------- 4. VoltMira Studio, for installers */
+.v19-studio{padding:clamp(64px,8vw,120px) 0;background:var(--forest);color:#fff}
+.v19-sgrid{display:grid;gap:clamp(36px,5vw,72px);align-items:center}
+@media (min-width:1000px){.v19-sgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.v19-stext{display:grid;gap:16px}
+.v19-stext .d2{margin:0;color:#fff}
+.v19-sk{margin:0;font-weight:600;color:var(--sunb)}
+.v19-sp{margin:0;font-size:1.1rem;line-height:1.55;color:rgba(255,255,255,.84)}
+.v19-slist{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.v19-slist li{display:flex;gap:12px;align-items:baseline;line-height:1.45}
+.v19-slist li::before{content:"";flex:none;width:9px;height:9px;background:var(--sunb);transform:translateY(-1px)}
+.v19-sact{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.v19-sact .btn{min-height:52px}
+.v19-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.v19-ghost:hover{background:#fff;color:var(--ink)}
+.v19-shot{position:relative;margin:0 0 18px;padding:0}
+.v19-shot::before{content:"";position:absolute;inset:18px -18px -18px 18px;background:var(--sunb);border-radius:6px}
+.v19-shot img{position:relative;display:block;width:100%;height:auto;border-radius:6px;border:1px solid rgba(0,0,0,.25);background:#fff}
+
+/* ---------- 5. questions */
+.v19-qa{padding:clamp(64px,8vw,112px) 0}
+.v19-qa .d2{margin:0 0 clamp(24px,3vw,40px)}
+.v19-qgrid{display:grid;gap:0 clamp(28px,4vw,64px)}
+@media (min-width:860px){.v19-qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.v19-qgrid > div{padding:20px 0;border-top:1px solid var(--line)}
+.v19-qgrid h3{margin:0 0 8px;font:700 1.16rem/1.3 var(--fd);letter-spacing:-.01em}
+.v19-qgrid p{margin:0;line-height:1.6;color:var(--ink-2)}
+.v19-all{margin:18px 0 0}
+.v19-all a{font-weight:700;color:var(--green);text-underline-offset:5px}
+
+/* ---------- 6. the two doors once more */
+.v19-end{position:relative;padding:clamp(80px,11vw,160px) 0;color:#fff;background:var(--forest);isolation:isolate}
+.v19-endph{position:absolute;inset:0;z-index:-1}
+.v19-endph img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;transform:scaleX(-1)}
+.v19-endph::after{content:"";position:absolute;inset:0;background:rgba(13,33,24,.62)}
+.v19-ein{display:grid;gap:26px;justify-items:start}
+.v19-ein .d2{margin:0;max-width:18ch;color:#fff}
+.v19-eact{display:flex;flex-wrap:wrap;gap:12px}
+.v19-eact .btn{min-height:56px;padding:0 26px;font-size:1.04rem}
+.v19-light{background:#fff;color:var(--ink)}
+.v19-light:hover{background:var(--sand)}
+
+@media (prefers-reduced-motion:no-preference){.v19-go,.v19-link,.v19-ghost,.v19-light{transition:background .15s,color .15s}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://voltmira.com/#organization","name":"VoltMira","url":"https://voltmira.com/","logo":{"@type":"ImageObject","url":"https://voltmira.com/icon-512.png","width":512,"height":512},"description":"Независимый солнечный консультант для Молдовы и Румынии: расчёты по реальным данным PVGIS и проверка предложений по солнечным панелям. Не продаёт панели и не берёт комиссию.","founder":{"@id":"https://voltmira.com/#founder"},"areaServed":[{"@type":"Country","name":"Moldova"},{"@type":"Country","name":"Romania"}],"email":"voltmiraenergy@gmail.com","sameAs":["https://instagram.com/voltmira.energy"]},{"@type":"Person","@id":"https://voltmira.com/#founder","name":"Bogdan Toctarov","jobTitle":"Основатель","worksFor":{"@id":"https://voltmira.com/#organization"},"url":"https://voltmira.com/ru/o-nas"},{"@type":"WebSite","@id":"https://voltmira.com/#website","url":"https://voltmira.com/","name":"VoltMira","inLanguage":["ro","en","ru"],"publisher":{"@id":"https://voltmira.com/#organization"}},{"@type":"WebPage","@id":"https://voltmira.com/ru#page","url":"https://voltmira.com/ru","name":"Солнечные панели в Молдове: расчёт и проверка предложения","description":"Бесплатно и независимо: узнайте, сколько солнечные панели выработают на вашей крыше по реальным данным PVGIS, и проверьте предложение монтажника до подписания. Для монтажников есть VoltMira Studio, тоже бесплатно.","inLanguage":"ru","isPartOf":{"@id":"https://voltmira.com/#website"},"publisher":{"@id":"https://voltmira.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://voltmira.com/#studio","name":"VoltMira Studio","url":"https://voltmira.com/login","description":"Бесплатное приложение для монтажников и инженеров солнечных систем: заявки, предложения, которые клиенты могут проверить, схема крыши, документы на подключение, работы и сервис.","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"MDL"},"areaServed":[{"@type":"Country","name":"Moldova"},{"@type":"Country","name":"Romania"}],"provider":{"@id":"https://voltmira.com/#organization"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="v6_skip">Перейти к содержимому</a>
+
+<!-- ============================ NAV: shared by every v12 page ============================ -->
+<header class="nav has-me" id="siteNav">
+  <div class="wrap nav-in">
+    <a class="logo" href="/ru" aria-label="VoltMira">
+      <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="8" fill="#142A21"/>
+        <path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/>
+      </svg>
+      <span class="wm"><b>Volt</b><span class="wm-2">Mira</span></span>
+    </a>
+    <!-- the whole site from the top of every page (Batch 14, 2026-12-07): three menus and the price. On a phone the burger opens a sheet with
+         the three groups already open (public/landing/v12/site.js). Every public page is reachable from here (lib/nav.test.js). -->
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvHome"><span data-i18n="nv_home">Для вашего дома</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_home">Для вашего дома</p>
+        <ul class="nv-panel" id="nvHome">
+          <li><a class="nv-item" href="/ru/discover"><b data-i18n="nv_disc_t">Подобрать систему</b><span data-i18n="nv_disc_d">Что подходит вашей крыше и счёту, по реальным солнечным данным для вашего адреса</span></a></li>
+          <li><a class="nv-item" href="/ru/verify"><b data-i18n="nv_verify_t">Проверить полученное предложение</b><span data-i18n="nv_verify_d">Сверяем цифры предложения с открытыми данными до того, как вы подпишете</span></a></li>
+          <li><a class="nv-item" href="/ru/sun"><b data-i18n="nv_sun_t">Солнце над Молдовой</b><span data-i18n="nv_sun_d">Двигайте солнце и смотрите, сколько даёт панель, час за часом</span></a></li>
+        </ul>
+      </div>
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvPro"><span data-i18n="nv_pro">Для монтажников</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_pro">Для монтажников</p>
+        <ul class="nv-panel" id="nvPro">
+          <li><a class="nv-item" href="/ru#studio"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_studio_d">Предложения, проекты и монтажи в одном месте, бесплатно</span></a></li>
+          <li><a class="nv-item" href="/login?lang=ru"><b data-i18n="nv_login_t">Войти в Studio</b><span data-i18n="nv_login_d">Для монтажников, у которых уже есть аккаунт</span></a></li>
+          <li><a class="nv-item" href="/demo"><b data-i18n="nv_demo_t">Попробовать демо</b><span data-i18n="nv_demo_d">Пробный аккаунт с примерами проектов, без регистрации</span></a></li>
+        </ul>
+      </div>
+      <div class="nv-group">
+        <button type="button" class="nv-btn" aria-expanded="false" aria-controls="nvLearn"><span data-i18n="nv_learn">Узнать</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <p class="nv-h" data-i18n="nv_learn">Узнать</p>
+        <ul class="nv-panel" id="nvLearn">
+          <li><a class="nv-item" href="/ru/insights"><b data-i18n="nv_ins_t">Солнечная энергия в цифрах</b><span data-i18n="nv_ins_d">Сколько даёт панель в Молдове и как вырос рынок</span></a></li>
+          <li><a class="nv-item" href="/ru/faq"><b data-i18n="nv_faq_t">Вопросы</b><span data-i18n="nv_faq_d">Кто платит VoltMira, откуда цифры, что происходит с вашими данными</span></a></li>
+          <li><a class="nv-item" href="/ru/methodology"><b data-i18n="nv_mth_t">Как мы проверяем</b><span data-i18n="nv_mth_d">Метод и источники каждой цифры</span></a></li>
+          <li><a class="nv-item" href="/ru/o-nas"><b data-i18n="nv_about_t">О нас</b><span data-i18n="nv_about_d">Кто делает VoltMira и как с нами связаться</span></a></li>
+          <li><a class="nv-item" href="/ru/karta-saita"><b data-i18n="nv_map_t">Карта сайта</b><span data-i18n="nv_map_d">Все страницы на трёх языках</span></a></li>
+        </ul>
+      </div>
+      <a class="nv-top" href="/ru#pricing" data-i18n="v6_nav_pricing">Бесплатно</a>
+      <!-- the two sign-ins, on a phone: under the menus, already open like them -->
+      <div class="nv-group only-m nv-acct-m">
+        <p class="nv-h" data-i18n="v9_nav_account">Мой аккаунт</p>
+        <ul class="nv-panel">
+          <li><a class="nv-item" href="/login?lang=ru"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_acc_studio_d">Вход для монтажников: предложения, проекты и работы</span></a></li>
+          <li><a class="nv-item nav-account" href="/my/login"><b data-i18n="nv_acc_my_t">My VoltMira</b><span data-i18n="nv_acc_my_d">Вход для вашего дома: сохранённые расчёты и проверенные предложения</span></a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="nav-tools">
+      <!-- My VoltMira at the top of every page, on a phone and on a computer (2026-12-20, the user: clients find their sign-in at the top).
+           On a computer "My account" beside it still asks which sign-in. Always shown since 2026-12-21 (the user: "add back the My Voltmira
+           please and the user login for it"); where accounts are not switched on, /my/login says so plainly. -->
+      <a class="nv-me" href="/my/login"><svg class="nv-me-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.5-3.4 4.3-5.2 7.5-5.2s6 1.8 7.5 5.2"/></svg><span class="nv-me-t" data-i18n="nv_acc_my_t">My VoltMira</span></a>
+      <!-- "My account" asks which one (2026-12-08): VoltMira Studio for installers, My VoltMira for a home -->
+      <div class="nv-group nv-acct">
+        <button type="button" class="nv-btn nv-acct-btn" aria-expanded="false" aria-controls="nvAcct"><span data-i18n="v9_nav_account">Мой аккаунт</span><svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="nv-panel" id="nvAcct">
+          <li><a class="nv-item" href="/login?lang=ru"><b data-i18n="nv_studio_t">VoltMira Studio</b><span data-i18n="nv_acc_studio_d">Вход для монтажников: предложения, проекты и работы</span></a></li>
+          <li><a class="nv-item nav-account" href="/my/login"><b data-i18n="nv_acc_my_t">My VoltMira</b><span data-i18n="nv_acc_my_d">Вход для вашего дома: сохранённые расчёты и проверенные предложения</span></a></li>
+        </ul>
+      </div>
+      <div class="lang" id="langWrap">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="lang-flag" id="langFlag"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg></span>
+          <span class="lang-code" id="langCode">EN</span>
+          <span class="sr" data-i18n="v6_sr_lang">Сменить язык</span>
+          <svg class="lang-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="listbox">
+          <button type="button" role="option" class="lang-opt" data-lang="ro" data-path="/" aria-selected="false"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="7" height="15" fill="#002B7F"/><rect x="7" width="7" height="15" fill="#FCD116"/><rect x="14" width="7" height="15" fill="#CE1126"/></svg><span>Română</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button type="button" role="option" class="lang-opt" data-lang="en" data-path="/en" aria-selected="false"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg><span>English</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button type="button" role="option" class="lang-opt" data-lang="ru" data-path="/ru" aria-selected="false"><svg viewBox="0 0 21 15" class="lf" aria-hidden="true"><rect width="21" height="5" fill="#fff"/><rect y="5" width="21" height="5" fill="#0039A6"/><rect y="10" width="21" height="5" fill="#D52B1E"/></svg><span>Русский</span><svg class="lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+        </div>
+      </div>
+      <a href="/ru/discover" class="btn btn-amber btn-sm nav-cta"><span class="cta-long" data-i18n="v6_nav_cta">Начать бесплатно</span><span class="cta-short" data-i18n="v6_nav_cta_short">Начать</span></a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks"><span class="sr" data-i18n="v7_menu">Меню</span><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main">
+
+<!-- v19 (2026-12-21, the user's pick "Two doors", built out as a whole page at his request: "an amazing landing page, not a confusing one").
+     The first screen is one real photograph of tiled roofs with panels (Lena Netkach, Pexels), the headline beside it, and the two doors
+     a homeowner comes through: "I want panels" (the address) and "I got an offer" (the check). Installers have their own band further down. -->
+<section class="v19-hero" id="hero" aria-labelledby="h1">
+  <picture class="v19-photo">
+    <source type="image/avif" media="(max-width:999px)" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-m-1000.avif 1000w" sizes="100vw">
+    <source type="image/webp" media="(max-width:999px)" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-m-1000.webp 1000w" sizes="100vw">
+    <source type="image/avif" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-800.avif 800w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1280.avif 1280w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1920.avif 1920w" sizes="100vw">
+    <source type="image/webp" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-800.webp 800w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1280.webp 1280w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1920.webp 1920w" sizes="100vw">
+    <img src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/photo/roofs-1920.webp" width="1920" height="990" alt="Солнечные панели на крышах из красной черепицы, между кирпичными трубами, вдали холмы" data-i18n-alt="v19_alt_roofs" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="wrap v19-words">
+    <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">Солнце бесплатно,</span> <span class="h17-l">VoltMira тоже.</span></h1>
+    <p class="v19-lead" data-i18n="v19_lead">Узнайте, что может дать ваша крыша, или проверьте полученное предложение, прежде чем подписывать. Мы не продаём панели.</p>
+  </div>
+  <div class="wrap v19-doors" id="start">
+    <div class="v19-door v19-want">
+      <p class="v19-n" aria-hidden="true">1</p>
+      <h2 class="v19-dh" data-i18n="v19_want_h">Хочу панели</h2>
+      <p class="v19-dp" data-i18n="v19_want_p">Напишите адрес дома. Вы увидите, сколько крыша даёт за год, сколько это стоит и когда вернутся деньги.</p>
+      <form class="v19-form" id="heroForm" action="/ru/discover" method="get" novalidate>
+        <label class="v19-label" for="heroAddr" data-i18n="v18_addr_label">Адрес вашего дома</label>
+        <div class="v19-row">
+          <input class="v19-input" id="heroAddr" name="addr" type="text" autocomplete="street-address" maxlength="200" placeholder="Улица, номер, населённый пункт" data-i18n-ph="v18_addr_ph" data-addrpick="nomap">
+          <button class="btn btn-amber v19-go" type="submit" data-i18n="v18_go">Посмотреть вашу крышу</button>
+        </div>
+      </form>
+    </div>
+    <div class="v19-door v19-offer">
+      <p class="v19-n" aria-hidden="true">2</p>
+      <h2 class="v19-dh" data-i18n="v19_offer_h">У меня есть предложение</h2>
+      <p class="v19-dp" data-i18n="v19_offer_p">Сравните цифры монтажника с реальными данными о солнце. Вы увидите, что завышено, чего не хватает и что верно.</p>
+      <div class="v19-act">
+        <a class="btn btn-amber v19-go" href="/ru/verify" data-i18n="v19_offer_go">Проверить предложение</a>
+        <a class="v19-more" href="/my/login" data-i18n="v17_n3_t">У меня уже есть панели</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- what you get: the two answers as they really come out, from the engine's sample for Chișinău (the estimate) and the sample offer report -->
+<section class="v19-proof" id="example" aria-labelledby="pH">
+  <div class="wrap">
+    <div class="v19-sh">
+      <h2 class="d2" id="pH" data-i18n="v19_p_h">Так выглядит ответ</h2>
+      <p data-i18n="v19_p_p">Цифры, а не обещания. Ниже крыша на 4 кВт в Кишинёве и пример предложения, оба рассчитаны VoltMira.</p>
+    </div>
+    <div class="v19-pgrid">
+      <article class="v19-est" aria-labelledby="eH">
+        <p class="v19-tag" data-i18n="v19_e_tag">Хочу панели: расчёт</p>
+        <h3 class="v19-ch" id="eH" data-i18n="v19_e_h">Частный дом в Кишинёве, 4 кВт на крыше</h3>
+        <dl class="v19-nums">
+          <div><dt data-i18n="v19_e_k1">в год с этой крыши</dt><dd><b data-i18n="v19_e_v1">4 888</b> <span data-i18n="v19_kwh">кВт·ч</span></dd></div>
+          <div><dt data-i18n="v19_e_k2">экономия на счетах в год</dt><dd><b data-i18n="v19_e_v2">14 200</b> <span data-i18n="v19_cur">лей</span></dd></div>
+          <div><dt data-i18n="v19_e_k3">до возврата денег</dt><dd><b>5&ndash;7</b> <span data-i18n="v19_years">лет</span></dd></div>
+        </dl>
+        <div class="v19-bars" role="img" aria-label="Выработка по месяцам, от 164 кВт·ч в декабре до 601 кВт·ч в июле" data-i18n-aria="v19_bars_aria">
+          <span style="--v:175"><i data-i18n="v19_mo1">Я</i></span><span style="--v:230"><i data-i18n="v19_mo2">Ф</i></span><span style="--v:423"><i data-i18n="v19_mo3">М</i></span><span style="--v:505"><i data-i18n="v19_mo4">А</i></span><span style="--v:552"><i data-i18n="v19_mo5">М</i></span><span style="--v:565"><i data-i18n="v19_mo6">И</i></span><span style="--v:601" class="hi"><i data-i18n="v19_mo7">И</i></span><span style="--v:594"><i data-i18n="v19_mo8">А</i></span><span style="--v:494"><i data-i18n="v19_mo9">С</i></span><span style="--v:378"><i data-i18n="v19_mo10">О</i></span><span style="--v:209"><i data-i18n="v19_mo11">Н</i></span><span style="--v:164"><i data-i18n="v19_mo12">Д</i></span>
+        </div>
+        <p class="v19-src" data-i18n="v19_e_src">По месяцам, по данным PVGIS Европейской комиссии для этого адреса. Система такого размера стоит около 83 160 лей.</p>
+        <a class="v19-link" href="/ru/discover" data-i18n="v19_e_go">Рассчитать для моей крыши</a>
+      </article>
+      <article class="v19-chk" aria-labelledby="cH">
+        <p class="v19-tag" data-i18n="v19_c_tag">Есть предложение: проверка</p>
+        <h3 class="v19-ch" id="cH" data-i18n="v19_c_h">Предложение на 6 кВт за 95 000 лей обещает больше, чем может дать крыша</h3>
+        <table class="v19-sheet">
+          <thead><tr><th scope="col"><span class="sr" data-i18n="v19_c_what">Что</span></th><th scope="col" data-i18n="v19_c_says">В предложении</th><th scope="col" data-i18n="v19_c_real">Реально</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="v19_c_r1">Выработка в год</th><td><s data-i18n="v19_c_r1a">8 300 кВт·ч</s></td><td data-i18n="v19_c_r1b">от 6 746 до 7 919 кВт·ч</td></tr>
+            <tr><th scope="row" data-i18n="v19_c_r2">Экономия в год</th><td><s data-i18n="v19_c_r2a">30 000 лей</s></td><td data-i18n="v19_c_r2b">от 22 900 до 24 900 лей</td></tr>
+            <tr><th scope="row" data-i18n="v19_c_r3">Окупаемость</th><td><s data-i18n="v19_c_r3a">3,2 года</s></td><td data-i18n="v19_c_r3b">от 4 до 5 лет</td></tr>
+            <tr class="ok"><th scope="row" data-i18n="v19_c_r4">Размер для дома</th><td data-i18n="v19_c_r4a">6 кВт</td><td data-i18n="v19_c_r4b">Подходит к счёту</td></tr>
+            <tr class="miss"><th scope="row" data-i18n="v19_c_r5">Гарантия</th><td data-i18n="v19_c_r5a">Не указана</td><td data-i18n="v19_c_r5b">Попросите письменно</td></tr>
+          </tbody>
+        </table>
+        <p class="v19-src" data-i18n="v19_c_src">Пример предложения, проверенный тем же опубликованным методом, что и ваше. Проверка никогда не знает, какой монтажник составил предложение.</p>
+        <a class="v19-link" href="/ru/verify" data-i18n="v19_c_go">Проверить своё предложение</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- why it is free and who is behind it: Orheiul Vechi under a morning sky (Diego Delso, CC BY-SA 4.0, cropped), the pledges, the founder -->
+<section class="v19-trust" id="trust" aria-labelledby="trH">
+  <figure class="v19-band">
+    <picture>
+      <source type="image/avif" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-1000.avif 1000w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-1600.avif 1600w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-2400.avif 2400w" sizes="100vw">
+      <source type="image/webp" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-1000.webp 1000w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-1600.webp 1600w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-2400.webp 2400w" sizes="100vw">
+      <img src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v11/photo/orhei-1600.webp" width="2400" height="1600" alt="Река Реут под скалами Старого Орхея, Молдова" data-i18n-alt="v19_alt_orhei" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+  <div class="wrap v19-tgrid">
+    <div class="v19-pledge">
+      <h2 class="d2" id="trH" data-i18n="v12_tr_h">Мы не продаём солнечные системы. Мы их проверяем.</h2>
+      <ul>
+        <li data-i18n="v19_t1">Никаких комиссий от монтажников и никаких панелей на продажу.</li>
+        <li data-i18n="v19_t2">Каждая цифра из открытых данных, и мы показываем, откуда.</li>
+        <li data-i18n="v19_t3">Никто не может заплатить, чтобы изменить результат проверки.</li>
+      </ul>
+      <p class="v19-links"><a href="/ru/methodology" data-i18n="v12_tr_l_method">Методология</a> <a href="/ru/methodology#sources" data-i18n="v12_tr_l_src">Источники и ссылки</a> <a href="/privacy" data-i18n="v12_tr_l_priv">Политика конфиденциальности</a></p>
+    </div>
+    <div class="v19-who">
+      <div class="v19-me"><span class="v19-tile" aria-hidden="true">BT</span><div><p class="v19-name">Bogdan Toctarov</p><p class="v19-role" data-i18n="v16_w_role">Основатель VoltMira</p></div></div>
+      <p data-i18n="v16_w_p">Я создал VoltMira, чтобы каждый, кто получил солнечное предложение в Молдове, мог понять его до подписания: проверенные цифры, открытые источники, ясные вопросы.</p>
+      <p class="v19-small" data-i18n="v16_w_eng">Проверка методики аттестованным инженером ещё идёт. Мы опубликуем здесь его имя.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="v19-free" id="pricing">
+      <p class="v19-zero">0 <small data-i18n="v19_cur">лей</small></p>
+      <div>
+        <h2 class="v19-fh" data-i18n="fr_h">Всё бесплатно</h2>
+        <p data-i18n="v19_free_p">Для вашего дома и для монтажников. Без подписки, без платы за проект, без комиссии, и чтобы начать, аккаунт не нужен.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- installers: VoltMira Studio, kept out of the first screen so a homeowner is never asked to choose between two products -->
+<section class="v19-studio" id="studio" aria-labelledby="sH">
+  <div class="wrap v19-sgrid">
+    <div class="v19-stext">
+      <p class="v19-sk" data-i18n="nv_pro">Для монтажников</p>
+      <h2 class="d2" id="sH">VoltMira Studio</h2>
+      <p class="v19-sp" data-i18n="v19_s_p">Заявки, предложения, чертёж крыши, документы на подключение и сервис в одном месте. Бесплатно, как и всё здесь.</p>
+      <ul class="v19-slist">
+        <li data-i18n="v19_s1">Предложение с реальными данными о солнце за несколько минут</li>
+        <li data-i18n="v19_s2">Каждый проект, от первого звонка до сдачи</li>
+        <li data-i18n="v19_s3">Studio никогда не меняет результат проверки клиента</li>
+      </ul>
+      <div class="v19-sact">
+        <a class="btn btn-amber" href="/demo" data-i18n="v17_m_demo">Попробовать демо</a>
+        <a class="btn v19-ghost" href="/login?lang=ru" data-i18n="v19_s_in">Войти или создать аккаунт</a>
+      </div>
+    </div>
+    <figure class="v19-shot">
+      <img src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v17/studio-ru-900.webp" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v17/studio-ru-900.webp 900w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v17/studio-ru-1400.webp 1400w" sizes="(min-width:1000px) 640px, 92vw" width="1400" height="875" alt="Главная страница VoltMira Studio в демо-пространстве с вымышленными клиентами" data-i18n-alt="v17_m_alt" loading="lazy" decoding="async">
+    </figure>
+  </div>
+</section>
+
+<section class="v19-qa" id="answers" aria-labelledby="aH">
+  <div class="wrap">
+    <h2 class="d2" id="aH" data-i18n="v19_a_h">Вопросы, которые нам задают</h2>
+    <div class="v19-qgrid">
+      <div><h3 data-i18n="v17_q1">Это правда бесплатно?</h3><p data-i18n="v17_a1_off">Да, с обеих сторон. Расчёт и проверка предложения ничего не стоят, как и VoltMira Studio. Нет ни подписки, ни платы за объект, ни комиссии.</p></div>
+      <div><h3 data-i18n="v19_q5">Откуда берутся цифры?</h3><p data-i18n="v19_a5">Из PVGIS, данных Европейской комиссии о солнце для вашего точного места, и из тарифов и цен, которые мы публикуем с источниками. На странице о методе показан каждый шаг.</p></div>
+      <div><h3 data-i18n="v17_q2">Если монтажники пользуются VoltMira Studio, проверка остаётся независимой?</h3><p data-i18n="v17_a2">Да. Studio готовит предложение монтажника, а проверка читает его как любое другое, по тому же опубликованному методу, и даже не знает, в какой программе его сделали. Ни один монтажник не может заплатить за лучший результат, и нам вообще никто не платит.</p></div>
+      <div><h3 data-i18n="v17_q4_off">Нужна ли учётная запись?</h3><p data-i18n="v17_a4_off">Нет. Расчёт и проверка предложения работают без учётной записи и без пароля.</p></div>
+    </div>
+    <p class="v19-all"><a href="/ru/faq" data-i18n="v12_tr_l_faq">Все вопросы</a></p>
+  </div>
+</section>
+
+<!-- the end of the page: the two doors once more, over houses with panels in the evening (Marianne Rixhon, Pexels) -->
+<section class="v19-end" aria-labelledby="zH">
+  <picture class="v19-endph">
+    <img src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/photo/roofs-dusk-2000.webp" srcset="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/photo/roofs-dusk-1000.webp 1000w, https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v8/photo/roofs-dusk-2000.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" loading="lazy" decoding="async">
+  </picture>
+  <div class="wrap v19-ein">
+    <h2 class="d2" id="zH" data-i18n="v19_z_h">Начните с крыши или с предложения</h2>
+    <div class="v19-eact">
+      <a class="btn btn-amber" href="#start" data-i18n="v19_want_h">Хочу панели</a>
+      <a class="btn v19-light" href="/ru/verify" data-i18n="v19_offer_h">У меня есть предложение</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================ FOOTER: shared by every v12 page ============================ -->
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a class="logo" href="/ru" aria-label="VoltMira">
+          <svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <rect width="34" height="34" rx="8" fill="#142A21"/>
+            <path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/>
+          </svg>
+          <span class="wm"><b>Volt</b><span class="wm-2">Mira</span></span>
+        </a>
+        <p data-i18n="v8_ft_blurb">Ваш независимый энергетический советник. Без комиссий, без панелей на продажу.</p>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="v6_ft_prod">Продукт</h4>
+        <ul>
+          <li><a href="/ru/discover" data-i18n="v8_nav_discover">Подобрать</a></li>
+          <li><a href="/ru/verify" data-i18n="v8_nav_verify">Проверка</a></li>
+          <li><a href="/ru/sun" data-i18n="v12_ft_sun">Солнце</a></li>
+          <li><a href="/ru/insights" data-i18n="v12_ft_insights">Солнце и рынок в цифрах</a></li>
+          <li><a href="/ru#pricing" data-i18n="v6_nav_pricing">Бесплатно</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="v12_ft_learn">Узнать больше</h4>
+        <ul>
+          <li><a href="/ru/methodology" data-i18n="v12_ft_method">Методология</a></li>
+          <li><a href="/ru/methodology#sources" data-i18n="v12_ft_sources">Источники и ссылки</a></li>
+          <li><a href="/ru/faq" data-i18n="v6_nav_faq">Вопросы</a></li>
+          <li><a href="/ru/o-nas" data-i18n="v12_ft_about">О проекте</a></li>
+          <li><a href="/credits" data-i18n="v6_ft_cred">Фотографии</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="v6_ft_touch">Связь</h4>
+        <ul>
+          
+          <li><a href="mailto:voltmiraenergy@gmail.com">voltmiraenergy@gmail.com</a></li>
+          <li><a href="https://wa.me/37362121019" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="https://instagram.com/voltmira.energy" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="/login?lang=ru" data-i18n="v9_foot_partner">VoltMira Studio, для монтажников</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span data-i18n="v6_ft_copy">© 2026 VoltMira. Все права защищены.</span>
+      <span class="founder" data-i18n="v6_ft_founder">Основатель: <a href="/ru/o-nas" rel="author">Bogdan Toctarov</a></span>
+      <span class="sp"></span>
+      <a href="/privacy" data-i18n="v6_ft_priv">Конфиденциальность</a>
+      <a href="/terms" data-i18n="v6_ft_terms">Условия</a>
+      <a href="/refunds" data-i18n="v6_ft_ref">Возвраты</a>
+      <a href="/cookies" data-i18n="v6_ft_cook">Файлы cookie</a>
+      <a href="/credits" data-i18n="v6_ft_cred">Фотографии</a>
+      <a href="/ru/karta-saita" data-i18n="nv_map_t">Карта сайта</a>
+    </div>
+    <div class="ft-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-i18n="v6_ft_t1">Хостинг в ЕС</span><span data-i18n="v6_ft_t2">Соответствие GDPR</span><span data-i18n="v6_ft_t3">Румыния, Молдова, ЕС</span></div>
+  </div>
+</footer>
+
+
+<script src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v12/site.js?v=2" defer></script>
+<script src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v12/addrpick.js?v=2" defer></script>
+<script src="https://raw.githack.com/voltmiraenergy/voltmira-app/landing-two-doors-full/public/landing/v19/hero.js?v=1" defer></script>
+</body>
+</html>
