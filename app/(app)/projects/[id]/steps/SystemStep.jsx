@@ -27,11 +27,13 @@ export default function SystemStep({ c }) {
   const {
     lang, tr, p, update, fmt, E, q, catalog, canEditTechnical, consEff, mkt, isMD, isUA, buyback, sweepBase,
     applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh, prosumerWarn, prosumerLimitKw,
-    pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX,
+    pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX, noSystem,
   } = c;
   const battKwh = p.batt ? (Number(p.battKwh) || 0) : 0;
   const fromPanels = !!(pp && pp.known && follow);
-  const kwFill = ((p.kw - KW_MIN) / (KW_MAX - KW_MIN)) * 100;
+  const kwFill = Math.max(0, ((p.kw - KW_MIN) / (KW_MAX - KW_MIN)) * 100);
+  // a new quote opens with no system (0 kW): the step offers the size the consumption points to, rounded to half a kW
+  const startKw = Math.min(KW_MAX, Math.max(KW_MIN, Math.round((Number(suggestKw) || 0) * 2) / 2));
   // the battery that pays best for this client: the same sweep the curve below draws (lib/quoteAnalysis.js)
   const sweep = useMemo(() => batterySweep(sweepBase, E, battKwh), [sweepBase, E, battKwh]);
   const showApply = sweep.paysOff && (!p.batt || Math.abs(battKwh - sweep.knee) >= 0.25);
@@ -46,6 +48,11 @@ export default function SystemStep({ c }) {
       {/* the system's power: from the panels once the list names them */}
       <section className="card">
         <h3>{st("pw_h", lang)}</h3>
+        {noSystem && !fromPanels && (
+          <p className="qs-empty-sys" role="status">{st("pw_empty", lang)}
+            {suggestKw > 0 && <>{" "}<button type="button" className="btn ghost sm" onClick={() => setTypedKw(startKw)}>{st("pw_start", lang, { kw: dec(startKw, 1, lang) })}</button></>}
+          </p>
+        )}
         {fromPanels ? (
           // the power itself is the box's value (the summary shows the system once): the box sets the panel count
           <>
@@ -144,7 +151,10 @@ export default function SystemStep({ c }) {
       </section>
 
       {/* whether it can be built, on the equipment actually in the list */}
-      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner} />
+      {/* each fixable row carries its fix: the exact model confirmed, the inverter count, the panel count, the roof designed on
+          its own; only for whoever may change the equipment */}
+      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner}
+        {...(canEditTechnical ? { onDesignRoof: c.designRoof, onSetModel: c.setLineModel, onSetInverterQty: c.setInverterQty, onSetPanelQty: c.setPanelQty } : {})} />
 
       {/* the other inverters that fit these panels: folded by itself until opened; picking one replaces the list's inverter */}
       <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />

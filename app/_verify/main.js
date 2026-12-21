@@ -68,6 +68,13 @@ function applyStatus() {
   // the first screen's "Choose a file" opens the same file box, so it shows only where a file can be read
   ui.vxFile.hidden = !status.enabled;
   ui.addOff.hidden = !!status.enabled;
+  // with no file reading here, typing the numbers is the way in: it becomes the main (amber) button, so the first click never
+  // ends at "not switched on"
+  for (const b of [ui.vxType, ui.typeBtn]) {
+    if (!b) continue;
+    b.classList.toggle("btn-amber", !status.enabled);
+    b.classList.toggle("btn-ghost", !!status.enabled);
+  }
   ui.addMock.hidden = !status.mock;
   ui.rv.exp.hidden = !!status.validated || mode === "manual" || mode === "revise";
 }

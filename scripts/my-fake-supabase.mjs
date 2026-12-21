@@ -2,6 +2,7 @@
 //
 //   node scripts/my-fake-supabase.mjs                  starts it on http://127.0.0.1:54399; the sign-in codes it "e-mails" appear on a page,
 //                                                      http://127.0.0.1:54399/inbox, and are printed here
+//   (or, in one command, both together: npm run dev:my, scripts/dev-my.mjs)
 //   then, in another terminal, start the app pointed at it:
 //   CONSUMER_SUPABASE_URL=http://127.0.0.1:54399 CONSUMER_SUPABASE_ANON_KEY=anon-test-key MY_TEST_INBOX_URL=http://127.0.0.1:54399/inbox npm run dev
 //
@@ -9,8 +10,8 @@
 // so the application's queries and the policies are the real ones. NOTHING IS E-MAILED to a real address: the "delivery" is the inbox page above (and
 // this terminal), which is why the sign-in page, given MY_TEST_INBOX_URL, shows a "local test mode" notice with a link to it. Nothing is stored anywhere: stop the script
 // and everything is gone. WHAT IT IS NOT: Supabase. It proves nothing about Supabase Auth's e-mails, rate limits or templates, or about a real project's
-// settings. The environment guard (lib/consumerDb.js) accepts it only because its address is local; it is never started by the application, and the
-// homepage shows My VoltMira only where such a project is configured (a deployment without one hides it) and the workspace says it is not available there.
+// settings. The environment guard (lib/consumerDb.js) accepts it only because its address is local; it is never started by the application. The
+// site links to My VoltMira everywhere (since 2026-12-21); where no such project is configured, its sign-in page and workspace say it is not open.
 import { startFakeSupabase } from "../lib/my/testing/fakeSupabase.js";
 
 const port = Number(process.env.PORT || 54399);

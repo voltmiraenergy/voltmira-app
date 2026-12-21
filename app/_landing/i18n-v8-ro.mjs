@@ -220,7 +220,7 @@ export const RO = {
   v8_pv2_3: "Documentele nu sunt folosite niciodată la antrenarea unui model, decât dacă accepți explicit.",
   v8_pv2_4: "AI citește doar câmpurile de care are nevoie. Ce extrage așteaptă verificarea ta, iar o valoare nesigură nu este tratată niciodată ca fapt.",
   v8_f_q1: "Cine plătește VoltMira și de ce ar trebui să am încredere?",
-  v8_f_a1: "Tu, dacă vrei un raport complet: o singură dată, niciodată abonament. VoltMira nu ia comision de la instalatori sau de la producători de echipamente, nu vinde panouri și nu promovează niciun instalator. De aceea îți poate spune să aștepți, să construiești mai mic sau să nu construiești.",
+  v8_f_a1: "Nimeni, deocamdată: VoltMira e gratuit pentru proprietari și pentru instalatori și e construit din resursele fondatorului. Dacă vreo parte va costa vreodată, vei afla cu cel puțin 30 de zile înainte, iar nicio plată nu poate schimba ce arată o verificare. VoltMira nu ia comision de la instalatori sau de la producători de echipamente, nu vinde panouri și nu promovează niciun instalator. De aceea îți poate spune să aștepți, să construiești mai mic sau să nu construiești.",
   v8_f_q2: "De unde vin cifrele solare?",
   v8_f_a2: "Randamentul vine din PVGIS, baza de date prin satelit a Comisiei Europene, pentru adresa, înclinația și orientarea ta exacte. Tarifele sunt cele publicate pentru piața ta. Fiecare rezultat își listează datele de intrare și ipotezele, ca să-l poți repeta.",
   v8_f_q3: "Cum funcționează verificarea ofertei?",

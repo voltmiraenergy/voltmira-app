@@ -1,6 +1,7 @@
 "use client";
-// app/(app)/projects/[id]/steps/PriceStep.jsx: step 4, the price (Batch 14, 2026-12-07). The price itself is in the summary beside
-// the steps (it comes from the power and the rates in Settings, so there is nothing to type here); this step says how it is made,
+// app/(app)/projects/[id]/steps/PriceStep.jsx: step 4, the price (Batch 14, 2026-12-07). The price comes from the power and the
+// rates in Settings, unless the installer types their own price for this client (2026-12-20: offer_price, lib/quoteInput.js);
+// the price itself is also in the summary beside the steps; this step takes that price,
 // then holds what the client weighs it against: the payback in three cases over the years (each case's net gain, then a chart
 // with its scale, redone 2026-12-08 after "it's empty"), the lender's figures, the variants to compare, the client's own loan (off unless they take one), Moldova's support
 // programmes and its buy-back table, folded.
@@ -18,17 +19,32 @@ import { st } from "./text.js";
 export default function PriceStep({ c }) {
   const {
     lang, tr, p, update, fmt, num, E, q, fin, disc, setDisc, eurKwh, lifetime, grants, isMD, buyback, initial,
-    vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn,
+    vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn, rateGross, priceNotKept,
   } = c;
+  const own = Number(p.offerPrice) > 0;
   const mSave = q.e.year1 / 12;
   const net = mSave - (Number(p.loan) || 0);
   const names = { pess: st("pc_pess", lang), expc: st("pc_expc", lang), opti: st("pc_opti", lang) };
 
   return (
     <div className="qs-cards">
-      {/* where the price comes from; the price is in the summary */}
+      {/* the price for this client: the Settings rate by default, the installer's own price when typed (a discount, a negotiation) */}
       <section className="card">
         <h3>{st("price_h", lang)}</h3>
+        <p className="qs-lead">{st("myprice_p", lang, { rate: `${fmt(E.costPerKw)}/kW`, x: fmt(rateGross) })}</p>
+        <div className="field qs-narrow">
+          <label htmlFor="qOfferPrice">{st("myprice_l", lang, { u: fmt.local ? fmt.unit : "€" })}</label>
+          {fmt.local
+            ? <LocalMoneyInput id="qOfferPrice" eur={own ? p.offerPrice : rateGross} fmt={fmt} dec={0} maxEur={99999999} onEur={(v) => update({ offerPrice: v })} />
+            : <NumInput id="qOfferPrice" className="input" min="1" max="99999999" value={Math.round(own ? p.offerPrice : rateGross)} onValue={(v) => update({ offerPrice: v > 0 ? v : 0 })} />}
+        </div>
+        {own && (
+          <p className="qs-lead qs-price-own">
+            {st("myprice_own", lang, { r: fmt(rateGross) })}{" "}
+            <button type="button" className="btn ghost sm" onClick={() => update({ offerPrice: 0 })}>{st("myprice_reset", lang)}</button>
+          </p>
+        )}
+        {priceNotKept && <p className="qs-default-note" role="status">{st("myprice_db", lang)}</p>}
         <p className="qs-lead">{st("price_p", lang)}</p>
         <a className="btn ghost sm" href="/settings?tab=calculations">{st("price_settings", lang)}</a>
       </section>

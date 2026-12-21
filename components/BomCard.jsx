@@ -103,9 +103,9 @@ export default function BomCard({
       </div>
       <p className="bom-lead">
         {lead || t3(lang,
-          "Ce intră fizic în sistem, la prețurile tale de achiziție. Nu schimbă prețul din ofertă (acesta rămâne condus de puterea sistemului). Arată marja: preț ofertă minus materiale.",
-          "What physically goes into the system, at your purchase prices. It doesn't change the quoted price (that stays driven by system size). It shows the margin: quote price minus materials.",
-          "Что физически входит в систему, по вашим закупочным ценам. Цена предложения не меняется (она зависит от мощности). Зато видна маржа: цена минус материалы.", "Що фізично входить у систему, за вашими закупівельними цінами. Ціна пропозиції не змінюється (вона залежить від потужності). Натомість видно маржу: ціна мінус матеріали.")}
+          "Ce intră în sistem și ce te costă lucrarea, la prețurile tale. Nu schimbă prețul din ofertă (îl stabilești în pasul Preț). Arată marja: prețul ofertei minus costurile tale.",
+          "What goes into the system and what the job costs you, at your prices. It doesn't change the offer price (you set that in the Price step). It shows the margin: the offer price minus your costs.",
+          "Что входит в систему и во что вам обходится работа, по вашим ценам. Цена предложения не меняется (её задаёте в шаге «Цена»). Зато видна маржа: цена минус ваши затраты.", "Що входить у систему і скільки вам коштує робота, за вашими цінами. Ціна пропозиції не змінюється (її задаєте в кроці «Ціна»). Натомість видно маржу: ціна мінус ваші витрати.")}
       </p>
 
       {bom.length === 0 && (
@@ -155,8 +155,16 @@ export default function BomCard({
             ? t3(lang, `+ din catalogul meu (${ownRows.length})`, `+ from my catalog (${ownRows.length})`, `+ из моего каталога (${ownRows.length})`, `+ з мого каталогу (${ownRows.length})`)
             : t3(lang, "catalogul meu e gol", "my catalog is empty", "мой каталог пуст", "мій каталог порожній")}
         </button>
+        {/* labour, transport and paperwork: a cost of the job, so the margin is real; the client's offer never lists it */}
+        {!bom.some((l) => l.kind === "labour") && (
+          <button type="button" className="btn ghost sm"
+            onClick={() => onChange([...bom, { kind: "labour", brand: "", model: t3(lang, "Manoperă, transport și acte", "Labour, transport and paperwork", "Работа, доставка и документы", "Робота, доставка та документи"), spec: "", qty: 1, unit_price: 0 }])}>
+            {t3(lang, "+ manoperă, transport și acte", "+ labour, transport and paperwork", "+ работа, доставка и документы", "+ робота, доставка та документи")}
+          </button>
+        )}
+        {/* auto-fill replaces the equipment, never the labour line the installer typed */}
         <button type="button" className="btn ghost sm" disabled={!(kw > 0)}
-          onClick={() => onChange(autoBom(kw, battKwh))}>
+          onClick={() => onChange([...autoBom(kw, battKwh), ...bom.filter((l) => l.kind === "labour")])}>
           {t3(lang, "⚡ completează automat", "⚡ auto-fill", "⚡ заполнить автоматически", "⚡ заповнити автоматично")}
         </button>
       </div>
@@ -183,7 +191,12 @@ export default function BomCard({
 
       {bom.length > 0 && (
         <div className="bom-sum">
-          <div className="bom-sum-row"><span>{t3(lang, "Materiale", "Materials", "Материалы", "Матеріали")}</span><b>{money(materials)}</b></div>
+          <div className="bom-sum-row"><span>{bom.some((l) => l.kind === "labour") ? t3(lang, "Costurile tale", "Your costs", "Ваши затраты", "Ваші витрати") : t3(lang, "Materiale", "Materials", "Материалы", "Матеріали")}</span><b>{money(materials)}</b></div>
+          {/* prices are typed in euros and the totals shown in the offer's currency: the rate between them, said out loud */}
+          {money?.local && money.rate > 0 && (() => {
+            const r = `${money.rate.toLocaleString(lang === "en" ? "en-GB" : lang === "ru" ? "ru-RU" : lang === "uk" ? "uk-UA" : "ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${money.unit}`;
+            return <div className="bom-sum-note">{t3(lang, `Prețurile se introduc în €, socotite la 1 € = ${r}.`, `Prices are typed in €, counted at 1 € = ${r}.`, `Цены вводятся в €, пересчёт по курсу 1 € = ${r}.`, `Ціни вводяться в €, перерахунок за курсом 1 € = ${r}.`)}</div>;
+          })()}
           {!materialsOnly && <>
             <div className="bom-sum-row"><span>{t3(lang, "Preț ofertă", "Quote price", "Цена предложения", "Ціна пропозиції")}</span><b>{money(quotePrice)}</b></div>
             <div className={"bom-sum-row margin" + (margin < 0 ? " neg" : "")}>
@@ -191,7 +204,7 @@ export default function BomCard({
               <b>{money(margin)} <em>{marginPct.toFixed(0)}%</em></b>
             </div>
           </>}
-          {materialsOnly && <div className="bom-sum-note">{t3(lang, "Prețul ofertei și marja ta sunt în Rezumat.", "The offer price and your margin are in the Summary.", "Цена предложения и ваша маржа: в сводке.", "The offer price and your margin are in the Summary.")}</div>}
+          {materialsOnly && <div className="bom-sum-note">{t3(lang, "Prețul ofertei și marja ta sunt în Rezumat.", "The offer price and your margin are in the Summary.", "Цена предложения и ваша маржа: в сводке.", "Ціна пропозиції та ваша маржа: у підсумку.")}</div>}
           {margin < 0 && (
             <div className="bom-warn">
               {t3(lang,

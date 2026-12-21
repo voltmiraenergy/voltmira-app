@@ -19,7 +19,7 @@ import { kindLabel, localSpec } from "../../../lib/quoteAnalysis.js";
 import { termsFor, warrantyTable, inverterFacts, productOf } from "../../../lib/offerTerms.js";
 import { scheduleOf, splitAmounts } from "../../../lib/milestones.js";
 import { compassLabel } from "../../../lib/roofLayout.js";
-import { ppt, kwhUnit, kwUnit } from "./text.js";
+import { ppt, kwhUnit, kwUnit, panelsN } from "./text.js";
 
 export const LOCS = { en: "en-IE", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 
@@ -52,8 +52,11 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
 
   // ---- what the client is buying: the real parts when a bill of materials exists. Never the unit cost: the BOM
   // carries the installer's purchase price and margin (lib/proposalPublic.js strips them).
-  const lines = (Array.isArray(bom) ? bom : []).filter((l) => (Number(l.qty) || 0) > 0);
+  // the installer's labour line (their cost of the job) is never listed to the client, even in the installer's own preview
+  const lines = (Array.isArray(bom) ? bom : []).filter((l) => (Number(l.qty) || 0) > 0 && l.kind !== "labour");
   const battKwh = inputs.batt ? (Number(inputs.battKwh) || 0) : 0;
+  // the panels the mounting holds, so a set priced per kWp reads as one set for them ("1 set, pentru 14 panouri")
+  const panelCount = lines.filter((l) => l.kind === "panel").reduce((s, l) => s + (Number(l.qty) || 0), 0);
   const items = lines.map((l) => {
     const pr = productOf(l);
     // the maker's catalogue for this exact model, else the installer's own words for it
@@ -63,11 +66,12 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
           : [localSpec(pr.type || l.spec || "", lang)]).filter(Boolean).join(", ") : "";
     const warranty = pr && pr.warrantyYears > 0 && pr.warrantyVerified !== false ? pr.warrantyYears : null;
     // the starter equipment (lib/supplierCatalog.js autoBom, lib/quoteOptions.js catalogBom) counts mounting per kWp of the
-    // system it holds: shown as that power ("6,60 kWp"), never as "× 6.6" pieces
+    // system it holds: shown as one set for the panels ("1 set, pentru 14 panouri"), or for the power when no panel line
+    // names them ("1 set, pentru 6,60 kWp"), never as "× 6.6" pieces
     const perKwp = l.kind === "mounting" && kw > 0 && Math.abs(Number(l.qty) - Math.round(kw * 10) / 10) < 1e-9;
     return {
       kind: l.kind, label: kindLabel(l.kind, lang), name: [l.brand, l.model].filter(Boolean).join(" ").trim() || localSpec(l.spec, lang),
-      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), qtyText: perKwp ? kwp : `× ${Number(l.qty)}`, warranty,
+      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), qtyText: perKwp ? p("g_mount_set", { p: panelCount > 0 ? panelsN(panelCount, lang) : kwp }) : `× ${Number(l.qty)}`, warranty,
       photo: pr ? photos?.[pr.photoUrl] || null : null, photoUrl: pr?.photoUrl || null, productUrl: pr?.productUrl || null,
     };
   });

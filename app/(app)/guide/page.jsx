@@ -135,7 +135,7 @@ const HTML = {
   <div class="g-card">
     <p><b>Payback: three honest scenarios.</b> Instead of one flattering number, every quote shows three, so the client trusts you:</p>
     <div class="nums">
-      <div class="num-c" style="--bc:#C4543B"><div class="t">Pessimistic</div><p>Bad luck: weaker sun, faster wear, flat prices.</p></div>
+      <div class="num-c" style="--bc:#C4543B"><div class="t">Conservative</div><p>Bad luck: weaker sun, faster wear, flat prices.</p></div>
       <div class="num-c" style="--bc:var(--amber)"><div class="t">Expected</div><p>The realistic middle: what you'd quote.</p></div>
       <div class="num-c" style="--bc:var(--green)"><div class="t">Optimistic</div><p>Strong sun, rising prices.</p></div>
     </div>
@@ -244,7 +244,7 @@ const HTML = {
   <div class="g-card">
     <p><b>Amortizare: trei scenarii oneste.</b> În loc de o singură cifră măgulitoare, fiecare ofertă arată trei, ca să aibă clientul încredere:</p>
     <div class="nums">
-      <div class="num-c" style="--bc:#C4543B"><div class="t">Pesimist</div><p>Ghinion: soare mai slab, uzură mai rapidă, prețuri constante.</p></div>
+      <div class="num-c" style="--bc:#C4543B"><div class="t">Prudent</div><p>Ghinion: soare mai slab, uzură mai rapidă, prețuri constante.</p></div>
       <div class="num-c" style="--bc:var(--amber)"><div class="t">Așteptat</div><p>Mijlocul realist: ce ai oferi.</p></div>
       <div class="num-c" style="--bc:var(--green)"><div class="t">Optimist</div><p>Soare puternic, prețuri în creștere.</p></div>
     </div>

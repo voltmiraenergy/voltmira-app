@@ -14,7 +14,8 @@ export default function SearchTip({ desk, touch, closeLabel }) {
     let off = false;
     try { off = localStorage.getItem(KEY) === "1"; } catch { /* no storage: show it */ }
     if (off) return;
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+    // A touch screen, or a window narrow enough for the phone layout (its search sits in the More menu), gets the phone wording.
+    const coarse = window.matchMedia?.("(pointer: coarse), (max-width: 768px)").matches;
     const id = requestAnimationFrame(() => setShow(coarse ? "touch" : "desk"));
     // using the search once is enough: the tip has done its job
     const used = () => { try { localStorage.setItem(KEY, "1"); } catch { /* fine */ } setShow(null); };

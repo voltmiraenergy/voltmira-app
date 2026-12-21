@@ -13,7 +13,6 @@ import { turnstileOk } from "../../../lib/turnstile.js";
 import { validateEstimateLead } from "../../../lib/estimateLead.js";
 import { estimateSavings, MARKET_CFG } from "../../../lib/estimateCore.js";
 import { captureLead } from "../../../lib/leadCapture.js";
-import { leadScore } from "../../../lib/leadScore.js";
 import { estimatePageOn } from "../../../lib/offerSwitches.js";
 import { companyForPage } from "../../../lib/estimateCompany.js";
 import { raionFor } from "../../../lib/cnedStats.js";
@@ -77,17 +76,12 @@ export async function POST(req) {
         .eq("role", "owner").not("email", "eq", "").limit(1).maybeSingle();
       if (owner?.email) {
         const lang = normLang(co.lang);
-        const { score } = leadScore(
-          { monthly_bill: monthlyBill, timeline: lead.timeline, phone: lead.phone, lat: est?.lat, lon: est?.lon, wants_financing: lead.wantsFinancing, district },
-          { fx, serviceDistricts: co.service_districts || [] }, co.lead_score_weights,
-        );
         const rows = [
           [nt("call_phone", lang), lead.phone],
           ...(lead.bill ? [[nt("elead_bill", lang), `${lead.bill} ${CUR[market] || ""}`.trim()]] : []),
           ...(estimate ? [[nt("elead_est", lang), `${estimate.kw} kW, ${Math.round(estimate.costLocal).toLocaleString("ro-RO")} ${estimate.currency}`]] : []),
           [nt("elead_when", lang), nt("when_" + (lead.timeline || "unset"), lang)],
           [nt("elead_fin", lang), nt(lead.wantsFinancing ? "yes" : "no", lang)],
-          [nt("elead_score", lang), `${score} / 100`],
         ];
         const { html } = ownerAlertEmail({
           lang, kicker: nt("elead_kicker", lang), heading: nt("elead_heading", lang, { client: lead.name, place: lead.address }),

@@ -8,10 +8,12 @@ import {
 
 test("the register has a version and the kinds it promises", () => {
   assert.match(EQUIPMENT_VERSION, /^\d{4}-\d{2}-\d{2}\.\d+$/);
-  assert.equal(MODULES.length, 11);
-  assert.equal(INVERTERS.length, 15);
+  // 2026-12-20: Phono Solar Draco N-TOPCon 96-16BB (GF 1000 V and GFH 1500 V, 440 to 460 W), Sungrow SH5.0 to SH10RT-20, and
+  // Deye SUN-3.6/5/6K-SG04LP1-EU (the single-phase hybrid the starter equipment picks)
+  assert.equal(MODULES.length, 21);
+  assert.equal(INVERTERS.length, 22);
   assert.equal(BATTERIES.length, 3);
-  assert.equal(EQUIPMENT.length, 29);
+  assert.equal(EQUIPMENT.length, 46);
   assert.deepEqual(SOURCE_ORDER.slice(0, 2), ["official_datasheet", "official_page"]);
 });
 
@@ -139,4 +141,27 @@ test("labels read as maker and model", () => {
   assert.equal(labelOf(byId("SUN2000-8KTL-M1")), "Huawei SUN2000-8KTL-M1");
   assert.equal(labelOf(byId("Symo GEN24 10.0 Plus")), "Fronius Symo GEN24 10.0 Plus");
   assert.equal(labelOf(null), "");
+});
+
+test("Phono Solar: the catalog's old name gives the two official models to pick from; the official name matches exactly", () => {
+  const old = matchEquipment({ kind: "module", maker: "Phono Solar", model: "PS460L8-16/QMH", rating: 460 });
+  assert.equal(old.status, "candidates", "never guessed: a person says which");
+  assert.deepEqual(old.candidates.map((e) => e.id).sort(), ["PS460L8GF-16/QNH", "PS460L8GFH-16/QNH"]);
+  const gf = matchEquipment({ kind: "module", maker: "Phono Solar", model: "PS460L8GF-16/QNH", rating: 460 });
+  assert.equal(gf.status, "exact");
+  // the datasheet's own values (GL-EN-210R-DRACO-N-96-16BB, version 2025.05.10)
+  assert.equal(value(gf.entry, "voc"), 36.4);
+  assert.equal(value(gf.entry, "isc"), 15.7);
+  assert.equal(value(gf.entry, "vmp"), 30.69);
+  assert.equal(value(gf.entry, "maxSystemV"), 1000);
+  assert.equal(value(byId("PS460L8GFH-16/QNH"), "maxSystemV"), 1500);
+});
+
+test("Sungrow SH10RT-20: its two trackers as the datasheet gives them, and the PV power it recommends", () => {
+  const m = matchEquipment({ kind: "inverter", maker: "Sungrow", model: "SH10RT-20", rating: 10 });
+  assert.equal(m.status, "exact");
+  assert.deepEqual(m.entry.mppts.map((t) => [t.maxInputA.value, t.maxIscA.value, t.strings]), [[13.5, 18, 1], [27, 36, 2]]);
+  assert.equal(value(m.entry, "maxDcV"), 1000);
+  assert.equal(value(m.entry, "maxPvW"), 15000);
+  assert.ok((m.entry.caveats || []).includes("full_load_mppt_in_manual"));
 });

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar panels in Moldova: estimate and check an offer | VoltMira</title>
+<meta name="description" content="Free and independent: see what solar panels would produce on your roof from real PVGIS data, and check an installer's offer before you sign. Installers get VoltMira Studio, also free.">
+<meta name="author" content="Bogdan Toctarov">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#123324">
+<script>(function(){try{if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true){location.replace("/dashboard");return;}}catch(e){}document.documentElement.classList.add("js");})();</script>
+
+<link rel="canonical" href="https://voltmira.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VoltMira">
+<meta property="og:url" content="https://voltmira.com/">
+<meta property="og:title" content="The sun is free, and so is VoltMira.">
+<meta property="og:description" content="Free and independent: see what solar panels would produce on your roof from real PVGIS data, and check an installer's offer before you sign.">
+<meta property="og:image" content="https://voltmira.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The sun is free, and so is VoltMira.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The sun is free, and so is VoltMira.">
+<meta name="twitter:description" content="Free and independent: see what solar panels would produce on your roof from real PVGIS data, and check an installer's offer before you sign.">
+<meta name="twitter:image" content="https://voltmira.com/og.png">
+<!--FONT_PRELOAD-->
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="%23142A21"/><path d="M8 26 L14 12" stroke="%23C4543B" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 L20.5 8" stroke="%23E89B2D" stroke-width="3.2" stroke-linecap="round"/><path d="M21 26 L27 5.5" stroke="%233FAE6A" stroke-width="3.2" stroke-linecap="round"/></svg>'>
+<link rel="preload" as="image" type="image/avif" href="/landing/v18/photo/house-1600.avif" imagesrcset="/landing/v18/photo/house-960.avif 960w, /landing/v18/photo/house-1600.avif 1600w, /landing/v18/photo/house-2400.avif 2400w" imagesizes="(min-width:960px) 50vw, 100vw" fetchpriority="high">
+<link rel="stylesheet" href="/landing/v12/site.css?v=4">
+<link rel="stylesheet" href="/landing/v14/brand.css?v=2">
+<link rel="stylesheet" href="/landing/v14/day.css?v=1">
+<link rel="stylesheet" href="/landing/v15/photo.css?v=5">
+<link rel="stylesheet" href="/landing/v16/home16.css?v=5">
+<link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
+<link rel="stylesheet" href="/landing/v17/home17.css?v=16">
+<link rel="stylesheet" href="/verify/label.css?v=3">
+<link rel="stylesheet" href="/landing/v18/home18.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
+
+<!--INCLUDE:nav-->
+
+<main id="main">
+
+<!-- v18 (2026-12-20, the reviews of 2026-12-20): the first screen asks one thing at a time. Two tabs, "I want panels" (the address, then
+     the estimate) and "I got an offer" (the offer check), a real house with panels beside them instead of the wind and solar video, and
+     one small way in for installers. Without script both tabs show one under the other (public/landing/v18/home18.js makes them tabs).
+     The photograph: Larzhanka, Izmail district, southern Bessarabia, by Nickispeaki, CC BY-SA 4.0, cropped and colour-adjusted, on /credits. -->
+<section class="x18-hero" id="hero" aria-labelledby="h1">
+  <div class="wrap x18-hero-in">
+    <div class="x18-text">
+      <h1 id="h1" data-i18n="v17_h1"><span class="h17-l">The sun is free,</span> <span class="h17-l">and so is VoltMira.</span></h1>
+      <p class="x18-sub" data-i18n="l18_sub">Find out which solar system suits your home, and check the installer's offer before you sign.</p>
+
+      <div class="x18-tabs" id="heroTabs">
+        <div class="x18-tablist" data-tablist hidden>
+          <button type="button" class="x18-tab" id="tabWant" data-tab="panelWant" data-i18n="v17_n1_t">I want panels</button>
+          <button type="button" class="x18-tab" id="tabOffer" data-tab="panelOffer" data-i18n="v17_n2_t">I got an offer</button>
+        </div>
+
+        <div class="x18-panel" id="panelWant">
+          <h2 class="x18-panel-h" data-i18n="v17_n1_t">I want panels</h2>
+          <form class="h18-form x18-form" id="heroForm" action="__P_discover__" method="get" novalidate>
+            <label class="h18-label" for="heroAddr" data-i18n="v18_addr_label">The address of your home</label>
+            <div class="h18-row">
+              <input class="h18-input" id="heroAddr" name="addr" type="text" autocomplete="street-address" maxlength="200" placeholder="Street, number, town" data-i18n-ph="v18_addr_ph" data-addrpick="nomap">
+              <button class="btn btn-amber h18-go" type="submit" data-i18n="l18_go_est">See the estimate</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="x18-panel" id="panelOffer">
+          <h2 class="x18-panel-h" data-i18n="v17_n2_t">I got an offer</h2>
+          <p class="x18-panel-p" data-i18n="l18_offer_p">Type what the offer says: the power, the price, the equipment. We compare it with the sun on your roof and your tariff, and give you the questions to ask the installer.</p>
+          <a class="btn btn-amber x18-check" href="__P_verify__#quick" data-i18n="l18_go_check">Check the offer</a>
+        </div>
+      </div>
+
+      <p class="x18-note"><span data-i18n="l18_note">Free, and no account needed.</span><!--MY_ON--> <a href="/my/login" data-i18n="l18_my_in">Have a My VoltMira account? Sign in</a><!--/MY_ON--></p>
+      <p class="x18-pro"><a href="#studio" data-i18n="l18_pro">Install panels? See VoltMira Studio</a></p>
+    </div>
+
+    <figure class="x18-photo">
+      <picture>
+        <source type="image/avif" srcset="/landing/v18/photo/house-960.avif 960w, /landing/v18/photo/house-1600.avif 1600w, /landing/v18/photo/house-2400.avif 2400w" sizes="(min-width:960px) 50vw, 100vw">
+        <source type="image/webp" srcset="/landing/v18/photo/house-960.webp 960w, /landing/v18/photo/house-1600.webp 1600w, /landing/v18/photo/house-2400.webp 2400w" sizes="(min-width:960px) 50vw, 100vw">
+        <img src="/landing/v18/photo/house-1600.webp" width="2400" height="1080" alt="A single-storey house with a green metal roof and fourteen solar panels on it, behind a gate, among trees" data-i18n-alt="l18_alt_house" fetchpriority="high" decoding="async">
+      </picture>
+      <figcaption><span data-i18n="l18_photo_cap">A house with panels in Larzhanka, southern Bessarabia.</span> <a href="https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D1%80%D0%B6%D0%B0%D0%BD%D0%BA%D0%B0_28_%D1%87%D0%B5%D1%80%D0%B2%D0%BD%D1%8F_2018_17_%D0%A5%D0%B0%D1%82%D0%B0_%D1%96%D0%B7_%D1%81%D0%BE%D0%BD%D1%8F%D1%87%D0%BD%D0%B8%D0%BC%D0%B8_%D0%B1%D0%B0%D1%82%D0%B0%D1%80%D0%B5%D1%8F%D0%BC%D0%B8.jpg" rel="noopener" data-i18n="l18_photo_by">Photo: Nickispeaki, CC BY-SA 4.0</a></figcaption>
+    </figure>
+  </div>
+
+  <!-- where the numbers come from, said once, right under the first screen -->
+  <div class="wrap x18-src-wrap">
+    <ul class="x18-src" aria-label="Where the numbers come from" data-i18n-aria="l18_src_aria">
+      <li><b data-i18n="l18_src1_k">Sun data</b><span data-i18n="l18_src1_v">PVGIS, European Commission</span></li>
+      <li><b data-i18n="l18_src2_k">Addresses and maps</b><span>OpenStreetMap</span></li>
+      <li><b data-i18n="l18_src3_k">Tariffs</b><span data-i18n="l18_src3_v">As published by Premier Energy and FEE-Nord</span></li>
+      <li><b data-i18n="l18_src4_k">Installer commissions</b><span data-i18n="l18_src4_v">None. We take nothing from installers</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- what a checked offer looks like (the real label the engine made for an invented offer), and the three steps to get one -->
+<section class="x18-ex" id="example" aria-labelledby="exH">
+  <div class="wrap x18-ex-grid">
+    <div class="x18-ex-text">
+      <h2 class="d2" id="exH" data-i18n="l18_ex_h">This is what a checked offer looks like</h2>
+      <p class="lead" data-i18n="l18_ex_lead">One sentence, never a score: what holds together, what to clear up, and the source of every figure. The example is an invented offer.</p>
+      <ol class="x18-steps">
+        <li><b data-i18n="l18_s1_t">You type the address, or what the offer says</b><span data-i18n="l18_s1_p">The power, the price and the equipment. No account, no password.</span></li>
+        <li><b data-i18n="l18_s2_t">We calculate it for your roof</b><span data-i18n="l18_s2_p">From the sun data for your exact address and the tariff you pay.</span></li>
+        <li><b data-i18n="l18_s3_t">You get the answer and the questions</b><span data-i18n="l18_s3_p">What holds together, what to ask the installer, and where each figure comes from.</span></li>
+      </ol>
+      <div class="x18-ex-act">
+        <a class="btn btn-ghost" href="/landing/v16/sample/sample-__LANG__.pdf" data-i18n="l18_ex_full">See the full example</a>
+        <a class="x18-link" href="__P_verify__#quick" data-i18n="l18_go_check">Check the offer</a>
+      </div>
+    </div>
+    <aside class="x18-label" aria-label="Example: the label of an invented offer" data-i18n-aria="l18_label_aria"><!--SAMPLE_LABEL--></aside>
+  </div>
+</section>
+
+<!-- every tool once, under one name, with one short button -->
+<section class="x18-tools" id="start" aria-labelledby="tlH">
+  <div class="wrap">
+    <h2 class="d2" id="tlH" data-i18n="l18_tools_h">Free tools for your home</h2>
+    <ul class="p17-needs x18-tool-list">
+      <li><a class="need" href="__P_discover__">
+        <span class="need-t" data-i18n="nv_disc_t">Estimate for your home</span>
+        <span class="need-p" data-i18n="v17_n1_p">See which system fits your roof and your bill, from real sun data for your address.</span>
+        <span class="need-go" data-i18n="l18_go_est">See the estimate</span>
+      </a></li>
+      <li><a class="need" href="__P_verify__#quick">
+        <span class="need-t" data-i18n="nv_verify_t">Offer check</span>
+        <span class="need-p" data-i18n="v17_n2_p">Check the numbers, the equipment and the terms before you sign, and get the questions to ask.</span>
+        <span class="need-go" data-i18n="l18_go_check">Check the offer</span>
+      </a></li>
+      <li><a class="need" href="__P_sun__">
+        <span class="need-t" data-i18n="nv_sun_t">The sun over Moldova</span>
+        <span class="need-p" data-i18n="v17_n3_p_off">See what panels like yours should make in a day and in a year, from real sun data.</span>
+        <span class="need-go" data-i18n="l18_go_sun">Explore</span>
+      </a></li>
+      <!--MY_ON--><li><a class="need" href="/my/login">
+        <span class="need-t">My VoltMira</span>
+        <span class="need-p" data-i18n="v17_n3_p">Keep your home and every analysis of it in one free account, and come back to them any time.</span>
+        <span class="need-go" data-i18n="v17_n3_go">Open your account</span>
+      </a></li><!--/MY_ON-->
+    </ul>
+  </div>
+</section>
+
+<!-- why trust it, and why it is free: said once -->
+<section class="x18-trust" id="trust" aria-labelledby="trH">
+  <div class="wrap x18-trust-grid">
+    <div class="x18-who">
+      <h2 class="d2" id="trH" data-i18n="v12_tr_h">We don't sell solar. We check it.</h2>
+      <div class="w16-card">
+        <span class="w16-tile" aria-hidden="true">BT</span>
+        <div><p class="w16-name">Bogdan Toctarov</p><p class="w16-role" data-i18n="v16_w_role">Founder of VoltMira</p></div>
+      </div>
+      <p class="x18-who-p" data-i18n="v16_w_p">I built VoltMira so that anyone in Moldova who receives a solar offer can understand it before signing: checked figures, sources in plain sight, clear questions.</p>
+      <p class="x18-who-p" data-i18n="l18_indep">VoltMira sells no equipment and takes no commission from installers. No installer can pay to change what a check says, and the check reads an offer made in VoltMira Studio like any other.</p>
+      <ul class="x18-trust-links">
+        <li><a href="__P_methodology__" data-i18n="v12_tr_l_method">Methodology</a></li>
+        <li><a href="__P_methodology__#independence" data-i18n="l18_l_indep">How we stay independent</a></li>
+        <li><a href="/privacy" data-i18n="v12_tr_l_priv">Privacy policy</a></li>
+      </ul>
+    </div>
+    <div class="x18-free" id="pricing" aria-labelledby="frH">
+      <h3 id="frH" data-i18n="l18_free_h">Why is it free?</h3>
+      <p data-i18n="l18_free_p1">The tools for your home are free for homeowners, and they stay free.</p>
+      <p data-i18n="l18_free_p2">If VoltMira ever earns money, it will be from installers who use VoltMira Studio, never from you, and Studio can never change what a check says.</p>
+      <ul class="x18-plans">
+        <li><span class="x18-plan-k" data-i18n="fr_home_k">For your home</span><span class="x18-plan-p">0<small>MDL</small></span><a class="x18-plan-go" href="__P_discover__" data-i18n="l18_go_est">See the estimate</a></li>
+        <li><span class="x18-plan-k" data-i18n="fr_pro_k">For installers</span><span class="x18-plan-p">0<small>MDL</small></span><a class="x18-plan-go" href="/login" data-i18n="fr_pro_go">Open VoltMira Studio</a></li>
+      </ul>
+      <p class="x18-free-k" data-i18n="l18_free_k">No subscription, no fee per job, no commission.</p>
+    </div>
+  </div>
+</section>
+
+<!-- one compact band for installers -->
+<section class="x18-studio" id="studio" aria-labelledby="stH">
+  <div class="wrap x18-studio-grid">
+    <div class="x18-studio-text">
+      <p class="need-for" data-i18n="v17_for_pro">For installers and engineers</p>
+      <h2 class="d2" id="stH" data-i18n="l18_st_h">VoltMira Studio: offers your clients open, understand and sign</h2>
+      <ul class="x18-studio-list">
+        <li data-i18n="l18_st_1">You see when the client opens the offer.</li>
+        <li data-i18n="l18_st_2">Enquiries from your site, Viber, WhatsApp or the phone, in one list, each with where it came from.</li>
+        <li data-i18n="l18_st_3">The grid connection file filled in from the job's own data.</li>
+      </ul>
+      <div class="x18-studio-act">
+        <a class="btn btn-amber" href="/demo" data-i18n="l18_st_demo">Try the demo, no account</a>
+        <a class="btn btn-ghost" href="/login" data-i18n="l18_st_in">Create your workspace</a>
+      </div>
+      <p class="x18-studio-note" data-i18n="v17_m_note">The demo opens a workspace with invented clients. Nothing made there is sent to anyone.</p>
+    </div>
+    <figure class="x18-studio-shot">
+      <img src="/landing/v17/studio-__SHOT__-1400.webp" srcset="/landing/v17/studio-__SHOT__-900.webp 900w, /landing/v17/studio-__SHOT__-1400.webp 1400w" sizes="(min-width:1000px) 640px, 100vw" width="1400" height="875" alt="The VoltMira Studio dashboard of a demo workspace, with invented clients" data-i18n-alt="v17_m_alt" loading="lazy" decoding="async">
+      <figcaption data-i18n="v17_m_cap">A demo workspace. The clients and the figures are invented.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- a few answers, then the last word -->
+<section class="x18-faq" id="answers" aria-labelledby="aH">
+  <div class="wrap">
+    <h2 class="d2" id="aH" data-i18n="l18_faq_h">Questions</h2>
+    <div class="a17-grid">
+      <div class="a17-qa"><h3 data-i18n="v17_q1">Is it really free?</h3><!--MY_ON--><p data-i18n="v17_a1">Yes, on both sides. The estimate, the offer check and My VoltMira cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_ON--><!--MY_OFF--><p data-i18n="v17_a1_off">Yes, on both sides. The estimate and the offer check cost nothing, and neither does VoltMira Studio. There is no subscription, no fee per job and no commission.</p><!--/MY_OFF--></div>
+      <div class="a17-qa"><h3 data-i18n="v17_q2">If installers use VoltMira Studio, is the check still independent?</h3><p data-i18n="v17_a2">Yes. Studio makes the installer's offer; the check reads it like any other offer, by the same published method, and does not know which tool made it. No installer can pay for a better result, and nobody pays us at all.</p></div>
+      <div class="a17-qa"><h3 data-i18n="l18_q_acc">How exact is the estimate?</h3><p data-i18n="l18_a_acc">It is a preliminary estimate, not an engineering certificate. It uses the sun data for your address and states its assumptions and its uncertainty, so you can see what would change the result.</p></div>
+      <!--MY_ON--><div class="a17-qa"><h3 data-i18n="v17_q4">Does my installer see what I save?</h3><p data-i18n="v17_a4">No. What you save in My VoltMira is kept in a database separate from VoltMira Studio, and only you can read it.</p></div><!--/MY_ON--><!--MY_OFF--><div class="a17-qa"><h3 data-i18n="v17_q4_off">Do I need an account?</h3><p data-i18n="v17_a4_off">No. The estimate and the offer check work without an account or a password.</p></div><!--/MY_OFF-->
+    </div>
+    <p class="a17-more"><a href="__P_faq__" data-i18n="v12_tr_l_faq">All questions</a></p>
+  </div>
+  <div class="wrap"><div class="x18-end">
+    <h2 class="x18-end-h" data-i18n="l18_end_h">Before you sign, ask for a second opinion.</h2>
+    <div class="x18-end-act">
+      <a class="btn btn-amber" href="__P_verify__#quick" data-i18n="l18_go_check">Check the offer</a>
+      <a class="x18-link" href="__P_discover__" data-i18n="l18_go_est">See the estimate</a>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<!--INCLUDE:footer-->
+
+<script src="/landing/v12/site.js?v=2" defer></script>
+<script src="/landing/v12/addrpick.js?v=2" defer></script>
+<script src="/landing/v17/hero.js?v=1" defer></script>
+<script src="/landing/v18/home18.js?v=1" defer></script>
+</body>
+</html>

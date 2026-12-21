@@ -27,6 +27,7 @@ import RoofSatellite from "../../../components/RoofSatellite.jsx";
 import RoofPhotoPlan from "../../../components/RoofPhotoPlan.jsx";
 import { HEAD_EMBED_CSS } from "../../../lib/monoEmbed.js";
 import { introParas } from "../../../lib/offerIntro.js";
+import { gridTimingVars } from "../../../lib/gridTiming.js";
 
 // A top-down snapshot of the roof Site Designer actually drew: each plane's
 // real outline, the real fitted panel rectangles and any obstacles skipped.
@@ -132,6 +133,9 @@ function css({ headL, headR, footL, pageParts }) {
   .q-hero > svg{flex:none;width:100%!important;height:auto!important;max-width:none!important;border-radius:0!important}
   /* the photograph takes whatever the page has left, so a long title or address never pushes the foot off the page */
   .q-hero.c-photo{flex:1 1 0;height:auto;min-height:85mm}
+  /* the client's roof from above as the cover: it fills the photograph's box (cropping only the surroundings), no bands */
+  .q-hero.c-photo{position:relative}
+  .q-hero.c-photo > svg.is-fill{position:absolute;inset:0;height:100%!important}
   .q-cap{margin-top:1.5mm!important;font-size:9px;color:${MUTED}}
   .c-title{margin-top:8mm}
   .c-title h1{font-size:33px;line-height:1.08;letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere}
@@ -280,6 +284,7 @@ function css({ headL, headR, footL, pageParts }) {
   .q-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3mm;margin:0;padding:0;list-style:none}
   .q-steps li{border-top:2px solid ${FOREST};padding-top:1.3mm;font-size:9.6px;font-weight:600;line-height:1.3}
   .q-steps li span{display:block;font-family:${M};font-weight:500;font-size:9.5px;color:${FOREST}}
+  .q-grid-t{margin-top:2.5mm!important;max-width:150mm}
   .q-pay td{font-size:10.5px}
   .q-pay td.pct{width:14mm;font-family:${M};font-weight:500}
   .q-pay td.num{font-family:${D};font-weight:700}
@@ -328,7 +333,7 @@ const KIND_ICON = { panel: Sun, inverter: Zap, battery: BatteryFull };
 const REP_HOME = "/landing/v15/photo/bldg-1800.webp";
 const REP_FIELD = "/landing/v15/photo/solar-1800.webp";
 
-export default function PrintSheet({ code = "", company, inputs, quote: q, lang, sentAt = null, preparedBy = null, bom = [], roofAreaM2 = null, roofOrientation = null, roofPlanes = null, roofSat = null, roofSite = null, roofPhoto = null, roofPhotoPlace = null, acceptUrl = "", fx = null, signed = null, legal = null, vatRatePct = 0, options = [], paySchedule = null, terms = null, photos = {}, expired = false, intro = null }) {
+export default function PrintSheet({ code = "", draft = false, company, inputs, quote: q, lang, sentAt = null, preparedBy = null, bom = [], roofAreaM2 = null, roofOrientation = null, roofPlanes = null, roofSat = null, roofSite = null, roofPhoto = null, roofPhotoPlace = null, acceptUrl = "", fx = null, signed = null, legal = null, vatRatePct = 0, options = [], paySchedule = null, terms = null, photos = {}, expired = false, intro = null, gridTiming = null }) {
   // every figure comes from offerFigures.js, which the web offer reads too: the PDF and the page cannot disagree
   const F = offerFigures({ code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, photos, fx });
   const { loc, fmt, nf, E, hz, bands, lifeNet, loan, kwU, kwp, kwh, consEff, priceY, inflPct, degrPct, lines, battKwh, items, many,
@@ -355,16 +360,21 @@ export default function PrintSheet({ code = "", company, inputs, quote: q, lang,
 
   // the cover's photograph: the installer's own photo of this roof, else a representative one (said so under it)
   const roofCount = (r) => r.quoted || r.planes.reduce((s, pl) => s + pl.panels.length, 0);
+  // no photo of their own, but the roof was drawn: the client's own house from above, with the panels on it (offers from 2026-12-20)
+  const satCover = !roofPhoto && !!roofSat?.cover;
   const cover = roofPhoto && roofPhotoPlace && roofSat
     ? { el: <RoofPhotoPlan photo={roofPhoto} place={roofPhotoPlace} roof={roofSat} />, cap: tr("pdf_roof_photo_plan_note", { n: roofCount(roofSat) }) }
     : roofPhoto
       // eslint-disable-next-line @next/next/no-img-element
       ? { el: <img src={roofPhoto} alt="" />, cap: tr("pdf_roof_photo_note") }
-      // eslint-disable-next-line @next/next/no-img-element
-      : { el: <img src={(Number(inputs.kw) || 0) > 30 ? REP_FIELD : REP_HOME} alt="" />, cap: p("q4_photo_rep") };
+      : satCover
+        ? { el: <RoofSatellite roof={roofSat} width={640} height={500} boost={1.5} fill />, cap: tr("pdf_roof_sat_note", { n: roofCount(roofSat) }) + " Imagery © Esri, Maxar." }
+        // eslint-disable-next-line @next/next/no-img-element
+        : { el: <img src={(Number(inputs.kw) || 0) > 30 ? REP_FIELD : REP_HOME} alt="" />, cap: p("q4_photo_rep") };
   // page 2: the property from above (every offer shows it: the drawn roof, else the pin, else the area of the address)
   const hasRoof = Array.isArray(roofPlanes) && roofPlanes.length > 0;
-  const above = roofSat
+  // (when the roof from above is already the cover, page 2 shows the plan of the panels instead)
+  const above = roofSat && !satCover
     ? { el: <RoofSatellite roof={roofSat} />, cap: tr("pdf_roof_sat_note", { n: roofCount(roofSat) }), sat: true }
     : hasRoof
       ? { el: <RoofSnapshotSVG planes={roofPlanes} />, cap: tr("pdf_roof_snap_note", { n: roofPlanes.reduce((s, pl) => s + pl.panels.length, 0) }), plan: true }
@@ -693,6 +703,7 @@ export default function PrintSheet({ code = "", company, inputs, quote: q, lang,
           <ol className="q-steps">
             {[1, 2, 3, 4, 5, 6].map((i) => <li key={i}><span>{i}</span>{p("q4_s" + i)}</li>)}
           </ol>
+          {gridTiming && <p className="q-note q-grid-t">{p("q4_grid_typical", gridTimingVars(gridTiming, lang))}</p>}
         </section>
 
         <section className="q-sec">
@@ -708,7 +719,7 @@ export default function PrintSheet({ code = "", company, inputs, quote: q, lang,
 
         <section className="q-sec q-acc">
           <h3>{p("q4_acc_h")}</h3>
-          <p>{p("q4_acc_stmt", { r: code || "" })}</p>
+          <p>{draft || !code ? p("q4_acc_stmt_np") : p("q4_acc_stmt", { r: code })}</p>
           {signed?.name ? (
             <p className="q-signed"><b>{p("sig_print", { name: signed.name, date: signed.date || "", level: p(signed.level === "qualified" ? (signed.simulated ? "lvl_simulated" : "lvl_qualified") : "lvl_simple") })}</b></p>
           ) : (

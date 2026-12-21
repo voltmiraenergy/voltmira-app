@@ -50,7 +50,7 @@ export function useEditorStep(initial = "client") {
   return [step, go];
 }
 
-export default function EditorSteps({ step, onStep, done = {}, lang }) {
+export default function EditorSteps({ step, onStep, done = {}, check = {}, lang }) {
   const onKey = (e) => {
     const i = STEPS.findIndex((s) => s.id === step);
     let n = -1;
@@ -70,10 +70,11 @@ export default function EditorSteps({ step, onStep, done = {}, lang }) {
           const on = s.id === step;
           return (
             <button key={s.id} type="button" role="tab" id={"qs-tab-" + s.id} aria-selected={on} aria-controls={panelId(s.id)}
-              tabIndex={on ? 0 : -1} className={"qs-tab" + (done[s.id] ? " is-done" : "")} onClick={() => onStep(s.id, { scroll: false })}>
+              tabIndex={on ? 0 : -1} title={!done[s.id] && check[s.id] ? st("step_check", lang) : undefined} className={"qs-tab" + (done[s.id] ? " is-done" : check[s.id] ? " is-check" : "")} onClick={() => onStep(s.id, { scroll: false })}>
               <span className="qs-n" aria-hidden="true">{i + 1}</span>
               <span className="qs-l">{st(s.label, lang)}</span>
               {done[s.id] && <span className="sr">, {st("step_done", lang)}</span>}
+              {!done[s.id] && check[s.id] && <span className="sr">, {st("step_check", lang)}</span>}
             </button>
           );
         })}

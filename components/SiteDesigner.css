@@ -301,6 +301,9 @@ html[data-theme="dark"] .app .sd-shell { --sd-on-green: #07130D; }
 .app .sd-metrics dt { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .sd-metrics dd { font-size: 14.5px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app .sd-warn { font-size: 13px; color: var(--red); line-height: 1.45; }
+/* the roof designed on its own, and strings that all pass: said in the brand green, no icon */
+.app .sd-okline { font-size: 13px; color: var(--green); font-weight: 600; line-height: 1.45; }
+.app .sd-autonote { display: grid; gap: 4px; }
 .app .sd-apply { min-height: 54px; }
 /* the pinned result never takes more than half the panel: the settings above keep their room */
 .app .sd-side { overflow: hidden; }

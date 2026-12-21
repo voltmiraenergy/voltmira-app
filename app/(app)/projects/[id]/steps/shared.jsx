@@ -205,14 +205,14 @@ export function CheckRow({ on, label, sub, onChange }) {
 // field keeps the text being typed ("3," then "3,4") and only converts what it
 // hands on; it shows the stored amount, in the offer's currency, again once it
 // loses focus. allowZero: an empty or 0 field means 0 (a loan), not "ignore".
-export function LocalMoneyInput({ eur, fmt, onEur, dec = 2, allowZero = false, maxEur = 0, className = "input" }) {
+export function LocalMoneyInput({ eur, fmt, onEur, dec = 2, allowZero = false, maxEur = 0, className = "input", id }) {
   const [draft, setDraft] = useState(null);
   const f = 10 ** dec;
   const shown = draft ?? String(Math.round(fmt.toLocal(eur) * f) / f);
   // maxEur: an amount above it is not taken (the field goes back to the saved one when left), as the euro field's max does
   const maxLocal = maxEur > 0 ? Math.floor(fmt.toLocal(maxEur) * f) / f : undefined;
   return (
-    <input className={className} type="number" step={dec > 0 ? 1 / f : 1} min="0" max={maxLocal} value={shown}
+    <input id={id} className={className} type="number" step={dec > 0 ? 1 / f : 1} min="0" max={maxLocal} value={shown}
       onFocus={() => setDraft(shown)} onBlur={() => setDraft(null)}
       onChange={(e) => {
         setDraft(e.target.value);

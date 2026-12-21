@@ -14,6 +14,9 @@
 // Every row also says where the job stands on the planned line
 // (lib/workflow.js) and the ONE next step, linked to where it is done; the
 // list filters and sorts by that stage too (?stage=deposit, ?sort=stage).
+//
+// The same rows can be seen on a map (?show=map, 2026-12-20, the Glint review: "a pipeline map"): every quote with a
+// pinned place, by phase (components/PipelineMap.jsx, lib/pipelineMap.js). The filters above apply to both.
 import "../dx.css";
 import "./quotes.css";
 import Link from "next/link";
@@ -40,6 +43,8 @@ import { workflowsFor, stageOrder, STAGES } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
 import StageFilter from "./StageFilter.jsx";
 import { appTitle } from "../../../lib/pageTitle.js";
+import PipelineMap from "../../../components/PipelineMap.jsx";
+import { pipelinePlaces } from "../../../lib/pipelineMap.js";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = appTitle("nav_projects");
@@ -90,6 +95,7 @@ export default async function Projects(props) {
   const q = (searchParams?.q || "").slice(0, 80);
   const sort = SORTS.includes(searchParams?.sort) ? searchParams.sort : "updated";
   const dir = searchParams?.dir === "asc" ? "asc" : "desc";
+  const show = searchParams?.show === "map" ? "map" : "";
   const sgn = dir === "asc" ? 1 : -1;
 
   const sb = await supabaseServer();
@@ -204,7 +210,7 @@ export default async function Projects(props) {
   const pageRows = rows.slice(pStart, pStart + PAGE_SIZE);
 
   const href = (o = {}) => {
-    const s = { status, view, stage, q, sort, dir, ...o };
+    const s = { status, view, stage, q, sort, dir, show, ...o };
     const parts = [];
     if (s.status && s.status !== "all") parts.push("status=" + s.status);
     if (s.view) parts.push("view=" + s.view);
@@ -213,6 +219,7 @@ export default async function Projects(props) {
     if (s.sort && s.sort !== "updated") parts.push("sort=" + s.sort);
     if (s.dir && s.dir !== "desc") parts.push("dir=" + s.dir);
     if (s.page && s.page > 1) parts.push("page=" + s.page);
+    if (s.show) parts.push("show=" + s.show);
     return "/projects" + (parts.length ? "?" + parts.join("&") : "");
   };
 
@@ -272,6 +279,15 @@ export default async function Projects(props) {
       .map((sId) => ({ value: sId, label: sId === "lost" ? t("st_lost", lang) : stageName(sId, lang, co?.default_market === "UA" ? "UA" : "MD"), n: stageCount[sId], href: href({ stage: sId, page: 1 }) })),
   ];
 
+  // the map shows every row the filters let through (not one page of them), lost ones left out
+  const mapData = show === "map" ? pipelinePlaces(rows) : null;
+  const mapPoints = (mapData?.points || []).map(({ id, lat, lon, phase, row: { p, q: qq, w } }) => ({
+    id, lat, lon, phase, href: `/projects/${p.id}`,
+    title: p.title || t("untitled", lang), sub: p.client_name || p.address || "",
+    stage: describe(w, lang, now).stage || "",
+    value: Number(p.kw) > 0 ? fmt(qq.grossCost) : "", kw: Number(p.kw) > 0 ? `${nf(p.kw, 1)} kW` : "",
+  }));
+
   const sentTile = tiles.find((x) => x.s === "sent");
   const visibleViews = VIEWS.filter((v) => viewCount[v] > 0 || view === v);
 
@@ -312,6 +328,7 @@ export default async function Projects(props) {
           {stage && <input type="hidden" name="stage" value={stage} />}
           {sort !== "updated" && <input type="hidden" name="sort" value={sort} />}
           {dir !== "desc" && <input type="hidden" name="dir" value={dir} />}
+          {show && <input type="hidden" name="show" value={show} />}
           <Svg d="search" size={16} />
           <input name="q" defaultValue={q} placeholder={t("proj_search", lang)} aria-label={t("proj_search", lang)} />
           {q && <Link href={href({ q: "", page: 1 })} className="dx-find-x" aria-label={t("q_view_clear", lang)}><Svg d="x" size={14} /></Link>}
@@ -328,9 +345,33 @@ export default async function Projects(props) {
             ))}
           </div>
         )}
+        <div className="q-show" role="group" aria-label={t("pm_show", lang)}>
+          <Link href={href({ show: "", page: 1 })} className={show ? "" : "on"} aria-current={show ? undefined : "page"}>{t("pm_list", lang)}</Link>
+          <Link href={href({ show: "map", page: 1 })} className={show ? "on" : ""} aria-current={show ? "page" : undefined}>{t("pm_map", lang)}</Link>
+        </div>
       </div>
 
-      {pageRows.length ? (
+      {show === "map" ? (
+        <section className="dx-card q-mapcard">
+          {status === "lost" || stage === "lost" ? (
+            <div className="dx-empty"><b>{t("pm_lost", lang)}</b></div>
+          ) : mapPoints.length ? (
+            <>
+              <PipelineMap points={mapPoints} counts={mapData.counts} labels={{
+                phases: Object.fromEntries(["sell", "close", "build", "run"].map((ph) => [ph, wt("ph_" + ph, lang)])),
+                legend: t("pm_legend", lang), aria: t("pm_aria", lang), open: t("pm_open", lang),
+                stage: wt("pj_col", lang), value: t("col_value", lang), system: t("col_system", lang),
+              }} />
+              {mapData.unplaced > 0 && <p className="q-map-note">{t("pm_unplaced", lang, { n: mapData.unplaced })}</p>}
+            </>
+          ) : (
+            <div className="dx-empty">
+              <b>{t("pm_none_t", lang)}</b>
+              <span>{t("pm_none", lang)}</span>
+            </div>
+          )}
+        </section>
+      ) : pageRows.length ? (
         <form action={bulkStatus} className="bulk-form">
           {/* Bulk editor: tick rows, then apply a status (or delete) to all at once.
               The bar stays hidden (CSS :has) until at least one row is ticked, so it
@@ -365,20 +406,23 @@ export default async function Projects(props) {
                           <div className="row-id-tx">
                             <div className="q-title-row">
                               <Link className="t-title" href={`/projects/${p.id}`}>{p.title || t("untitled", lang)}</Link>
+                              {mixedMarkets && p.market ? <span className="q-tag">{p.market}</span> : null}
                               {p.notes ? <span className="note-dot" title={p.notes} aria-label={t("has_notes", lang)}><Svg d="note" size={13} /></span> : null}
                             </div>
-                            <div className="t-sub">{p.client_name}{mixedMarkets && p.market ? <span className="q-tag">{p.market}</span> : null}</div>
+                            {p.client_name ? <div className="t-sub">{p.client_name}</div> : null}
                           </div>
                         </div>
                       </td>
                       <td className="c-sys dx-num">
-                        {nf(p.kw, 1)} kW
+                        {/* a quote that opened empty (lib/newQuote.js) has no size yet: it says so, not "0 kW" */}
+                        {Number(p.kw) > 0 ? <>{nf(p.kw, 1)} kW</> : <span className="t-sub">{t("q_no_system", lang)}</span>}
                         {p.batt ? <span className="q-tag batt">{t("q_batt", lang)}</span> : null}
                       </td>
-                      <td className="c-pb dx-num">{yrsF(qq.payback)} {t("yrs", lang)}</td>
+                      {/* The label only shows on the card layout, which has no column header. */}
+                      <td className="c-pb dx-num"><span className="q-k">{t("col_payback", lang)} </span>{Number(p.kw) > 0 ? <>{yrsF(qq.payback)} {t("yrs", lang)}</> : null}</td>
                       {/* contract value you invoice (pre-grant), so these rows sum
                           to the dashboard's Pipeline KPI */}
-                      <td className="c-val dx-num num">{fmt(qq.grossCost)}</td>
+                      <td className="c-val dx-num num">{Number(p.kw) > 0 ? fmt(qq.grossCost) : null}</td>
                       <td className="c-st">
                         <StatusChip id={p.id} status={p.status} lang={lang} />
                         {sent && !stale && <div className={`age ${agingTier(sentOf(p))}`}>{agingLabel(sentOf(p), lang)}</div>}

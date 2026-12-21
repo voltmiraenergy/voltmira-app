@@ -69,4 +69,28 @@ export const MODULES = [
       [475, 46.4, 10.24, 55.0, 10.93, 23.8],
     ],
   }),
+  // Phono Solar Draco N-TOPCon 96-16BB, 440 to 460 W. Datasheet GL-EN-VERSION 2025.05.10, page 2, STC. The sheet prints each power twice:
+  // the "1000V" row (PS…L8GF-16/QNH) and the "1500V" row (PS…L8GFH-16/QNH), the same electrical values, two maximum system voltages, so
+  // they are two entries. "L816" lets a line written without the GF/GFH letters ("PS460L8-16/QMH", the name VoltMira's supplier catalog
+  // carried until 2026-12-20) be offered these as candidates, never matched to them.
+  ...[["GF", 1000], ["GFH", 1500]].flatMap(([suffix, maxV]) => family({
+    maker: "Phono Solar", makerKeys: ["PHONO"], family: "Draco N-TOPCon 96-16BB", familyKeys: ["L8GF16", "L8GFH16", "L816"],
+    source: "phono-draco-n-96-16bb-2025-05",
+    idOf: (w) => `PS${w}L8${suffix}-16/QNH`,
+    shared: {
+      tcPmax: v(-0.29, "%/°C"), tcVoc: v(-0.25, "%/°C"), tcIsc: v(0.04, "%/°C"),
+      noct: v(42, "°C", { tolerance: 2 }),
+      maxSystemV: v(maxV, "V", { printed: `${maxV}V (the model's row in the table)` }),
+      maxFuseA: v(30, "A"),
+      tempMinC: v(-40, "°C"), tempMaxC: v(85, "°C"),
+      powerTolerancePct: v(null, "%", { min: 0, max: 3, printed: "0~+3%" }),
+    },
+    rows: [
+      [440, 29.59, 14.87, 35.17, 15.54, 22.02],
+      [445, 29.87, 14.90, 35.48, 15.58, 22.27],
+      [450, 30.15, 14.93, 35.79, 15.62, 22.52],
+      [455, 30.42, 14.96, 36.09, 15.66, 22.77],
+      [460, 30.69, 14.99, 36.40, 15.70, 23.02],
+    ],
+  })),
 ];

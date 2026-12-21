@@ -45,7 +45,7 @@ const quoteCounts = (bom) => {
 };
 import { quote, MARKETS, FX, effectiveConsumption } from "@voltmira/engine";
 import { financials, bomTotal } from "../../../../lib/quoteAnalysis.js";
-import { startYearOf, mdFeedFor } from "../../../../lib/quoteInput.js";
+import { startYearOf, mdFeedFor, offerPriceInput } from "../../../../lib/quoteInput.js";
 import { t } from "../../../../lib/i18n.js";
 import { dec } from "../../../../lib/decimals.js";
 import { xt } from "../../../../lib/integrationText.js";
@@ -54,7 +54,8 @@ import { catalogBom } from "../../../../lib/quoteOptions.js";
 import { fmtDate } from "../../../../lib/tz.js";
 import { blendYields, fetchSideYield } from "../../../../lib/sideYield.js";
 import { withLoss } from "../../../../lib/skyShare.js";
-import { roofSummaryFor } from "../../../../lib/roofWiring.js";
+import { roofSummaryFor, roofForCount } from "../../../../lib/roofWiring.js";
+import { matchSpec } from "../../../../lib/designCheck.js";
 import { moneyFormatter, numFor } from "../../../../lib/money.js";
 import { effectiveOfferCurrency, currencyOnMarketChange, betterCurrencyFor, normCurrency } from "../../../../lib/offerCurrency.js";
 import { saveOutbox, readOutbox, clearOutbox, isNetworkError } from "../../../../lib/offline.js";
@@ -108,6 +109,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     uaPlan: initial.ua_plan && typeof initial.ua_plan === "object" ? initial.ua_plan : {},
     // The currency this offer is written in; null follows the workspace.
     offerCurrency: normCurrency(initial.offer_currency),
+    // The installer's own price for this client, in EUR (supabase/add-offer-price.sql); 0 follows the rate in Settings.
+    offerPrice: Number(initial.offer_price) > 0 ? +initial.offer_price : 0,
   });
   // The newest state, for handlers that run after an await (a PVGIS lookup, the designer closing):
   // merging into the render's copy of `p` would put back whatever was typed in the meantime.
@@ -122,6 +125,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // selects: { kind: "switched" | "suggest", currency } (lib/offerCurrency.js).
   const [curNote, setCurNote] = useState(null);
   const [saved, setSaved] = useState("saved");     // saved | saving | error
+  // the price typed for this offer could not be kept: the database has not had add-offer-price.sql yet
+  const [priceNotKept, setPriceNotKept] = useState(false);
   // what went wrong with sending, the PDF or the sun data, said under the action buttons with the way to try again
   // ({ text, retry? }); it replaces the browser alerts and the failures that used to close a tab without a word
   const [flowMsg, setFlowMsg] = useState(null);
@@ -248,12 +253,16 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // how many years of it the client gets (engine: startYear).
   const startYear = useMemo(() => startYearOf(initial.created_at), [initial.created_at]);
 
-  // Quote price is driven entirely by system size (kW × rate + battery); the
-  // bill of materials is the installer's cost, not a price override (see
-  // lib/quoteInput.js).
+  // Quote price is driven by system size (kW × rate + battery), unless the installer typed their own price for
+  // this client in the Price step (offerPriceInput, lib/quoteInput.js); the bill of materials is the installer's
+  // cost, never a price override.
   const q = useMemo(
-    () => quote({ ...p, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) }, E),
+    () => quote({ ...p, startYear, ...offerPriceInput(p.offerPrice), ...(feedOverride ? { feedOverride } : {}) }, E),
     [p, E, feedOverride, startYear]);
+  // the same system at the rate in Settings: what the typed price is compared with, and where "back to Settings" goes
+  const rateGross = useMemo(
+    () => (Number(p.offerPrice) > 0 ? quote({ ...p, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) }, E).e.grossCost : q.e.grossCost),
+    [p, E, feedOverride, startYear, q]);
   // Money in the OFFER's currency (by default the workspace's: lei in Moldova)
   // at today's rate; the engine and the stored quote stay in EUR
   // (lib/money.js). Every figure below, and every panel handed `fmt`, follows it.
@@ -335,7 +344,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         tariff_mode: next.tariffMode || "flat",
         ...(next.market === "UA" ? { ua_plan: next.uaPlan || {} } : {}),
         offer_currency: normCurrency(next.offerCurrency),
+        offer_price: Number(next.offerPrice) > 0 ? Math.round(Number(next.offerPrice) * 100) / 100 : null,
       }, { skip: missingCols.current });
+      setPriceNotKept(dropped.includes("offer_price") && Number(next.offerPrice) > 0);
       // a missing column stays missing until its migration runs: said once, and not sent again on every save
       for (const c of dropped) if (!missingCols.current.has(c)) { missingCols.current.add(c); console.warn(`${c} not stored: this database has not had its migration yet`); }
       // The one status change the editor makes itself, draft to sent when the offer goes out: written
@@ -423,6 +434,41 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     update({ bom: [...kept, line] });
   }
 
+  // The design checks' one-click fixes (components/DesignChecks.jsx). Each changes one thing on the quote's first line of
+  // that kind and nothing else: its quantity, its price and the rest of the line stay as the installer set them.
+  const firstLine = (bom, kind) => bom.findIndex((l) => l?.kind === kind && (Number(l.qty) || 0) > 0);
+  // the exact register model for a line whose own name was only close to it (the installer picked it)
+  function setLineModel({ kind, brand, model }) {
+    const bom = Array.isArray(pRef.current.bom) ? pRef.current.bom : [];
+    const at = firstLine(bom, kind);
+    if (at < 0 || !model) return;
+    setBom(bom.map((l, i) => (i === at ? { ...l, brand: brand || l.brand, model } : l)));
+  }
+  // as many of the quote's inverter as end the clipping
+  function setInverterQty(n) {
+    const bom = Array.isArray(pRef.current.bom) ? pRef.current.bom : [];
+    const at = firstLine(bom, "inverter");
+    if (at < 0 || !(n >= 1)) return;
+    setBom(bom.map((l, i) => (i === at ? { ...l, qty: Math.round(n) } : l)));
+  }
+  // as many panels as the quote's inverters take; a roof set to its own count follows the quote again, so the two agree
+  function setPanelQty(n) {
+    const cur = pRef.current;
+    const bom = Array.isArray(cur.bom) ? cur.bom : [];
+    const at = firstLine(bom, "panel");
+    if (at < 0 || !(n >= 1)) return;
+    const next = bom.map((l, i) => (i === at ? { ...l, qty: Math.round(n) } : l));
+    const patch = { bom: next, ...powerPatch(next, { follow }) };
+    // the roof follows the quote's new count; where that would leave a panel on no string, its sides are planned again
+    // (lib/roofWiring.js roofForCount)
+    const sd = cur.siteDesign;
+    if (sd && Array.isArray(sd.planes) && sd.planes.length && sd.layout) {
+      const nextSd = roofForCount(sd, { bom: next, kw: patch.kw ?? cur.kw, market: cur.market }, Math.round(n));
+      if (nextSd && (sd.layout.fill !== "target" || nextSd.planes !== sd.planes)) patch.siteDesign = nextSd;
+    }
+    update(patch);
+  }
+
   // Picking a different place invalidates a PVGIS yield fetched for the old one
   // — keeping it would quote this roof with another town's sunshine. Moving the
   // pin within ~1 km is the same PVGIS cache cell, so that keeps the yield.
@@ -474,6 +520,35 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     } finally { setPvgisBusy(false); }
   }
 
+  // The solar data comes by itself (Studio review, 2026-12-20): a draft quote with a place on the map and no PVGIS yield yet
+  // asks for it in the background as soon as the address is picked (or the quote opens), and quietly tries again later if
+  // PVGIS does not answer: 4 tries, after 0 s, 8 s, 30 s and 90 s, never a message. A roof drawn side by side gets its
+  // yield from its sides (the designer), not from this south-facing default, so it is left alone. The button stays for a
+  // fresh lookup by hand, and a new place clears the old yield (pickAddress), which starts this again.
+  const [pvgisTick, setPvgisTick] = useState(0);
+  const pvgisAuto = useRef({ key: "", tries: 0 });
+  useEffect(() => {
+    const cur = pRef.current;
+    if (cur.lat == null || cur.lon == null || cur.yieldOverride || cur.status !== "draft") return;
+    if ((Array.isArray(cur.siteDesign?.sides) ? cur.siteDesign.sides : []).some((x) => x.count > 0)) return;
+    const key = `${Number(cur.lat).toFixed(5)},${Number(cur.lon).toFixed(5)}`;
+    const st = pvgisAuto.current;
+    if (st.key !== key) { st.key = key; st.tries = 0; }
+    if (st.tries >= 4) return;
+    let gone = false;
+    const timer = setTimeout(async () => {
+      st.tries += 1;
+      let j = null;
+      try { const r = await fetch(`/api/pvgis?lat=${cur.lat}&lon=${cur.lon}`); j = r.ok ? await r.json() : null; } catch { j = null; }
+      if (gone) return;
+      const now = pRef.current;
+      const same = now.lat === cur.lat && now.lon === cur.lon && !now.yieldOverride;
+      if (same && j?.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
+      else if (same) setPvgisTick((n) => n + 1);
+    }, [0, 8000, 30000, 90000][st.tries]);
+    return () => { gone = true; clearTimeout(timer); };
+  }, [p.lat, p.lon, p.yieldOverride, p.status, pvgisTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // The Site Designer hands back a real, physical panel count per roof plane
   // (lib/roofLayout.js's fitPanels), each with its own drawn tilt/azimuth —
   // so this is the one place that actually exercises /api/pvgis's angle/
@@ -484,7 +559,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // current drawn layout implies — same engine call as the main quote above,
   // just with kw swapped for the layout's, so the two can never disagree.
   const computeSiteDesignQuote = useCallback((kw, extra) =>
-    quote({ ...p, kw, costOverride: 0, ...(extra || {}), ...(feedOverride ? { feedOverride } : {}) }, E),
+    quote({ ...p, kw, ...offerPriceInput(p.offerPrice), ...(extra || {}), ...(feedOverride ? { feedOverride } : {}) }, E),
     [p, E, feedOverride]);
 
   // the roof side that holds most of the panels: the one the structural loads read (they read
@@ -526,10 +601,12 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       patch.bom = hasPanelLine
         ? bomArr.map((l) => {
             if (l.kind === "panel") {
-              // a different model brings its own rating and list price; the same model keeps the installer's price
+              // a different model brings its own rating and list price; the same model (by any of its names, lib/designCheck.js
+              // matchSpec) keeps the installer's own name and price
               const cat = findPanel(layout.panelId);
-              const changed = l.brand !== layout.panelBrand || l.model !== layout.panelModel;
-              return { ...l, qty: layout.totalCount, brand: layout.panelBrand, model: layout.panelModel, ...(changed && cat ? { spec: `${cat.watt} W`, unit_price: cat.price } : {}) };
+              const same = (l.brand === layout.panelBrand && l.model === layout.panelModel) || (!!cat && matchSpec([cat], l) === cat);
+              if (same) return { ...l, qty: layout.totalCount };
+              return { ...l, qty: layout.totalCount, brand: layout.panelBrand, model: layout.panelModel, ...(cat ? { spec: `${cat.watt} W`, unit_price: cat.price } : {}) };
             }
             // Only swap an EXISTING mount line's product, never add or
             // remove one — an installer's custom BOM keeps its own shape.
@@ -565,13 +642,15 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
 
   // an offer refused because the electricity price is not a price for one kWh (lib/priceRange.js) says so; anything else
   // keeps the message of the button that asked
-  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : fallback);
+  // refusals the installer fixes in the editor (no retry button): a price that is not one for a kWh, or a quote with no system yet
+  const refused = (e) => e?.message === "price_range" || e?.message === "no_system";
+  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : e?.message === "no_system" ? st("no_system_offer", lang) : fallback);
 
   async function makeProposal() {
     await ensureEquipment();
     let code;
     try { code = await sendOffer(initial.id); } catch (e) {
-      if (e?.message === "price_range") { setFlowMsg({ text: offerFail(e, "") }); return null; }
+      if (refused(e)) { setFlowMsg({ text: offerFail(e, "") }); return null; }
       throw e;
     }
     setPropUrl(`${location.origin}/p/${code}`);
@@ -605,7 +684,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       }
     } catch (e) {
       if (tab) tab.close();
-      setFlowMsg({ text: offerFail(e, tr("send_fail")), retry: e?.message === "price_range" ? null : () => sendVia(app) });
+      setFlowMsg({ text: offerFail(e, tr("send_fail")), retry: refused(e) ? null : () => sendVia(app) });
     } finally {
       setSendingVia(null);
     }
@@ -657,7 +736,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // no way back.
     if (isStandalone()) {
       let code = propUrl ? propUrl.split("/p/")[1] : null;
-      if (!code) { try { code = await sendOffer(initial.id); } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: e?.message === "price_range" ? null : downloadPdf }); return; } }
+      if (!code) { try { code = await sendOffer(initial.id); } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf }); return; } }
       if (p.status === "draft") update({ status: "sent" });
       openPdfInApp(`/api/proposal/${code}/pdf`, p.title || "");
       return;
@@ -676,7 +755,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       if (!code) code = await sendOffer(initial.id);
     } catch (e) {
       if (tab) tab.close();
-      setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: e?.message === "price_range" ? null : downloadPdf });
+      setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf });
       return;
     }
     if (p.status === "draft") update({ status: "sent" });
@@ -868,9 +947,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
 
   // what each step needs before it counts as filled: its number turns green (no tick)
   const sent = !!(proposalSentAt || propUrl || p.status !== "draft");
+  // A new quote starts at the database's 5,000 kWh (supabase/schema.sql). Left there, the step reads "to check", never done:
+  // an offer must not go out on a consumption nobody looked at.
+  const consDefault = !p.useMonthly && Number(p.cons) === 5000;
+  // a new quote opens empty (lib/newQuote.js BLANK_QUOTE): 0 kW reads "choose the system", never a 0 lei offer
+  const noSystem = !(Number(p.kw) > 0);
   const done = {
     client: !!String(p.client || "").trim() && (p.lat != null || !!String(p.address || "").trim()),
-    consum: consEff > 0 && Number(p.price) > 0,
+    consum: consEff > 0 && Number(p.price) > 0 && !consDefault,
     sistem: !!(pp?.known && pp.count > 0) && (Array.isArray(p.bom) ? p.bom : []).some((l) => l?.kind === "inverter"),
     pret: materials > 0,
     oferta: sent,
@@ -887,7 +971,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // where the job is in the workflow and the one next thing to do (lib/workflow.js): in the Offer step while the offer is
   // out, at the head of the Job tab once the job is signed; one instance, so #workflow always finds it
   const rail = (
-    <WorkflowRail projectId={initial.id} lang={lang} status={p.status}
+    <WorkflowRail projectId={initial.id} lang={lang} status={p.status} hideSend
       onAction={async (a) => {
         if (a.type === "send" || a.type === "copy_link") { makeProposal(); return true; }
         if (a.type === "invoice") { openInvoice(); return true; }
@@ -905,12 +989,15 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
 
   // what every step reads: the quote, its money format and the editor's own handlers
   const c = {
+    consDefault,
     lang, tr, p, pRef, update, fmt, nf, num, yrs, E, q, initial, team, catalog, canEditTechnical,
     clientRef, pickAddress, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
+    designRoof: () => setSiteDesignerOpen("auto"), setLineModel, setInverterQty, setPanelQty,
     prosumerWarn, prosumerLimitKw,
     consEff, mkt, isMD, isUA, buyback, sweepBase, applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh,
     pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX,
     fin, disc, setDisc, lifetime, netProfit, grants, vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn,
+    rateGross, priceNotKept, noSystem,
     cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia, sendingVia, histTick, rail, jobTab, jobCards, sent,
   };
 
@@ -928,7 +1015,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     : proposalSentAt ? { signed: false, date: fmtDate(proposalSentAt, dateLoc),
       valid: p.status !== "won" && p.status !== "lost" && validUntilStr ? tr("q_valid_until", { d: validUntilStr }) + (quoteStale ? ", " + tr("q_stale").toLowerCase() : "") : "" }
     : null;
-  const jobValue = fmt(q.e.cost);
+  const jobValue = noSystem ? st("sum_empty", lang) : fmt(q.e.cost);
   const jobValueSub = grants > 0 ? st("sum_grant", lang, { v: fmt(q.e.grossCost) }) : costPerW > 0 ? perW(costPerW) : "";
 
   return (
@@ -983,7 +1070,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
               </span>
             )}
             <button type="button" className="btn ghost qb-prev" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
-            <button type="button" className="btn amber qb-go" onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
+            {/* hidden on the Offer step, which has its own, and on a phone, where sending comes last, after the steps */}
+            <button type="button" className={"btn amber qb-go" + (step === "oferta" ? " is-here" : "")} onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
             <MoreMenu text={st("more", lang)} label={tr("more_actions")} items={[
               { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
               { label: tr("dl_pdf"), onClick: downloadPdf },
@@ -1022,7 +1110,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       <LinkLabels root="#q-offer" />
       <div className="qb-flow q-pane" id="q-offer" hidden={jobTab && view !== "offer"} role={jobTab ? "tabpanel" : undefined} aria-labelledby={jobTab ? "q-tab-offer" : undefined}>
         <div className="qb-main">
-          <EditorSteps step={step} onStep={goStep} done={done} lang={lang} />
+          <EditorSteps step={step} onStep={goStep} done={done} check={{ consum: consDefault, sistem: noSystem }} lang={lang} />
           <StepPane id="client" step={step}><ClientStep c={c} /><StepFoot id="client" onStep={goStep} lang={lang} /></StepPane>
           <StepPane id="consum" step={step}><ConsumptionStep c={c} /><StepFoot id="consum" onStep={goStep} lang={lang} /></StepPane>
           <StepPane id="sistem" step={step}><SystemStep c={c} /><StepFoot id="sistem" onStep={goStep} lang={lang} /></StepPane>
@@ -1033,7 +1121,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
           batt={!!p.batt} battKwh={Number(p.battKwh) || 0} consEff={consEff} coverage={coverage}
           perW={costPerW > 0 ? perW(costPerW) : ""} grants={grants} materials={materials} margin={margin} marginPct={marginPct}
-          yieldFromPvgis={!!p.yieldOverride} onAddCosts={toCosts} />
+          yieldFromPvgis={!!p.yieldOverride} onAddCosts={toCosts} empty={noSystem} onChoose={() => goStep("sistem")} />
       </div>
 
       {/* the job: where it is first, then its cards in the wide column and its summary beside them, as on the offer */}
@@ -1062,7 +1150,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             else if (!next.photoPlace) delete next.photoPlace;
             update({ siteDesign: next });
           }}
-          onApply={applySiteDesignLayout} applying={siteDesignApplying}
+          onApply={applySiteDesignLayout} applying={siteDesignApplying} autoStart={siteDesignerOpen === "auto"}
           projectInputs={p} onComputeQuote={computeSiteDesignQuote} money={fmt}
           // the roof plan PDF reads what is saved: the last edit goes now, not after the autosave's pause
           onFlush={async () => { clearTimeout(timer.current); await persist(pRef.current); }}

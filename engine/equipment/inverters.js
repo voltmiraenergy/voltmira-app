@@ -64,6 +64,34 @@ const deye1 = (kw, maxDcInputW, maxAcW, [ratedA220, ratedA, maxA220, maxA], batt
   source: DEYE1.source, status: "verified", caveats: ["max_dc_v_from_range"],
 });
 
+/* ---------- Deye SUN-3.6/5/6K-SG04LP1-EU: single-phase hybrid, low-voltage battery ---------- */
+// Datasheet "SUN-3/3.6/5/6K-SG04LP1-EU" (2024-05-13), page 2. Its "Max. PV Input Voltage (V) 500" is printed on its own (the SG03LP1
+// prints a range), so it carries no caveat. Two trackers of 13 A operating and 17 A short-circuit, one string each ("2/1+1"). The
+// full-power MPPT range is not printed, so none is kept; the operating range, 150 to 425 V, is. The two 3 kW models, with one
+// tracker, are not held.
+const DEYE1B = {
+  maker: "Deye", makerKeys: ["DEYE"], family: "SUN-SG04LP1 (single-phase hybrid)", familyKeys: ["SG04LP1"], source: "deye-sun-3-6k-sg04lp1-eu-240513",
+  shared: {
+    phases: v(1, ""), gridV: v(null, "V", { printed: "220/230, L+N+PE" }),
+    maxDcV: v(500, "V"), ratedDcV: v(370, "V"), startV: v(125, "V"),
+    mpptMinV: v(150, "V"), mpptMaxV: v(425, "V"),
+    effMaxPct: v(97.6, "%"), effEuPct: v(96.5, "%"),
+  },
+};
+const deye1b = (kw, maxDcInputW, maxAcW, [ratedA220, ratedA, maxA220, maxA], battA) => ({
+  id: `SUN-${kw}K-SG04LP1-EU`, aliases: [], stem: `SUN-${kw}K-SG04LP1`,
+  kind: "inverter", maker: DEYE1B.maker, makerKeys: DEYE1B.makerKeys, family: DEYE1B.family, familyKeys: DEYE1B.familyKeys,
+  rating: kw, hybrid: true,
+  params: {
+    acW: v(kw * 1000, "W"), maxAcW: v(maxAcW, "W"), ratedAcA: v(ratedA, "A", { at220: ratedA220 }), maxAcA: v(maxA, "A", { at220: maxA220 }),
+    maxPvInputW: v(maxDcInputW, "W"), maxPvW: v(null, "W"), maxPvKind: null,
+    mpptCount: v(2, ""), maxBatteryA: v(battA, "A"),
+    ...DEYE1B.shared,
+  },
+  mppts: [tracker(13, 17, 1), tracker(13, 17, 1)],
+  source: DEYE1B.source, status: "verified", caveats: [],
+});
+
 /* ---------- Huawei SUN2000-3/4/5/6/8/10KTL-M1, High Current Version ---------- */
 const HUAWEI = {
   maker: "Huawei", makerKeys: ["HUAWEI"], family: "SUN2000-KTL-M1", familyKeys: ["KTLM1"], source: "huawei-sun2000-3-10ktl-m1-specs",
@@ -89,6 +117,35 @@ const huawei = (kw, effMaxPct, effEuPct, recommendedPvW, maxAcVA, maxAcA) => ({
   source: HUAWEI.source, status: "verified", caveats: ["current_hardware_version"],
 });
 
+/* ---------- Sungrow SH5.0/6.0/8.0/10RT-20: three-phase hybrid, high-voltage battery ---------- */
+// Datasheet "SH5.0/6.0/8.0/10RT-20", Version 23 (2024), page 2. Per tracker the "max. PV input current" (13.5 A / 27 A on the 10 kW) and
+// the "max. DC short-circuit current" (18 A / 36 A); the 10 kW takes 1 / 2 strings. "Recommended max. PV input power" is a recommendation,
+// not a limit (maxPvKind "recommended", as Huawei's). The full-power MPPT range is not printed (footnote **: see the user manual).
+const SUNGROW_RT20 = {
+  maker: "Sungrow", makerKeys: ["SUNGROW"], family: "SH-RT-20 (three-phase hybrid)", familyKeys: ["RT20"], source: "sungrow-sh5-10rt-20-v23",
+  shared: {
+    phases: v(3, ""), gridV: v(null, "V", { printed: "3 / N / PE, 220 V / 380 V; 230 V / 400 V" }),
+    maxDcV: v(1000, "V"), ratedDcV: v(600, "V"), mpptMaxV: v(950, "V"), mpptCount: v(2, ""),
+    maxConnectorA: v(30, "A"), batteryMinV: v(150, "V"), batteryMaxV: v(600, "V"), maxBatteryA: v(30, "A"),
+    // "Parallel operation on grid port / Max. No of inverters: Master-slave mode / 5"
+    parallelMax: v(5, ""),
+  },
+};
+const sungrow = (label, kw, recommendedPvW, [minPvV, startV], mpptMinV, mppts, maxAcA, [effMaxPct, effEuPct]) => ({
+  id: `SH${label}RT-20`, aliases: [], stem: null,
+  kind: "inverter", maker: SUNGROW_RT20.maker, makerKeys: SUNGROW_RT20.makerKeys, family: SUNGROW_RT20.family, familyKeys: SUNGROW_RT20.familyKeys,
+  rating: kw, hybrid: true,
+  params: {
+    acW: v(kw * 1000, "W"), maxAcVA: v(kw * 1000, "VA"), maxAcA: v(maxAcA, "A"),
+    maxPvInputW: v(null, "W"), maxPvW: v(recommendedPvW, "Wp"), maxPvKind: "recommended",
+    minPvV: v(minPvV, "V"), startV: v(startV, "V"), mpptMinV: v(mpptMinV, "V"),
+    effMaxPct: v(effMaxPct, "%"), effEuPct: v(effEuPct, "%"),
+    ...SUNGROW_RT20.shared,
+  },
+  mppts,
+  source: SUNGROW_RT20.source, status: "verified", caveats: ["full_load_mppt_in_manual"],
+});
+
 export const INVERTERS = [
   // per model: AC kW, max PV input power W, max PV access power W, trackers, [rated A at 220/380, at 230/400, max A at 220/380, at 230/400], battery A
   deye3(5, 7500, 10000, [tracker(13, 17, 1), tracker(13, 17, 1)], [7.6, 7.2, 8.4, 8], 120),
@@ -100,6 +157,10 @@ export const INVERTERS = [
   deye1(3.6, 4680, 3960, [16.4, 15.7, 18, 17.2], 90),
   deye1(5, 6500, 5500, [22.7, 21.7, 25, 23.9], 120),
   deye1(6, 7800, 6600, [27.3, 26.1, 30, 28.7], 135),
+  // the same, as printed on the SG04LP1 sheet: AC kW, max PV input power W, max AC apparent power VA, [rated A at 220, at 230, max A at 220, at 230], battery A
+  deye1b(3.6, 4680, 3960, [16.4, 15.7, 18, 17.2], 90),
+  deye1b(5, 6500, 5500, [22.7, 21.7, 25, 23.9], 120),
+  deye1b(6, 7800, 6600, [27.3, 26.1, 30, 28.7], 135),
   // per model: AC kW, max efficiency %, European efficiency %, recommended max PV power Wp, max apparent power VA, max output current A
   huawei(3, 98.2, 96.7, 4500, 3300, 5.1),
   huawei(4, 98.3, 97.1, 6000, 4400, 6.8),
@@ -126,4 +187,10 @@ export const INVERTERS = [
     mppts: [tracker(25, 40, 2), tracker(12.5, 20, 1)],
     source: "fronius-symo-gen24-10-plus-page", status: "verified", caveats: ["full_load_mppt_range"],
   },
+  // per model: label, AC kW, recommended max PV input power Wp, [min PV input V, start-up V], MPPT minimum V, trackers, max AC output A,
+  // [max efficiency %, European efficiency %]
+  sungrow("5.0", 5, 7500, [150, 180], 150, [tracker(13.5, 18, 1), tracker(13.5, 18, 1)], 7.6, [98, 97.2]),
+  sungrow("6.0", 6, 9000, [200, 250], 200, [tracker(13.5, 18, 1), tracker(13.5, 18, 1)], 9.1, [98.2, 97.5]),
+  sungrow("8.0", 8, 12000, [200, 250], 200, [tracker(13.5, 18, 1), tracker(13.5, 18, 1)], 12.1, [98.4, 97.9]),
+  sungrow("10", 10, 15000, [200, 250], 200, [tracker(13.5, 18, 1), tracker(27, 36, 2)], 15.2, [98.4, 97.9]),
 ];
