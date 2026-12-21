@@ -31,7 +31,7 @@ const CCBYSA3 = { name: "Creative Commons Attribution-ShareAlike 3.0 licence (CC
 // The changes are listed once below the list: resized, colour-adjusted, and (the dawn photograph only) a second layer cut from its dark shapes.
 const MOLDOVA = [
   { title: "Pragurile Nistrului. Dimineața pe răcoare. 2", author: "Alexandru Damashkan", href: "https://commons.wikimedia.org/wiki/File:Pragurile_nistrului._Dimineata_pe_racoare_._2.jpg", where: "Homepage, first screen: the sky and the river, under the moving sun" },
-  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "Homepage, the band above the comparison of the sun in Europe" },
+  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "Homepage, the band above the comparison of the sun in Europe; the offer check page, the band about the sun above your home" },
   { title: "Lacul Comsomolistilor mun. Balti", author: "Bogachuk Anya", href: "https://commons.wikimedia.org/wiki/File:Lacul_Comsomolistilor_mun._Balti.jpg", where: "Homepage, the band about who pays" },
   { title: "Sunset Moldova", author: "Evghenii Pitica", href: "https://commons.wikimedia.org/wiki/File:Sunset_Moldova.jpg", where: "Homepage, closing section" },
   // homepage v14 and the sign-in page: three photographs of solar installations (Germany and Spain), same licence, cropped and resized
@@ -49,7 +49,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-GYLEJICBQT",
     licence: CC0,
-    where: "Homepage, first screen",
+    where: "Homepage, first screen; the offer check page, the second example offer",
   },
   {
     title: "Solar building",
@@ -57,7 +57,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-building-EPYDFKPLZJ",
     licence: CC0,
-    where: "Homepage, the offer check card",
+    where: "Homepage, the offer check card; the offer check page, the first example offer",
   },
   {
     title: "Solar panels (an array in evening light)",
@@ -73,7 +73,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-VZK8YEAJDO",
     licence: CC0,
-    where: "Homepage, the band above the independence statement",
+    where: "Homepage, the band above the independence statement; the offer check page, the third example offer",
   },
   {
     title: "Landscape sky",
@@ -113,7 +113,16 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/9875680/",
     licence: PEXELS,
-    where: "Homepage, first screen (cropped, with an example roof outline and panels drawn over it)",
+    where: "Homepage, first screen, and the offer check page, the question about the roof's address (cropped, with an example roof outline and panels drawn over it)",
+  },
+  // the offer check page (2026-12-22): a sunny tiled roof with black panels, on its first screen
+  {
+    title: "A House with Solar Panel on the Roof",
+    author: "Robert So",
+    source: "Pexels",
+    href: "https://www.pexels.com/photo/a-house-with-solar-panel-on-the-roof-12243093/",
+    licence: PEXELS,
+    where: "The offer check page, first screen (cropped), from 22 December 2026",
   },
   // the preview of both products, /preview (2026-12-06): a solar park with wind turbines in Klanxbüll, Germany
   {

@@ -13,6 +13,9 @@
 // click away, and when nothing needs asking (a demonstration, a saved property) the form is shown as before. Answers stay in this tab
 // (sessionStorage) so a second offer for the same property does not ask again; a skipped answer holds back only the checks that need it,
 // and the result says which and offers to answer them.
+// Since the redesign (2026-12-22) the last question leads to "Check your answers": every answer about the home on one screen, each with a
+// Change that goes back to its question, then the verdict (GOV.UK's one thing per page, then check your answers). Under the address, once
+// one is typed, VoltMira's example roof outline draws itself (homepage v8): an example, and the caption says it is not the person's roof.
 import { $, el } from "./dom.js";
 import { clarifyPlan, HOME_FIELDS } from "../../lib/clarify.js";
 import { parseNumberLoose } from "../../lib/offerModel.js";
@@ -30,6 +33,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     ask: $("#ckAsk"), askN: $("#askN"), askQ: $("#askQ"), askWhy: $("#askWhy"), askWo: $("#askWo"), askAct: $("#askAct"), askNext: $("#askNext"),
     askSkip: $("#askSkip"), askBack: $("#askBack"), askFoot: $("#askFoot"), askAll: $("#askAll"),
     meter: $("#ckMeter"), meterName: $("#meterName"), meterSum: $("#meterSum"), meterUnitFld: $("#meterUnitFld"), meterUnit: $("#meterUnit"), months: $("#useMonths"),
+    sum: $("#ckSum"), sumH: $("#ckSumH"), sumList: $("#ckSumList"), sumGo: $("#ckSumGo"), sumBack: $("#ckSumBack"), roof: $("#ckRoof"),
   };
   // the compass, the roof tilts and the other tiles write into the hidden inputs above (pickers.js)
   const pk = bindPickers(f.form);
@@ -194,6 +198,29 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     f.result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
+  // ---- the example roof outline under the address: it draws itself when an address first appears, and again when the question is shown
+  function roofPanels() {
+    const o = getOffer();
+    const kwp = o && o.stated && o.stated.dcKwp && Number(o.stated.dcKwp.value);
+    const n = Number.isFinite(kwp) && kwp > 0 ? Math.max(4, Math.min(19, Math.round((kwp * 1000) / 500))) : 12;
+    if (f.roof) [...f.roof.querySelectorAll(".x-p")].forEach((g, i) => g.classList.toggle("x-gone", i >= n));
+  }
+  function playRoof() {
+    if (!f.roof || f.roof.hidden) return;
+    const r = f.roof.querySelector(".roof");
+    r.classList.remove("go");
+    void r.offsetWidth;
+    r.classList.add("go");
+  }
+  function syncRoof({ replay = false } = {}) {
+    if (!f.roof) return;
+    const was = !f.roof.hidden;
+    f.roof.hidden = f.addr.value.trim().length < 5;
+    if (!f.roof.hidden && (!was || replay)) { roofPanels(); playRoof(); }
+  }
+  f.addr.addEventListener("input", () => syncRoof());
+  f.addr.addEventListener("change", () => syncRoof());
+
   // a home's description of its day sets its central scenario; the other kinds of property have their own scenarios and ask nothing more
   const syncKind = () => { f.profileFld.hidden = f.kind.value !== "residential"; };
   f.kind.addEventListener("change", syncKind);
@@ -320,8 +347,66 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     pk.refresh();
   }
 
+  // ---- check your answers: every answer about the home on one screen, each with a way back to its question
+  const pickedWord = (name, value) => {
+    const box = value === "" || value == null ? null : f.form.querySelector(`input[name="${name}"][value="${CSS && CSS.escape ? CSS.escape(String(value)) : String(value)}"]`);
+    const span = box && box.parentElement && box.parentElement.querySelector("span");
+    return span ? span.textContent.trim() : "";
+  };
+  function answerText(id) {
+    // the kind of property always holds one (it starts on Home)
+    if (id === "kind") return pickedWord("pkKind", f.kind.value);
+    if (!present(id)) return null;
+    if (id === "place") return f.addr.value.trim() + (from.place === "document" ? ` (${t("cs_from_offer")})` : "");
+    if (id === "orientation") return [pickedWord("pkDir", f.dir.value), pickedWord("pkTilt", f.tilt.value)].filter(Boolean).join(", ");
+    if (id === "operator") return pickedWord("pkOp", f.op.value);
+    if (id === "profile") return pickedWord("pkProfile", f.profile.value);
+    const m = pk.mode();
+    if (m === "bill") return t("cs_use_bill", { v: f.bill.value.trim(), cur: f.cur.textContent || "" }).trim();
+    if (m === "months") return t("cs_use_months");
+    if (m === "meter") return meter.result ? `${t("cs_use_meter")}, ${t("cs_use_kwh", { v: nf(meter.result.kwhYear) })}` : t("cs_use_meter");
+    return t("cs_use_kwh", { v: f.use.value.trim() });
+  }
+  function hideSummary() { if (f.sum) f.sum.hidden = true; }
+  function showSummary() {
+    if (!f.sum) { run(); return; }
+    f.form.classList.add("guided");
+    for (const b of blocks) b.hidden = true;
+    for (const s2 of sets) s2.hidden = true;
+    f.ask.hidden = true; f.askAct.hidden = true; f.askFoot.hidden = true; vact.hidden = true;
+    while (f.sumList.firstChild) f.sumList.removeChild(f.sumList.firstChild);
+    const ids = ["place", "orientation", "operator", "use", "kind", ...(f.kind.value === "residential" ? ["profile"] : [])];
+    for (const id of ids) {
+      const row = el("div", "", f.sumList);
+      el("dt", "", row, t("cs_" + id));
+      const v = answerText(id);
+      // a question passed over says so; one never asked, because it mattered little for this offer, is simply not given
+      el("dd", v ? "" : skipped.has(id) ? "cs-skip" : "cs-none", row, v || t(skipped.has(id) ? "cs_skipped" : "cs_none"));
+      const dd = el("dd", "cs-act", row);
+      const b = el("button", "blink", dd, t("cs_change"));
+      b.type = "button";
+      el("span", "sr", b, " " + t("cs_" + id));
+      b.addEventListener("click", () => changeAnswer(id));
+    }
+    f.sum.hidden = false;
+    f.sumH.focus();
+    f.sum.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  /** Change from "Check your answers": the question again, alone, and Next comes straight back to the answers. */
+  function changeAnswer(id) {
+    hideSummary();
+    if (!guide) guide = { list: [], i: 0 };
+    let i = guide.list.indexOf(id);
+    if (i < 0) { guide.list.push(id); i = guide.list.length - 1; }
+    guide.toSum = true;
+    guideTo(i);
+  }
+  if (f.sumGo) f.sumGo.addEventListener("click", () => run());
+  if (f.sumBack) f.sumBack.addEventListener("click", () => { hideSummary(); if (guide && guide.list.length) guideTo(guide.list.length - 1); else showAll(); });
+
   // ---- one question at a time
   function showAll() {
+    hideSummary();
     guide = null;
     f.form.classList.remove("guided");
     f.ask.hidden = true; f.askAct.hidden = true; f.askFoot.hidden = true;
@@ -331,6 +416,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     syncKind();
   }
   function guideTo(i, { focus = true } = {}) {
+    hideSummary();
     guide.i = i;
     const id = guide.list[i];
     f.form.classList.add("guided");
@@ -342,12 +428,13 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     f.askQ.textContent = t("ak_q_" + id);
     f.askWhy.textContent = t("ak_why_" + id);
     f.askWo.textContent = t("ak_wo_" + id);
-    f.askNext.textContent = t(i === guide.list.length - 1 ? "ak_go" : "ak_next");
+    f.askNext.textContent = t(i === guide.list.length - 1 || guide.toSum ? "ak_go" : "ak_next");
+    if (id === "place") syncRoof({ replay: true });
     if (focus) f.askQ.focus();
   }
   function startGuide(list, opts) {
     if (!list.length) { showAll(); return; }
-    guide = { list: [...list], i: 0 };
+    guide = { list: [...list], i: 0, toSum: false };
     guideTo(0, opts);
   }
   /** Next (skip = false) or Skip (true): the answer is kept, and the next question comes, or the label after the last. */
@@ -364,7 +451,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
     let i = guide.i + 1;
     // a home's day is asked only about a home
     while (i < guide.list.length && guide.list[i] === "profile" && f.kind.value !== "residential") i++;
-    if (i >= guide.list.length) { run(); return; }
+    if (i >= guide.list.length || guide.toSum) { showSummary(); return; }
     guideTo(i);
   }
   f.askNext.addEventListener("click", () => { if (guide) next(false); });
@@ -453,6 +540,7 @@ export function createCheck({ t, T, lang, getOffer, back, announce, onRevise, fe
       restore();
       fillFromOffer(offer);
       startGuide(planFor(offer).ask, { focus: false });
+      syncRoof({ replay: true });
     },
   };
 }

@@ -6,7 +6,10 @@
 //                  demonstration offer
 //   2 the numbers  the numbers that matter as cards, the whole offer below them as a form; values read from a file are confirmed here
 //   3 your home    where the roof is and how electricity is used, answered with tiles (pickers.js)
-//   4 the label    the offer label and the offer sheet (results.js)
+//   4 the verdict  one plain sentence, the four blocks, what it rests on, the promises against our data and the offer sheet (results.js)
+// The design of 2026-12-22: the first screen shows the engine's answer for an invented offer instead of a label; while the documents are read,
+// the first page goes past under VoltMira's amber scan line (homepage v13) beside the logo loader; the sections under the check (the sun
+// above your home, the four steps, the questions people ask) show on the first step only.
 // After a result, "the installer answered" brings the offer back to step 2; the next result says what changed.
 // Nothing is stored: the offer lives in this page and goes nowhere unless the person downloads, copies or saves it.
 import { $, strings, loaderLine } from "./dom.js";
@@ -57,6 +60,9 @@ function bar(key) {
 }
 function go(step) {
   for (const [k, sel] of Object.entries(SECTION)) $(sel).hidden = k !== step;
+  // what the page says about the check belongs to its first step; once the person is in it, it gets out of the way
+  const more = $("#vxMore");
+  if (more) more.hidden = step !== "add";
   bar(BAR[step]);
   const sec = $(SECTION[step]);
   sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -225,7 +231,25 @@ document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("clic
 // while the documents are read: the VoltMira mark writing itself beside what is being read (public/vm/loader.css)
 const { box: busy, text: busyText } = loaderLine("vnote");
 busy.hidden = true;
-ui.pv.err.before(busy);
+const readingBox = $("#pvReading"), readingDoc = $("#xrDoc");
+if (readingBox) $("#pvReadingR").appendChild(busy); else ui.pv.err.before(busy);
+/** The reading panel: the start of the first page sent, its lines as they stand after the masking and the person's edits, under the scan. */
+function reading(on) {
+  if (!readingBox) return;
+  readingBox.hidden = !on;
+  $("#stepPreview").classList.toggle("is-reading", on);
+  if (!on) return;
+  while (readingDoc.firstChild) readingDoc.removeChild(readingDoc.firstChild);
+  const ta = ui.pv.pages.querySelector("textarea");
+  const lines = ta ? ta.value.split(/\n/).map((x) => x.trim()).filter(Boolean).slice(0, 22) : [];
+  for (const line of lines.length ? lines : ["", "", "", "", "", ""]) {
+    const p = document.createElement("p");
+    p.textContent = line.length > 70 ? line.slice(0, 70) : line;
+    if (!line) p.className = "xr-blank";
+    readingDoc.appendChild(p);
+  }
+  readingBox.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+}
 ui.pv.back.addEventListener("click", () => { preview.reset(); ui.pv.docErr.textContent = ""; go("add"); });
 /** One reading request: { ok, body } or { ok: false, code }. */
 async function post(url, payload) {
@@ -248,6 +272,7 @@ ui.pv.go.addEventListener("click", async () => {
   ui.pv.err.textContent = "";
   ui.pv.go.disabled = true;
   busy.hidden = false;
+  reading(true);
   const order = readingOrder(sel.docs);
   const offers = [], sheets = [], failed = [], read = new Set();
   let mock = false;
@@ -273,6 +298,7 @@ ui.pv.go.addEventListener("click", async () => {
     }
   }
   busy.hidden = true;
+  reading(false);
   ui.pv.go.disabled = false;
   if (!offers.length) {
     const offerFail = failed.find((x) => sel.docs.some((d) => d.id === x.id && d.role === "offer")) || failed[0];
