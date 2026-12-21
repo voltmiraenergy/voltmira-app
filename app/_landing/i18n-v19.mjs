@@ -7,7 +7,8 @@
 export const I18N_V19 = {
   en: {},
   ro: {
-    v19_alt_roofs: "Panouri solare pe acoperișuri din țiglă roșie, între coșuri de cărămidă, cu dealuri în depărtare",
+    v19_alt_house: "Panouri solare negre pe acoperișul din țiglă al unei case, pe un deal însorit",
+    v19_alt_panels: "Un acoperiș întreg de panouri solare pe țiglă roșie, cu alte panouri pe casele din spate",
     v19_lead: "Vezi ce poate face acoperișul tău sau verifică oferta primită, înainte să semnezi. Nu vindem panouri.",
     v19_want_h: "Vreau panouri",
     v19_want_p: "Scrie adresa casei. Vezi cât produce acoperișul într-un an, cât costă și când îți recuperezi banii.",
@@ -53,7 +54,6 @@ export const I18N_V19 = {
     v19_c_r5b: "Cere-o în scris",
     v19_c_src: "O ofertă de probă, verificată cu aceeași metodă publică pe care o folosim și pentru a ta. Verificarea nu știe niciodată ce instalator a făcut oferta.",
     v19_c_go: "Verifică oferta primită",
-    v19_alt_orhei: "Râul Răut șerpuind sub stâncile de la Orheiul Vechi",
     v19_t1: "Nu luăm comision de la instalatori și nu avem panouri de vândut.",
     v19_t2: "Fiecare cifră vine din date publice și arătăm de unde.",
     v19_t3: "Nimeni nu poate plăti ca să schimbe ce spune o verificare.",
@@ -69,7 +69,8 @@ export const I18N_V19 = {
     v19_z_h: "Începe cu acoperișul tău sau cu oferta ta",
   },
   ru: {
-    v19_alt_roofs: "Солнечные панели на крышах из красной черепицы, между кирпичными трубами, вдали холмы",
+    v19_alt_house: "Чёрные солнечные панели на черепичной крыше частного дома, на солнечном холме",
+    v19_alt_panels: "Целая крыша солнечных панелей на красной черепице, за ней ещё панели на соседних домах",
     v19_lead: "Узнайте, что может дать ваша крыша, или проверьте полученное предложение, прежде чем подписывать. Мы не продаём панели.",
     v19_want_h: "Хочу панели",
     v19_want_p: "Напишите адрес дома. Вы увидите, сколько крыша даёт за год, сколько это стоит и когда вернутся деньги.",
@@ -115,7 +116,6 @@ export const I18N_V19 = {
     v19_c_r5b: "Попросите письменно",
     v19_c_src: "Пример предложения, проверенный тем же опубликованным методом, что и ваше. Проверка никогда не знает, какой монтажник составил предложение.",
     v19_c_go: "Проверить своё предложение",
-    v19_alt_orhei: "Река Реут под скалами Старого Орхея, Молдова",
     v19_t1: "Никаких комиссий от монтажников и никаких панелей на продажу.",
     v19_t2: "Каждая цифра из открытых данных, и мы показываем, откуда.",
     v19_t3: "Никто не может заплатить, чтобы изменить результат проверки.",
