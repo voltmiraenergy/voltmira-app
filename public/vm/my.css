@@ -570,3 +570,32 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 @media (max-width:900px){.home-form{grid-template-columns:repeat(2,minmax(0,1fr))}.home-form-go{padding-top:0;grid-column:1/-1}.home-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.home-form,.home-form-2{grid-template-columns:minmax(0,1fr)}.home-form-go .btn{width:100%}.home-facts{grid-template-columns:minmax(0,1fr)}.iq-st{flex:1 1 calc(50% - 6px);justify-content:center}}
 @media (prefers-reduced-motion:reduce){.iq-st{transition:none}}
+
+/* ==========================================================================
+   One product (2026-12-22): My VoltMira in the homepage's look (design v20, public/landing/v20/app.css carries the same to the public pages).
+   Same type as the site: Inter Tight 600 for headings, Inter for everything else, so small labels are no longer set in a code face or in
+   capitals. Cream ground, deep forest text, natural green for saving, orange for the one key action, pill-shaped buttons, soft corners.
+   Tokens only and a few shapes: no layout, id or behaviour depends on this block.
+   ========================================================================== */
+:root{
+  --bg-2:#F6F3EB; --bg-3:#ECE8DC;
+  --ink:#173D32; --ink-2:#25342D; --muted:#5D6B63; --faint:#7F8B84;
+  --line:#E3DED2; --line-2:#CFC8B8;
+  --forest:#173D32; --green:#2E6B50; --green-tint:#E9EFE8;
+  --amber:#E88B42; --amber-2:#EE9A57; --amber-ink:#1E1307; --amber-tint:#FBEBDD;
+  --r-ctl:999px; --r-fld:12px; --r-win:16px; --r-card:20px;
+  --fm:var(--f);
+  --shadow-card:0 1px 0 rgba(23,61,50,.04),0 24px 48px -32px rgba(23,61,50,.35);
+}
+.eyebrow,.label,.facts dt,.tbl thead th,.chip{font-family:var(--f);font-weight:600;letter-spacing:0;text-transform:none}
+.eyebrow{font-size:.86rem}
+.label,.facts dt{font-size:.8rem}
+.tbl thead th{font-size:.78rem}
+.btn-lg{border-radius:999px}
+.btn-amber{box-shadow:0 10px 22px -12px rgba(232,139,66,.95)}
+.btn-amber:hover{background:#DD7B31}
+/* the sign-in: the same frosted cream bar as the site, rounder fields and buttons */
+.si-bar{background:rgba(246,243,235,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.si-inp,.si-box{border-radius:12px}
+.si-ghost,.si .btn.si-go{border-radius:999px}
+.si .btn.si-go{color:var(--amber-ink)}

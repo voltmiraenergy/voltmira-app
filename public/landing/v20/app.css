@@ -1,0 +1,90 @@
+/* VoltMira, one product (2026-12-22): the homepage's look (design v20) carried into every public page that shares the site's header,
+   above all Studio's two tools, Discover (/discover) and Verify (/verify). Loaded LAST on those pages, after site.css, brand.css,
+   tools.css and verify.css, so it changes how things look and never what they do: no markup, id or script depends on it.
+   The type stays the site's own: Inter Tight 600 for headings, Inter for everything else (no code-style labels, no capitals).
+   Cream ground, white cards with a hairline and soft corners, deep forest for text, orange for the one key action, pill-shaped buttons. */
+:root{
+  --paper:#FFFFFF; --paper-2:#F6F3EB; --sand:#F6F3EB; --vfill:#F6F3EB;
+  --ink:#173D32; --ink-2:#25342D; --muted:#5D6B63; --faint:#7F8B84;
+  --forest:#173D32; --forest-2:#1D4638; --green:#2E6B50; --green-tint:#E9EFE8;
+  --amber:#E88B42; --amber-2:#EE9A57; --amber-ink:#1E1307; --amber-tint:#FBEBDD;
+  --line:#E3DED2; --line-2:#CFC8B8;
+  --r-ctl:999px; --r-card:18px; --r-big:22px;
+  --v20-shadow:0 1px 0 rgba(23,61,50,.04),0 24px 48px -32px rgba(23,61,50,.35);
+}
+body,.vp{background:var(--paper-2);color:var(--ink-2)}
+::selection{background:var(--amber);color:var(--amber-ink)}
+h1,h2,h3,.d2,.d3,.dc-h,.vh1,.vh2{color:var(--ink)}
+
+/* ---------- the header: a quiet cream bar that frosts as the page moves under it */
+.nav{background:rgba(246,243,235,.86) !important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line) !important}
+.nav-links>a,.nv-btn{color:var(--ink-2)}
+.nav-links>a::after,.nv-btn::after{background:var(--amber)}
+.nv-me,.lang-btn,.burger{border-radius:999px !important;background:rgba(255,255,255,.7);border-color:rgba(23,61,50,.16) !important}
+.nv-panel{border-radius:16px;border:1px solid var(--line);box-shadow:var(--v20-shadow)}
+.lang-menu{border-radius:14px}
+@media (max-width:1019px){.nav.open .nav-links{background:var(--paper-2)}}
+
+/* ---------- Studio's own bar: which tool you are in, the other one a tap away, and the way to My VoltMira */
+.stb{position:relative;z-index:5;margin-top:68px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.55)}
+.stb-in{display:flex;align-items:center;gap:14px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.stb-name{display:flex;align-items:center;gap:8px;font:600 .95rem/1 var(--fd);color:var(--ink);text-decoration:none;white-space:nowrap}
+.stb-name i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.stb-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--green-tint);border:1px solid rgba(23,61,50,.08)}
+.stb-tabs a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem;color:var(--ink-2);transition:background .2s,color .2s}
+.stb-tabs a:hover{background:rgba(255,255,255,.7)}
+.stb-tabs a[aria-current="page"]{background:var(--ink);color:#fff}
+.stb-tabs small{font-weight:500;font-size:.8rem;opacity:.75}
+.stb-my{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem;color:var(--green);text-decoration:none;border-bottom:1px solid rgba(46,107,80,.3);padding-bottom:2px}
+.stb-my:hover{border-color:var(--green)}
+@media (max-width:640px){.stb-tabs{width:100%}.stb-tabs a{flex:1;justify-content:center;padding:0 10px}.stb-tabs small{display:none}.stb-my{margin-left:0}}
+/* the pages under it start below the bar, not under the header */
+.stb~main .dc,.stb~main .vx-hero,.stb~.vp .vx-hero{padding-top:clamp(30px,4vw,60px)}
+
+/* ---------- buttons: pills; orange is the one key action */
+.btn{border-radius:999px !important}
+.btn-amber{background:var(--amber);color:var(--amber-ink);box-shadow:0 10px 22px -12px rgba(232,139,66,.95) !important}
+.btn-amber:hover{background:#DD7B31;color:var(--amber-ink)}
+.btn-ghost,.btn-light{background:rgba(255,255,255,.75);color:var(--ink);border:1px solid rgba(23,61,50,.24)}
+.btn-ghost:hover,.btn-light:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#0F2F25}
+.inp,select.inp,textarea.inp{border-radius:12px !important;border-color:var(--line-2);background:#fff}
+.inp:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(46,107,80,.14)}
+.seg{border-radius:999px !important;background:var(--green-tint)}
+.seg button{border-radius:999px !important}
+
+/* ---------- cards and panels: white on cream, soft corners, one soft shadow for what you work in */
+.est,.sheet,.receipt,.dates,.vstep,.dial{border-radius:var(--r-big) !important;background:#fff;border:1px solid var(--line);box-shadow:var(--v20-shadow) !important}
+.roof,.vx-fig picture,.hero-photo{border-radius:var(--r-big) !important;overflow:hidden}
+.peek{border-radius:16px !important}
+.way,.pvp,.pv-doc,.rv-more,.ln,.cktech,.cmx-box,.scope,.demo-card,.kc,.rs-tile,.pk{border-radius:16px !important;border-color:var(--line)}
+.drop{border-radius:16px !important;background:var(--paper-2);border-color:var(--line-2)}
+.way-quick,.sendbox,.rbox,.rs-panel,.compass{border-radius:16px !important}
+.kpi,.opt-r.is-rec{border-radius:14px}
+.sheet-tag,.st,.pill{border-radius:999px !important}
+.kicker,.vx-kicker,.label{color:var(--green) !important}
+.dc-have a,.lnk{color:var(--green)}
+
+/* ---------- Verify's steps: one line that fills in orange as the check moves on */
+.steps li{border-radius:0}
+.steps [aria-current="step"],.steps .is-on{color:var(--ink)}
+
+/* ---------- Discover: what you can do today, said plainly beside the form */
+.today{margin-top:clamp(18px,2vw,26px);padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+.today h2{margin:0 0 10px;font:600 1rem/1.3 var(--fd);color:var(--ink);letter-spacing:-.01em}
+.today ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+@media (min-width:560px){.today ul{grid-template-columns:1fr 1fr}}
+.today li{display:flex;align-items:baseline;gap:10px;font-size:.92rem;line-height:1.4;color:var(--ink-2)}
+.today li em{flex:none;font-style:normal;font-size:.74rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--green-tint);color:var(--green)}
+.today li.soon{color:var(--muted)}
+.today li.soon em{background:var(--amber-tint);color:#8F4A14}
+
+/* ---------- the footer: the homepage's deep forest */
+footer{background:var(--forest) !important}
+
+@media (prefers-reduced-motion:reduce){.stb-tabs a,.btn{transition:none}}
+
+/* the brand's type rule everywhere: no capitals, no tracking on small labels */
+.sheet-tag,.peek-tag,.opt-head,.opt-head [role="columnheader"],.st,.pill,.tag,.badge{text-transform:none !important;letter-spacing:0 !important}
+.vx-hero{background:transparent !important}
