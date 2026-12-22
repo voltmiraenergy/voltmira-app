@@ -388,14 +388,14 @@ function summary(parent, a, o, ctx) {
 }
 
 /** The completeness table (lib/offerVerdicts.js): item, status, and what it means or what to ask. */
-const CM_CLS = { in_offer: "v-green", other_doc: "v-green", not_in_quote: "v-orange", not_shown: "v-orange", confirmed_missing: "v-orange", conflicting: "v-orange" };
+const CM_CLS = { in_offer: "v-green", other_doc: "v-green", not_in_quote: "v-orange", not_shown: "v-orange", confirmed_missing: "v-orange", conflicting: "v-orange", not_asked: "v-gray" };
 function completenessTable(parent, a, ctx) {
   const { t } = ctx;
   const { rows, documents } = completenessOf(a);
   if (!rows.length) return;
   const box = el("div", "cmx-box", parent);
   el("p", "scope-h", box, t("cmx_h"));
-  el("p", "fine", box, t(documents > 1 ? "cmx_p_many" : "cmx_p_one"));
+  el("p", "fine", box, t(documents > 1 ? "cmx_p_many" : documents ? "cmx_p_one" : "cmx_p_typed"));
   const tb = el("table", "cmx", el("div", "cmx-wrap", box));
   const hr = el("tr", "", el("thead", "", tb));
   [t("cmx_c_item"), t("cmx_c_status"), t("cmx_c_note")].forEach((h) => el("th", "", hr, h));

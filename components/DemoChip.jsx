@@ -35,7 +35,7 @@ export default function DemoChip({ badge, note, cta, closeLabel }) {
       )}
       <div className="demo-row">
         <button type="button" className="demo-badge" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>{badge}</button>
-        <Link className="demo-cta" href="/login">{cta}</Link>
+        <Link className="demo-cta" href="/login?mode=signup">{cta}</Link>
       </div>
     </aside>
   );

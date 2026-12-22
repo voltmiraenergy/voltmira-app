@@ -86,7 +86,7 @@ async function keepSignedIn() {
   } catch { /* the sign-in itself worked; the renewal tries again in the app */ }
 }
 
-export default function LoginForm({ lang, c, error = "", dev = false, start = "signin" }) {
+export default function LoginForm({ lang, c, error = "", dev = false, start = "signin", leftDemo = false }) {
   // ?mode=signup (the homepage's "Create an account") opens on the second tab
   const [mode, setMode] = useState(dev || start === "signup" ? "signup" : "signin"); // signin | signup
   const dest = dev ? "/portfolios/start" : "/dashboard";
@@ -120,6 +120,14 @@ export default function LoginForm({ lang, c, error = "", dev = false, start = "s
     toastTimer.current = setTimeout(() => setMsg(""), toastMs(text));
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Came here from inside the demo: end the demo's session in this browser, so the new account or the real sign-in is not taken back to it
+  useEffect(() => {
+    if (!leftDemo) return undefined;
+    sb.auth.signOut().catch(() => { /* the session may already be gone */ });
+    const id = setTimeout(() => toast(M.demo_left), 0);
+    return () => clearTimeout(id);
+  }, [leftDemo, sb, M, toast]);
 
   // Back from a Google round trip that didn't complete (/auth/callback sends ?error=auth).
   // (in a callback, after the first paint, so the notice slides in rather than being set during the effect)

@@ -101,26 +101,122 @@
     remember(lang);
     location.href = "/login?lang=" + encodeURIComponent(lang) + (up ? "&mode=signup" : "") + (em ? "#email=" + encodeURIComponent(em) : "");
   });
-  // Discover's small form: the country, then the address and the bill go to Discover in the #fragment, as the old homepage's field did
+  // ---- the three offers' chart: a year under the pointer (or the arrow keys) shows what each offer has promised by then (2026-12-22)
+  var pageLang = document.documentElement.lang;
+  var chs = Array.prototype.slice.call(document.querySelectorAll(".ch-svg"));
+  var ch = chs[0] || null;
+  if (ch) {
+    var X0, X1, Y0, Y1, YM, VW, VH;
+    // the wide chart on a laptop, the tall one on a phone: the one on screen is drawn on
+    var pick = function () {
+      ch = chs.filter(function (x) { return x.getBoundingClientRect().width > 0; })[0] || chs[0];
+      X0 = +ch.getAttribute("data-x0"); X1 = +ch.getAttribute("data-x1"); Y0 = +ch.getAttribute("data-y0"); Y1 = +ch.getAttribute("data-y1");
+      YM = +ch.getAttribute("data-ymax"); VW = +ch.getAttribute("data-w"); VH = +ch.getAttribute("data-h");
+    };
+    pick();
+    var PER = { c: 9200, a: 8300, b: 7100 }, fig = ch.parentNode, tip = fig.querySelector(".ch-tip");
+    var nf = new Intl.NumberFormat(pageLang === "ru" ? "ru-RU" : pageLang === "ro" ? "ro-RO" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    var xAt = function (yr) { return X0 + (X1 - X0) * yr / 25; }, yAt = function (v) { return Y1 - (Y1 - Y0) * v / YM; };
+    var cur = 18;
+    var showYear = function (yr) {
+      cur = Math.max(1, Math.min(25, yr));
+      var x = xAt(cur), vl = ch.querySelector(".ch-vl");
+      vl.setAttribute("x1", x); vl.setAttribute("x2", x);
+      ["c", "a", "b"].forEach(function (k) {
+        var d = ch.querySelector(".ch-d" + k); d.setAttribute("cx", x); d.setAttribute("cy", yAt(PER[k] * cur));
+        tip.querySelector(".ch-v" + k).textContent = nf.format(PER[k] * cur / 1000);
+      });
+      tip.querySelector(".ch-vr").textContent = nf.format(6750 * cur / 1000) + " \u2192 " + nf.format(7920 * cur / 1000);
+      tip.querySelector(".ch-ty").textContent = String(cur);
+      // the box sits beside the line, on the side with room, in the figure's own pixels
+      var r = ch.getBoundingClientRect(), px = (x / VW) * r.width;
+      var left = px + 16, w = tip.offsetWidth || 220;
+      if (left + w > r.width) left = px - 16 - w;
+      tip.style.left = Math.max(0, left) + "px";
+      // under the lowest line, where the chart is empty, so it never covers a line or its dot
+      var below = (yAt(6750 * cur) / VH) * r.height + 22, h = tip.offsetHeight || 130;
+      tip.style.top = Math.min(below, r.height - h) + "px";
+    };
+    var fromEvent = function (e) {
+      var r = ch.getBoundingClientRect(), vx = ((e.clientX - r.left) / r.width) * VW;
+      showYear(Math.round(((vx - X0) / (X1 - X0)) * 25));
+    };
+    chs.forEach(function (c) {
+      c.addEventListener("pointermove", fromEvent);
+      c.addEventListener("pointerdown", fromEvent);
+      c.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); showYear(cur + (e.key === "ArrowRight" ? 1 : -1)); }
+      });
+    });
+    window.addEventListener("resize", function () { pick(); showYear(cur); });
+    showYear(cur);
+  }
+
+  // ---- Discover's estimate, worked out here on the real engine (/api/estimate), so the answer is where it was asked (2026-12-22). "See
+  // the full calculation" opens Discover, which runs the same estimate at once; "Check an offer" finds the address and the year's use
+  // already in the offer check (kept in this tab, as Discover keeps them).
   var dxF = document.getElementById("dxForm");
   if (dxF) {
+    var S = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#dxStr [data-k]"), function (x) { S[x.getAttribute("data-k")] = x.textContent.trim(); });
     var dxC = "MD", dxAddr = document.getElementById("dxAddr"), dxBill = document.getElementById("dxBill"), dxCur = document.getElementById("dxCur");
-    var EX = { MD: { addr: "Bulevardul Ștefan cel Mare 1, Chișinău", bill: "1400", cur: "MDL" }, RO: { addr: "Strada Lăpușneanu 14, Iași", bill: "450", cur: "RON" } };
+    var dxGo = document.getElementById("dxGo"), dxErr = document.getElementById("dxErr"), goLabel = dxGo.innerHTML;
+    var EX = { MD: { addr: "Bulevardul Ștefan cel Mare 1, Chișinău", cur: "MDL" }, RO: { addr: "Strada Lăpușneanu 14, Iași", cur: "RON" } };
     Array.prototype.forEach.call(dxF.querySelectorAll(".dxf-seg button"), function (b) {
       b.addEventListener("click", function () {
         var c = b.getAttribute("data-c"); if (c === dxC) return;
         var was = EX[dxC]; dxC = c;
         Array.prototype.forEach.call(dxF.querySelectorAll(".dxf-seg button"), function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
         if (dxAddr.value.trim() === was.addr) dxAddr.value = EX[c].addr;
-        if (dxBill.value.trim() === was.bill) dxBill.value = EX[c].bill;
         dxCur.textContent = EX[c].cur;
       });
     });
+    var loc = pageLang === "ru" ? "ru-RU" : pageLang === "ro" ? "ro-RO" : "en-GB";
+    var n = function (v, d) { return new Intl.NumberFormat(loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(v); };
+    var fill = function (tpl, v) { return String(tpl || "").replace("{n}", v); };
+    var setText = function (id, v) { var x = document.getElementById(id); if (x) x.textContent = v; };
+    var fail = function (msg, el) { dxErr.textContent = msg; if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
     dxF.addEventListener("submit", function (e) {
       e.preventDefault();
-      var a = String(dxAddr.value || "").trim().slice(0, 200), bv = parseFloat(dxBill.value);
-      var frag = a ? "#addr=" + encodeURIComponent(a) + "&c=" + dxC + (isFinite(bv) && bv >= 1 ? "&bill=" + Math.round(bv) : "") : "";
-      location.href = dxF.getAttribute("action") + frag;
+      dxErr.textContent = ""; dxAddr.removeAttribute("aria-invalid"); dxBill.removeAttribute("aria-invalid");
+      var a = String(dxAddr.value || "").trim().slice(0, 200), bv = parseFloat(String(dxBill.value || "").replace(",", "."));
+      if (!a) return fail(S.e_addr, dxAddr);
+      if (!(bv > 0)) return fail(S.e_bill, dxBill);
+      dxGo.disabled = true; dxGo.textContent = S.busy;
+      var q = "address=" + encodeURIComponent(a) + "&bill=" + encodeURIComponent(Math.round(bv)) + "&country=" + dxC;
+      fetch("/api/estimate?" + q, { headers: { Accept: "application/json" } })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { return { status: res.status, b: b }; }); })
+        .then(function (o) {
+          dxGo.disabled = false; dxGo.innerHTML = goLabel;
+          var r = o.b || {};
+          if (o.status !== 200 || !r.payback) {
+            if (r.error === "not_found" || r.error === "no_address") return fail(S.e_nf, dxAddr);
+            return fail(S.e_up);
+          }
+          var cur = r.currency || EX[dxC].cur, money = function (v) { return fill(S[cur] || "{n} " + cur, n(Math.round(v))); };
+          var yrs = function (v) { return v == null ? "25+" : fill(S.yrs, n(v, 1)); };
+          setText("dxLoc", a);
+          setText("dxTag", S.live);
+          document.getElementById("dxTag").classList.add("live");
+          setText("dxKw", n(r.recommendedKw, r.recommendedKw % 1 ? 1 : 0) + " kWp");
+          setText("dxProd", fill(S.kwh, n(r.prodKwh)));
+          setText("dxSave", money(r.annualSavings.local));
+          setText("dxPay", yrs(r.payback.expc));
+          var rg = document.getElementById("dxRange");
+          if (r.payback.opti != null && r.payback.pess != null) { rg.textContent = S.range.replace("{a}", yrs(r.payback.opti)).replace("{b}", yrs(r.payback.pess)); rg.hidden = false; }
+          document.getElementById("dxNote").hidden = true;
+          document.getElementById("dxAct").hidden = false;
+          var full = document.getElementById("dxFull");
+          full.setAttribute("href", full.getAttribute("href").split("#")[0] + "#addr=" + encodeURIComponent(a) + "&c=" + dxC + "&bill=" + Math.round(bv) + "&run=1");
+          // the offer check finds the address and the year's use in this tab (app/_verify/check.js restore)
+          try {
+            var K = "vm.verify.home.v1", v = {};
+            try { v = JSON.parse(sessionStorage.getItem(K) || "{}") || {}; } catch (x) { v = {}; }
+            v.addr = a; v.use = String(Math.round(r.annualConsKwh)); delete v.bill;
+            sessionStorage.setItem(K, JSON.stringify(v));
+          } catch (x) { /* storage off: the check asks again */ }
+        })
+        .catch(function () { dxGo.disabled = false; dxGo.innerHTML = goLabel; fail(S.e_up); });
     });
   }
   // My VoltMira entry points, as on the other pages (public/landing/v12/site.js): signed in, they open the workspace itself; a click

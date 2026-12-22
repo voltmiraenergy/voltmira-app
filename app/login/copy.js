@@ -69,6 +69,7 @@ export const COPY = {
       reset_need_email: "Type your email above first, then press Forgot password.",
       reset_sent: "If an account exists for that email, a reset link is on its way. Check spam too.",
       oauth: "Google sign-in didn't finish. Please try again.",
+      demo_left: "You have left the demo. Create your own workspace, or sign in to yours.",
     },
   },
 
@@ -119,6 +120,7 @@ export const COPY = {
       reset_need_email: "Scrie mai întâi e-mailul mai sus, apoi apasă Ai uitat parola.",
       reset_sent: "Dacă există un cont pentru acest e-mail, linkul de resetare e pe drum. Verifică și folderul spam.",
       oauth: "Autentificarea cu Google nu s-a încheiat. Încearcă din nou.",
+      demo_left: "Ai ieșit din demo. Creează-ți propriul spațiu sau intră în al tău.",
     },
   },
 
@@ -169,6 +171,7 @@ export const COPY = {
       reset_need_email: "Сначала введите e-mail выше, затем нажмите «Забыли пароль?».",
       reset_sent: "Если для этого e-mail есть аккаунт, ссылка для сброса уже в пути. Проверьте и папку «Спам».",
       oauth: "Вход через Google не завершился. Попробуйте ещё раз.",
+      demo_left: "Вы вышли из демо. Создайте своё пространство или войдите в своё.",
     },
   },
 };

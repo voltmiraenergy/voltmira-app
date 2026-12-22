@@ -129,3 +129,16 @@ footer{background:#0C201A !important}
 .vx-alt{margin:18px 0 0;font-size:1rem;color:rgba(255,255,255,.82)}
 .vx-alt a{margin-left:4px;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:4px}
 .vx-alt a:hover{text-decoration-color:var(--amber)}
+
+/* Discover: what comes next after your own estimate (2026-12-22) */
+.nx{padding:22px clamp(20px,3vw,34px) 26px;border-top:1px solid var(--line);background:#fff}
+.nx .label{margin:0 0 12px}
+.nx-l{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.nx-l li{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.nx-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#133026;color:#fff;font-weight:600;font-size:.9rem}
+.nx-l li:last-child .nx-n{background:#E88B42;color:#1E1307}
+.nx-l b{display:block;font-weight:600;color:var(--ink)}
+.nx-l p{margin:2px 0 0;font-size:.9rem;color:var(--muted)}
+.nx-req{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px dashed var(--line-2);font-size:.92rem;line-height:1.5;color:var(--ink-2);user-select:all}
+@media (max-width:620px){.nx-l li{grid-template-columns:auto 1fr}.nx-l li .btn{grid-column:1 / -1;justify-self:start}}
+.sheet-foot[hidden]{display:none}

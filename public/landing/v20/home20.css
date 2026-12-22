@@ -475,3 +475,78 @@ html[lang=ro] .lgm-menu a[hreflang=ro],html[lang=en] .lgm-menu a[hreflang=en],ht
 }
 .vx-sum-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .vx-sum-h em{font:600 .74rem/1 var(--f);font-style:normal;padding:4px 9px;border-radius:999px;background:var(--paper);color:var(--muted)}
+
+/* ===== 2026-12-22, fourth pass: the three offers as cards, a 25-year chart and tiles (after the user's scenario chart) ===== */
+.offers{background:var(--paper)}
+.och{display:grid;gap:18px;--cc:#C4543B;--ca:#E88B42;--cb:#2E7D5B}
+.oc-g{display:grid;gap:14px}
+@media (min-width:760px){.oc-g{grid-template-columns:repeat(3,1fr)}}
+.oc{display:grid;gap:4px;padding:18px 20px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.oc-h{display:flex;align-items:center;gap:10px;margin:0;font-weight:600;color:var(--ink)}
+.oc-h i{width:26px;height:0;border-top:3px solid var(--k)}
+.oc-c{--k:var(--cc)}.oc-c .oc-h i{border-top-style:dashed}
+.oc-a{--k:var(--ca)}
+.oc-b{--k:var(--cb)}.oc-b .oc-h i{border-top-style:dotted;border-top-width:4px}
+.oc b{font:600 1.6rem/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.oc>span{font-size:.9rem;color:var(--muted)}
+.oc em{font-style:normal;font-weight:600;font-size:.88rem}
+.oc-r{color:var(--cc)}.oc-o{color:#C2691F}.oc-g2{color:var(--cb)}
+.oc-c{border-color:rgba(196,84,59,.35)}
+.ch{position:relative;margin:0;padding:18px 18px 8px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.ch-svg{display:block;width:100%;height:auto;overflow:visible;outline:none;touch-action:pan-y}
+.ch-svg:focus-visible{outline:2.5px solid var(--orange);outline-offset:4px;border-radius:12px}
+.ch-g{stroke:#ECE9E0;stroke-width:1}
+.ch-zero{stroke:#9AA39E;stroke-width:1.2}
+.ch-yl{font:500 13px var(--f);fill:var(--muted);text-anchor:end}
+.ch-xl{font:500 13px var(--f);fill:var(--muted);text-anchor:middle}
+.ch-xu{text-anchor:start}
+.ch-yu{font-weight:600}
+.ch-band{fill:#CFE5D6;opacity:.8}
+.ch-bl{font:600 13px var(--f);fill:#2E7D5B;text-anchor:middle}
+.ch-l{stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--ease)}
+.offers .rv.in .ch-l{stroke-dashoffset:0}
+.ch-c{stroke:var(--cc)}.ch-a{stroke:var(--ca)}.ch-b{stroke:var(--cb)}
+/* the drawn-in line uses the dash for its motion; once drawn, each line takes its own style (C dashed, B dotted) */
+.offers .rv.in .ch-c{stroke-dasharray:.018 .012;transition-delay:0s}
+.offers .rv.in .ch-b{stroke-dasharray:.002 .012;stroke-width:4}
+.ch-end{font:600 14px var(--f)}
+.ch-ct{fill:var(--cc)}.ch-at{fill:#C2691F}.ch-bt{fill:var(--cb)}
+.ch-vl{stroke:#9AA39E;stroke-width:1.2;stroke-dasharray:3 4}
+.ch-dc{fill:var(--cc)}.ch-da{fill:var(--ca)}.ch-db{fill:var(--cb)}
+.ch-hover circle{stroke:#fff;stroke-width:2}
+.ch-tip{position:absolute;top:0;left:0;min-width:210px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 36px -20px rgba(10,32,34,.5);pointer-events:none;font-size:.86rem;transition:left .12s,top .12s}
+.ch-tip b{display:block;margin-bottom:6px;font:600 .95rem var(--fd);color:var(--ink)}
+.ch-tip p{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;margin:3px 0;color:var(--text)}
+.ch-tip p span:last-child{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-tip i{width:18px;border-top:3px solid}
+.ch-tip .tc i{border-color:var(--cc);border-top-style:dashed}.ch-tip .ta i{border-color:var(--ca)}.ch-tip .tb i{border-color:var(--cb);border-top-style:dotted;border-top-width:4px}
+.ch-tip .tr i{height:10px;border:0;border-radius:2px;background:#CFE5D6}
+.ot{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0}
+@media (min-width:860px){.ot{grid-template-columns:repeat(4,1fr)}}
+.ot div{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.ot dd{margin:0;font:600 1.35rem/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink)}
+.ot dd.oc-o{color:#C2691F}.ot dd.oc-r{color:var(--cc)}.ot dd.oc-g2{color:var(--cb)}
+.ot dt{font-size:.86rem;color:var(--muted)}
+@media (max-width:620px){.ch{padding:10px 6px 4px}.ch-yl,.ch-xl,.ch-bl{font-size:20px}.ch-end{font-size:21px}.ch-tip{min-width:180px;font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.ch-l{transition:none;stroke-dashoffset:0}.ch-tip{transition:none}}
+
+/* Discover's estimate in place */
+.dxf-err{margin:0;min-height:0;font-size:.9rem;font-weight:500;color:#B23A23}
+.dxf-err:empty{display:none}
+.dxf-in[aria-invalid="true"]{border-color:#C4543B}
+.dxf .btn:disabled{opacity:.7;cursor:progress}
+.est-loc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.est-h em.live{background:#E3F0E7;color:#2E7D5B}
+.est-g small{display:block;margin-top:4px;font-size:.78rem;color:var(--muted)}
+.est-act{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.est-act[hidden]{display:none}
+/* the chart: wide on a laptop, tall on a phone (its labels then sit as letters at the ends; the cards above name them) */
+.ch-tall{display:none}
+@media (max-width:620px){
+  .ch-wide{display:none}.ch-tall{display:block}
+  .ch-tall .ch-yl,.ch-tall .ch-xl{font-size:24px}
+  .ch-tall .ch-end{font-size:26px}
+  .ch-tip{display:none}
+  .ch-tall .ch-hover{display:none}
+}
+.ch-yu{text-anchor:start}

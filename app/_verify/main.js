@@ -68,12 +68,18 @@ function applyStatus() {
   // the first screen's "Choose a file" opens the same file box, so it shows only where a file can be read
   ui.vxFile.hidden = !status.enabled;
   ui.addOff.hidden = !!status.enabled;
-  // with no file reading here, typing the numbers is the way in: it becomes the main (amber) button, so the first click never
-  // ends at "not switched on"
+  // typing the numbers is the main (amber) way in until file reading is both on and has passed its check on real offers
+  // (status.validated, docs/features/offer-reading-eval.md); until then "Choose files", where it shows at all, is the quiet second
+  // button, so the first click never ends at a reader that is off or not yet trusted (2026-12-22)
+  const filesFirst = !!(status.enabled && status.validated);
   for (const b of [ui.vxType, ui.typeBtn]) {
     if (!b) continue;
-    b.classList.toggle("btn-amber", !status.enabled);
-    b.classList.toggle("btn-ghost", !!status.enabled);
+    b.classList.toggle("btn-amber", !filesFirst);
+    b.classList.toggle("btn-ghost", filesFirst);
+  }
+  if (ui.vxFile) {
+    ui.vxFile.classList.toggle("btn-amber", filesFirst);
+    ui.vxFile.classList.toggle("btn-ghost", !filesFirst);
   }
   ui.addMock.hidden = !status.mock;
   ui.rv.exp.hidden = !!status.validated || mode === "manual" || mode === "revise";

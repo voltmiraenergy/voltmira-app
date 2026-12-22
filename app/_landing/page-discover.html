@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/landing/v12/tools.css?v=4">
 <link rel="stylesheet" href="/vm/loader.css?v=2">
 <link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
-<link rel="stylesheet" href="/landing/v20/app.css?v=3">
+<link rel="stylesheet" href="/landing/v20/app.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="v6_skip">Skip to content</a>
@@ -173,7 +173,25 @@
       <div class="save-box" id="saveBox" hidden></div>
       <div class="sheet-foot">
         <p data-i18n="v8_sh_foot">Already have an offer? Check it against these numbers.</p>
-        <a class="btn btn-ink btn-sm" href="#verify" data-i18n="v8_sh_cta">Check an offer</a>
+        <a class="btn btn-ink btn-sm" href="__P_verify__" id="shVerify" data-i18n="v8_sh_cta">Check an offer</a>
+      </div>
+      <!-- what comes next, once the estimate is the person's own (2026-12-22): ask installers with a request written from it, then check
+           each offer with the address and the use already filled in (the offer check reads them from this tab, app/_verify/check.js) -->
+      <div class="nx" id="shNext" hidden>
+        <p class="label" data-i18n="nx_h">What comes next</p>
+        <ol class="nx-l">
+          <li>
+            <span class="nx-n">1</span>
+            <div><b data-i18n="nx_1_t">Ask 2 or 3 installers for offers</b><p data-i18n="nx_1_p">Send them the size and the use above. The request is written for you.</p></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="nxCopy" data-i18n="nx_1_b">Copy the request</button>
+          </li>
+          <li>
+            <span class="nx-n">2</span>
+            <div><b data-i18n="nx_2_t">Check each offer you get</b><p data-i18n="nx_2_p">Your address and your use are already filled in.</p></div>
+            <a class="btn btn-amber btn-sm" href="__P_verify__" id="nxVerify" data-i18n="nx_2_b">Check an offer</a>
+          </li>
+        </ol>
+        <p class="nx-req" id="nxReq" hidden></p>
       </div>
     </div>
     <p class="ck-fine rv" data-i18n="v8_ds_fine">Today's estimate assumes the use pattern of a home and no battery. For a business or a farm, read it as a first idea, not a design.</p>
@@ -191,6 +209,9 @@
   <span data-k="kw" data-i18n="v8_js_kw">kWp</span>
   <span data-k="example" data-i18n="v6_js_example">Example roof</span>
   <span data-k="live" data-i18n="v6_js_live">Your roof</span>
+  <span data-k="pklive" data-i18n="pk_live">Your estimate</span>
+  <span data-k="req" data-i18n="nx_req">Hello. Please prepare an offer for a solar system of about {kw} kWp for my home in {loc}. My use is about {kwh} kWh a year. Please include the make and model of the panels and the inverter, the expected production a year, the total price with VAT, the warranties, the DC and AC protection, the earthing and the grid connection papers. Thank you.</span>
+  <span data-k="copied" data-i18n="nx_1_done">Copied</span>
   <span data-k="empty" data-i18n="v6_js_err_empty">Enter an address to check.</span>
   <span data-k="bill" data-i18n="v6_js_err_bill">Enter your monthly bill as a number.</span>
   <span data-k="notfound" data-i18n="v6_js_err_nf">We couldn't find that address. Try adding the city.</span>
@@ -313,7 +334,7 @@
 
 <script src="/landing/v12/site.js?v=2" defer></script>
 <script src="/landing/v12/addrpick.js?v=2" defer></script>
-<script src="/landing/v12/discover.js?v=2" defer></script>
+<script src="/landing/v12/discover.js?v=3" defer></script>
 <script type="module" src="/vm/save.js"></script>
 </body>
 </html>

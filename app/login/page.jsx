@@ -17,6 +17,7 @@ import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm.jsx";
 import { supabaseServer } from "../../lib/supabase.js";
 import { PRO_BRAND } from "../../lib/brand.js";
+import { isDemoEmail } from "../../lib/demo.js";
 import { COPY, pickLoginLang } from "./copy.js";
 
 async function langFor(searchParams) {
@@ -280,10 +281,14 @@ export default async function LoginPage(props) {
   // Already signed in on this device: straight into the app. The home-screen
   // app often opens on the page it was added from, and this one used to ask
   // for the password again every time even with a valid session.
+  let leftDemo = false;
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
     let user = null;
     try { ({ data: { user } } = await (await supabaseServer()).auth.getUser()); } catch { /* no session */ }
-    if (user) redirect(dev ? "/portfolios/start" : "/dashboard");
+    // a demo visitor (lib/demo.js) who comes here wants their own account: the page is shown, the form signs the demo out and opens on
+    // "Create account" (2026-12-22: before, every way to sign up from the demo led back to the demo's dashboard)
+    if (user && isDemoEmail(user.email)) leftDemo = true;
+    else if (user) redirect(dev ? "/portfolios/start" : "/dashboard");
   }
 
   return (
@@ -308,7 +313,7 @@ export default async function LoginPage(props) {
           <p className="lp-lead">{dev ? c.dev_lead : c.lead}</p>
         </section>
 
-        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} start={searchParams?.mode === "signup" ? "signup" : "signin"} />
+        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} start={searchParams?.mode === "signup" || (leftDemo && searchParams?.mode !== "signin") ? "signup" : "signin"} leftDemo={leftDemo} />
       </main>
     </>
   );

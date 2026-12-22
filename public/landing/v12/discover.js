@@ -139,7 +139,13 @@
       var withBill = isFinite(bv) && bv >= 1 && bv <= 100000;   // before the address: a country change swaps the example address
       if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && window.VMAddr) window.VMAddr.set({ lat: lat, lon: lon, label: a, cc: cc });
       else addr.value = a;
-      if (withBill) { bill.value = String(Math.round(bv)); try { $("#ckRun").focus({ preventScroll: true }); } catch (e) { /* old browser */ } return; }
+      if (withBill) {
+        bill.value = String(Math.round(bv));
+        // the homepage's "See the full calculation" (run=1): the estimate runs at once, so the same answers are not asked twice
+        if (q.get("run") === "1" && form) setTimeout(function(){ try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true })); } catch (e) { /* the button is there */ } }, 0);
+        else try { $("#ckRun").focus({ preventScroll: true }); } catch (e) { /* old browser */ }
+        return;
+      }
       // the next thing to fill is the bill; on a phone the keyboard would cover the map, so only a mouse gets the focus moved
       if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) try { bill.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
     })();
@@ -229,13 +235,14 @@
       $("#shE").textContent = fmtPb(pb.expc);
       $("#shO").textContent = fmtPb(pb.opti);
       var tag = $("#shTag");
-      tag.textContent = live ? T.live : T.example;
+      tag.textContent = live ? (T.pklive || T.live) : T.example;
       tag.classList.toggle("live", !!live);
       // the small card over the hero photo shows the same three figures, so what the person typed is answered where they typed it
       $("#pkKw").textContent = num(r.recommendedKw, r.recommendedKw % 1 ? 1 : 0);
       $("#pkProd").textContent = num(r.prodKwh);
       $("#pkPay").textContent = fmtPb(pb.expc);
-      var pk = $("#pkTag"); pk.textContent = live ? T.live : T.example; pk.classList.toggle("live", !!live);
+      // over a stock photograph the tag says whose estimate it is, never "your roof" (2026-12-22)
+      var pk = $("#pkTag"); pk.textContent = live ? (T.pklive || T.live) : T.example; pk.classList.toggle("live", !!live);
       var note = $("#esNote"); if (note) note.hidden = !!live;   // "this is an example" is true only until the person's own roof is shown
       renderScale(pb);
       renderOptions(r);
@@ -243,6 +250,35 @@
       renderConf($("#shConf"), r.confidence);
     }
     render(DATA.estimate, false);
+
+    /* what comes next after the person's own estimate (2026-12-22): a request to send installers, written from it, and the offer check with
+       the address and the year's use already in it. The offer check keeps its answers in this tab under vm.verify.home.v1
+       (app/_verify/check.js remember/restore); the year's use is the estimate's own, turned from the bill the one way both use. */
+    var lastReq = "";
+    function nextSteps(r, typed){
+      var box = $("#shNext"); if (!box) return;
+      var loc = shortLoc(r.location) || typed;
+      lastReq = String(T.req || "").replace("{kw}", num(r.recommendedKw, r.recommendedKw % 1 ? 1 : 0)).replace("{loc}", loc).replace("{kwh}", num(r.annualConsKwh));
+      box.hidden = false;
+      var foot = document.querySelector(".sheet-foot"); if (foot) foot.hidden = true;   // its "Check an offer" is step 2 now, not said twice
+      try {
+        var KEEP = "vm.verify.home.v1", v = {};
+        try { v = JSON.parse(sessionStorage.getItem(KEEP) || "{}") || {}; } catch (e) { v = {}; }
+        v.addr = String(typed || "").slice(0, 200);
+        v.use = String(Math.round(r.annualConsKwh));
+        delete v.bill;
+        sessionStorage.setItem(KEEP, JSON.stringify(v));
+      } catch (e) { /* storage off: the check asks again */ }
+    }
+    (function(){
+      var btn = $("#nxCopy"), out = $("#nxReq"); if (!btn) return;
+      btn.addEventListener("click", function(){
+        if (!lastReq) return;
+        out.textContent = lastReq; out.hidden = false;   // shown as well, so it can be read and copied by hand where the clipboard is not allowed
+        var done = function(){ btn.textContent = T.copied || btn.textContent; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastReq).then(done, function(){});
+      });
+    })();
 
     function setBusy(b){
       sheet.classList.toggle("loading", b);
@@ -306,6 +342,7 @@
           if (out.status === 200 && b.payback) {
             render(b, true);
             offerSave(b);
+            nextSteps(b, a);
             var est = $("#estimate"); if (est) est.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });   // the answer is the next thing to read
             return;
           }

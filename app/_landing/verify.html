@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/landing/v12/addrpick.css?v=1">
 <link rel="stylesheet" href="/verify/label.css?v=3">
 <link rel="stylesheet" href="/verify/verify.css?v=15">
-<link rel="stylesheet" href="/landing/v20/app.css?v=3">
+<link rel="stylesheet" href="/landing/v20/app.css?v=4">
 </head>
 <body class="vp">
 <a class="skip" href="#main" data-i18n="vf_skip">Skip to content</a>
@@ -44,8 +44,8 @@
           <li data-i18n="vf_fact3">Your file is read in your browser, and we keep nothing unless you save it.</li>
         </ul>
         <div class="vx-cta">
-          <label class="btn btn-amber btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose files</span></label>
-          <a class="btn btn-ghost btn-lg" href="#quick" id="vxType" data-i18n="vf_type_go">Type the numbers</a>
+          <a class="btn btn-amber btn-lg" href="#quick" id="vxType" data-i18n="vf_type_go">Type the numbers</a>
+          <label class="btn btn-ghost btn-lg" for="fileIn" id="vxFile" hidden><span data-i18n="vf_add_pick">Choose files</span></label>
         </div>
         <p class="vx-alt"><span data-i18n="vf_alt">No offer yet?</span> <a href="__P_discover__" data-i18n="vf_alt_cta">See which system fits your roof first</a></p>
         <noscript><p class="vnote vnote-warn" data-i18n="vf_noscript">Turn on JavaScript to use this page. Nothing here works without it.</p></noscript>
@@ -877,6 +877,7 @@
   <span data-k="rc_arith_battery_ok" data-i18n="vf_js_rc_arith_battery_ok">The batteries listed come to {linesKwh} kWh, consistent with what the proposal states.</span>
   <span data-k="rc_arith_battery_off" data-i18n="vf_js_rc_arith_battery_off">The batteries listed come to {linesKwh} kWh, which does not fit the capacity the proposal states ({stated} kWh).</span>
   <span data-k="rc_arith_battery_incomplete" data-i18n="vf_js_rc_arith_battery_incomplete">The battery lines carry no capacity, so the stated capacity cannot be checked.</span>
+  <span data-k="rc_scope_unasked" data-i18n="vf_js_rc_scope_unasked">The figures were typed in, so nothing yet says what the work includes. Ask the installer about {items}.</span>
   <span data-k="rc_scope_ok" data-i18n="vf_js_rc_scope_ok">The proposal states that the usual items of the work are included.</span>
   <span data-k="rc_scope_gaps" data-i18n="vf_js_rc_scope_gaps">The proposal leaves out or excludes {n#item that matters|items that matter}: {items}.</span>
   <span data-k="rc_equipment_named" data-i18n="vf_js_rc_equipment_named">The panels, inverters and batteries are named by make and model.</span>
@@ -1526,7 +1527,7 @@
   <span data-k="sm_next_h" data-i18n="vf_js_sm_next_h">What to do next</span>
   <span data-k="sm_go" data-i18n="vf_js_sm_go">See it under {area}</span>
   <span data-k="sm_more" data-i18n="vf_js_sm_more">And {n#other|others} in the areas below.</span>
-  <span data-k="sm_found_none" data-i18n="vf_js_sm_found_none">Nothing could be verified yet on figures someone stands behind.</span>
+  <span data-k="sm_found_none" data-i18n="vf_js_sm_found_none">Nothing is confirmed yet: confirming needs figures from the offer\'s own documents. The questions below get them.</span>
   <span data-k="sm_att_none" data-i18n="vf_js_sm_att_none">Among what could be checked, nothing needs clearing up.</span>
   <span data-k="sm_unk_none" data-i18n="vf_js_sm_unk_none">Every check could be made with what you gave. What this tool never checks is listed at the end.</span>
   <span data-k="sm_unk_items" data-i18n="vf_js_sm_unk_items">Items a complete offer states that your documents do not show: {n}.</span>
@@ -1548,6 +1549,7 @@
   <span data-k="hl_clarify_doc_off" data-i18n="vf_js_hl_clarify_doc_off">Some of the numbers in the documents do not agree with each other. Clear that up before you sign; the questions are below ({questions}).</span>
   <span data-k="hl_clarify_read" data-i18n="vf_js_hl_clarify_read">The offer's numbers hold together. Some findings below need a closer look before you sign.</span>
   <span data-k="cmx_h" data-i18n="vf_js_cmx_h">What the offer covers, item by item</span>
+  <span data-k="cmx_p_typed" data-i18n="vf_js_cmx_p_typed">The figures were typed in by hand, so the rest of the offer was not asked about. Each line below is a question for the installer, not a gap.</span>
   <span data-k="cmx_p_one" data-i18n="vf_js_cmx_p_one">Only the quote was added, so an item it does not show may still be in a contract or an annex you have not seen.</span>
   <span data-k="cmx_p_many" data-i18n="vf_js_cmx_p_many">Several documents were added: an item counts as missing only when none of them shows it.</span>
   <span data-k="cmx_c_item" data-i18n="vf_js_cmx_c_item">Item</span>
@@ -1555,6 +1557,7 @@
   <span data-k="cmx_c_note" data-i18n="vf_js_cmx_c_note">What it means</span>
   <span data-k="cm_in_offer" data-i18n="vf_js_cm_in_offer">In this offer</span>
   <span data-k="cm_other_doc" data-i18n="vf_js_cm_other_doc">In another document</span>
+  <span data-k="cm_not_asked" data-i18n="vf_js_cm_not_asked">Not asked yet</span>
   <span data-k="cm_not_in_quote" data-i18n="vf_js_cm_not_in_quote">Not in this quote</span>
   <span data-k="cm_not_shown" data-i18n="vf_js_cm_not_shown">Not shown in any document</span>
   <span data-k="cm_confirmed_missing" data-i18n="vf_js_cm_confirmed_missing">Confirmed missing</span>
