@@ -131,7 +131,7 @@ const PHOTOS = [
     source: "Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Barcelona,_Spain_(Unsplash_HCha-UHkIg8).jpg",
     licence: CC0,
-    where: "The My VoltMira sign-in page",
+    where: "The homepage's first screen (since 22 December 2026) and the My VoltMira sign-in page",
   },
   // the homepage's first screen as video (Batch 14, 2026-12-07): two clips cut into one silent loop
   {
