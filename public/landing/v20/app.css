@@ -88,3 +88,69 @@ footer{background:var(--forest) !important}
 /* the brand's type rule everywhere: no capitals, no tracking on small labels */
 .sheet-tag,.peek-tag,.opt-head,.opt-head [role="columnheader"],.st,.pill,.tag,.badge{text-transform:none !important;letter-spacing:0 !important}
 .vx-hero{background:transparent !important}
+
+/* ==========================================================================
+   Second look (2026-12-22, chosen by the user from the My VoltMira sign-in screen, as on the homepage): the first screen of every page sits
+   on a photograph under the sign-in page's shade, with a white headline and the logo's leaning stroke before the small line above it. The
+   rest stays light: warm paper, white cards, hairlines, pill buttons. Same tokens as public/landing/v20/home20.css.
+   ========================================================================== */
+:root{
+  --paper:#FFFFFF; --paper-2:#F4F3EE; --sand:#F4F3EE; --vfill:#F4F3EE;
+  --ink:#16272A; --ink-2:#2A3734; --muted:#5E6A66;
+  --forest:#133026; --forest-2:#1A3D31; --green:#2E7D5B; --green-tint:#E7EFEA;
+  --line:#DEDBD1; --line-2:#CBC7BA;
+  --v20-shade:linear-gradient(90deg,rgba(6,18,20,.78) 0,rgba(6,18,20,.5) 48%,rgba(6,18,20,.2) 82%),linear-gradient(180deg,rgba(6,18,20,.3) 0,rgba(6,18,20,0) 35%,rgba(6,18,20,.45) 100%);
+}
+body,.vp{background:var(--paper-2)}
+
+/* the bar: exactly the homepage's */
+.nav{background:rgba(244,243,238,.9) !important;border-bottom:1px solid rgba(22,39,42,.08);box-shadow:none !important}
+.logo .wm b,.logo .wm{color:#173D32}
+.logo .wm-2{color:#2E7D5B}
+.nav-cta{color:var(--amber-ink) !important}
+
+/* the small line above a heading */
+.kicker,.vx-kicker{display:inline-flex !important;align-items:center;gap:10px;font:600 1rem/1.2 var(--fd) !important;color:var(--ink) !important}
+.kicker::before,.vx-kicker::before{content:"" !important;display:block !important;flex:none;width:4px;height:18px;border-radius:1px;background:var(--amber) !important;transform:skewX(-18deg);position:static !important}
+
+/* the first screen of a page, on a photograph */
+.ph,.stb~main .dc,.vx-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:#0C201A !important}
+.ph::before,.stb~main .dc::before,.vx-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--v20-shade)}
+.ph::after,.stb~main .dc::after,.vx-hero::after{content:"";position:absolute;inset:0;z-index:-2;background:#0C201A image-set(url(/landing/v17/photo/canopy-1800.avif) type("image/avif"),url(/landing/v17/photo/canopy-1800.webp) type("image/webp")) 72% 45% / cover no-repeat}
+.stb~main .dc::after{background-image:image-set(url(/landing/v15/photo/array-1800.avif) type("image/avif"),url(/landing/v15/photo/array-1800.webp) type("image/webp"));background-position:60% 50%}
+.vx-hero::after{background-image:image-set(url(/landing/v15/photo/bldg-1800.avif) type("image/avif"),url(/landing/v15/photo/bldg-1800.webp) type("image/webp"));background-position:50% 55%}
+.ph{padding:calc(68px + clamp(70px,9vw,140px)) 0 clamp(64px,7vw,110px) !important}
+.ph .kicker,.dc .kicker,.vx-kicker{color:#fff !important}
+.ph-h,.dc-h,.vh1{color:#fff !important;letter-spacing:-.03em !important}
+.ph .lead,.dc .lead,.vx-hero .lead,.vx-facts li{color:rgba(255,255,255,.9) !important}
+.ph a:not(.btn){color:#fff}
+
+/* Discover: the form stays white on the photograph; the example photograph beside it gives way to it */
+.stb~main .dc{padding-bottom:clamp(56px,7vw,100px) !important}
+.dc .dc-grid{grid-template-columns:minmax(0,44rem) !important}
+.dc .dc-fig{display:none !important}
+.dc .est{box-shadow:0 30px 60px -30px rgba(0,0,0,.55) !important;border:0}
+.dc .dc-have{color:rgba(255,255,255,.88)}
+.dc .dc-have a{color:#fff;border-color:rgba(255,255,255,.6)}
+.dc .today{background:rgba(8,26,28,.5);border-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dc .today h2{color:#fff}
+.dc .today li{color:rgba(255,255,255,.9)}
+.dc .today li.soon{color:rgba(255,255,255,.66)}
+.dc .today li em{background:rgba(46,125,91,.35);color:#CFEADB}
+.dc .today li.soon em{background:rgba(232,139,66,.25);color:#F6C9A3}
+
+/* Verify: the offer label stands on the photograph by itself */
+.vx-hero{padding-bottom:clamp(56px,7vw,100px) !important}
+.vx-fig picture{display:none !important}
+.vx-fig{display:block !important;max-width:460px}
+.vx-peek{position:static !important;width:100% !important;transform:none !important;margin:0 !important;box-shadow:0 30px 60px -30px rgba(0,0,0,.6) !important}
+.vx-facts li::before{color:var(--amber) !important}
+.vx-hero .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.62)}
+.vx-hero .btn-ghost:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+
+/* the Studio bar under the header: the same warm paper */
+.stb{background:rgba(244,243,238,.94)}
+
+/* cards and the footer */
+.est,.sheet,.receipt,.dates,.vstep,.dial{border-radius:24px !important}
+footer{background:#0C201A !important}

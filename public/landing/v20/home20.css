@@ -11,7 +11,7 @@
 :root{
   --paper:#F4F3EE;--paper-2:#ECEAE2;--white:#FFFFFF;
   --ink:#16272A;--text:#2A3734;--muted:#5E6A66;--line:#DEDBD1;--line-2:#CBC7BA;
-  --deep:#0E2B2D;--deeper:#0A2022;--forest:#173D32;--green:#2E7D5B;--orange:#E88B42;--orange-2:#DB7A30;--orange-ink:#1E1307;
+  --deep:#133026;--deeper:#0C201A;--forest:#173D32;--green:#2E7D5B;--orange:#E88B42;--orange-2:#DB7A30;--orange-ink:#1E1307;
   --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fd:"Inter Tight","Inter",system-ui,sans-serif;
   --pad:clamp(20px,5vw,72px);--max:1240px;--ease:cubic-bezier(.22,.9,.28,1);--bar:72px;--soft:#ECEAE2;--shadow:0 24px 48px -28px rgba(10,32,34,.45);
 }
@@ -40,7 +40,7 @@ p{margin:0;text-wrap:pretty}
 .btn-g{border-color:rgba(255,255,255,.62);color:#fff;background:transparent}
 .btn-g:hover{background:rgba(255,255,255,.12);border-color:#fff}
 .btn-d{background:var(--deep);color:#fff}
-.btn-d:hover{background:#163A3C}
+.btn-d:hover{background:#1A3D31}
 .btn-o{border-color:rgba(22,39,42,.22);color:var(--ink);background:rgba(255,255,255,.6)}
 .btn-o:hover{border-color:var(--ink)}
 .btn-sm{min-height:40px;padding:0 16px;font-size:.92rem}
