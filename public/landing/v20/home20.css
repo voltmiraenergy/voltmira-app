@@ -259,3 +259,103 @@ h2{font-size:clamp(2.1rem,4vw,3.5rem);line-height:1.04;letter-spacing:-.03em}
 @media (max-width:520px){.acct .nv-acct-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.acct .nv-acct-btn::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c1.5-3.4 4.3-5.2 7.5-5.2s6 1.8 7.5 5.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c1.5-3.4 4.3-5.2 7.5-5.2s6 1.8 7.5 5.2'/%3E%3C/svg%3E") center/contain no-repeat}.acct .nv-acct-btn{padding:0 12px}}
 html[lang=ro] .lng a[hreflang=ro],html[lang=en] .lng a[hreflang=en],html[lang=ru] .lng a[hreflang=ru]{background:var(--deep);color:#fff}
 .js .rv{transition-delay:var(--d,0ms)}
+
+/* ===== 2026-12-22, second pass: My VoltMira for homeowners, VoltMira Studio for engineers ===== */
+/* the language menu with flags (as on the rest of the site) */
+.lgm{position:relative;flex:none}
+.lgm-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(22,39,42,.22);background:rgba(255,255,255,.6);color:var(--ink);font:600 .86rem/1 var(--f);cursor:pointer;transition:border-color .2s}
+.lgm-btn:hover,.lgm.open .lgm-btn{border-color:var(--ink)}
+.lf{width:19px;height:14px;border-radius:2.5px;display:block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lgm-btn .lf{display:none}
+html[lang=ro] .lgm-btn .lf-ro,html[lang=en] .lgm-btn .lf-en,html[lang=ru] .lgm-btn .lf-ru{display:block}
+.lgm .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:transform .2s}
+.lgm.open .chev{transform:rotate(180deg)}
+.lgm-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;display:none;min-width:190px;margin:0;padding:6px;list-style:none;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.lgm.open .lgm-menu{display:grid;gap:2px}
+.lgm-menu a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:500;font-size:.95rem}
+.lgm-menu a:hover,.lgm-menu a:focus-visible{background:var(--soft)}
+html[lang=ro] .lgm-menu a[hreflang=ro],html[lang=en] .lgm-menu a[hreflang=en],html[lang=ru] .lgm-menu a[hreflang=ru]{background:var(--soft);font-weight:600}
+@media (max-width:520px){.lgm-btn{padding:0 10px}.lgm-btn>span{display:none}}
+.foot a.fl{display:inline-flex;align-items:center;gap:10px}
+
+/* the doors: who each one is for, above its name */
+.door-for{font-size:.88rem;font-weight:600;letter-spacing:.005em}
+.door-my .door-for{color:var(--green)}
+.door-st .door-for{color:#9FD6B8}
+.door-my .row{color:var(--ink);border-color:var(--line)}
+.door-my .row+.row{border-bottom-color:var(--line)}
+.door-my .row span span{color:var(--muted)}
+.keeps-k{margin-top:8px;font-size:.86rem;font-weight:600;color:var(--muted)}
+.keeps{margin-top:-4px}
+.keeps li{padding:12px 0;font-size:.97rem}
+.door-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.door-act .soon{margin:0}
+.door-my .door-f{margin-top:0}
+.tools{display:grid;margin:4px 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.14)}
+.tools li{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.14);color:#fff;font-weight:500}
+.tools li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.door-st .door-act{margin-top:auto;padding-top:10px}
+.lnk-l{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.door-st .lnk-l{color:rgba(255,255,255,.78)}
+.door-st .lnk-l:hover{color:#fff}
+.lnk-l .arr{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 5b. VoltMira Studio: the dashboard, and the card that leads to the account */
+.sx{position:relative;padding:clamp(90px,11vw,150px) 0 clamp(80px,9vw,120px);background:var(--deeper);color:rgba(255,255,255,.8);overflow:hidden}
+.sx::before{content:"";position:absolute;inset:auto 0 0;height:46%;background:var(--deep)}
+.sx .wrap{position:relative}
+.sx-top{display:grid;gap:40px;align-items:center}
+@media (min-width:980px){.sx-top{grid-template-columns:1.1fr minmax(340px,420px);gap:72px}}
+.sx-t{display:grid;gap:18px;justify-items:start}
+.sx-t h2{color:#fff;max-width:16ch}
+.sx-t>p{font-size:1.08rem;color:rgba(255,255,255,.76);max-width:34rem}
+.sx .never{padding-left:16px;border-left:3px solid var(--orange);color:#fff;font-weight:500;font-size:.98rem}
+/* the account card: drawn like the Studio sign-in itself */
+.acc{display:grid;gap:16px;padding:clamp(24px,2.6vw,32px);border-radius:24px;background:#fff;color:var(--text);box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+.acc-k{display:flex;align-items:center;gap:10px;margin:0;font:600 .95rem/1 var(--fd);color:var(--ink)}
+.acc-k::before{content:"";width:4px;height:16px;border-radius:1px;background:#3FAE6A;transform:skewX(-18deg)}
+.acc-k b{font-weight:700}
+.acc-h{margin:0;font:600 1.6rem/1.1 var(--fd);letter-spacing:-.025em;color:var(--ink)}
+.acc-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.acc-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--deep);transition:transform .3s var(--ease)}
+.acc-seg.up .acc-thumb{transform:translateX(100%)}
+.acc-seg button{position:relative;z-index:1;min-height:42px;border:0;background:transparent;border-radius:999px;cursor:pointer;font:600 .92rem var(--f);color:var(--muted);transition:color .2s}
+.acc-seg button[aria-selected="true"]{color:#fff}
+.acc-p{display:grid;gap:12px;animation:acc-in .35s var(--ease) both}
+.acc-p[hidden]{display:none}
+@keyframes acc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.acc-ph{margin:4px 0 0;font:600 1.2rem/1.2 var(--fd);letter-spacing:-.015em;color:var(--ink)}
+.acc-pp{margin:0;color:var(--muted)}
+.acc-l{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.acc-l li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:.95rem;color:var(--ink)}
+.acc-l li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.btn-w{width:100%;margin-top:4px}
+.acc-m{margin:0;text-align:center;font-size:.86rem;color:var(--muted)}
+.acc-demo{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-weight:600;font-size:.94rem;color:var(--deep);text-decoration:none}
+.acc-demo:hover{color:var(--green)}
+.acc-demo .arr{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the dashboard itself, in a quiet browser frame */
+.sx-shot{margin:clamp(56px,7vw,88px) 0 0}
+.sx-frame{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 50px 100px -50px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08)}
+.sx-bar{display:flex;align-items:center;gap:7px;margin:0;padding:12px 16px;background:#EFEDE6;border-bottom:1px solid var(--line)}
+.sx-bar i{width:10px;height:10px;border-radius:50%;background:#D6D2C6}
+.sx-bar span{margin-left:12px;padding:4px 14px;border-radius:999px;background:#fff;font-size:.78rem;color:var(--muted)}
+.sx-frame img{display:block;width:100%;height:auto}
+.sx-shot figcaption{margin-top:14px;font-size:.88rem;color:rgba(255,255,255,.66)}
+.sx-feats{display:grid;gap:0;margin:clamp(40px,5vw,64px) 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.16)}
+@media (min-width:720px){.sx-feats{grid-template-columns:1fr 1fr;column-gap:40px}}
+@media (min-width:1080px){.sx-feats{grid-template-columns:repeat(3,1fr)}}
+.sx-feats li{display:grid;gap:6px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.sx-feats b{font:600 1.15rem/1.2 var(--fd);letter-spacing:-.015em;color:#fff}
+.sx-feats span{font-size:.95rem;color:rgba(255,255,255,.72)}
+
+/* the footer: five columns now (homeowners, Studio, resources, company, language) */
+@media (min-width:1000px){.foot-g{grid-template-columns:1.4fr repeat(5,1fr)}}
+.foot .brand span{color:#fff}
+@media (prefers-reduced-motion:reduce){.acc-p{animation:none}.acc-thumb{transition:none}}
+/* Studio's door shows a corner of the dashboard, filling the room the homeowners' door takes for its list */
+.door-st .lnk-l{margin-top:0;padding-top:0}
+.door-st .door-act{margin-top:0;padding-top:4px}
+.door-shot{flex:1 1 auto;min-height:170px;max-height:300px;margin-top:6px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.door-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
+@media (max-width:959px){.door-shot{flex:none;height:200px}}

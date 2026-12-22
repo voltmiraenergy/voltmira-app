@@ -32,6 +32,12 @@ function rememberLang(code) {
 
 export default function LoginLang({ lang, label }) {
   const router = useRouter();
+  return <FlagLangMenu lang={lang} label={label} onPick={(code) => { rememberLang(code); router.refresh(); }} />;
+}
+
+// The menu itself (flag, code, chevron; the list of the three by flag and own name), shared with the signed-in pages' switch
+// (LangSwitch.jsx, 2026-12-22: the user asked for the flags back there too). onPick runs for a language other than the current one.
+export function FlagLangMenu({ lang, label, onPick, busy = false }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const btn = useRef(null);
@@ -53,8 +59,7 @@ export default function LoginLang({ lang, label }) {
     setOpen(false);
     if (btn.current) btn.current.focus();
     if (code === lang) return;
-    rememberLang(code);
-    router.refresh();
+    onPick(code);
   }
 
   function move(e) {
@@ -68,7 +73,7 @@ export default function LoginLang({ lang, label }) {
 
   return (
     <div className={"lm" + (open ? " open" : "")} ref={wrap}>
-      <button ref={btn} type="button" className="lm-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur[2]}`} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className="lm-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur[2]}`} disabled={busy} onClick={() => setOpen((o) => !o)}>
         <Flag code={cur[0]} />
         <span className="lm-code">{cur[1]}</span>
         <svg className="lm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>

@@ -56,13 +56,40 @@
     }, { rootMargin: "-45% 0px -50% 0px" });
     Array.prototype.forEach.call(marks, function (s) { so.observe(s); });
   }
-  // the account menu: open and close it by click or keyboard, close it on Escape or a click elsewhere
-  var acct = document.querySelector(".acct"), ab = acct && acct.querySelector(".nv-acct-btn");
-  if (ab) {
-    var setOpen = function (on) { acct.classList.toggle("open", on); ab.setAttribute("aria-expanded", on ? "true" : "false"); };
-    ab.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!acct.classList.contains("open")); });
-    document.addEventListener("click", function (e) { if (!acct.contains(e.target)) setOpen(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && acct.classList.contains("open")) { setOpen(false); ab.focus(); } });
+  // the two menus in the bar (sign in, language): open and close by click or keyboard, close on Escape or a click elsewhere
+  var menu = function (wrap, btn) {
+    if (!wrap || !btn) return;
+    var setOpen = function (on) { wrap.classList.toggle("open", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); };
+    btn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!wrap.classList.contains("open")); });
+    document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && wrap.classList.contains("open")) { setOpen(false); btn.focus(); } });
+  };
+  var acct = document.querySelector(".acct"), lgm = document.querySelector(".lgm");
+  menu(acct, acct && acct.querySelector(".nv-acct-btn"));
+  menu(lgm, lgm && lgm.querySelector(".lgm-btn"));
+  if (lgm) Array.prototype.forEach.call(lgm.querySelectorAll("a[hreflang]"), function (a) {
+    if (a.getAttribute("hreflang") === document.documentElement.lang) a.setAttribute("aria-current", "true");
+  });
+  // the Studio account card: two tabs (sign in, create an account), arrow keys move between them
+  var seg = document.querySelector(".acc-seg");
+  if (seg) {
+    var tabs = seg.querySelectorAll('[role="tab"]');
+    var pick = function (i, focus) {
+      Array.prototype.forEach.call(tabs, function (t, j) {
+        var on = i === j, panel = document.getElementById(t.getAttribute("aria-controls"));
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (panel) panel.hidden = !on;
+      });
+      seg.classList.toggle("up", i === 1);
+      if (focus) tabs[i].focus();
+    };
+    Array.prototype.forEach.call(tabs, function (t, i) {
+      t.addEventListener("click", function () { pick(i); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick(i === 0 ? 1 : 0, true); }
+      });
+    });
   }
   // My VoltMira entry points, as on the other pages (public/landing/v12/site.js): signed in, they open the workspace itself; a click
   // carries the language being read, so the sign-in page opens in it; a language link remembers the choice the same way
@@ -71,6 +98,9 @@
   var signedIn = /(?:^|;\s*)vm_my=1(?:;|$)/.test(document.cookie);   // a plain marker cookie (no identity in it): the server decides who anyone is
   Array.prototype.forEach.call(document.querySelectorAll('a[href="/my/login"]'), function (a) {
     if (signedIn) a.setAttribute("href", "/my");
+    a.addEventListener("click", function () { remember(lang); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="/login"]'), function (a) {
     a.addEventListener("click", function () { remember(lang); });
   });
   Array.prototype.forEach.call(document.querySelectorAll("a[hreflang]"), function (a) {

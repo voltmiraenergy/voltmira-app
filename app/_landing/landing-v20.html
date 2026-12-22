@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Explore the solar system that fits your property, verify installer offers and keep every decision in one place. Independent analysis on real energy data.">
 <meta name="twitter:image" content="https://voltmira.com/og.png">
 <link rel="preload" as="image" type="image/avif" href="/landing/v17/photo/canopy-1800.avif" imagesrcset="/landing/v17/photo/canopy-1000.avif 1000w, /landing/v17/photo/canopy-1800.avif 1800w, /landing/v17/photo/canopy-2800.avif 2800w" imagesizes="(max-width: 899px) 300vw, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="/landing/v20/home20.css?v=4">
+<link rel="stylesheet" href="/landing/v20/home20.css?v=5">
 </head>
 <body class="v20">
 <a class="skip" href="#main" data-i18n="v20_skip">Skip to content</a>
@@ -32,24 +32,27 @@
       <span>Volt<b>Mira</b></span>
     </a>
     <nav class="links" aria-label="VoltMira">
-      <a href="#studio" data-i18n="v20_nav_studio">Studio</a>
+      <a href="#my" data-i18n="v20_nav_home">For homeowners</a>
+      <a href="#studio" data-i18n="v20_nav_studio">For engineers</a>
       <a href="#how" data-i18n="v20_nav_how">How it works</a>
       <a href="#data" data-i18n="v20_nav_data">Data</a>
     </nav>
     <div class="nav-r">
-      <nav class="lng" aria-label="Language" data-i18n-aria="v20_nav_lang">
-        <a href="__SELF_RO__" hreflang="ro" lang="ro">RO</a><a href="__SELF_EN__" hreflang="en" lang="en">EN</a><a href="__SELF_RU__" hreflang="ru" lang="ru">RU</a>
-      </nav>
+      <!-- the language menu with its flags, as on the rest of the site (brought back on the user's wish, 2026-12-22) -->
+      <div class="lgm">
+        <button type="button" class="lgm-btn" aria-expanded="false" aria-controls="lgMenu" aria-label="Language" data-i18n-aria="v20_nav_lang"><svg class="lf lf-ro" viewBox="0 0 21 15" aria-hidden="true"><rect width="7" height="15" fill="#002B7F"/><rect x="7" width="7" height="15" fill="#FCD116"/><rect x="14" width="7" height="15" fill="#CE1126"/></svg><svg class="lf lf-en" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg><svg class="lf lf-ru" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="5" fill="#fff"/><rect y="5" width="21" height="5" fill="#0039A6"/><rect y="10" width="21" height="5" fill="#D52B1E"/></svg><span data-i18n="v21_lang_code">EN</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <ul class="lgm-menu" id="lgMenu"><li><a href="__SELF_RO__" hreflang="ro" lang="ro"><svg class="lf lf-ro" viewBox="0 0 21 15" aria-hidden="true"><rect width="7" height="15" fill="#002B7F"/><rect x="7" width="7" height="15" fill="#FCD116"/><rect x="14" width="7" height="15" fill="#CE1126"/></svg><span>Română</span></a></li><li><a href="__SELF_EN__" hreflang="en" lang="en"><svg class="lf lf-en" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg><span>English</span></a></li><li><a href="__SELF_RU__" hreflang="ru" lang="ru"><svg class="lf lf-ru" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="5" fill="#fff"/><rect y="5" width="21" height="5" fill="#0039A6"/><rect y="10" width="21" height="5" fill="#D52B1E"/></svg><span>Русский</span></a></li></ul>
+      </div>
       <!-- the two sign-ins, as on every other page (2026-12-22): My VoltMira for a home, the installers' workspace for installers. Always
            here: where accounts are not switched on, /my/login says so and offers the tools that need no account. -->
       <div class="acct">
-        <button type="button" class="btn btn-o btn-sm nv-acct-btn" aria-expanded="false" aria-controls="nvAcct"><span data-i18n="v20_nav_acct">My account</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <button type="button" class="btn btn-o btn-sm nv-acct-btn" aria-expanded="false" aria-controls="nvAcct"><span data-i18n="v20_nav_acct">Sign in</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
         <ul class="acct-menu" id="nvAcct">
-          <li><a class="nav-account" href="/my/login"><b>My VoltMira</b><span data-i18n="v20_acct_my_d">For your home: saved estimates and checked offers</span></a></li>
-          <li><a href="/login"><b data-i18n="v20_acct_pro">For installers</b><span data-i18n="v20_acct_pro_d">Sign in to the installers' workspace</span></a></li>
+          <li><a class="nav-account" href="/my/login"><b>My VoltMira</b><span data-i18n="v20_acct_my_d">For homeowners: saved estimates and checked offers</span></a></li>
+          <li><a href="/login"><b>VoltMira Studio</b><span data-i18n="v20_acct_pro_d">For engineers and installers: dashboard and clients</span></a></li>
         </ul>
       </div>
-      <a class="btn btn-a btn-sm" href="__P_discover__" data-i18n="v20_cta_studio">Explore Studio</a>
+      <a class="btn btn-a btn-sm" href="__P_discover__" data-i18n="v20_cta_studio">Start free</a>
     </div>
   </div>
 </header>
@@ -66,10 +69,10 @@
   <div class="wrap hero-in">
     <p class="kick" data-i18n="v20_h_k">Your independent energy advisor</p>
     <h1 id="hh" data-i18n="v20_h1"><span class="l">Your energy.</span> <span class="l g">Understood.</span></h1>
-    <p class="lead" data-i18n="v20_h_lead">Explore solar solutions, understand your consumption and check installation offers, with independent analysis built on real energy data.</p>
+    <p class="lead" data-i18n="v20_h_lead">For homeowners: see which solar system fits your home and check the offers you get. For engineers: clients, offers and jobs in one workspace.</p>
     <div class="ctas">
-      <a class="btn btn-a" href="__P_discover__" data-i18n="v20_cta_studio">Explore Studio</a>
-      <a class="btn btn-g" href="/my/login">My VoltMira</a>
+      <a class="btn btn-a" href="__P_discover__" data-i18n="v20_cta_studio">Start free</a>
+      <a class="btn btn-g" href="#studio" data-i18n="v21_cta_eng">I'm an engineer or installer</a>
     </div>
   </div>
   <ul class="hero-foot wrap">
@@ -79,39 +82,55 @@
   </ul>
 </section>
 
-<!-- 2. the two doors, straight under the first screen -->
-<section class="doors" id="studio" aria-labelledby="dh" data-nav="studio">
+<!-- 2. the two doors, straight under the first screen: My VoltMira for homeowners, VoltMira Studio for engineers and installers -->
+<section class="doors" id="doors" aria-labelledby="dh" data-nav="">
   <div class="wrap">
     <div class="sec-h rv">
       <p class="kick dark" data-i18n="v20_d_k">Two doors, one ecosystem</p>
-      <h2 id="dh" data-i18n="v20_d_h">Start where you are.</h2>
-      <p data-i18n="v20_d_p">Studio is where you make energy decisions. My VoltMira is where those decisions live.</p>
+      <h2 id="dh" data-i18n="v20_d_h">Choose your door.</h2>
+      <p data-i18n="v20_d_p">My VoltMira is for the people who pay for the energy. VoltMira Studio is for the engineers who design and install it.</p>
     </div>
     <div class="door-g">
-      <article class="door door-st rv">
-        <p class="door-n">VoltMira Studio</p>
-        <h3 data-i18n="v20_ds_tag">Explore. Design. Verify.</h3>
-        <p class="door-p" data-i18n="v20_ds_p">Understand your energy. Design your solution.</p>
+      <article class="door door-my rv" id="my">
+        <p class="door-for" data-i18n="v21_dm_for">For homeowners</p>
+        <p class="door-n">My VoltMira</p>
+        <h3 data-i18n="v20_dm_tag">Understand your energy before you buy.</h3>
+        <p class="door-p" data-i18n="v20_dm_p">Two free tools, and one private place that keeps what you decide.</p>
         <a class="row" href="__P_discover__">
           <span><b data-i18n="v20_ds_a">Discover</b><span data-i18n="v20_ds_a_p">No offer yet? See which system fits your property, what it produces and when it pays back.</span></span><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
         </a>
         <a class="row" href="__P_verify__">
           <span><b data-i18n="v20_ds_b">Verify</b><span data-i18n="v20_ds_b_p">Already have an offer? Upload it and see what holds up, what is missing and what to ask.</span></span><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
         </a>
-        <p class="door-f" data-i18n="v20_ds_f3">No account needed</p>
-      </article>
-      <article class="door door-my rv" id="my">
-        <p class="door-n">My VoltMira</p>
-        <h3 data-i18n="v20_dm_tag">Your projects. Your reports. Your energy.</h3>
-        <p class="door-p" data-i18n="v20_dm_p">Your energy decisions, in one place: saved analyses, checked offers and the documents behind them.</p>
+        <p class="keeps-k" data-i18n="v21_my_k">Kept in your account</p>
         <ul class="keeps">
           <li data-i18n="v21_my_1">Estimates saved for each property</li>
           <li data-i18n="v21_my_2">Offers you checked, with their reports</li>
           <li data-i18n="v21_my_3">Bills and documents, next to the decision they belong to</li>
         </ul>
+        <div class="door-act">
+          <!--MY_ON--><a class="btn btn-d" href="/my/login" data-i18n="v20_dm_cta">Open My VoltMira</a><!--/MY_ON-->
+          <!--MY_OFF--><p class="soon" data-i18n="v20_dm_soon">My VoltMira accounts open soon. Discover and Verify work today, without an account.</p><!--/MY_OFF-->
+        </div>
         <p class="door-f" data-i18n="v20_dm_private">Only you can read it. Installers see nothing you keep here.</p>
-        <!--MY_ON--><a class="btn btn-d" href="/my/login" data-i18n="v20_dm_cta">Open My VoltMira</a><!--/MY_ON-->
-        <!--MY_OFF--><p class="soon" data-i18n="v20_dm_soon">My VoltMira opens soon. Studio works today, without an account.</p><!--/MY_OFF-->
+      </article>
+      <article class="door door-st rv">
+        <p class="door-for" data-i18n="v21_ds_for">For engineers and installers</p>
+        <p class="door-n">VoltMira Studio</p>
+        <h3 data-i18n="v20_ds_tag">The whole job, from the first call to the handover.</h3>
+        <p class="door-p" data-i18n="v20_ds_p">A dashboard and client list for solar businesses, with offers your clients can check.</p>
+        <ul class="tools">
+          <li data-i18n="v21_ds_1">Dashboard and client list (CRM)</li>
+          <li data-i18n="v21_ds_2">Offers with three payback scenarios</li>
+          <li data-i18n="v21_ds_3">Roof designer and grid papers</li>
+          <li data-i18n="v21_ds_4">Jobs, crews and service</li>
+        </ul>
+        <div class="door-shot" aria-hidden="true"><img src="/landing/v17/studio-__SHOT__-900.webp" width="900" height="563" alt="" loading="lazy" decoding="async"></div>
+        <div class="door-act">
+          <a class="btn btn-a" href="/login" data-i18n="v21_st_in">Sign in to Studio</a>
+          <a class="btn btn-g" href="/login?mode=signup" data-i18n="v21_st_up">Create an account</a>
+        </div>
+        <a class="door-f lnk-l" href="/demo"><span data-i18n="v21_st_demo">Try the demo, no account needed</span><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
       </article>
     </div>
   </div>
@@ -154,10 +173,10 @@
 </section>
 
 <!-- 4. Discover -->
-<section class="feat" aria-labelledby="dch" data-nav="studio">
+<section class="feat" aria-labelledby="dch" data-nav="my">
   <div class="wrap feat-g">
     <div class="feat-t rv">
-      <p class="kick dark" data-i18n="v20_dc_k">Studio: Discover</p>
+      <p class="kick dark" data-i18n="v20_dc_k">For homeowners: Discover</p>
       <h2 id="dch" data-i18n="v20_dc_h">Start with your energy needs. Not with a sales offer.</h2>
       <p data-i18n="v20_dc_p">A few essential questions first. Everything else has a sensible default you can change later.</p>
       <a class="btn btn-d" href="__P_discover__" data-i18n="v20_dc_cta">Start in Discover</a>
@@ -181,10 +200,10 @@
 </section>
 
 <!-- 5. Verify -->
-<section class="feat dark" aria-labelledby="vfh" data-nav="studio">
+<section class="feat dark" aria-labelledby="vfh" data-nav="my">
   <div class="wrap feat-g">
     <div class="feat-t rv">
-      <p class="kick" data-i18n="v20_vf_k">Studio: Verify</p>
+      <p class="kick" data-i18n="v20_vf_k">For homeowners: Verify</p>
       <h2 id="vfh" data-i18n="v20_vf_h">Before you sign, understand what you're buying.</h2>
       <p data-i18n="v20_vf_p">VoltMira doesn't just recalculate savings. It reads the offer, checks the equipment against its datasheets, tests the assumptions behind the numbers and lists what is missing.</p>
       <p class="never" data-i18n="v20_vf_never">When a document doesn't give enough to judge, the report says so. It never fills the gap with a guess.</p>
@@ -203,6 +222,53 @@
       </div>
       <p class="fine" data-i18n="v20_vf_up">PDF offers, photos and datasheets, or the figures typed in by hand.</p>
     </div>
+  </div>
+</section>
+
+<!-- 5b. VoltMira Studio, for engineers and installers: the dashboard itself, and a card that leads to the sign-in or the new account -->
+<section class="sx" id="studio" aria-labelledby="sxh" data-nav="studio">
+  <div class="wrap">
+    <div class="sx-top">
+      <div class="sx-t rv">
+        <p class="kick" data-i18n="v21_sx_k">VoltMira Studio, for engineers</p>
+        <h2 id="sxh" data-i18n="v21_sx_h">Your whole solar business on one dashboard.</h2>
+        <p data-i18n="v21_sx_p">Every enquiry, offer, job and service visit in one place, with the next step for each. The offers you send rest on the same sun data your clients can check.</p>
+        <p class="never" data-i18n="v21_sx_rule">One rule: Studio never changes a homeowner's check. An offer made in Studio is checked like any other, by the same published method.</p>
+      </div>
+      <div class="acc rv" aria-labelledby="acch">
+        <p class="acc-k"><b>VoltMira</b> Studio</p>
+        <h3 id="acch" class="acc-h" data-i18n="v21_lg_h">Your Studio account</h3>
+        <div class="acc-seg" role="tablist" aria-label="Sign in or create an account" data-i18n-aria="v21_lg_tabs">
+          <i class="acc-thumb" aria-hidden="true"></i>
+          <button type="button" role="tab" id="accTin" aria-selected="true" aria-controls="accIn" data-i18n="v21_lg_tin">Sign in</button>
+          <button type="button" role="tab" id="accTup" aria-selected="false" aria-controls="accUp" tabindex="-1" data-i18n="v21_lg_tup">Create account</button>
+        </div>
+        <div class="acc-p" id="accIn" role="tabpanel" aria-labelledby="accTin">
+          <p class="acc-ph" data-i18n="v21_lg_in_h">Welcome back.</p>
+          <p class="acc-pp" data-i18n="v21_lg_in_p">Your clients, offers and jobs are where you left them.</p>
+          <a class="btn btn-a btn-w" href="/login" data-i18n="v21_st_in">Sign in to Studio</a>
+          <p class="acc-m" data-i18n="v21_lg_in_m">With your email and password, or with Google.</p>
+        </div>
+        <div class="acc-p" id="accUp" role="tabpanel" aria-labelledby="accTup" hidden>
+          <p class="acc-ph" data-i18n="v21_lg_up_h">Set up your workspace.</p>
+          <ul class="acc-l">
+            <li data-i18n="v21_lg_u1">Your company's name and a work email</li>
+            <li data-i18n="v21_lg_u2">Your first client and offer the same day</li>
+            <li data-i18n="v21_lg_u3">Your team added later, when you are ready</li>
+          </ul>
+          <a class="btn btn-a btn-w" href="/login?mode=signup" data-i18n="v21_st_up">Create an account</a>
+        </div>
+        <a class="acc-demo" href="/demo"><span data-i18n="v21_st_demo">Try the demo, no account needed</span><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+      </div>
+    </div>
+    <figure class="sx-shot rv">
+      <div class="sx-frame">
+        <p class="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>voltmira.com/dashboard</span></p>
+        <img src="/landing/v17/studio-__SHOT__-1400.webp" srcset="/landing/v17/studio-__SHOT__-900.webp 900w, /landing/v17/studio-__SHOT__-1400.webp 1400w" sizes="(min-width:1240px) 1160px, 94vw" width="1400" height="875" alt="The VoltMira Studio dashboard of a demo workspace, with invented clients" data-i18n-alt="v21_sx_alt" loading="lazy" decoding="async">
+      </div>
+      <figcaption data-i18n="v21_sx_cap">A demo workspace. The clients and the figures are invented.</figcaption>
+    </figure>
+    <ul class="sx-feats"><li><b data-i18n="v21_m1_t">Leads and clients</b><span data-i18n="v21_m1_p">Every enquiry in one list, with the next step for each.</span></li><li><b data-i18n="v21_m2_t">Offers</b><span data-i18n="v21_m2_p">Three payback scenarios from real sun data, as a web page the client can accept online, and a PDF.</span></li><li><b data-i18n="v21_m3_t">Roof designer</b><span data-i18n="v21_m3_p">The panels drawn on the roof, with the output of each side.</span></li><li><b data-i18n="v21_m4_t">Grid papers</b><span data-i18n="v21_m4_p">The connection file for the network operator, filled in from the job.</span></li><li><b data-i18n="v21_m5_t">Jobs</b><span data-i18n="v21_m5_p">Every signed job with its steps and its crews, on one board.</span></li><li><b data-i18n="v21_m6_t">Service</b><span data-i18n="v21_m6_p">The systems you installed, and their visits after the handover.</span></li></ul>
   </div>
 </section>
 
@@ -248,10 +314,10 @@
   </picture>
   <div class="wrap final-in rv">
     <h2 id="fch" data-i18n="v20_fc_h">Your energy journey starts with understanding.</h2>
-    <p data-i18n="v20_fc_p">Two doors. One ecosystem. Better energy decisions.</p>
+    <p data-i18n="v20_fc_p">One place for the people who buy solar, and for the people who build it.</p>
     <div class="ctas">
-      <a class="btn btn-a" href="__P_discover__" data-i18n="v20_cta_studio">Explore Studio</a>
-      <a class="btn btn-g" href="__P_verify__" data-i18n="v20_vf_cta">Check an offer</a>
+      <a class="btn btn-a" href="__P_discover__" data-i18n="v20_cta_studio">Start free</a>
+      <a class="btn btn-g" href="/login" data-i18n="v21_st_in">Sign in to Studio</a>
     </div>
   </div>
 </section>
@@ -264,14 +330,18 @@
       <a class="brand light" href="__P_home__" aria-label="VoltMira"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#0F2A22"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E88B42" stroke-width="2.6" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="20.5" cy="9" r="2.1" fill="#E88B42"/></svg><span>Volt<b>Mira</b></span></a>
       <p data-i18n="v20_ft_note">VoltMira, solar software made in Moldova. Independent: no commission, no panels to sell.</p>
     </div>
-    <nav class="foot-col" aria-label="Product" data-i18n-aria="v20_ft_prod">
-      <p class="k" data-i18n="v20_ft_prod">Product</p>
-      <a href="__P_discover__">Studio: <span data-i18n="v20_ds_a">Discover</span></a>
-      <a href="__P_verify__">Studio: <span data-i18n="v20_ds_b">Verify</span></a>
+    <nav class="foot-col" aria-label="For homeowners" data-i18n-aria="v21_ft_home">
+      <p class="k" data-i18n="v21_ft_home">For homeowners</p>
+      <a href="__P_discover__" data-i18n="v20_ds_a">Discover</a>
+      <a href="__P_verify__" data-i18n="v20_ds_b">Verify</a>
       <!--MY_ON--><a href="/my/login">My VoltMira</a><!--/MY_ON-->
       <a href="__P_methodology__" data-i18n="v20_ft_method">Methodology</a>
-      <a href="/login" data-i18n="v20_ft_inst">Installer sign-in</a>
-      <a href="/demo" data-i18n="v20_ft_demo">Installer demo</a>
+    </nav>
+    <nav class="foot-col" aria-label="VoltMira Studio">
+      <p class="k">VoltMira Studio</p>
+      <a href="/login" data-i18n="v21_st_in">Sign in to Studio</a>
+      <a href="/login?mode=signup" data-i18n="v21_st_up">Create an account</a>
+      <a href="/demo" data-i18n="v20_ft_demo">Demo</a>
     </nav>
     <nav class="foot-col" aria-label="Resources" data-i18n-aria="v20_ft_res">
       <p class="k" data-i18n="v20_ft_res">Resources</p>
@@ -290,13 +360,13 @@
     </nav>
     <nav class="foot-col" aria-label="Language" data-i18n-aria="v20_nav_lang">
       <p class="k" data-i18n="v20_nav_lang">Language</p>
-      <a href="__SELF_RO__" hreflang="ro" lang="ro">Română</a>
-      <a href="__SELF_EN__" hreflang="en" lang="en">English</a>
-      <a href="__SELF_RU__" hreflang="ru" lang="ru">Русский</a>
+      <a class="fl" href="__SELF_RO__" hreflang="ro" lang="ro"><svg class="lf lf-ro" viewBox="0 0 21 15" aria-hidden="true"><rect width="7" height="15" fill="#002B7F"/><rect x="7" width="7" height="15" fill="#FCD116"/><rect x="14" width="7" height="15" fill="#CE1126"/></svg>Română</a>
+      <a class="fl" href="__SELF_EN__" hreflang="en" lang="en"><svg class="lf lf-en" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="15" fill="#012169"/><path d="M0 0l21 15M21 0L0 15" stroke="#fff" stroke-width="3"/><path d="M0 0l21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.6"/><path d="M10.5 0v15M0 7.5h21" stroke="#fff" stroke-width="5"/><path d="M10.5 0v15M0 7.5h21" stroke="#C8102E" stroke-width="3"/></svg>English</a>
+      <a class="fl" href="__SELF_RU__" hreflang="ru" lang="ru"><svg class="lf lf-ru" viewBox="0 0 21 15" aria-hidden="true"><rect width="21" height="5" fill="#fff"/><rect y="5" width="21" height="5" fill="#0039A6"/><rect y="10" width="21" height="5" fill="#D52B1E"/></svg>Русский</a>
     </nav>
   </div>
 </footer>
 
-<script src="/landing/v20/home20.js?v=4" defer></script>
+<script src="/landing/v20/home20.js?v=5" defer></script>
 </body>
 </html>

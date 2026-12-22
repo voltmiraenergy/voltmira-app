@@ -17,7 +17,7 @@ export default async function MyLayout({ children }) {
     <div className="my" lang={lang}>
       {/* a static file on purpose: the workspace's own stylesheet, apart from the installer app's build (and CSP-clean) */}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      <link rel="stylesheet" href="/vm/my.css?v=22" precedence="default" />
+      <link rel="stylesheet" href="/vm/my.css?v=23" precedence="default" />
       {children}
     </div>
   );

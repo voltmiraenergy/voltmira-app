@@ -86,8 +86,9 @@ async function keepSignedIn() {
   } catch { /* the sign-in itself worked; the renewal tries again in the app */ }
 }
 
-export default function LoginForm({ lang, c, error = "", dev = false }) {
-  const [mode, setMode] = useState(dev ? "signup" : "signin"); // signin | signup
+export default function LoginForm({ lang, c, error = "", dev = false, start = "signin" }) {
+  // ?mode=signup (the homepage's "Create an account") opens on the second tab
+  const [mode, setMode] = useState(dev || start === "signup" ? "signup" : "signin"); // signin | signup
   const dest = dev ? "/portfolios/start" : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

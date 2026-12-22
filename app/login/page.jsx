@@ -203,6 +203,23 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
   padding:13px 18px;border-radius:6px;z-index:600;transition:transform .32s var(--ease-out);max-width:calc(100vw - 32px);width:max-content}
 .toast.show{transform:translate(-50%,0)}
 
+/* ---------------- 2026-12-22: the homepage's look (the user's choice): warm frosted bar, pill buttons and tabs, softer card ---------------- */
+:root:not([data-theme="dark"]){--paper:#F4F3EE;--amber:#E88B42;--amber-hover:#EE9A57;--on-amber:#1E1307;--green:#2E7D5B}
+.fp-bar{background:rgba(244,243,238,.9);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+:root[data-theme="dark"] .fp-bar{background:rgba(16,28,22,.9)}
+.lng-btn,.icon-btn{border-radius:999px}
+.lng-btn{padding:0 12px}
+.lng-menu{border-radius:16px}
+.lng-menu a{border-radius:10px}
+.form{border-radius:22px;border-color:transparent;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.seg{border-radius:999px;padding:4px}
+.seg-thumb{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px}
+.seg button{border-radius:999px}
+.field input{border-radius:12px}
+.btn{border-radius:999px}
+.toast{border-radius:999px}
+.lp-for{font-weight:500;color:rgba(255,255,255,.78)}
+
 @keyframes st-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes st-settle{from{transform:scale(1.06)}to{transform:none}}
 
@@ -285,13 +302,13 @@ export default async function LoginPage(props) {
         </picture>
 
         <section className="lp-copy" aria-label={PRO_BRAND}>
-          <p className="lp-kicker">{PRO_BRAND}</p>
+          <p className="lp-kicker"><span>{PRO_BRAND}<span className="lp-for">, {c.kicker_for}</span></span></p>
           {/* one sentence, wrapped by the browser: the copy's line breaks were for the old centred layout */}
           <h1 className="lp-h" dangerouslySetInnerHTML={{ __html: (dev ? c.dev_h1 : c.h1).replace(/<br\s*\/?>/g, " ") }} />
           <p className="lp-lead">{dev ? c.dev_lead : c.lead}</p>
         </section>
 
-        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} />
+        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} start={searchParams?.mode === "signup" ? "signup" : "signin"} />
       </main>
     </>
   );

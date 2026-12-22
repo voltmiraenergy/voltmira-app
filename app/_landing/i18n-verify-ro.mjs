@@ -3,6 +3,8 @@ export const VERIFY_RO = {
   "meta_title": "Verifică oferta de panouri solare înainte să semnezi | VoltMira",
   "meta_desc": "Introdu cifrele ofertei solare primite și vezi dacă prețul, producția și amortizarea au sens pentru acoperișul tău. Independent și gratuit. Nimic nu este stocat.",
   "vf_skip": "Sari la conținut",
+  "vf_alt": "Încă n-ai o ofertă?",
+  "vf_alt_cta": "Vezi întâi ce sistem se potrivește acoperișului tău",
   "vf_k": "Verificare independentă",
   "vf_h1": "Verifică o ofertă solară înainte s-o semnezi.",
   "vf_lead": "Fiecare ofertă primește aceeași etichetă: prețul, sistemul și ce promite, puse lângă datele solare pentru acoperișul tău și tariful pe care îl plătești. Apoi, întrebările de trimis instalatorului.",
