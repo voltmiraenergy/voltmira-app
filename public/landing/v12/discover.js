@@ -133,9 +133,13 @@
       var lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon")), cc = String(q.get("c") || "").toUpperCase();
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the fragment stays; harmless */ }
       if (!a) return;
-      if (cc === "RO" || cc === "MD") setCountry(cc);   // before the address: a country change swaps the example address
+      if (cc === "RO" || cc === "MD") setCountry(cc);
+      // the homepage's small form (landing-v20.html, 2026-12-22) also brings the monthly bill
+      var bv = parseFloat(q.get("bill"));
+      var withBill = isFinite(bv) && bv >= 1 && bv <= 100000;   // before the address: a country change swaps the example address
       if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && window.VMAddr) window.VMAddr.set({ lat: lat, lon: lon, label: a, cc: cc });
       else addr.value = a;
+      if (withBill) { bill.value = String(Math.round(bv)); try { $("#ckRun").focus({ preventScroll: true }); } catch (e) { /* old browser */ } return; }
       // the next thing to fill is the bill; on a phone the keyboard would cover the map, so only a mouse gets the focus moved
       if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) try { bill.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
     })();

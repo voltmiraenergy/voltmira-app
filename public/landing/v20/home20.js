@@ -82,6 +82,8 @@
         if (panel) panel.hidden = !on;
       });
       seg.classList.toggle("up", i === 1);
+      var gi = document.querySelector(".acc-go-in"), gu = document.querySelector(".acc-go-up");
+      if (gi && gu) { gi.hidden = i === 1; gu.hidden = i !== 1; }
       if (focus) tabs[i].focus();
     };
     Array.prototype.forEach.call(tabs, function (t, i) {
@@ -89,6 +91,36 @@
       t.addEventListener("keydown", function (e) {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick(i === 0 ? 1 : 0, true); }
       });
+    });
+  }
+  // the Studio card's email goes to the sign-in in the #fragment (never in a server log); the sign-in fills it in and clears the fragment
+  var accF = document.getElementById("accForm");
+  if (accF) accF.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var up = !!(seg && seg.classList.contains("up")), em = String(document.getElementById("accEmail").value || "").trim().slice(0, 254);
+    remember(lang);
+    location.href = "/login?lang=" + encodeURIComponent(lang) + (up ? "&mode=signup" : "") + (em ? "#email=" + encodeURIComponent(em) : "");
+  });
+  // Discover's small form: the country, then the address and the bill go to Discover in the #fragment, as the old homepage's field did
+  var dxF = document.getElementById("dxForm");
+  if (dxF) {
+    var dxC = "MD", dxAddr = document.getElementById("dxAddr"), dxBill = document.getElementById("dxBill"), dxCur = document.getElementById("dxCur");
+    var EX = { MD: { addr: "Bulevardul Ștefan cel Mare 1, Chișinău", bill: "1400", cur: "MDL" }, RO: { addr: "Strada Lăpușneanu 14, Iași", bill: "450", cur: "RON" } };
+    Array.prototype.forEach.call(dxF.querySelectorAll(".dxf-seg button"), function (b) {
+      b.addEventListener("click", function () {
+        var c = b.getAttribute("data-c"); if (c === dxC) return;
+        var was = EX[dxC]; dxC = c;
+        Array.prototype.forEach.call(dxF.querySelectorAll(".dxf-seg button"), function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
+        if (dxAddr.value.trim() === was.addr) dxAddr.value = EX[c].addr;
+        if (dxBill.value.trim() === was.bill) dxBill.value = EX[c].bill;
+        dxCur.textContent = EX[c].cur;
+      });
+    });
+    dxF.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var a = String(dxAddr.value || "").trim().slice(0, 200), bv = parseFloat(dxBill.value);
+      var frag = a ? "#addr=" + encodeURIComponent(a) + "&c=" + dxC + (isFinite(bv) && bv >= 1 ? "&bill=" + Math.round(bv) : "") : "";
+      location.href = dxF.getAttribute("action") + frag;
     });
   }
   // My VoltMira entry points, as on the other pages (public/landing/v12/site.js): signed in, they open the workspace itself; a click

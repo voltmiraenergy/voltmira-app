@@ -99,6 +99,16 @@ export default function LoginForm({ lang, c, error = "", dev = false, start = "s
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [sb] = useState(() => supabaseBrowser());
+  // the homepage's Studio card (landing-v20.html) sends the typed email in the #fragment, so it never reaches a server log: fill it in, then
+  // clear the fragment so a copied link carries no address
+  useEffect(() => {
+    const m = /(?:^#|&)email=([^&]*)/.exec(window.location.hash || "");
+    if (!m) return;
+    let v = "";
+    try { v = decodeURIComponent(m[1]).trim().slice(0, 254); } catch { /* a broken fragment: ignore it */ }
+    if (v && /^[^\s@]+@[^\s@]+$/.test(v)) setEmail(v);
+    try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch { /* harmless */ }
+  }, []);
   const M = c.msg;
 
   // ---- toast ----

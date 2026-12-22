@@ -20,7 +20,8 @@
 <meta name="twitter:description" content="Explore the solar system that fits your property, verify installer offers and keep every decision in one place. Independent analysis on real energy data.">
 <meta name="twitter:image" content="https://voltmira.com/og.png">
 <link rel="preload" as="image" type="image/avif" href="/landing/v17/photo/canopy-1800.avif" imagesrcset="/landing/v17/photo/canopy-1000.avif 1000w, /landing/v17/photo/canopy-1800.avif 1800w, /landing/v17/photo/canopy-2800.avif 2800w" imagesizes="(max-width: 899px) 300vw, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="/landing/v20/home20.css?v=5">
+<link rel="stylesheet" href="/verify/label.css?v=3">
+<link rel="stylesheet" href="/landing/v20/home20.css?v=8">
 </head>
 <body class="v20">
 <a class="skip" href="#main" data-i18n="v20_skip">Skip to content</a>
@@ -75,11 +76,6 @@
       <a class="btn btn-g" href="#studio" data-i18n="v21_cta_eng">I'm an engineer or installer</a>
     </div>
   </div>
-  <ul class="hero-foot wrap">
-    <li data-i18n="v20_h_t1">PVGIS sun data, European Commission</li>
-    <li data-i18n="v20_h_t2">No commission from installers</li>
-    <li data-i18n="v20_h_t3">Free for homeowners</li>
-  </ul>
 </section>
 
 <!-- 2. the two doors, straight under the first screen: My VoltMira for homeowners, VoltMira Studio for engineers and installers -->
@@ -157,68 +153,117 @@
   </div>
 </section>
 
-<!-- the same roof, three promises: an illustrative example, said so under it -->
+<!-- the same roof, three promises: the offer label's number line (the realistic band from PVGIS, each promise one of the logo's leaning
+     strokes in its colour: green inside the band, orange above it, red far above). An illustrative example, said so under it. -->
 <section class="offers" aria-labelledby="oh" data-nav="">
-  <div class="wrap offers-in rv">
-    <h2 id="oh" class="h3" data-i18n="v20_w_q">Same roof. Three offers. Three different promises.</h2>
-    <p class="cap" data-i18n="v20_w_ch">Production promised for a 6 kWp system in Chișinău, kWh a year</p>
-    <div class="ob" style="--lo:.675;--hi:.792">
-      <div class="ob-r" style="--v:.83"><span data-i18n="v20_w_a">Offer A</span><i></i><b data-i18n="v20_w_av">8,300</b></div>
-      <div class="ob-r" style="--v:.71"><span data-i18n="v20_w_b">Offer B</span><i></i><b data-i18n="v20_w_bv">7,100</b></div>
-      <div class="ob-r" style="--v:.92"><span data-i18n="v20_w_c">Offer C</span><i></i><b data-i18n="v20_w_cv">9,200</b></div>
+  <div class="wrap offers-g">
+    <div class="offers-t rv">
+      <p class="kick dark" data-i18n="v21_o_k">Why it matters</p>
+      <h2 id="oh" data-i18n="v20_w_q">Same roof. Three offers. Three different promises.</h2>
+      <p data-i18n="v21_o_p">Each line is one installer's promise. The green band is what the sun allows on this roof.</p>
     </div>
-    <p class="band-l"><i></i><span data-i18n="v20_w_band">Realistic for this roof: 6,750 to 7,920</span></p>
-    <p class="fine" data-i18n="v20_w_note">Illustrative example. The range comes from PVGIS for a south-facing roof.</p>
+    <figure class="olab rv" style="--b0:21.43%;--b1:54.86%">
+      <p class="olab-h"><b data-i18n="v20_w_ch">Production promised for a 6 kWp system in Chișinău, kWh a year</b></p>
+      <ol class="ops">
+        <li class="op hi" style="--x:65.71%">
+          <span class="op-n" data-i18n="v20_w_a">Offer A</span>
+          <span class="op-t" aria-hidden="true"><i class="op-band"></i><i class="op-m"></i></span>
+          <span class="op-v"><b data-i18n="v20_w_av">8,300</b><em data-i18n="v21_o_hi">Above the range</em></span>
+        </li>
+        <li class="op in" style="--x:31.43%">
+          <span class="op-n" data-i18n="v20_w_b">Offer B</span>
+          <span class="op-t" aria-hidden="true"><i class="op-band"></i><i class="op-m"></i></span>
+          <span class="op-v"><b data-i18n="v20_w_bv">7,100</b><em data-i18n="v21_o_in">In the range</em></span>
+        </li>
+        <li class="op hi2" style="--x:91.43%">
+          <span class="op-n" data-i18n="v20_w_c">Offer C</span>
+          <span class="op-t" aria-hidden="true"><i class="op-band"></i><i class="op-m"></i></span>
+          <span class="op-v"><b data-i18n="v20_w_cv">9,200</b><em data-i18n="v21_o_hi2">Far above the range</em></span>
+        </li>
+      </ol>
+      <p class="olab-ax" aria-hidden="true"><span class="olab-sp"></span><span class="olab-tk"><span style="--x:0.00%" data-i18n="v21_ax1">6,000</span><span style="--x:28.57%" data-i18n="v21_ax2">7,000</span><span style="--x:57.14%" data-i18n="v21_ax3">8,000</span><span style="--x:85.71%" data-i18n="v21_ax4">9,000</span></span><span class="olab-sp2"></span></p>
+      <figcaption>
+        <span class="olab-key"><i></i><span data-i18n="v20_w_band">Realistic for this roof: 6,750 to 7,920</span></span>
+        <span class="olab-note" data-i18n="v20_w_note">Illustrative example. The range comes from PVGIS for a south-facing roof.</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- 4. Discover -->
-<section class="feat" aria-labelledby="dch" data-nav="my">
+<!-- 4. Discover, as the Discover page draws it (2026-12-22): its photograph under the shade, its form (address, country, bill) and an
+     estimate. The form opens Discover with the address and the bill in the #fragment, which never reaches a server log. -->
+<section class="feat dx" id="discover" aria-labelledby="dch" data-nav="my">
+  <picture class="dx-pic" aria-hidden="true">
+    <source type="image/avif" srcset="/landing/v15/photo/field-1200.avif 1200w, /landing/v15/photo/field-2400.avif 2400w" sizes="100vw">
+    <img src="/landing/v15/photo/field-2400.webp" srcset="/landing/v15/photo/field-1200.webp 1200w, /landing/v15/photo/field-2400.webp 2400w" sizes="100vw" width="3600" height="1350" alt="" loading="lazy" decoding="async">
+  </picture>
   <div class="wrap feat-g">
     <div class="feat-t rv">
-      <p class="kick dark" data-i18n="v20_dc_k">For homeowners: Discover</p>
+      <p class="kick" data-i18n="v20_dc_k">For homeowners: Discover</p>
       <h2 id="dch" data-i18n="v20_dc_h">Start with your energy needs. Not with a sales offer.</h2>
       <p data-i18n="v20_dc_p">A few essential questions first. Everything else has a sensible default you can change later.</p>
-      <a class="btn btn-d" href="__P_discover__" data-i18n="v20_dc_cta">Start in Discover</a>
+      <form class="dxf" id="dxForm" action="__P_discover__" novalidate>
+        <div class="dxf-top">
+          <label for="dxAddr" data-i18n="v21_f_addr">Address</label>
+          <div class="dxf-seg" role="radiogroup" aria-label="Country" data-i18n-aria="v21_f_country">
+            <button type="button" role="radio" aria-checked="true" data-c="MD" data-i18n="v21_f_md">Moldova</button>
+            <button type="button" role="radio" aria-checked="false" data-c="RO" data-i18n="v21_f_ro">Romania</button>
+          </div>
+        </div>
+        <input class="dxf-in" id="dxAddr" type="text" autocomplete="street-address" maxlength="200" value="Bulevardul Ștefan cel Mare 1, Chișinău">
+        <div class="dxf-row">
+          <label class="dxf-bill" for="dxBill"><span data-i18n="v21_f_bill">Monthly electricity bill</span>
+            <span class="dxf-sfx"><input class="dxf-in" id="dxBill" type="number" inputmode="decimal" min="1" max="100000" step="1" value="1400"><b id="dxCur">MDL</b></span>
+          </label>
+          <button class="btn btn-a" type="submit" data-i18n="v21_f_go">Show my estimate</button>
+        </div>
+        <p class="dxf-more" data-i18n="v21_f_more">Roof details and bills come next, if you have them</p>
+      </form>
     </div>
     <div class="feat-v rv">
-      <ul class="asks">
-        <li><span data-i18n="v20_dc_i1">Where the property is</span><em data-i18n="v20_t_ess">Essential</em></li>
-        <li><span data-i18n="v20_dc_i2">Your electricity use, or a bill to read</span><em data-i18n="v20_t_ess">Essential</em></li>
-        <li><span data-i18n="v20_dc_i3">Roof direction and tilt</span><em data-i18n="v20_t_opt">Optional</em></li>
-        <li class="later"><span data-i18n="v20_dc_i5">Battery storage</span><em data-i18n="v20_t_soon">Coming soon</em></li>
-      </ul>
-      <dl class="figs">
-        <div><dt data-i18n="v20_m_sys">Recommended system</dt><dd>4 kWp</dd></div>
-        <div><dt data-i18n="v20_m_prod">Production a year</dt><dd data-i18n="v20_hc_prod_v">4,888 kWh</dd></div>
-        <div><dt data-i18n="v20_m_save">Saved in year one</dt><dd data-i18n="v20_hc_save_v">14,200 MDL</dd></div>
-        <div><dt data-i18n="v20_m_pay">Payback</dt><dd data-i18n="v20_m_pay_v">5.9 years</dd></div>
-      </dl>
-      <p class="fine" data-i18n="v20_dc_note">Example for a roof in Chișinău, worked out by the VoltMira engine.</p>
+      <div class="est">
+        <p class="est-h"><span data-i18n="v21_r_k">An estimate, as Discover shows it</span><em data-i18n="v21_r_tag">Example</em></p>
+        <p class="est-big"><b>4 kWp</b><span data-i18n="v20_m_sys">Recommended system</span></p>
+        <dl class="est-g">
+          <div><dt data-i18n="v20_m_prod">Production a year</dt><dd data-i18n="v20_hc_prod_v">4,888 kWh</dd></div>
+          <div><dt data-i18n="v20_m_save">Saved in year one</dt><dd data-i18n="v20_hc_save_v">14,200 MDL</dd></div>
+          <div><dt data-i18n="v20_m_pay">Payback</dt><dd data-i18n="v20_m_pay_v">5.9 years</dd></div>
+        </dl>
+        <p class="est-n" data-i18n="v20_dc_note">Example for a roof in Chișinău, worked out by the VoltMira engine.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 5. Verify -->
-<section class="feat dark" aria-labelledby="vfh" data-nav="my">
+<!-- 5. Verify, as the Verify page draws it (2026-12-22): its four steps, the real offer label of the invented demonstration offer
+     (lib/sampleLabel.js, the engine's own output, public/verify/label.css) and the result's four groups -->
+<section class="feat dark vx" aria-labelledby="vfh" data-nav="my">
   <div class="wrap feat-g">
     <div class="feat-t rv">
       <p class="kick" data-i18n="v20_vf_k">For homeowners: Verify</p>
       <h2 id="vfh" data-i18n="v20_vf_h">Before you sign, understand what you're buying.</h2>
       <p data-i18n="v20_vf_p">VoltMira doesn't just recalculate savings. It reads the offer, checks the equipment against its datasheets, tests the assumptions behind the numbers and lists what is missing.</p>
+      <ol class="vsteps" aria-label="The steps of a check" data-i18n-aria="v21_v_steps">
+        <li><span>1</span><b data-i18n="v21_v1">The offer</b></li>
+        <li><span>2</span><b data-i18n="v21_v2">The numbers</b></li>
+        <li><span>3</span><b data-i18n="v21_v3">Your home</b></li>
+        <li><span>4</span><b data-i18n="v21_v4">The label</b></li>
+      </ol>
       <p class="never" data-i18n="v20_vf_never">When a document doesn't give enough to judge, the report says so. It never fills the gap with a guess.</p>
       <a class="btn btn-a" href="__P_verify__" data-i18n="v20_vf_cta">Check an offer</a>
     </div>
     <div class="feat-v rv">
-      <div class="sheet">
-        <p class="sheet-h"><b data-i18n="v20_rp_title">Offer label</b><span data-i18n="v20_rp_demo">Demonstration offer</span></p>
-        <p class="sheet-s"><span data-i18n="v20_rp_sys">6 kWp of panels, 6 kW inverter, no battery</span><b data-i18n="v20_rp_price">95,000 MDL</b></p>
-        <ol class="finds">
-          <li class="f-issue"><em data-i18n="v20_lg_issue">Potential issue</em><span data-i18n="v20_f1">Promises 8,300 kWh a year. For this roof, PVGIS gives 6,750 to 7,920 kWh.</span></li>
-          <li class="f-miss"><em data-i18n="v20_lg_miss">Missing information</em><span data-i18n="v20_f2">The inverter's model is not written, so its datasheet cannot be checked.</span></li>
-          <li class="f-ok"><em data-i18n="v20_lg_ok">Verified</em><span data-i18n="v20_f3">String voltage at -15 °C stays under the inverter's maximum input voltage.</span></li>
-          <li class="f-exp"><em data-i18n="v20_lg_exp">Needs an expert on site</em><span data-i18n="v20_f4">The roof's structure and the home's wiring: only someone on site can judge them.</span></li>
-        </ol>
+      <div class="vx-stage">
+        <aside class="vx-lbl" aria-label="Example: the label of an invented offer" data-i18n-aria="v21_lbl_aria"><!--SAMPLE_LABEL--></aside>
+        <div class="vx-sum">
+          <p class="vx-sum-h"><span data-i18n="v21_sum_h">The result at a glance</span><em data-i18n="v21_r_tag">Example</em></p>
+          <ol class="finds">
+            <li class="f-issue"><em data-i18n="v20_lg_issue">Potential issue</em><span data-i18n="v20_f1">Promises a payback of 4.9 years, outside our scenarios of 2.5 to 3.5 years. Worth asking where the difference comes from.</span></li>
+            <li class="f-miss"><em data-i18n="v20_lg_miss">Missing information</em><span data-i18n="v20_f2">The inverter's model is not written, so its datasheet cannot be checked.</span></li>
+            <li class="f-ok"><em data-i18n="v20_lg_ok">Verified</em><span data-i18n="v20_f3">String voltage at -15 °C stays under the inverter's maximum input voltage.</span></li>
+            <li class="f-exp"><em data-i18n="v20_lg_exp">Needs an expert on site</em><span data-i18n="v20_f4">The roof's structure and the home's wiring: only someone on site can judge them.</span></li>
+          </ol>
+        </div>
       </div>
       <p class="fine" data-i18n="v20_vf_up">PDF offers, photos and datasheets, or the figures typed in by hand.</p>
     </div>
@@ -227,6 +272,10 @@
 
 <!-- 5b. VoltMira Studio, for engineers and installers: the dashboard itself, and a card that leads to the sign-in or the new account -->
 <section class="sx" id="studio" aria-labelledby="sxh" data-nav="studio">
+  <picture class="sx-pic" aria-hidden="true">
+    <source type="image/avif" srcset="/landing/v15/photo/array-1200.avif 1200w, /landing/v15/photo/array-1800.avif 1800w, /landing/v15/photo/array-2800.avif 2800w" sizes="100vw">
+    <img src="/landing/v15/photo/array-1800.webp" srcset="/landing/v15/photo/array-1200.webp 1200w, /landing/v15/photo/array-1800.webp 1800w, /landing/v15/photo/array-2800.webp 2800w" sizes="100vw" width="2800" height="1664" alt="" loading="lazy" decoding="async">
+  </picture>
   <div class="wrap">
     <div class="sx-top">
       <div class="sx-t rv">
@@ -243,21 +292,20 @@
           <button type="button" role="tab" id="accTin" aria-selected="true" aria-controls="accIn" data-i18n="v21_lg_tin">Sign in</button>
           <button type="button" role="tab" id="accTup" aria-selected="false" aria-controls="accUp" tabindex="-1" data-i18n="v21_lg_tup">Create account</button>
         </div>
-        <div class="acc-p" id="accIn" role="tabpanel" aria-labelledby="accTin">
-          <p class="acc-ph" data-i18n="v21_lg_in_h">Welcome back.</p>
-          <p class="acc-pp" data-i18n="v21_lg_in_p">Your clients, offers and jobs are where you left them.</p>
-          <a class="btn btn-a btn-w" href="/login" data-i18n="v21_st_in">Sign in to Studio</a>
-          <p class="acc-m" data-i18n="v21_lg_in_m">With your email and password, or with Google.</p>
-        </div>
-        <div class="acc-p" id="accUp" role="tabpanel" aria-labelledby="accTup" hidden>
-          <p class="acc-ph" data-i18n="v21_lg_up_h">Set up your workspace.</p>
-          <ul class="acc-l">
-            <li data-i18n="v21_lg_u1">Your company's name and a work email</li>
-            <li data-i18n="v21_lg_u2">Your first client and offer the same day</li>
-            <li data-i18n="v21_lg_u3">Your team added later, when you are ready</li>
-          </ul>
-          <a class="btn btn-a btn-w" href="/login?mode=signup" data-i18n="v21_st_up">Create an account</a>
-        </div>
+        <form class="acc-f" id="accForm" action="/login" novalidate>
+          <div class="acc-p" id="accIn" role="tabpanel" aria-labelledby="accTin">
+            <p class="acc-ph" data-i18n="v21_lg_in_h">Welcome back.</p>
+            <p class="acc-pp" data-i18n="v21_lg_in_p">Your clients, offers and jobs are where you left them.</p>
+          </div>
+          <div class="acc-p" id="accUp" role="tabpanel" aria-labelledby="accTup" hidden>
+            <p class="acc-ph" data-i18n="v21_lg_up_h">Set up your workspace.</p>
+            <p class="acc-pp" data-i18n="v21_lg_up_p">Start free. Your company's details come on the next page.</p>
+          </div>
+          <label class="acc-l" for="accEmail" data-i18n="v21_lg_email">Work email</label>
+          <input class="acc-in" id="accEmail" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@company.md" data-i18n-ph="v21_lg_ph">
+          <button class="btn btn-a btn-w" type="submit"><span class="acc-go-in" data-i18n="v21_lg_go">Continue</span><span class="acc-go-up" data-i18n="v21_st_up" hidden>Create an account</span></button>
+          <p class="acc-m"><span data-i18n="v21_lg_next">You type your password on the next page.</span> <span data-i18n="v21_lg_in_m">With your email and password, or with Google.</span></p>
+        </form>
         <a class="acc-demo" href="/demo"><span data-i18n="v21_st_demo">Try the demo, no account needed</span><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
       </div>
     </div>
@@ -367,6 +415,6 @@
   </div>
 </footer>
 
-<script src="/landing/v20/home20.js?v=5" defer></script>
+<script src="/landing/v20/home20.js?v=6" defer></script>
 </body>
 </html>
