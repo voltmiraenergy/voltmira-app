@@ -56,5 +56,25 @@
     }, { rootMargin: "-45% 0px -50% 0px" });
     Array.prototype.forEach.call(marks, function (s) { so.observe(s); });
   }
+  // the account menu: open and close it by click or keyboard, close it on Escape or a click elsewhere
+  var acct = document.querySelector(".acct"), ab = acct && acct.querySelector(".nv-acct-btn");
+  if (ab) {
+    var setOpen = function (on) { acct.classList.toggle("open", on); ab.setAttribute("aria-expanded", on ? "true" : "false"); };
+    ab.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!acct.classList.contains("open")); });
+    document.addEventListener("click", function (e) { if (!acct.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && acct.classList.contains("open")) { setOpen(false); ab.focus(); } });
+  }
+  // My VoltMira entry points, as on the other pages (public/landing/v12/site.js): signed in, they open the workspace itself; a click
+  // carries the language being read, so the sign-in page opens in it; a language link remembers the choice the same way
+  var lang = document.documentElement.lang;
+  var remember = function (l) { if (l === "ro" || l === "en" || l === "ru") document.cookie = "voltmira_lang=" + l + "; path=/; max-age=31536000; samesite=lax"; };
+  var signedIn = /(?:^|;\s*)vm_my=1(?:;|$)/.test(document.cookie);   // a plain marker cookie (no identity in it): the server decides who anyone is
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="/my/login"]'), function (a) {
+    if (signedIn) a.setAttribute("href", "/my");
+    a.addEventListener("click", function () { remember(lang); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("a[hreflang]"), function (a) {
+    a.addEventListener("click", function () { remember(a.getAttribute("hreflang")); });
+  });
   root.classList.add("v20-ready");
 })();

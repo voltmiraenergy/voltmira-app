@@ -9,6 +9,10 @@ export const I18N_V20 = {
     og_title: "VoltMira: your independent energy advisor",
   },
   ro: {
+    v20_nav_acct: "Contul meu",
+    v20_acct_my_d: "Pentru casa ta: estimări salvate și oferte verificate",
+    v20_acct_pro: "Pentru instalatori",
+    v20_acct_pro_d: "Intră în spațiul de lucru al instalatorilor",
     meta_title: "VoltMira: consultantul tău independent în energie",
     meta_desc: "Descoperă sistemul solar potrivit pentru proprietatea ta, verifică ofertele instalatorilor și păstrează fiecare decizie într-un singur loc. Analiză independentă, pe date reale.",
     og_title: "VoltMira: consultantul tău independent în energie",
@@ -191,6 +195,10 @@ export const I18N_V20 = {
     v20_ft_demo: "Demo pentru instalatori",
   },
   ru: {
+    v20_nav_acct: "Мой аккаунт",
+    v20_acct_my_d: "Для вашего дома: сохранённые расчёты и проверенные предложения",
+    v20_acct_pro: "Для установщиков",
+    v20_acct_pro_d: "Вход в рабочее пространство установщиков",
     meta_title: "VoltMira: ваш независимый консультант по энергии",
     meta_desc: "Подберите солнечную систему для своего объекта, проверьте предложения монтажников и храните все решения в одном месте. Независимый анализ на реальных данных.",
     og_title: "VoltMira: ваш независимый консультант по энергии",

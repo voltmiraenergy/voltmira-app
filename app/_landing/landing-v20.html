@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Explore the solar system that fits your property, verify installer offers and keep every decision in one place. Independent analysis on real energy data.">
 <meta name="twitter:image" content="https://voltmira.com/og.png">
 <link rel="preload" as="image" type="image/webp" href="/landing/v8/photo/roofs-dusk-2000.webp" imagesrcset="/landing/v8/photo/roofs-dusk-1000.webp 1000w, /landing/v8/photo/roofs-dusk-2000.webp 2000w" imagesizes="(min-width: 1000px) 50vw, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="/landing/v20/home20.css?v=2">
+<link rel="stylesheet" href="/landing/v20/home20.css?v=3">
 </head>
 <body class="v20">
 <a class="skip" href="#main" data-i18n="v20_skip">Skip to content</a>
@@ -41,7 +41,15 @@
       <nav class="lng" aria-label="Language" data-i18n-aria="v20_nav_lang">
         <a href="__SELF_RO__" hreflang="ro" lang="ro">RO</a><a href="__SELF_EN__" hreflang="en" lang="en">EN</a><a href="__SELF_RU__" hreflang="ru" lang="ru">RU</a>
       </nav>
-      <!--MY_ON--><a class="btn btn-o btn-sm hide-s" href="/my/login">My VoltMira</a><!--/MY_ON--><!--MY_OFF--><a class="btn btn-o btn-sm hide-s" href="#my">My VoltMira</a><!--/MY_OFF-->
+      <!-- the two sign-ins, as on every other page (2026-12-22): My VoltMira for a home, the installers' workspace for installers. Always
+           here: where accounts are not switched on, /my/login says so and offers the tools that need no account. -->
+      <div class="acct">
+        <button type="button" class="btn btn-o btn-sm nv-acct-btn" aria-expanded="false" aria-controls="nvAcct"><span data-i18n="v20_nav_acct">My account</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+        <ul class="acct-menu" id="nvAcct">
+          <li><a class="nav-account" href="/my/login"><b>My VoltMira</b><span data-i18n="v20_acct_my_d">For your home: saved estimates and checked offers</span></a></li>
+          <li><a href="/login"><b data-i18n="v20_acct_pro">For installers</b><span data-i18n="v20_acct_pro_d">Sign in to the installers' workspace</span></a></li>
+        </ul>
+      </div>
       <a class="btn btn-a btn-sm" href="__P_discover__" data-i18n="v20_cta_studio">Explore Studio</a>
     </div>
   </div>
@@ -385,6 +393,6 @@
   </div>
 </footer>
 
-<script src="/landing/v20/home20.js?v=1" defer></script>
+<script src="/landing/v20/home20.js?v=3" defer></script>
 </body>
 </html>
