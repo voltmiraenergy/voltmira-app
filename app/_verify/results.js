@@ -314,7 +314,8 @@ function changes(parent, diff, a, ctx) {
 }
 
 /**
- * The four blocks under the headline (lib/offerSummary.js): what was found, what needs attention, what is still unknown, what to do next.
+ * The blocks under the headline (lib/offerSummary.js), in the four categories a buyer reads: Verified, Potential issues, Needs an expert's
+ * review, Missing information; then what to do next. Each issue says what to ask the installer about it, when the check raised a question.
  * Each finding is the sentence its area shows, with a link down to it; the rest of each block is one link away.
  * o.skipped: the answers about the home the person skipped (their field ids: what waits for an answer, what was estimated), from the page.
  */
@@ -329,12 +330,15 @@ function summary(parent, a, o, ctx) {
   const block = (cls, key) => { const b = el("div", "sm-b " + cls, sec); el("h3", "vh3", b, t(key)); return b; };
   const link = (parent2, text, href, cls = "sm-go") => { const x = el("a", cls, parent2, text); x.href = href; return x; };
   const button = (parent2, text, fn) => { const b = el("button", "blink", parent2, text); b.type = "button"; b.addEventListener("click", fn); return b; };
-  const findings = (ul, ids) => {
+  const findings = (ul, ids, { ask = false, lead = null } = {}) => {
     for (const id of ids) {
       const r = byId.get(id);
       if (!r) continue;
       const li = el("li", "", ul);
+      if (lead) el("span", "sm-lead", li, lead);
       el("span", "sm-s", li, sentenceOf(r, ctx));
+      // why it matters is the sentence above; what to ask the installer about it, when the check raised a question
+      if (ask && s.ask && s.ask[id]) el("span", "sm-ask", li, t("sm_ask", { q: questionText(s.ask[id], ctx) }));
       link(li, t("sm_go", { area: t("ar_" + areaOf(r)) }), "#" + recAnchor(r.id));
     }
   };
@@ -345,22 +349,29 @@ function summary(parent, a, o, ctx) {
   else el("p", "sm-none", found, t("sm_found_none"));
 
   const att = block("sm-att", "sm_att_h");
-  if (s.attention.ids.length) { findings(el("ul", "sm-list", att), s.attention.ids); more(att, s.attention.total - s.attention.ids.length); }
+  if (s.attention.ids.length) { findings(el("ul", "sm-list", att), s.attention.ids, { ask: true }); more(att, s.attention.total - s.attention.ids.length); }
   else el("p", "sm-none", att, t("sm_att_none"));
+
+  // what an engineer should look at before signing (engine/evidence.js reviewOf)
+  const exp = block("sm-exp", "sm_exp_h");
+  if (s.expert.ids.length) { findings(el("ul", "sm-list", exp), s.expert.ids, { ask: true }); more(exp, s.expert.total - s.expert.ids.length); }
+  else el("p", "sm-none", exp, t("sm_exp_none"));
 
   // values two documents disagreed on and nobody chose (left out of the check), the skipped answers, the checks that could not be made,
   // and the items no document shows
   const unk = block("sm-unk", "sm_unk_h");
   const u = s.unknown;
-  if (u.conflicts || sk || u.ids.length || u.notShown) {
+  if (u.conflicts || sk || u.ids.length || u.notShown || u.unconfirmed.ids.length) {
     const ul = el("ul", "sm-list", unk);
     if (u.conflicts) el("li", "", ul, t("as_conflicts", { n: n0(u.conflicts) }));
     const words = (ids) => ids.map((id) => t("ak_f_" + id)).join(", ");
     if (sk && sk.wait.length) el("li", "", ul, t("sk_wait", { what: words(sk.wait) }));
     if (sk && sk.est.length) el("li", "", ul, t("sk_est", { what: words(sk.est) }));
-    findings(ul, u.ids);
+    findings(ul, u.ids, { ask: true });
+    // fine-looking, but on a rule or a value nobody has confirmed: never called verified
+    findings(ul, u.unconfirmed.ids, { ask: true, lead: t("sm_unconfirmed") });
     if (u.notShown) { const li = el("li", "", ul); el("span", "sm-s", li, t("sm_unk_items", { n: n0(u.notShown) })); link(li, t("sm_go", { area: t("ar_completeness") }), "#g-completeness"); }
-    more(unk, u.total - u.ids.length);
+    more(unk, u.total - u.ids.length + u.unconfirmed.total - u.unconfirmed.ids.length);
   } else el("p", "sm-none", unk, t("sm_unk_none"));
 
   // what to do, in order; the steps the page can start have their button or link

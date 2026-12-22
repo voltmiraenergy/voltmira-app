@@ -54,7 +54,7 @@ export default async function AnalysisPage({ params, searchParams }) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       {isVerify ? <link rel="stylesheet" href="/verify/label.css?v=3" precedence="default" /> : null}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=14" precedence="default" /> : null}
+      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=15" precedence="default" /> : null}
       <div className="ad-head">
         <div className="tags">
           <span className="chip chip-green">{t("kind_" + row.kind)}</span>

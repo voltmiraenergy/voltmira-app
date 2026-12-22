@@ -525,3 +525,7 @@ fieldset.use-months{border:0;margin:0;padding:0;min-width:0}
 .un-box{margin:0 0 16px;max-width:70ch}
 .un-sum{margin:0 0 4px;color:var(--ink);line-height:1.6}
 .un-next{margin:0}
+/* the fourth category (2026-12-22): what an engineer should look at; and under each issue, what to ask the installer */
+.sm-exp{border-top-color:var(--v-red-ink)}
+.sm-ask{display:block;margin-top:4px;font-size:.92rem;font-weight:600;color:var(--ink)}
+.sm-lead{display:block;font-size:.86rem;color:var(--muted)}
