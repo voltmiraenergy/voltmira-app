@@ -13,17 +13,16 @@ import "./dashboard.css";
 import { Fragment } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany, currentActor, currentUser } from "../../../lib/session.js";
 import { isDemoEmail } from "../../../lib/demo.js";
-import { createProject, cycleProjectStatus } from "../../../lib/actions.js";
+import { createProject } from "../../../lib/actions.js";
 import NewQuoteOffline from "../../../components/NewQuoteOffline.jsx";
-import { quote } from "@voltmira/engine";
 import { companyEngine } from "../../../lib/engineSettings.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { proposalStatsByProject } from "../../../lib/proposalStats.js";
-import { rowToQuoteInput } from "../../../lib/quoteInput.js";
+import { rowFigures, agreedEngines } from "../../../lib/agreedFigures.js";
+import StatusChip from "../projects/StatusChip.jsx";
 import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime, APP_TZ } from "../../../lib/tz.js";
 import { dec } from "../../../lib/decimals.js";
@@ -57,14 +56,6 @@ async function newQuote() {
   "use server";
   const id = await createProject();
   redirect(`/projects/${id}`);
-}
-
-async function cycleStatus(formData) {
-  "use server";
-  const id = formData.get("id");
-  if (id) await cycleProjectStatus(id);
-  revalidatePath("/dashboard");
-  revalidatePath("/projects");
 }
 
 // Coarse "time ago" for list rows (matches the rest of the app's feeds).
@@ -148,8 +139,9 @@ export default async function Dashboard() {
   const todayKey = mdDayKey(now);
 
   // The engine runs once per quote; every figure below reads from this.
+  const agreed = await agreedEngines(sb, co);
   const Q = new Map();
-  for (const r of list) Q.set(r.id, quote(rowToQuoteInput(r, E), E).e);
+  for (const r of list) Q.set(r.id, rowFigures(r, E, agreed, co?.currency));
   const gross = new Map([...Q].map(([id, q]) => [id, q.grossCost]));
 
   // ---------- vitals (the six KPIs) ----------
@@ -557,10 +549,7 @@ export default async function Dashboard() {
                       <td className="dx-num">{yrsF(q.payback)} {t("yrs", lang)}</td>
                       <td className="dx-num">{fmt(q.cost)}</td>
                       <td>
-                        <form action={cycleStatus} style={{ display: "inline" }}>
-                          <input type="hidden" name="id" value={p.id} />
-                          <button className={`chip ${p.status}`} type="submit">{t("st_" + p.status, lang)}</button>
-                        </form>
+                        <StatusChip id={p.id} status={p.status} lang={lang} />
                       </td>
                     </tr>
                   );

@@ -392,6 +392,10 @@ const CSS = `
   }
   .chip:hover{filter:brightness(.94)}
   .chip.draft{background:var(--paper);border-color:var(--line);color:var(--muted)}
+  .chip.st-pick{appearance:none;-webkit-appearance:none;cursor:pointer;border:0;font-family:inherit;text-align:center;text-align-last:center}
+  .chip.st-pick:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .chip.st-pick option{background:var(--paper-2);color:var(--ink)}
+  .act-err{display:block;margin-top:4px;max-width:240px;font-size:12px;line-height:1.4;color:var(--red);white-space:normal}
   .chip.sent{background:var(--blue-tint);color:var(--blue)}
   .chip.won{background:var(--green-tint);color:var(--green)}
   .chip.lost{background:var(--red-tint);color:var(--red)}

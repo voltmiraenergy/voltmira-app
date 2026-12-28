@@ -35,7 +35,7 @@ export default async function ProjectPage(props) {
   const [{ data: p }, { data: co }, { data: prop }, { data: catalog }, { data: signedProp }, { data: wl }, { data: rb }] = await Promise.all([
     sb.from("projects").select("*").eq("id", params.id).single(),
     sb.from("companies").select("name, logo_url, engine, currency, prosumer_limit_kw, subsidy_amount_ron, lang, legal_name, reg_no, legal_address, iban, install_warranty_years, vat_rate").single(),
-    sb.from("proposals").select("created_at").eq("project_id", params.id).limit(1).maybeSingle(),
+    sb.from("proposals").select("created_at, snapshot").eq("project_id", params.id).limit(1).maybeSingle(),
     sb.from("products").select("*").order("created_at"),   // catalog for the bill of materials
     // the accepted + signed proposal, so the installer can view the signature back
     // (select("*") stays graceful before add-proposal-signature.sql has run).
@@ -84,7 +84,16 @@ export default async function ProjectPage(props) {
   // Live FX comes in via companyEngine so the editor's grant maths matches the
   // dashboard's. The editor is a client component, so the rate has to arrive as
   // a prop — it cannot fetch it itself.
-  const E = await companyEngine(co);
+  let E = await companyEngine(co);
+  // A won job is shown at the rates its client agreed to (the offer signed online, else the one sent): the page used to work it out again
+  // with today's settings, so its value, its invoice window and its contract moved with every change in Settings.
+  const agreedSnap = p.status === "won" ? (signedProp?.snapshot || prop?.snapshot || null) : null;
+  let agreedFeed = null;
+  if (agreedSnap?.engine && typeof agreedSnap.engine === "object") {
+    E = { ...snapshotEngine(agreedSnap.engine, co), tariffRules: E.tariffRules };
+    const own = offerQuoteInput(agreedSnap);
+    if (Number(own.feedOverride) > 0) agreedFeed = { feedOverride: own.feedOverride, feedMonthly: own.feedMonthly };
+  }
   const signed = signedProp ? {
     signature: signedProp.signature || null,
     signerName: signedProp.signer_name || null,
@@ -193,6 +202,6 @@ export default async function ProjectPage(props) {
     proposalSentAt={prop?.created_at || null} companyName={co?.name || "VoltMira"} companyLogo={co?.logo_url || ""}
     companyLegal={{ legal_name: co?.legal_name || "", reg_no: co?.reg_no || "", legal_address: co?.legal_address || "", iban: co?.iban || "", install_warranty_years: co?.install_warranty_years || null,
       contract_template_override: wl?.contract_template_override || "", commissioning_template_override: wl?.commissioning_template_override || "" }}
-    signed={signed} signedOffer={signedOffer} loans={loans} vatRatePct={Number(co?.vat_rate) || 0} cnedOn={cnedEnabled()} gridSub={gridSub} />;
+    signed={signed} signedOffer={signedOffer} agreedFeed={agreedFeed} loans={loans} vatRatePct={Number(co?.vat_rate) || 0} cnedOn={cnedEnabled()} gridSub={gridSub} />;
 }
 

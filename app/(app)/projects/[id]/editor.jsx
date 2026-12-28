@@ -86,7 +86,7 @@ const KW_MIN = 2, KW_MAX = 500;
 
 // `currency` is the WORKSPACE's (companies.currency); the offer may name its
 // own (p.offerCurrency, null = follow the workspace), see lib/offerCurrency.js.
-export default function Editor({ initial, engineSettings: E, prosumerLimitKw, lang, currency: workspaceCurrency = "EUR", team = [], catalog = [], proposalSentAt = null, companyName = "VoltMira", companyLogo = "", companyLegal = {}, signed = null, signedOffer = null, canEditTechnical = true, vatRatePct = 0, cnedOn = false, loans = [], gridSub = null, jobFee = null, feeOpen = null, meName = "" }) {
+export default function Editor({ initial, engineSettings: E, prosumerLimitKw, lang, currency: workspaceCurrency = "EUR", team = [], catalog = [], proposalSentAt = null, companyName = "VoltMira", companyLogo = "", companyLegal = {}, signed = null, signedOffer = null, agreedFeed = null, canEditTechnical = true, vatRatePct = 0, cnedOn = false, loans = [], gridSub = null, jobFee = null, feeOpen = null, meName = "" }) {
   const tr = (k, v) => t(k, lang, v);
   const router = useRouter();
   const [p, setP] = useState({
@@ -258,9 +258,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // the versioned tariff rule in force today for this job's operator
   // (lib/tariffRules.js, E.tariffRules from companyEngine): the same price an
   // offer issued now freezes, so the screen and the offer agree
-  const feed = useMemo(() => (isMD
+  const feed = useMemo(() => (isMD && agreedFeed ? agreedFeed : isMD
     ? mdFeedInputs({ install_progress: initial.install_progress, address: p.address, title: p.title }, E)
-    : {}), [isMD, initial.install_progress, p.address, p.title, E]);
+    : {}), [isMD, initial.install_progress, p.address, p.title, E, agreedFeed]);
   // who the client is (the Price step's support card): it decides how much of the use falls in daylight (engine USE_SHARES)
   const [clientKind, setClientKind] = useState(initial.client_kind || undefined);
   // Ukraine's green tariff ends with 2029, so the year the system starts decides

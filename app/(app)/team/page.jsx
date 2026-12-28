@@ -7,9 +7,8 @@ import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
 import { currentCompany } from "../../../lib/session.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { seatCap as planSeatCap, seatsOpen as planSeatsOpen } from "../../../lib/plans.js";
-import { quote } from "@voltmira/engine";
 import { companyEngine } from "../../../lib/engineSettings.js";
-import { rowToQuoteInput } from "../../../lib/quoteInput.js";
+import { rowFigures, agreedEngines } from "../../../lib/agreedFigures.js";
 import { canViewTeamPerformance } from "../../../lib/rbac.js";
 import TeamActions from "./TeamActions.jsx";
 import { moneyFormatter } from "../../../lib/money.js";
@@ -37,6 +36,7 @@ export default async function Team() {
   // Per-member breakdown: quotes, wins, win rate and the € pipeline they own, so
   // clicking a teammate shows who's actually closing vs whose pipeline is stuck.
   const E = await companyEngine(co);
+  const agreed = await agreedEngines(await supabaseServer(), co);
   const counts = {};
   const stats = {};
   for (const p of projs || []) {
@@ -44,7 +44,7 @@ export default async function Team() {
     counts[o] = (counts[o] || 0) + 1;
     const s = (stats[o] ||= { total: 0, won: 0, lost: 0, pipelineEur: 0, wonEur: 0 });
     s.total++;
-    let gc = 0; try { gc = quote(rowToQuoteInput(p, E), E).e.grossCost || 0; } catch { gc = 0; }
+    let gc = 0; try { gc = rowFigures(p, E, agreed, co?.currency).grossCost || 0; } catch { gc = 0; }
     if (p.status === "won") { s.won++; s.wonEur += gc; }
     else if (p.status === "lost") s.lost++;
     else if (p.status === "sent") s.pipelineEur += gc;
