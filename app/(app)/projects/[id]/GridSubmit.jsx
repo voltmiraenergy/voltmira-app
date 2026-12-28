@@ -65,7 +65,7 @@ export default function GridSubmit({ projectId, operator, details, client, lang,
   const powerMax = { over_contracted: applicant.contractedKw, over_household_ceiling: ceilingKw, over_form_max: PROSUMER_FORM_MAX_KW };
   const connected = latest?.status === "connected";
   const open = latest && !["rejected", "connected"].includes(latest.status);
-  const when = (d) => new Intl.DateTimeFormat(LOCS[lang] || "ro-RO", { day: "numeric", month: "short" }).format(new Date(d));
+  const when = (d) => new Intl.DateTimeFormat(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", timeZone: "Europe/Chisinau" }).format(new Date(d));
 
   // how long the file has been in its step, against the operator's usual days
   const since = latest ? [...events].reverse().find((e) => e.to_status === latest.status)?.created_at || latest.updated_at || latest.created_at : null;

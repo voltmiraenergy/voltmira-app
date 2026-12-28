@@ -200,7 +200,7 @@ export default function GridConnectionStep({ job, patch, derived, lang }) {
 
       <DocReveal lang={lang}>
         <div className="pv-doc">
-          <div className="doc-co">{company.legal || "VoltMira"}, {new Date().toLocaleDateString(loc)}, {d("gen")}</div>
+          <div className="doc-co">{company.legal || "VoltMira"}, {new Date().toLocaleDateString(loc, { timeZone: "Europe/Chisinau" })}, {d("gen")}</div>
           <h1>{d("h_annex")}</h1>
           <p className="doc-sub">{d("to")}: <b>{eng.filingLabel}</b></p>
 
@@ -256,7 +256,7 @@ export default function GridConnectionStep({ job, patch, derived, lang }) {
             <div>{d("sign_inst")}</div>
             <div>{d("sign_ben")}</div>
           </div>
-          <p className="doc-note">{d("date")}: {new Date().toLocaleDateString(loc)}, {d("gen")}</p>
+          <p className="doc-note">{d("date")}: {new Date().toLocaleDateString(loc, { timeZone: "Europe/Chisinau" })}, {d("gen")}</p>
         </div>
       </DocReveal>
     </>

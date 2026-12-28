@@ -33,7 +33,7 @@ import { leadChannel, CHANNEL_DOT } from "../../../lib/leadChannels.js";
 import { systemRatio } from "../../../lib/yieldCalibration.js";
 import { relTime } from "../../../lib/relTime.js";
 import { projectVisibility, seesAll } from "../../../lib/projectAccess.js";
-import { paperworkFor, invoiceOfStages } from "../../../lib/paperwork.js";
+import { paperworkFor, invoiceOfStages, withStageInvoices } from "../../../lib/paperwork.js";
 import { buildMoves, flowStages, INSTALL_STEPS, LIVE_WINDOW_MIN } from "../../../lib/dashboardMoves.js";
 import { workflowsFor, pipelineSummary, periodCompare, PHASES, PHASE } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
@@ -139,7 +139,8 @@ export default async function Dashboard() {
   // access control: a Sales member's dashboard is their own book, as their Quotes list is (lib/projectAccess.js). It used to show
   // every colleague's clients, amounts and opened offers.
   const sees = await projectVisibility(me, co);
-  const list = (projects || []).filter(sees);
+  const stages = invoiceOfStages(stageRes?.data);
+  const list = withStageInvoices((projects || []).filter(sees), stages);
   if (!seesAll(sees)) { const mine = new Set(list.map((p) => p.id)); for (const pid of [...stats.keys()]) if (!mine.has(pid)) stats.delete(pid); }
   const feedRows = seesAll(sees) ? acts || [] : (acts || []).filter((a) => a.actor_id === me?.id);
   const leadList = leads || [];
@@ -409,7 +410,6 @@ export default async function Dashboard() {
     .slice(0, 6)
     .map(({ r }) => ({ id: r.id, title: r.title || t("untitled", lang), client: r.client_name, prog: r.install_progress || {} }));
   // Won jobs with a document still open (lib/paperwork.js, same rules as /documents).
-  const stages = invoiceOfStages(stageRes?.data);
   const papers = list.filter((r) => r.status === "won").map((r) => {
     const st = stats.get(r.id);
     return { r, ...paperworkFor(r, st ? { code: st.code, created_at: st.sentAt, accepted_at: st.acceptedAt } : null, stages.get(r.id) || null) };

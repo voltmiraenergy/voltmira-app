@@ -154,7 +154,7 @@ export default function SingleLineDiagram({ lang, bom, kw, battKwh, hasBattery, 
           <b>{projectTitle || t3(lang, "Proiect", "Project", "Проект", "Проєкт")}</b>
           {projectAddress && <div className="sld-addr">{projectAddress}</div>}
         </div>
-        <span>{t3(lang, "Schiță monofilară", "Single-line diagram", "Однолинейная схема", "Однолінійна схема")}, {new Date().toLocaleDateString(({ ru: "ru-RU", uk: "uk-UA", en: "en-GB" }[lang] || "ro-RO"))}</span>
+        <span>{t3(lang, "Schiță monofilară", "Single-line diagram", "Однолинейная схема", "Однолінійна схема")}, {new Date().toLocaleDateString(({ ru: "ru-RU", uk: "uk-UA", en: "en-GB" }[lang] || "ro-RO"), { timeZone: "Europe/Chisinau" })}</span>
       </div>
 
       {/* No height attribute: SVG's own height attribute requires a real

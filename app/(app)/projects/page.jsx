@@ -39,6 +39,7 @@ import TemplateBar from "./TemplateBar.jsx";
 import BulkBar from "./BulkBar.jsx";
 import Avatar, { initials } from "../../../lib/Avatar.jsx";
 import { moneyFormatter, numFor } from "../../../lib/money.js";
+import { invoiceOfStages, withStageInvoices } from "../../../lib/paperwork.js";
 import { workflowsFor, stageOrder, STAGES } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
 import StageFilter from "./StageFilter.jsx";
@@ -101,7 +102,7 @@ export default async function Projects(props) {
   const sb = await supabaseServer();
   const co = await currentCompany();
   const since48h = new Date(Date.now() - 2 * 864e5).toISOString();
-  const [{ data: allRowsRaw }, { data: team }, stats, user, leadsRes, readingsRes, portfoliosRes, opensRes] = await Promise.all([
+  const [{ data: allRowsRaw }, { data: team }, stats, user, leadsRes, readingsRes, portfoliosRes, opensRes, stageRes] = await Promise.all([
     sb.from("projects").select("*").order("updated_at", { ascending: false }),
     co ? supabaseAdmin().from("profiles").select("id, name, email, role, title").eq("company_id", co.id) : Promise.resolve({ data: [] }),
     proposalStatsByProject(sb),
@@ -112,6 +113,8 @@ export default async function Projects(props) {
     sb.from("production_readings").select("project_id"),
     sb.from("portfolios").select("id, name, market, project_ids"),
     sb.from("proposal_events").select("code, created_at").eq("kind", "open").gte("created_at", since48h).limit(1000),
+    // the invoices of jobs billed in stages (lib/paperwork.js); absent table = none
+    sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at"),
   ]);
   // RBAC (lib/rbac.js, add-rbac.sql — off by default): a Sales title sees
   // only the projects they own once an owner has explicitly turned this on.
@@ -119,9 +122,9 @@ export default async function Projects(props) {
   // policy on a live multi-tenant table risks locking everyone out or
   // leaking across companies, while this is a single reversible flag.
   const me = (team || []).find((m) => m.id === user?.id) || null;
-  const allRows = (canViewAllProjects(me, co?.rbac_enabled)
+  const allRows = withStageInvoices((canViewAllProjects(me, co?.rbac_enabled)
     ? allRowsRaw
-    : (allRowsRaw || []).filter((p) => p.owner_id === user?.id)) || [];
+    : (allRowsRaw || []).filter((p) => p.owner_id === user?.id)) || [], invoiceOfStages(stageRes?.data));
   const E = await companyEngine(co);
   const agreed = await agreedEngines(sb, co);
   const validityDays = E.quoteValidityDays || 30;

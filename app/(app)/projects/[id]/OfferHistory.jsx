@@ -15,7 +15,7 @@ export default function OfferHistory({ projectId, lang, tick = 0 }) {
   useEffect(() => { offerHistory(projectId).then(setD).catch(() => setD({ error: "load" })); }, [projectId, tick]);
   if (!d || d.error || !d.code) return null;
   const nf = numFor(lang);
-  const day = (iso) => new Date(iso).toLocaleDateString(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric" });
+  const day = (iso) => new Date(iso).toLocaleDateString(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Chisinau" });
   const change = (c) => changeText(c, lang, nf);
 
   return (

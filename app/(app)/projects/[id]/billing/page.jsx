@@ -62,7 +62,7 @@ export default async function BillingPage(props) {
       </BackLink>
       <BillingPanel
         lang={lang} loc={loc} projectId={id} title={p.title || p.client_name || ""}
-        invoiceNo={p.invoice_no || ""} currency={inv.cur} grossMinor={inv.grossMinor}
+        invoiceNo={p.invoice_no || ""} staged={(plan?.rows || []).find((r) => r.invoice_no && r.status !== "void")?.invoice_no || ""} currency={inv.cur} grossMinor={inv.grossMinor}
         clientIsCompany={inv.kind === "company"} buyerIdno={buyerIdno}
         problems={problems} attempts={attempts} payments={payments}
         summary={paymentSummary(payments, inv.grossMinor, inv.cur)}

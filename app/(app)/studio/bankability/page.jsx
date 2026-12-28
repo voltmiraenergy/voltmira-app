@@ -322,7 +322,7 @@ export default function BankabilityPreview() {
       {/* the document */}
       <DocReveal lang={lang}>
       <div className="pv-doc">
-        <div className="doc-co">{company.legal || "VoltMira"}, {d("Energy Yield Assessment & Bankability Summary", "Evaluarea producției de energie & rezumat de bancabilitate")}, {new Date().toLocaleDateString(loc)}</div>
+        <div className="doc-co">{company.legal || "VoltMira"}, {d("Energy Yield Assessment & Bankability Summary", "Evaluarea producției de energie & rezumat de bancabilitate")}, {new Date().toLocaleDateString(loc, { timeZone: "Europe/Chisinau" })}</div>
         <h1>{project.name}</h1>
         <p className="doc-sub">Ref. {project.ref}, {d("prepared for the lender's technical adviser", "pregătit pentru consultantul tehnic al finanțatorului")}, {d("yield", "producție")}: {pvgis ? "PVGIS" : d("regional average", "medie regională")}, {d("model", "model")}: VoltMira (P50 = {d("expected band", "banda așteptată")})</p>
 
@@ -484,7 +484,7 @@ export default function BankabilityPreview() {
           </p>
         )}
         <div className="doc-sign">
-          <div>{d("Prepared by", "Întocmit de")}: {company.legal || "VoltMira"}, {d("calculated with VoltMira", "calculat cu VoltMira")}, {new Date().toLocaleDateString(loc)}</div>
+          <div>{d("Prepared by", "Întocmit de")}: {company.legal || "VoltMira"}, {d("calculated with VoltMira", "calculat cu VoltMira")}, {new Date().toLocaleDateString(loc, { timeZone: "Europe/Chisinau" })}</div>
           <div>{d("Reviewed by: [independent engineer]", "Verificat de: [inginer independent]")}</div>
         </div>
       </div>

@@ -99,7 +99,7 @@ export function useFmt() {
   }, [lang]);
 }
 /** A date in the language of the page. */
-export const fmtDate = (d, lang, opts) => new Date(d).toLocaleDateString(NUM_LOCALE[lang] || "ro-RO", opts);
+export const fmtDate = (d, lang, opts) => new Date(d).toLocaleDateString(NUM_LOCALE[lang] || "ro-RO", { timeZone: "Europe/Chisinau", ...opts });
 /** What a job is called on screen: its client, else "New job". */
 export const jobName = (job, lang) => String(job?.name || "").trim() || tx(NEW_JOB, lang);
 export const PCT = (n, dp = 1) => (n >= 0 ? "" : "−") + Math.abs(Number(n || 0)).toFixed(dp) + "%";

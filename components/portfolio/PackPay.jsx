@@ -43,7 +43,7 @@ export default function PackPay({ portfolioId, plantId = null, lang = "en", disa
   const locked = !!(st && st.paywall && !st.open);
   // what the payment is for: this plant, or the plant whose pack opens the portfolio's documents
   const payFor = st?.payPlantId ?? plantId ?? "";
-  const day = (iso) => new Date(iso).toLocaleDateString(LOC[lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const day = (iso) => new Date(iso).toLocaleDateString(LOC[lang] || "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Chisinau" });
 
   async function askInvoice() {
     setNote(""); setBusy(true);

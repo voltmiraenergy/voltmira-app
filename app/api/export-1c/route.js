@@ -9,6 +9,7 @@ import { supabaseServer } from "../../../lib/supabase.js";
 import { currentUser, currentCompany } from "../../../lib/session.js";
 import { projectVisibility } from "../../../lib/projectAccess.js";
 import { isRateLimited, clientIp } from "../../../lib/ratelimit.js";
+import { issuedInvoices, readAll } from "../../../lib/issuedInvoices.js";
 import { projectInvoice } from "../../../lib/invoiceServer.js";
 import { cleanMapping, toCsv, toXml, buildExportRows, rangeOk } from "../../../lib/export1c.js";
 import { zip } from "../../../lib/zip.js";
@@ -31,19 +32,24 @@ export async function GET(req) {
   if (!rangeOk(from, to)) return NextResponse.json({ error: "bad_range" }, { status: 400 });
 
   const sb = await supabaseServer();
-  const [{ data: projects }, pm, ef, mp] = await Promise.all([
-    sb.from("projects").select("*").not("invoice_no", "is", null).limit(5000),
-    sb.from("payments").select("project_id, amount_minor, currency, paid_at, method, reference").gte("paid_at", from).lte("paid_at", to).limit(10000),
+  const pays = (cols) => readAll(() => sb.from("payments").select(cols).gte("paid_at", from).lte("paid_at", to).order("id"));
+  const PAY = "id, project_id, amount_minor, currency, paid_at, method, reference";
+  const [{ projects, stages, error: loadError }, pm, ef, mp] = await Promise.all([
+    issuedInvoices(sb),
+    // milestone_id comes with add-milestones.sql
+    pays(PAY + ", milestone_id").then((r) => (r.error ? pays(PAY) : r)),
     sb.from("efactura_submissions").select("project_id, fiscal_number").eq("status", "accepted").eq("provider", "sfs").limit(10000),
     sb.from("export_mappings").select("mapping").maybeSingle(),
   ]);
+  if (loadError) return NextResponse.json({ error: "load_failed" }, { status: 503 });
   const mapping = cleanMapping(mp.data?.mapping || {});
   const sees = await projectVisibility(user, co);
   const list = (projects || []).filter(sees);
   // amounts only for the invoices inside the range, or behind a payment in it
-  const payIds = new Set((pm.data || []).map((m) => m.project_id));
+  const payIds = new Set((pm.rows || []).map((m) => m.project_id));
   const amounts = new Map();
   for (const p of list) {
+    if (!p.invoice_no) continue;
     const day = dayKeyOf(p.invoiced_at);
     if ((day && day >= from && day <= to) || payIds.has(p.id)) {
       const inv = await projectInvoice(p, co);
@@ -51,7 +57,7 @@ export async function GET(req) {
     }
   }
   const rows = buildExportRows({
-    projects: list, amounts, payments: missing(pm.error) ? [] : pm.data || [],
+    projects: list, amounts, payments: missing(pm.error) ? [] : pm.rows || [], stages, vatRate: co.vat_rate,
     fiscal: new Map((missing(ef.error) ? [] : ef.data || []).map((r) => [r.project_id, r.fiscal_number])), from, to,
   });
   const base = `voltmira-1c-${from}_${to}`;

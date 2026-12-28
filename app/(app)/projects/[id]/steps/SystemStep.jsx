@@ -43,6 +43,7 @@ export default function SystemStep({ c }) {
   const bomProps = { lang, bom: p.bom, catalog, kw: p.kw, battKwh, quotePrice: q.e.grossCost, money: fmt, materialsOnly: true,
     title: st("equip_h", lang) };
 
+  const hasSystem = Number(p.kw) > 0 || (p.bom || []).some((l) => l.kind === "panel");
   return (
     <div className="qs-cards">
       {/* the system's power: from the panels once the list names them */}
@@ -110,7 +111,8 @@ export default function SystemStep({ c }) {
             </div>
           </div>
         )}
-        <p className="qs-rec">
+        {/* with no system chosen there is nothing to advise on: an empty quote said a battery does not pay for this client */}
+        {hasSystem && <><p className="qs-rec">
           {sweep.paysOff ? st("batt_rec", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) })
             : sweep.earns ? st("batt_rec_long", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) }) : st("batt_rec_none", lang)}
           {showApply && <button type="button" className="btn ghost sm" onClick={() => update({ batt: sweep.knee > 0, battKwh: sweep.knee })}>{st("batt_apply", lang)}</button>}
@@ -119,7 +121,7 @@ export default function SystemStep({ c }) {
           {/* the curve and its figures only: the one "Apply" is the line above */}
           <BatterySizingPanel lang={lang} base={sweepBase} E={E} battKwh={battKwh} className="qs-sub"
             money={fmt} spread={isMD ? buyback.spread : null} netMetering={mkt.oneToOne} />
-        </EditorGroup>
+        </EditorGroup></>}
       </section>
 
       {/* where the production comes from */}
@@ -156,11 +158,12 @@ export default function SystemStep({ c }) {
       {/* whether it can be built, on the equipment actually in the list */}
       {/* each fixable row carries its fix: the exact model confirmed, the inverter count, the panel count, the roof designed on
           its own; only for whoever may change the equipment */}
-      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner}
-        {...(canEditTechnical ? { onDesignRoof: c.designRoof, onSetModel: c.setLineModel, onSetInverterQty: c.setInverterQty, onSetPanelQty: c.setPanelQty } : {})} />
+      {/* nor anything to check: an empty quote read "every check passes" on a made-up panel */}
+      {hasSystem && <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner}
+        {...(canEditTechnical ? { onDesignRoof: c.designRoof, onSetModel: c.setLineModel, onSetInverterQty: c.setInverterQty, onSetPanelQty: c.setPanelQty } : {})} />}
 
       {/* the other inverters that fit these panels: folded by itself until opened; picking one replaces the list's inverter */}
-      <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />
+      {hasSystem && <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />}
 
       {isUA && (
         <EditorGroup id="q-ua" title={st("ua_h", lang)} summary={tr("grp_energy_s")} used>
