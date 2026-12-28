@@ -7,9 +7,10 @@
 // and the open leads, loaded from /api/search-index each time it opens, plus every page, with accents
 // folded so "sirbu" finds "Sîrbu" and "chisinau" finds "Chișinău", which is how people actually type on
 // a phone keyboard.
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { openNewOffer } from "./NewOfferHost.jsx";
 import "./commandPalette.css";
 
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -22,19 +23,19 @@ const I = {
   job: <><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /><path d="M14 6a6 6 0 0 1 6 6v3" /><path d="M4 15v-3a6 6 0 0 1 6-6" /><rect x="2" y="15" width="20" height="4" rx="1" /></>,
   lead: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></>,
   page: <><path d="M7 7h10v10" /><path d="M7 17 17 7" /></>,
+  x: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
   enter: <><path d="M20 4v7a4 4 0 0 1-4 4H4" /><path d="m9 10-5 5 5 5" /></>,
 };
 const Svg = ({ d, size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[d]}</svg>
 );
 
-export default function CommandPalette({ pages, labels, statusLabels, newQuoteAction }) {
+export default function CommandPalette({ pages, labels, statusLabels }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const [data, setData] = useState(null);   // { quotes, jobs, leads } once loaded
-  const [, start] = useTransition();
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
@@ -66,7 +67,7 @@ export default function CommandPalette({ pages, labels, statusLabels, newQuoteAc
     const n = fold(q.trim());
     const hit = (...fields) => !n || fields.some((f) => fold(f).includes(n));
     const out = [];
-    const actions = newQuoteAction ? [{ kind: "new", label: labels.newQuote, icon: "plus" }].filter((a) => hit(a.label)) : [];
+    const actions = [{ kind: "new", label: labels.newQuote, icon: "plus" }].filter((a) => hit(a.label));
     if (actions.length) out.push({ title: labels.actions, items: actions });
     const row = (icon) => (p) => ({ kind: "href", href: `/projects/${p.id}`, label: p.title || labels.untitled, sub: [p.client, p.address].filter(Boolean).join(", "), tag: statusLabels[p.status], tagCls: p.status, icon });
     const qs = (data?.quotes || []).filter((p) => hit(p.title, p.client, p.address)).slice(0, n ? 8 : 4).map(row("quote"));
@@ -74,12 +75,12 @@ export default function CommandPalette({ pages, labels, statusLabels, newQuoteAc
     const js = (data?.jobs || []).filter((p) => hit(p.title, p.client, p.address)).slice(0, n ? 6 : 3).map(row("job"));
     if (js.length) out.push({ title: labels.jobs, items: js });
     const ls = (data?.leads || []).filter((l) => hit(l.name, l.phone, l.email)).slice(0, n ? 6 : 3)
-      .map((l) => ({ kind: "href", href: `/leads?q=${encodeURIComponent(l.name || l.phone || l.email || "")}`, label: l.name || l.phone || l.email, sub: l.phone || l.email || "", icon: "lead" }));
+      .map((l) => ({ kind: "href", href: `/leads#${l.id}`, label: l.name || l.phone || l.email, sub: l.phone || l.email || "", icon: "lead" }));
     if (ls.length) out.push({ title: labels.leads, items: ls });
     const ps = pages.filter((p) => hit(p.label)).map((p) => ({ kind: "href", href: p.href, label: p.label, icon: "page" }));
     if (ps.length) out.push({ title: labels.pages, items: ps });
     return out;
-  }, [q, data, pages, labels, statusLabels, newQuoteAction]);
+  }, [q, data, pages, labels, statusLabels]);
   const flat = groups.flatMap((g) => g.items);
 
   useEffect(() => {
@@ -89,7 +90,9 @@ export default function CommandPalette({ pages, labels, statusLabels, newQuoteAc
   function choose(item) {
     if (!item) return;
     setOpen(false);
-    if (item.kind === "new") start(() => newQuoteAction());
+    if (item.kind === "new") openNewOffer();
+    // the page it is on is the one already open: only what is after the # changes, and the page hears that from the browser alone
+    else if (item.href.startsWith(window.location.pathname + "#")) window.location.hash = item.href.split("#")[1];
     else router.push(item.href);
   }
   function onInputKey(e) {
@@ -112,6 +115,7 @@ export default function CommandPalette({ pages, labels, statusLabels, newQuoteAc
             role="combobox" aria-expanded="true" aria-controls="dx-pal-list"
             aria-activedescendant={flat[idx] ? `dx-pal-opt-${idx}` : undefined} />
           <kbd>Esc</kbd>
+          <button type="button" className="dx-pal-x" aria-label={labels.close} onClick={() => setOpen(false)}><Svg d="x" size={20} /></button>
         </div>
         <div className="dx-pal-list" id="dx-pal-list" role="listbox" ref={listRef}>
           {flat.length === 0 && <p className="dx-pal-none">{labels.none}</p>}

@@ -30,8 +30,28 @@ function rememberLang(code) {
   document.cookie = `voltmira_lang=${code}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
 
+// Arriving with ?lang= (the homepage's links carry the language being read) counts as the choice: it is remembered, so the account a first
+// sign-in creates is in that language, and taken off the address, so a later choice from this menu is not overruled by it.
+function dropLangParam() {
+  try {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has("lang")) return;
+    u.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+  } catch { /* an old browser: the address keeps it, harmlessly */ }
+}
+
 export default function LoginLang({ lang, label }) {
   const router = useRouter();
+  useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).get("lang") === lang) { rememberLang(lang); dropLangParam(); } } catch { /* storage or URL blocked */ }
+  }, [lang]);
+  return <FlagLangMenu lang={lang} label={label} onPick={(code) => { rememberLang(code); dropLangParam(); router.refresh(); }} />;
+}
+
+// The menu itself (flag, code, chevron; the list of the three by flag and own name), shared with the signed-in pages' switch
+// (LangSwitch.jsx, 2026-12-22: the flags there too, as on the rest of the site). onPick runs for a language other than the current one.
+export function FlagLangMenu({ lang, label, onPick, busy = false }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const btn = useRef(null);
@@ -53,8 +73,7 @@ export default function LoginLang({ lang, label }) {
     setOpen(false);
     if (btn.current) btn.current.focus();
     if (code === lang) return;
-    rememberLang(code);
-    router.refresh();
+    onPick(code);
   }
 
   function move(e) {
@@ -68,7 +87,7 @@ export default function LoginLang({ lang, label }) {
 
   return (
     <div className={"lm" + (open ? " open" : "")} ref={wrap}>
-      <button ref={btn} type="button" className="lm-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur[2]}`} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className="lm-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur[2]}`} disabled={busy} onClick={() => setOpen((o) => !o)}>
         <Flag code={cur[0]} />
         <span className="lm-code">{cur[1]}</span>
         <svg className="lm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>

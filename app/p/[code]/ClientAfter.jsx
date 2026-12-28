@@ -5,16 +5,21 @@
 // energy is worth at the offer's prices, the steps folded away. Always: a way
 // to recommend the installer (RecommendShare.jsx). Data from the offer
 // route's `after` (lib/clientJourney.js). Server-rendered.
+// The bills and papers (lib/clientPapers.js): what is paid and what is due,
+// each stage's invoice and its pay page (app/pay/[token]); the signed offer's
+// PDF, the documents the installer put here, and the offer's warranties.
 import { ppt, kwhUnit } from "./text.js";
 import { fmtDate } from "../../../lib/tz.js";
 import { toIntlPhone } from "../../../lib/phone.js";
 import RecommendShare from "./RecommendShare.jsx";
 import ProdBars from "./ProdBars.jsx";
 import { svt } from "../../../lib/serviceText.js";
+import { pt, money, dayName } from "../../../lib/payText.js";
 
 const LOC = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 
-export default function ClientAfter({ after, lang, code, referral = null, company, nf, fmt, preparedBy = null, market = "MD" }) {
+export default function ClientAfter({ after, lang, code, referral = null, company, nf, fmt, preparedBy = null, market = "MD",
+  pdfHref = null, signedName = null, signedDay = null, wRows = [], preview = false }) {
   const loc = LOC[lang] || LOC.en;
   const day = (d) => fmtDate(`${d}T12:00:00Z`, loc, { day: "numeric", month: "long" });
   const monthLong = (m) => fmtDate(`${m}-15T12:00:00Z`, loc, { month: "long", year: "numeric" });
@@ -40,6 +45,94 @@ export default function ClientAfter({ after, lang, code, referral = null, compan
         );
       })}
     </ol>
+  );
+
+  // ---- payments: every stage of the job, each issued one with its invoice and pay link
+  const pay = after?.payments || null;
+  const M = (v) => money(v, pay?.currency, lang);
+  const stateLine = (s) => {
+    if (s.state === "planned") return ppt("af_pay_planned", lang);
+    if (s.state === "paid") return s.paidOn ? ppt("af_pay_paid", lang, { d: dayName(s.paidOn, lang) }) : ppt("af_pay_paid_nd", lang);
+    return s.dueOn ? ppt(s.state === "overdue" ? "af_pay_overdue" : "af_pay_open", lang, { d: dayName(s.dueOn, lang) }) : "";
+  };
+  // part of an issued stage already paid: on a line of its own
+  const partLine = (s) => (s.paid > 0 && s.owed > 0 ? ppt("af_pay_part", lang, { paid: M(s.paid), owed: M(s.owed) }) : "");
+  const payCard = pay && pay.stages.length ? (
+    <div className="pp-card pp-af-pay">
+      <div className="pp-af-pay-top">
+        <h3>{ppt("af_pay_h", lang)}</h3>
+        <p>
+          {ppt("af_pay_sum", lang, { paid: M(pay.paid), total: M(pay.total) })}{" "}
+          {pay.due > 0 ? ppt("af_pay_due", lang, { due: M(pay.due) }) : pay.later > 0 ? ppt("af_pay_later", lang, { later: M(pay.later) }) : ppt("af_pay_all", lang)}
+        </p>
+      </div>
+      <div className="pp-af-bar" aria-hidden="true"><span style={{ width: `${pay.total > 0 ? Math.round((pay.paid / pay.total) * 100) : 0}%` }} /></div>
+      <ol className="pp-af-pays">
+        {pay.stages.map((s) => (
+          <li key={s.seq} className={"st-" + s.state}>
+            <span className="pp-af-pct">{s.pct}%</span>
+            <span className="pp-af-pay-b">
+              <b>{pt("tr_" + s.trigger, lang)}</b>
+              {stateLine(s) && <small className="st">{stateLine(s)}</small>}
+              {partLine(s) && <small>{partLine(s)}</small>}
+              {s.invoiceNo && <small>{ppt("af_pay_inv", lang, { no: s.invoiceNo })}</small>}
+            </span>
+            <span className="pp-af-amt">{M(s.amount)}</span>
+            {s.url && !preview && (s.owed > 0
+              ? <a className="pp-btn pp-btn-accept" href={s.url}>{ppt("af_pay_go", lang)}</a>
+              : <a className="pp-btn pp-btn-ghost" href={s.url}>{ppt("af_pay_see", lang)}</a>)}
+          </li>
+        ))}
+      </ol>
+    </div>
+  ) : null;
+
+  // ---- documents: the signed offer, what the installer put here, and the offer's warranties
+  const docs = Array.isArray(after?.docs) ? after.docs : [];
+  const liveAt = steps.find((s) => s.id === "live")?.at || null;
+  const docsCard = (
+    <div className="pp-card pp-af-docs">
+      <h3>{ppt("af_docs_h", lang)}</h3>
+      <ul className="pp-af-doclist">
+        <li>
+          <span className="pp-af-doc-b">
+            <b>{ppt("af_doc_offer", lang)}</b>
+            {signedDay && <small>{signedName ? ppt("af_doc_signed_by", lang, { name: signedName, d: signedDay }) : ppt("signed_on", lang, { d: signedDay })}</small>}
+          </span>
+          {pdfHref && (
+            <a className="pp-btn pp-btn-ghost" href={pdfHref} target="_blank" rel="noopener noreferrer">
+              {ppt("af_doc_pdf", lang)}<span className="pp-sr"> ({ppt("new_tab", lang)})</span>
+            </a>
+          )}
+        </li>
+        {docs.map((d) => (
+          <li key={d.kind}>
+            <span className="pp-af-doc-b">
+              <b>{ppt("af_doc_" + d.kind, lang)}</b>
+              <small>{d.at ? ppt("af_doc_from", lang, { co, d: dayName(d.at, lang) }) : ppt("af_doc_from_nd", lang, { co })}</small>
+            </span>
+            {!preview && <a className="pp-btn pp-btn-ghost" href={`/p/${code}/doc/${d.kind}`}>{ppt("af_doc_open", lang)}</a>}
+          </li>
+        ))}
+      </ul>
+      {wRows.length > 0 && (
+        <div className="pp-af-war">
+          <h4>{ppt("af_war_h", lang)}</h4>
+          <dl>
+            {wRows.map((w, i) => (
+              <div key={i}>
+                <dt>{w.what}{w.product ? <small>{w.product}</small> : null}</dt>
+                <dd>{w.len || ppt("af_war_tbc", lang)}<small>{w.by === "installer" ? co : ppt("af_war_maker", lang)}</small></dd>
+              </div>
+            ))}
+          </dl>
+          <p className="pp-af-foot">
+            {liveAt && <>{ppt("af_war_live", lang, { d: day(liveAt) })} </>}
+            <a href="#po-4">{ppt("af_war_more", lang)}</a>
+          </p>
+        </div>
+      )}
+    </div>
   );
 
   const phone = toIntlPhone(preparedBy?.phone, market);
@@ -105,6 +198,9 @@ export default function ClientAfter({ after, lang, code, referral = null, compan
         </div>
       )}
 
+      {payCard}
+      {docsCard}
+
       {ask}
 
       {/* something wrong with the system: the client tells the installer from their own page (Phase 5) */}
@@ -112,7 +208,7 @@ export default function ClientAfter({ after, lang, code, referral = null, compan
         <div className="pp-card pp-rec">
           <h3>{svt("cp_card_h", lang)}</h3>
           <p>{svt("cp_card_p", lang, { company: co })}</p>
-          <a className="pp-btn" href={after.serviceUrl}>{svt("cp_title", lang)}</a>
+          <a className="pp-btn pp-btn-ghost" href={after.serviceUrl}>{svt("cp_title", lang)}</a>
         </div>
       )}
 

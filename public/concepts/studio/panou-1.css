@@ -1,0 +1,47 @@
+/* Idea 1: one client at a time. The list on the left, the client on the right, the week along the bottom; one screen. */
+.d1 { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(296px, 352px) minmax(0, 1fr); height: var(--full); overflow: hidden; background: var(--paper-2); }
+.d1 .d-top { grid-column: 1 / -1; }
+.d1 .wk { grid-column: 1 / -1; }
+.d1-list { position: relative; min-height: 0; overflow-y: auto; background: var(--paper); border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--hair) transparent; padding-bottom: 18px; }
+.d1-list > h2 { position: sticky; top: 0; z-index: 3; padding: 15px 20px 12px; background: var(--paper); font: 700 17px/1.3 var(--font-d); letter-spacing: -.015em; border-bottom: 1px solid var(--line); }
+.d1-mark { position: absolute; left: 0; right: 0; top: 0; height: 62px; background: var(--deep); transition: transform .36s var(--go), height .2s; }
+html[data-theme="dark"] .d1-mark { background: #1C3A2C; }
+.d1 .rw[aria-current] { color: #fff; }
+.d1 .rw[aria-current]:hover { background: none; }
+.d1 .rw[aria-current] small, .d1 .rw[aria-current] time { color: var(--deep-soft); }
+.d1 .rw[aria-current] .tl:not(.roof) { background: rgba(241, 239, 232, .15); color: #fff; }
+.d1-none { padding: 18px 20px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.d1-none b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.d1-later { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 20px 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.d1-later button { background: none; border: 0; color: var(--green); font: 600 13.5px/1 var(--font-b); cursor: pointer; min-height: 32px; }
+.d1-client { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; --hero: calc(var(--full) * .36); }
+.d1-slot { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.d1-foot { display: flex; align-items: center; gap: 14px; padding: 10px 24px 10px 34px; border-top: 1px solid var(--line); background: var(--paper-2); }
+.app .d1-foot .dx-btn { height: 40px; padding: 0 15px; font-size: 13.5px; gap: 8px; }
+.d1-foot > span { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.d1-foot .dx-btn b { font-weight: 600; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.d1-first, .d1-foot .tight { display: none; }
+
+@media (max-width: 1023px) {
+  .d1 { display: block; height: auto; overflow: visible; padding-bottom: calc(var(--mnav-h, 0px) + 16px); }
+  .d1-list { overflow: visible; background: none; border: 0; padding-bottom: 10px; }
+  .d1-list > h2 { position: static; padding: 20px 18px 11px; font-size: 19px; background: none; border: 0; }
+  .d1-mark { display: none; }
+  .d1 .rw[aria-current] { color: var(--ink); } .d1 .rw[aria-current] small, .d1 .rw[aria-current] time { color: var(--muted); }
+  .d1 .rw[aria-current] .tl:not(.roof) { background: var(--green-tint); color: var(--green); }
+  .d1 .rw + .rw::before { content: ""; position: absolute; left: 70px; right: 0; top: 0; border-top: 1px solid var(--line); }
+  .d1 .rw.is-first { display: none; }
+  .d1-first { display: block; }
+  .d1-first .cp-body, .d1-first .cp-who, .d1-first .cp-more { display: none; }
+  .d1-first { --pic: 206px; }
+  .d1-first .cp-acts .cp-open { display: inline-flex; flex: 1 1 100%; }
+  .d1-client { position: fixed; inset: 0; z-index: 70; background: var(--paper-2); transform: translateX(100%); visibility: hidden; transition: transform .34s var(--go), visibility 0s .34s; }
+  .d1-client.open { transform: none; visibility: visible; transition: transform .34s var(--go), visibility 0s; }
+  .d1-client { --pic: 268px; }
+  .d1-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; box-shadow: 0 -10px 24px -18px rgba(16, 40, 29, .4); }
+  .d1-foot > span, .app .d1-foot .dx-btn.d1-go { display: none; }
+  .app .d1-foot .dx-btn { height: 48px; flex: 0 0 auto; font-size: 14.5px; }
+  .app .d1-foot .dx-btn:last-child { flex: 1; min-width: 0; }
+  .d1-foot .dx-btn .wide { display: none; }
+  .d1-foot .dx-btn .tight { display: inline; }
+}

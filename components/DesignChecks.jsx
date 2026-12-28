@@ -10,7 +10,7 @@ import { useMemo } from "react";
 import { designCheck, designCheckRows, designCheckLead, stringInputs } from "../lib/designCheck.js";
 import { roofSummaryFor } from "../lib/roofWiring.js";
 import { value as regValue } from "@voltmira/engine/equipment";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 const t3 = (lang, ro, en, ru, uk) => (lang === "en" ? en : lang === "ru" ? ru : lang === "uk" ? (uk ?? en) : ro);
 
@@ -41,12 +41,13 @@ function candLabel(e, kind) {
  * @param {(n:number)=>void} [props.onSetInverterQty]  the quote's inverter count set
  * @param {(n:number)=>void} [props.onSetPanelQty]  the quote's panel count set
  * @param {()=>void} [props.onDesignRoof]  the roof designer opened to design the roof on its own
+ * @param {boolean} [props.fold]  when every check passes, the card is one line that opens
  * @param {()=>void} [props.onOpenRoof]  the roof designer opened as it is (when there is no automatic design to offer)
  */
 // the reader's decimal mark: "1,20" in Romanian and Russian
 const dec2For = (lang) => (x) => (lang === "en" ? x.toFixed(2) : x.toFixed(2).replace(".", ","));
 
-export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, market, siteDesign, onOpenRoof, onDesignRoof, onSetModel, onSetInverterQty, onSetPanelQty, className = "card" }) {
+export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, market, siteDesign, onOpenRoof, onDesignRoof, onSetModel, onSetInverterQty, onSetPanelQty, fold = false, className = "card" }) {
   // the strings laid out on the roof, when one is drawn with panels on it (lib/roofWiring.js): the same ones the roof
   // designer, the roof plan, the single-line diagram and the offer show
   const roof = useMemo(() => roofSummaryFor(siteDesign, { bom, kw, market }), [siteDesign, bom, kw, market]);
@@ -56,7 +57,8 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
   // Per-MPPT-input breakdown — "Input A / Input B" — only worth its own table
   // once there's an actual split to show; one string is just the row above.
   // (a roof's strings are always listed: they carry the string numbers the roof plan uses)
-  const inputs = useMemo(() => (d.strings > 1 || d.roof ? stringInputs(d) : []), [d]);
+  // (with inverters of different models the split per input is not known, so none is shown)
+  const inputs = useMemo(() => (!d.mixed && (d.strings > 1 || d.roof) ? stringInputs(d) : []), [d]);
 
   // a line whose exact model is not in the register but close ones are: the installer says which it is, in one click
   // (the register never guesses: engine/equipment matchEquipment)
@@ -71,9 +73,13 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
   const allClear = rows.every((r) => r.ok);
   const fix = d.invFix;
 
+  const title = t3(lang, "Verificări de proiectare", "Design checks", "Проверки проекта", "Перевірки проєкту");
+  const passed = t3(lang, "Toate verificările trec: sistemul e coerent.", "Every check passes: the design is sound.", "Все проверки пройдены.", "Усі перевірки пройдено: проєкт надійний.");
+  const folded = fold && allClear && !canPick, Box = folded ? "details" : "section";
+
   return (
-    <section className={className + " dc-card"}>
-      <h3>{t3(lang, "Verificări de proiectare", "Design checks", "Проверки проекта", "Перевірки проєкту")}</h3>
+    <Box className={className + " dc-card" + (folded ? " is-fold" : "")}>
+      {folded ? <summary><Check size={18} strokeWidth={2.4} aria-hidden="true" /><span><b>{title}</b><small>{passed}</small></span><ChevronDown size={18} aria-hidden="true" /></summary> : <h3>{title}</h3>}
       <p className="dc-lead">{designCheckLead(d, lang, { pick: canPick })}</p>
 
       {canPick && picks.map((p) => (
@@ -149,58 +155,63 @@ export default function DesignChecks({ lang, bom, kw, battKwh, consKwh, phases, 
         </div>
       )}
 
-      {allClear && (
-        <div className="dc-clear">
-          {t3(lang, "Toate verificările trec: sistemul e coerent.", "Every check passes: the design is sound.", "Все проверки пройдены.", "Усі перевірки пройдено: проєкт надійний.")}
-        </div>
-      )}
+      {allClear && !folded && <div className="dc-clear">{passed}</div>}
 
       {/* scoped under .app: the app's own reset (.app button{border:none;background:none}, AppTheme.jsx) outranks a bare class */}
       <style dangerouslySetInnerHTML={{ __html: `
         .app .dc-lead{font-size:12.5px;color:var(--muted);margin:6px 0 14px;max-width:70ch;line-height:1.55}
-        .app .dc-pick{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper,#F5F3ED);display:grid;gap:8px}
+        .app .dc-pick{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--paper,#F5F3ED);display:grid;gap:8px}
         .app .dc-pick-q{font-size:12.5px;font-weight:650;color:var(--ink)}
         .app .dc-pick-row{display:flex;flex-wrap:wrap;gap:8px}
-        .app .dc-pick-btn{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--amber);background:var(--amber);
+        .app .dc-pick-btn{min-height:40px;padding:0 14px;border-radius:var(--btn-r,6px);border:1px solid var(--amber);background:var(--amber);
           color:var(--on-amber,#142A21);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
         .app .dc-pick-btn:hover{background:var(--amber-soft,var(--amber));border-color:var(--amber-soft,var(--amber))}
         .app .dc-list{list-style:none;margin:0;padding:0;display:grid;gap:11px}
         .app .dc-list li{display:flex;gap:10px;align-items:flex-start}
-        .app .dc-dot{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+        .app .dc-dot{flex:none;width:18px;height:18px;border-radius:0;display:grid;place-items:center;
           font-size:10px;font-weight:700;margin-top:1px}
         .app .dc-list li.ok .dc-dot{background:var(--green-tint);color:var(--green)}
-        .app .dc-list li.warn .dc-dot{background:var(--amber-tint);color:#B4472F}
+        .app .dc-list li.warn .dc-dot{background:var(--amber-tint);color:color-mix(in srgb,var(--red) 80%,var(--ink))}
         .app .dc-list li.unchecked .dc-dot,.app .dc-list li.info .dc-dot{background:var(--paper,#F5F3ED);color:var(--muted,#5A675F);font-style:normal}
-        .app .dc-list li.info .dc-dot{font-weight:750;font-size:11px}
+        .app .dc-list li.info .dc-dot{font-weight:750;font-size:12px}
         .app .dc-list li.unchecked b{color:var(--muted,#5A675F);font-weight:600}
         .app .dc-body{flex:1;min-width:0}
         .app .dc-line{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
         .app .dc-label{font-size:13px;font-weight:600;color:var(--ink)}
         .app .dc-line b{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-        .app .dc-line b.bad{color:#B4472F}
+        .app .dc-line b.bad{color:var(--red)}
         .app .dc-detail{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:1px}
-        .app .dc-detail em{font-style:normal;color:#B4472F}
+        .app .dc-detail em{font-style:normal;color:var(--red)}
         .app .dc-detail i{font-style:normal;color:var(--green)}
         .app .dc-fixes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-        .app .dc-fix{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--amber);background:var(--amber);
+        .app .dc-fix{min-height:40px;padding:0 14px;border-radius:var(--btn-r,6px);border:1px solid var(--amber);background:var(--amber);
           color:var(--on-amber,#142A21);font-size:13px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
         .app .dc-fix:hover{background:var(--amber-soft,var(--amber));border-color:var(--amber-soft,var(--amber))}
         .app .dc-fix.alt{background:transparent;border-color:var(--line);color:var(--ink);font-weight:600}
         .app .dc-fix.alt:hover{background:var(--paper,#F5F3ED);border-color:var(--muted,#5A675F)}
         .app .dc-fix:focus-visible,.app .dc-pick-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
         .app .dc-clear{margin-top:13px;padding:9px 12px;background:var(--green-tint);color:var(--green);
-          border-radius:6px;font-size:12.5px;font-weight:600}
+          border-radius:0;font-size:12.5px;font-weight:600}
         .app .dc-inputs{margin-top:12px}
         .app .dc-in-cap{font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:6px}
         .app .dc-in-grid{display:grid;gap:8px}
-        .app .dc-in{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 11px;
+        .app .dc-in{background:var(--paper);border:1px solid var(--line);border-radius:var(--btn-r,6px);padding:9px 11px;
           display:flex;flex-direction:column;gap:2px;min-width:0}
         .app .dc-in.bad{border-color:#E3C0B3;background:var(--amber-tint)}
         .app .dc-in-label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:0}
         .app .dc-in b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
         .app .dc-in-v{font-size:11px;color:var(--muted)}
-        .app .dc-in.bad .dc-in-v{color:#B4472F;font-weight:600}
+        .app .dc-in.bad .dc-in-v{color:color-mix(in srgb,var(--red) 80%,var(--ink));font-weight:600}
+        .app .dc-card.is-fold>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;color:var(--ink)}
+        .app .dc-card.is-fold>summary::-webkit-details-marker{display:none}
+        .app .dc-card.is-fold>summary>svg:first-child{flex:none;color:var(--green)}
+        .app .dc-card.is-fold>summary>svg:last-child{flex:none;color:var(--muted);transition:transform .18s}
+        .app .dc-card.is-fold[open]>summary>svg:last-child{transform:rotate(180deg)}
+        .app .dc-card.is-fold>summary span{flex:1;min-width:0;display:grid;gap:1px}
+        .app .dc-card.is-fold>summary b{font-size:15px;font-weight:650}
+        .app .dc-card.is-fold>summary small{font-size:13px;line-height:1.4;color:var(--muted)}
+        .app .dc-card.is-fold>.dc-lead{margin-top:14px}
       ` }} />
-    </section>
+    </Box>
   );
 }

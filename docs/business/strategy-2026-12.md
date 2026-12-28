@@ -45,7 +45,7 @@ You asked for a candid, evidence-led strategy for VoltMira in Moldova, with the 
 
 ### Secondary (written earlier, not re-checked)
 
-- **Early installer accounts:** a comment in `app/(app)/dashboard/FirstRun.jsx` (August 2026, from the activity log then) says 10 of the first 12 real installer accounts never returned after day one. The one that came back had a client open its proposal. This is the only behavioural evidence on record. It points to "a client opened my offer" as the moment of value.
+- **Early installer accounts:** a comment written in the old first screen's code (August 2026, from the activity log then) says 10 of the first 12 real installer accounts never returned after day one: three made one offer and stopped in the editor, five loaded the sample data from Settings and did nothing more, two did nothing. The one that came back had a client open its proposal. (The file, `app/(app)/dashboard/FirstRun.jsx`, was removed on 2026-12-26; it is in git before that day.) This is the only behavioural evidence on record. It points to "a client opened my offer" as the moment of value.
 - **September 2026 traction:** dominated by one workspace, possibly your own test account.
 - **The market** (`docs/business/plan.md`, CNED figures read 2026-11-11):
   - About 160 to 190 new net-billing connections a month nationally.

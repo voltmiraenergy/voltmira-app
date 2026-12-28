@@ -16,8 +16,9 @@ import { saveDefaultPlan, saveJobPlan, loadDefaultPlan } from "../lib/cashAction
  * @param {object[]} [p.rows]     the job's stages (job mode)
  * @param {string} [p.projectId]
  * @param {boolean} [p.canEdit]
+ * @param {boolean} [p.listFixed]  list the stages already invoiced here (false where the page lists them itself)
  */
-export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", canEdit = true, needsDb = false }) {
+export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", canEdit = true, needsDb = false, listFixed = true }) {
   const router = useRouter();
   const P = (k, v) => pt(k, lang, v);
   const fixed = rows.filter((r) => r.state !== "planned" && r.state !== "void");
@@ -46,7 +47,7 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
   return (
     <div className="pp">
       {needsDb && <p className="pp-warn" role="status">{P("e_needs_db")}</p>}
-      {fixed.length > 0 && (
+      {listFixed && fixed.length > 0 && (
         <ul className="pp-fixed">
           {fixed.map((r) => (
             <li key={r.id}>
@@ -58,10 +59,10 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
           ))}
         </ul>
       )}
-      {mode === "job" && fixed.length > 0 && <p className="pp-note">{P("sch_job_p")}</p>}
+      {mode === "job" && listFixed && fixed.length > 0 && <p className="pp-note">{P("sch_job_p")}</p>}
       {target > 0 && (
         <>
-          <div className="pp-rows" role="list">
+          <div className={"pp-rows" + (mode === "default" ? " is-plan" : "")} role="list">
             {steps.map((s, i) => {
               const row = rows.find((r) => r.state === "planned" && r.trigger === s.trigger);
               return (
@@ -73,7 +74,7 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
                   <span className="pp-pct">
                     <input className="input" aria-label="%" inputMode="numeric" value={s.pct} disabled={!canEdit} onChange={(e) => set(i, "pct", e.target.value.replace(/[^0-9]/g, "").slice(0, 3))} />%
                   </span>
-                  <span className="pp-amt">{row && cur ? money(row.amount_minor, cur, lang) : ""}</span>
+                  {mode === "job" && <span className="pp-amt">{row && cur ? money(row.amount_minor, cur, lang) : ""}</span>}
                   {canEdit && steps.length > 1 && <button type="button" className="pp-x" aria-label={P("sch_remove")} title={P("sch_remove")} onClick={() => setSteps(steps.filter((_, j) => j !== i))}><X size={15} /></button>}
                 </div>
               );
@@ -92,20 +93,21 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
       {!canEdit && mode === "default" && <p className="pp-note">{P("e_owner")}</p>}
       {msg && <p className={"pp-msg " + (msg.ok ? "ok" : "bad")} role="status">{msg.text}</p>}
       <style>{`
-        .app .pp{display:grid;gap:10px}
-        .app .pp-warn{margin:0;padding:9px 12px;border-radius:6px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13px;font-weight:600}
+        .app .pp{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container:pp / inline-size}
+        .app .pp-warn{margin:0;padding:9px 12px;border-radius:0;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13px;font-weight:600}
         .app .pp-fixed{list-style:none;margin:0;padding:0;display:grid}
         .app .pp-fixed li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--app-line)}
         .app .pp-fixed b{font-size:13.5px}
         .app .pp-fixed small{display:block;font-size:12px;color:var(--app-muted)}
         .app .pp-amt{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-        .app .pp-link{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--app-line);color:var(--app-text)}
+        .app .pp-link{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--btn-r,6px);border:1px solid var(--app-line);color:var(--app-text)}
         .app .pp-note{margin:0;font-size:12.5px;color:var(--app-muted)}
         .app .pp-rows{display:grid;gap:8px}
         .app .pp-row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(90px,auto) 32px;gap:8px;align-items:center}
+        .app .pp-rows.is-plan .pp-row{grid-template-columns:minmax(0,1fr) 92px 32px}
         .app .pp-pct{display:flex;align-items:center;gap:5px;font-weight:650}
-        .app .pp-pct .input{width:64px;text-align:right}
-        .app .pp-x{display:grid;place-items:center;width:30px;height:30px;border:0;background:none;color:var(--app-muted);cursor:pointer;border-radius:8px}
+        .app .pp-pct .input{width:66px;padding-left:8px;padding-right:9px;text-align:right}
+        .app .pp-x{display:grid;place-items:center;width:30px;height:30px;border:0;background:none;color:var(--app-muted);cursor:pointer;border-radius:var(--btn-r,6px)}
         .app .pp-x:hover{color:var(--app-bad)}
         .app .pp-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
         .app .pp-foot .btn{display:inline-flex;align-items:center;gap:6px}
@@ -113,11 +115,21 @@ export default function PayPlan({ lang, mode, plan, rows = [], projectId = "", c
         .app .pp-sum.ok{color:var(--app-ok)}
         .app .pp-sum.bad{color:var(--app-bad)}
         .app .pp-term{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--app-muted);margin-left:auto}
-        .app .pp-term .input{width:56px;text-align:right}
+        .app .pp-term .input{width:56px;padding-left:8px;padding-right:9px;text-align:right}
         .app .pp-msg{margin:0;font-size:13px;font-weight:650}
         .app .pp-msg.ok{color:var(--app-ok)}
         .app .pp-msg.bad{color:var(--app-bad)}
-        @media (max-width:560px){.app .pp-row{grid-template-columns:minmax(0,1fr) 84px 32px}.app .pp-row .pp-amt{display:none}.app .pp-term{margin-left:0}}
+        @container pp (max-width:560px){.app .pp-term{margin-left:0}}
+        /* narrow (a phone, a tablet beside the menu): a stage's name has the whole line, its share and its amount the next one */
+        @container pp (max-width:440px){
+          .app .pp-row,.app .pp-rows.is-plan .pp-row{grid-template-columns:auto minmax(0,1fr) 32px;gap:6px 10px}
+          .app .pp-row + .pp-row{padding-top:10px;border-top:1px solid var(--app-line)}
+          .app .pp-row select{grid-column:1 / -1}
+          .app .pp-row .pp-x{grid-column:3}
+          .app .pp-fixed li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start}
+          .app .pp-fixed .vm-tag{justify-self:start;align-self:center}
+          .app .pp-fixed .pp-link{justify-self:end}
+        }
       `}</style>
     </div>
   );

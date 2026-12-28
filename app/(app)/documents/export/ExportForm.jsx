@@ -71,7 +71,7 @@ export default function ExportForm({ lang, initial, defaults, fields, from: from
 
       <section className="dx-card bl-card" aria-labelledby={`${id}-m`}>
         <header className="dx-card-head"><div><h2 id={`${id}-m`}>{T("ex_mapping_h")}</h2><p>{T("ex_mapping_sub")}</p></div></header>
-        <div className="bl-form">
+        <div className="bl-form ex-opts">
           <label className="bl-field"><span>{T("ex_delim")}</span>
             <select className="input" value={m.delimiter} onChange={setOpt("delimiter")}>
               <option value=";">{T("ex_delim_semi")}</option><option value=",">{T("ex_delim_comma")}</option><option value={"\t"}>{T("ex_delim_tab")}</option>

@@ -2,15 +2,18 @@
 // range, in the form 1C imports (lib/export1c.js, docs/INTEGRATIONS.md).
 // GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|xml  -> a ZIP of three CSVs, or one XML
 // POST { mapping }                                    -> save the workspace's column mapping
-// The caller's own workspace only (RLS reads); the amounts are the proforma's,
-// recomputed the same way (lib/invoiceServer.js).
+// The caller's own workspace only (RLS reads). A job billed in stages gives one
+// invoice per stage issued, with the stage's own number, day and amount; a job
+// with the older single proforma gives that one (lib/invoiceServer.js).
 import { NextResponse } from "next/server";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentUser, currentCompany } from "../../../lib/session.js";
 import { projectVisibility } from "../../../lib/projectAccess.js";
 import { isRateLimited, clientIp } from "../../../lib/ratelimit.js";
 import { projectInvoice } from "../../../lib/invoiceServer.js";
-import { cleanMapping, toCsv, toXml, buildExportRows, rangeOk } from "../../../lib/export1c.js";
+import { stagesFor } from "../../../lib/milestoneServer.js";
+import { payOf } from "../../../lib/milestones.js";
+import { cleanMapping, toCsv, toXml, buildExportRows, rangeOk, allRows, billedProjects, byProject } from "../../../lib/export1c.js";
 import { zip } from "../../../lib/zip.js";
 import { dayKeyOf } from "../../../lib/tz.js";
 
@@ -31,28 +34,34 @@ export async function GET(req) {
   if (!rangeOk(from, to)) return NextResponse.json({ error: "bad_range" }, { status: 400 });
 
   const sb = await supabaseServer();
-  const [{ data: projects }, pm, ef, mp] = await Promise.all([
-    sb.from("projects").select("*").not("invoice_no", "is", null).limit(5000),
-    sb.from("payments").select("project_id, amount_minor, currency, paid_at, method, reference").gte("paid_at", from).lte("paid_at", to).limit(10000),
-    sb.from("efactura_submissions").select("project_id, fiscal_number").eq("status", "accepted").eq("provider", "sfs").limit(10000),
-    sb.from("export_mappings").select("mapping").maybeSingle(),
-  ]);
+  let projects, stages, pays, efs, mp;
+  try {
+    stages = await stagesFor(sb, null, { strict: true });
+    [projects, pays, efs, mp] = await Promise.all([
+      billedProjects(sb, stages),
+      allRows(() => sb.from("payments").select("*").gte("paid_at", from).lte("paid_at", to).order("id", { ascending: true })),
+      allRows(() => sb.from("efactura_submissions").select("id, invoice_no, fiscal_number").eq("status", "accepted").eq("provider", "sfs").order("id", { ascending: true })),
+      sb.from("export_mappings").select("mapping").maybeSingle(),
+    ]);
+  } catch (e) {
+    console.error("[export-1c]", e?.message);
+    return NextResponse.json({ error: "read_failed" }, { status: 502 });
+  }
   const mapping = cleanMapping(mp.data?.mapping || {});
   const sees = await projectVisibility(user, co);
-  const list = (projects || []).filter(sees);
-  // amounts only for the invoices inside the range, or behind a payment in it
-  const payIds = new Set((pm.data || []).map((m) => m.project_id));
+  const list = projects.filter(sees), mine = byProject(stages);
+  // a proforma's amounts, only for those inside the range
   const amounts = new Map();
   for (const p of list) {
     const day = dayKeyOf(p.invoiced_at);
-    if ((day && day >= from && day <= to) || payIds.has(p.id)) {
+    if (day && day >= from && day <= to && p.invoice_no && !payOf(mine.get(p.id))) {
       const inv = await projectInvoice(p, co);
       amounts.set(p.id, { ...inv.amounts, cur: inv.cur });
     }
   }
   const rows = buildExportRows({
-    projects: list, amounts, payments: missing(pm.error) ? [] : pm.data || [],
-    fiscal: new Map((missing(ef.error) ? [] : ef.data || []).map((r) => [r.project_id, r.fiscal_number])), from, to,
+    projects: list, amounts, payments: pays, stages, vatRate: co.vat_rate,
+    fiscal: new Map(efs.map((r) => [r.invoice_no, r.fiscal_number])), from, to,
   });
   const base = `voltmira-1c-${from}_${to}`;
   if (format === "xml") {

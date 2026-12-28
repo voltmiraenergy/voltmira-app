@@ -20,7 +20,7 @@ import { dec } from "../../../lib/decimals.js";
 import { appTitle } from "../../../lib/pageTitle.js";
 
 // what each connection status means, as the shared tag's tone (components/ui/Tag.jsx)
-const GRID_TONE = { approved: "ok", meter_installed: "ok", connected: "ok", docs_requested: "warn", rejected: "bad" };
+const GRID_TONE = { to_send: "warn", approved: "ok", meter_installed: "ok", connected: "ok", docs_requested: "warn", rejected: "bad" };
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = appTitle("nav_grid");
@@ -46,21 +46,25 @@ export default async function GridPage(props) {
   // one file per quote: its latest
   const seen = new Set();
   subs = subs.filter((s) => (seen.has(s.project_id) ? false : seen.add(s.project_id)));
-  const ids = [...new Set(subs.map((s) => s.project_id))];
+  // every signed Moldovan job has a file to see through, whether it was sent from here or recorded on the job by hand
+  const { data: won } = await sb.from("projects").select("*").eq("status", "won").eq("market", "MD");
+  const have = new Set((won || []).map((p) => p.id));
+  const rest = [...new Set(subs.map((s) => s.project_id))].filter((id) => !have.has(id));
+  const ids = [...have, ...rest];
   const [{ data: projects }, { data: props_ }, { data: events }, rules] = await Promise.all([
-    ids.length ? sb.from("projects").select("id, title, client_name, owner_id").in("id", ids) : { data: [] },
+    rest.length ? sb.from("projects").select("id, title, client_name, owner_id").in("id", rest) : { data: [] },
     ids.length ? sb.from("proposals").select("project_id, accepted_at").in("project_id", ids).not("accepted_at", "is", null) : { data: [] },
     subs.length ? sb.from("grid_submission_events").select("submission_id, to_status, created_at").in("submission_id", subs.map((s) => s.id)) : { data: [] },
     allGridRules(),
   ]);
   // a Sales title sees only its own quotes' files, when the owner has access control on
   const canSee = await projectVisibility(user, co);
-  const visible = new Map((projects || []).filter(canSee).map((p) => [p.id, p]));
+  const visible = new Map([...(won || []), ...(projects || [])].filter(canSee).map((p) => [p.id, p]));
   const signedAt = new Map();
   for (const p of props_ || []) if (!signedAt.has(p.project_id) || signedAt.get(p.project_id) > p.accepted_at) signedAt.set(p.project_id, p.accepted_at);
 
   const today = todayKey();
-  const view = gridOverview({ subs: subs.filter((s) => visible.has(s.project_id)), events: events || [], projects: visible, signedAt, rules, today });
+  const view = gridOverview({ subs: subs.filter((s) => visible.has(s.project_id)), events: events || [], projects: visible, signedAt, jobs: (won || []).filter((p) => visible.has(p.id)), rules, today });
   const rows = onlyLate ? view.open.filter((r) => r.overdue) : view.open;
   const day = (d) => (d ? fmtDate(d, LOCS[lang], { day: "numeric", month: "short" }) : "");
 
@@ -95,7 +99,7 @@ export default async function GridPage(props) {
           </nav>
         </header>
         {rows.length === 0 ? (
-          <p className="gdx-empty">{subs.length === 0 ? G("go_empty") : onlyLate ? G("go_none_overdue") : G("go_empty")}</p>
+          <p className="gdx-empty">{view.open.length === 0 ? G("go_empty") : onlyLate ? G("go_none_overdue") : G("go_empty")}</p>
         ) : (
           <div className="gdx-scroll">
             <table className="gdx-table">
@@ -105,10 +109,10 @@ export default async function GridPage(props) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={r.overdue ? "is-late" : ""}>
-                    <td><Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link>{r.exception && <small className="gdx-exc">{G("go_exception")}</small>}</td>
+                    <td><Link href={`/projects/${r.projectId}#workflow`} className="gdx-who">{r.client || "?"}</Link><small className="gdx-op-m">{OPERATORS[r.operator]?.short || r.operator}</small>{r.exception && <small className="gdx-exc">{G("go_exception")}</small>}</td>
                     <td>{OPERATORS[r.operator]?.short || r.operator}</td>
-                    <td><span className={tagClass(GRID_TONE[r.status])}>{xt("gs_st_" + r.status, lang)}</span><small>{day(r.since)}</small></td>
-                    <td className="num">
+                    <td><span className={tagClass(GRID_TONE[r.status])}>{r.status === "to_send" ? G("go_st_to_send") : xt("gs_st_" + r.status, lang)}</span><small>{day(r.since)}</small></td>
+                    <td className="num" data-l={G("go_col_days")}>
                       {r.expected != null ? G("go_days", { d: r.days ?? 0, e: r.expected }) : r.days}
                       {r.overdue && <small className="gdx-late">{G("go_late", { n: r.late })}</small>}
                     </td>
@@ -128,7 +132,7 @@ export default async function GridPage(props) {
           <ul className="gdx-closed">
             {view.closed.map((r) => (
               <li key={r.id}>
-                <Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link>
+                <Link href={`/projects/${r.projectId}#workflow`} className="gdx-who">{r.client || "?"}</Link>
                 <span>{OPERATORS[r.operator]?.short || r.operator}</span>
                 <span className={tagClass(GRID_TONE[r.status])}>{xt("gs_st_" + r.status, lang)}</span>
                 <small>{day(r.since)}</small>

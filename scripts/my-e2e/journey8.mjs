@@ -3,7 +3,7 @@
 // the month's sun looked up; the home file filled from the checked offer and an entry changed; the installer's questions marked and answered;
 // a second check of the same offer compared with the first; the dashboard's "coming up". Then every page in three languages at three widths.
 import fs from "node:fs";
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, signUp, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
 
 const demos = JSON.parse(fs.readFileSync(DEMO_DATA, "utf8"));
 const demo = demos.find((x) => x.id === "home");
@@ -22,15 +22,7 @@ const setLang = (l) => page.evaluate(async (x) => { await fetch("/api/my/setting
 const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 try {
-  await go("/my/login?next=%2Fmy");
-  await type(page, "input[type=email]", email);
-  await click(page, "form button[type=submit]");
-  await page.waitForSelector("input[name=code]", { visible: true, timeout: 30000 });
-  await sleep(700);
-  await type(page, "input[name=code]", mailCode(email));
-  await click(page, "form button[type=submit]");
-  await page.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
-  await settled(page);
+  await signUp(page, email);   // a new account: e-mail, password, the confirmation link (since 2026-12-24)
   await setLang("en");
 
   // A signed estimate, when the app's signing secret is given (E2E_SIGNING_SECRET): the same shape the estimate route answers with, signed here,

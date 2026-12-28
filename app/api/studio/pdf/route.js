@@ -110,19 +110,26 @@ export async function POST(req) {
   .pv-doc table{margin:2px 0 4px!important;font-size:10.8px!important}
   .pv-doc td,.pv-doc th{padding:4px 7px!important}
   .pv-doc .doc-kv{padding:3px 0!important}
-  .pv-doc .doc-sign{margin-top:14px!important}
+  .pv-doc .doc-sign{margin-top:40px!important}
   .pv-doc table,.pv-doc tr,.pv-doc .doc-kv,.pv-doc .doc-grid{break-inside:avoid}
   .pv-doc .doc-sign > div{break-inside:avoid}
   .pv-doc h2,.pv-doc h3{break-after:avoid}
+  /* a note stays with the table or the figures it explains */
+  .pv-doc .doc-note{break-before:avoid}
+  /* the bank report: nine lines too many for two pages at the usual rhythm */
+  .pv-doc.doc-tight h2{margin:9px 0 4px!important}
+  .pv-doc.doc-tight td,.pv-doc.doc-tight th{padding:3px 7px!important}
+  .pv-doc.doc-tight .doc-kv{padding:2px 0!important}
   svg{max-width:100%}
+  .pv-doc.doc-tight .doc-curve{max-width:420px!important}
   /* the single-line diagram is the tallest block — cap it so it never eats a
      third of a page and push the following sections up */
-  .pv-doc .sld-svg{max-width:600px!important;display:block;margin:0 auto}
+  .pv-doc .sld-svg{max-width:100%!important;display:block;margin:0 auto}
 </style></head><body>${html}</body></html>`;
 
   try {
     // made in /demo: DEMO on every page (lib/demoServer.js)
-    const pdf = await renderHtmlPdf(full, { watermark: isDemoEmail(user?.email) ? "DEMO" : null });
+    const pdf = await renderHtmlPdf(full, { watermark: isDemoEmail(user?.email) ? "DEMO" : null, pullTail: true });
     return new NextResponse(pdf, {
       headers: {
         "content-type": "application/pdf",

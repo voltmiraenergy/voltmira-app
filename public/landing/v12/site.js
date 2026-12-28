@@ -8,7 +8,8 @@
   var lang = (document.documentElement.getAttribute("lang") || "ro").slice(0, 2);
 
   /* ---------- reveal on view, with a safety net ---------- */
-  var rv = $$(".rv");
+  // a page that brings its own motion (the homepage v20, <body data-own-motion>) reveals its sections itself, with its own timing
+  var rv = document.body && document.body.hasAttribute("data-own-motion") ? [] : $$(".rv");
   function revealAll(){ rv.forEach(function(n){ n.classList.add("in"); }); }
   if (reduce || !("IntersectionObserver" in window)) revealAll();
   else {

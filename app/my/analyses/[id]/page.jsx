@@ -52,9 +52,9 @@ export default async function AnalysisPage({ params, searchParams }) {
     <Shell ctx={ctx} t={t} active="analyses">
       {/* the stylesheets of the page the result came from (the sheet and its offer label), so the saved result looks as it did (static files shared with /verify) */}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      {isVerify ? <link rel="stylesheet" href="/verify/label.css?v=3" precedence="default" /> : null}
+      {isVerify ? <link rel="stylesheet" href="/verify/label.css?v=6" precedence="default" /> : null}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=14" precedence="default" /> : null}
+      {isVerify ? <link rel="stylesheet" href="/verify/verify.css?v=19" precedence="default" /> : null}
       <div className="ad-head">
         <div className="tags">
           <span className="chip chip-green">{t("kind_" + row.kind)}</span>

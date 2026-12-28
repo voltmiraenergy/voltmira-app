@@ -2,13 +2,19 @@
 // app/(app)/projects/BulkBar.jsx — the "act on selected quotes" bar. It is hidden
 // by CSS until at least one row is ticked (`.bulk-form:has(input.bulk-id:checked)`),
 // so it reads as a bulk editor, never as a filter that does nothing. This component
-// only tracks the selection to show a live count, drive the header select-all, and
-// confirm bulk delete. The status/delete buttons submit the parent server form.
-import { useEffect, useState } from "react";
+// tracks the selection to show a live count and drive the header select-all; its
+// buttons go through requestChange, which asks once for all of them.
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { t } from "../../../lib/i18n.js";
+import { ct } from "../../../lib/changeText.js";
+import { requestChange } from "../../../lib/changeClient.js";
 
-export default function BulkBar({ lang }) {
+export default function BulkBar({ lang, canDelete = false }) {
+  const router = useRouter();
   const [count, setCount] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [pending, start] = useTransition();
 
   useEffect(() => {
     const rows = () => document.querySelectorAll("input.bulk-id");
@@ -35,18 +41,22 @@ export default function BulkBar({ lang }) {
     document.querySelectorAll("input.bulk-id, input.sel-all").forEach(b => { b.checked = false; b.indeterminate = false; });
     setCount(0);
   }
-  const confirmDelete = (e) => { if (!confirm(t("bulk_del_confirm", lang))) e.preventDefault(); };
+  const change = (kind) => start(async () => {
+    setFailed(false);
+    const ids = [...document.querySelectorAll("input.bulk-id:checked")].map((b) => b.value);
+    if (!ids.length) return;
+    try { if ((await requestChange({ kind, ids })).ok) { clear(); router.refresh(); } } catch { setFailed(true); }
+  });
 
   return (
     <div className="bulkbar" aria-live="polite">
       <span className="bb-lbl">{t("bulk_selected", lang, { n: count })}</span>
-      <button className="chip won" name="op" value="won" type="submit">{t("st_won", lang)}</button>
-      <button className="chip lost" name="op" value="lost" type="submit">{t("st_lost", lang)}</button>
-      <button className="chip sent" name="op" value="sent" type="submit">{t("st_sent", lang)}</button>
-      <button className="chip draft" name="op" value="draft" type="submit">{t("st_draft", lang)}</button>
+      <button type="button" className="dx-btn" disabled={pending} onClick={() => change("won")}>{ct("bulk_won", lang)}</button>
+      <button type="button" className="dx-btn" disabled={pending} onClick={() => change("lost")}>{ct("bulk_lost", lang)}</button>
       <button type="button" className="bb-clear" onClick={clear}>{t("bulk_clear", lang)}</button>
       <span className="spacer" />
-      <button className="btn sm danger" name="op" value="delete" type="submit" onClick={confirmDelete}>{t("bulk_delete", lang)}</button>
+      {failed && <span className="q-act-err" role="alert">{ct("e_offline", lang)}</span>}
+      {canDelete && <button type="button" className="btn sm danger" disabled={pending} onClick={() => change("delete")}>{ct("del", lang)}</button>}
     </div>
   );
 }

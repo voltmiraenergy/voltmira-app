@@ -12,7 +12,8 @@ const fmtSecs = (s, lang) => {
   return m ? `${unit(m, "minute")} ${unit(r, "second")}` : unit(r, "second");
 };
 
-export default function OfferInsights({ projectId, lang }) {
+// `reminders`: only an offer still waiting for an answer has any to switch
+export default function OfferInsights({ projectId, lang, reminders = true }) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -30,11 +31,11 @@ export default function OfferInsights({ projectId, lang }) {
   const max = Math.max(1, ...d.sections.map((x) => x.seconds));
   return (
     <div className="oi">
-      <label className="check st-toggle">
+      {reminders && <label className="check st-toggle">
         <input type="checkbox" checked={!d.nudgesOff} disabled={busy || d.needsDb} onChange={(e) => toggle(e.target.checked)} />
         <span className="toggle-pill" />
-        <span className="txt">{qft("nudges_this", lang)}<small>{d.needsDb ? qft("needs_db", lang) : qft("nudges_this_note", lang)}</small></span>
-      </label>
+        <span className="txt">{qft("nudges_this", lang)}<small>{d.needsDb ? qft("needs_db", lang) : qft(d.nudgesOff ? "nudges_this_off" : "nudges_this_note", lang)}</small></span>
+      </label>}
       {err && <p className="email-msg bad" role="alert">{err}</p>}
       <h5 className="oi-h">{qft("read_h", lang)}</h5>
       {d.sections.length === 0 ? <p className="sub">{qft("read_none", lang)}</p> : (
@@ -54,7 +55,7 @@ export default function OfferInsights({ projectId, lang }) {
         .app .oi-h{margin:14px 0 6px;font-size:14px}
         .app .oi-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
         .app .oi-list li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) auto;gap:10px;align-items:center;font-size:13px}
-        .app .oi-bar{height:8px;border-radius:6px;background:var(--paper);overflow:hidden}
+        .app .oi-bar{height:8px;border-radius:0;background:var(--paper);overflow:hidden}
         .app .oi-bar i{display:block;height:100%;background:var(--green)}
       `}</style>
     </div>

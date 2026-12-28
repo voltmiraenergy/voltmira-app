@@ -13,7 +13,7 @@ export default function Accordion({ title, icon: Icon, aside, defaultOpen = true
     <div className="ws-acc">
       <button type="button" className="ws-acc-top" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {Icon && <Icon size={16} aria-hidden="true" />}
-        {title}
+        <span className="ws-acc-t">{title}</span>
         <span className="ws-aside">{aside || ""}</span>
         <ChevronDown size={16} className="chev" aria-hidden="true" />
       </button>

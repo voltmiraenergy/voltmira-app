@@ -102,11 +102,11 @@ export default async function OfferView({ data, code, searchParams = {}, preview
   const now = requestTime();
   const F = offerFigures({ code: params.code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, fx, now });
   const { loc, fmt, nf, E, hz, bands, rowsE, lifeNet, mSave, loan, loanNet, kwU, kwhU, kwp, kwh, consEff, priceY, inflPct, battKwh, items, dc,
-    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, impKwh,
+    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, expPct, impKwh,
     parts, expPrice, validUntil, issuedOn, validTs, headline, vatRate, vatEur, sched, stageAmts, scope, wRows, opts } = F;
   const p = (k, v) => ppt(k, lang, v);
   const tr = (k, v) => t(k, lang, v);
-  const yrsF = (n) => n === null ? p("q4_not_paid", { y: yearsN(Number(hz) || 25, lang) }) : n === 0 ? t("pp_immediate", lang) : `${nf(n, 1)} ${tr("years_w")}`;
+  const yrsF = (n) => n === null ? p("q4_not_paid", { y: yearsN(Number(hz) || 25, lang) }) : n === 0 ? t("pp_immediate", lang) : `${nf(n, 1)}\u00a0${tr("years_w")}`;
   const tbc = <i className="po-tbc">{p("q4_tbc")}</i>;
   const rowsP = bands.pess.rows || [], rowsO = bands.opti.rows || [];
   const months = monthNames(lang);
@@ -224,7 +224,8 @@ export default async function OfferView({ data, code, searchParams = {}, preview
           <div className="pp-main">
 
             {/* signed: the client's own page, their installation and their production */}
-            {accepted && after && <ClientAfter after={after} lang={lang} code={params.code} referral={referral || params.code} company={company} nf={nf} fmt={fmt} preparedBy={preparedBy} market={inputs.market} />}
+            {accepted && after && <ClientAfter after={after} lang={lang} code={params.code} referral={referral || params.code} company={company} nf={nf} fmt={fmt} preparedBy={preparedBy} market={inputs.market}
+              pdfHref={pdfHref} signedName={signedName} signedDay={signedDay} wRows={wRows} preview={!!preview} />}
 
             {/* ================= 1  the offer ================= */}
             <section id="pp-hero" className="po-part po-offer" aria-labelledby="pp-hero-h">
@@ -419,7 +420,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                 </figure>
                 <dl className="po-side">
                   <div><dt>{p("q4_prod")}</dt><dd className="po-m">{kwh(q.prod0)}</dd></div>
-                  <div><dt>{p("q4_yield")}</dt><dd className="po-m">{tr("as_yield_v", { n: yieldUsed })}</dd></div>
+                  <div><dt>{p("q4_yield")}</dt><dd className="po-m">{tr("as_yield_v", { n: nf(yieldUsed, 0) })}</dd></div>
                   {consEff > 0 && <div><dt>{p("q4_selfc")}</dt><dd className="po-m">{selfPct}%</dd></div>}
                   <p className="po-note">{p(pvgis ? "q4_src_pvgis" : "q4_src_std")} {p("q4_prod_note")}</p>
                 </dl>
@@ -466,7 +467,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                   <div><dt>{p("q4_total")}</dt><dd>{fmt(q.cost)}</dd><dd className="po-sub">{vatRate > 0 ? p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) }) : p("q4_inv_h")}</dd></div>
                   <div><dt>{p("q4_mo")}</dt><dd>{fmt(mSave)}</dd><dd className="po-sub">{fmt(q.year1)} / {p("q4_y1")}</dd></div>
                   <div><dt>{p("q4_selfc")}</dt><dd className="po-m">{kwh(selfKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: selfPct })}</dd></div>
-                  <div><dt>{p("q4_exp")}</dt><dd className="po-m">{kwh(expKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: 100 - selfPct })}</dd></div>
+                  <div><dt>{p("q4_exp")}</dt><dd className="po-m">{kwh(expKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: expPct })}</dd></div>
                   <div><dt>{p("q4_imp")}</dt><dd className="po-m">{consEff > 0 ? kwh(impKwh) : tbc}</dd>{consEff > 0 && <dd className="po-sub">{p("q4_of_use", { p: 100 - coverPct })}</dd>}</div>
                   <div><dt>{p("q4_payback")}</dt><dd>{yrsF(bands.expc.payback)}</dd><dd className="po-sub">{p("q4_expc")}</dd></div>
                 </dl>
@@ -583,8 +584,8 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                 {[
                   [p("as_price_now"), fmt.perKwh(priceY)],
                   [tr("as_export_scheme"), t("market_" + (inputs.market || "RO").toLowerCase(), lang)],
-                  ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: E.mdDayRateMdl, n: E.mdNightRateMdl })]] : []),
-                  [tr("as_yield_exp"), tr("as_yield_v", { n: yieldUsed })],
+                  ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: nf(E.mdDayRateMdl, 2), n: nf(E.mdNightRateMdl, 2) })]] : []),
+                  [tr("as_yield_exp"), tr("as_yield_v", { n: nf(yieldUsed, 0) })],
                   [p("pv_opex"), p("q4_pyr", { n: nf(Number(E.opexPct) || 0, 1) })],
                   [tr("pdf_horizon"), tr("as_horizon_v", { n: hz })],
                 ].map(([k, v], i, all) => <span key={k}>{k}: <b>{v}</b>{i < all.length - 1 ? "; " : "."}</span>)}

@@ -1,15 +1,18 @@
 // app/(app)/dashboard/runAction.js — one place that runs a dashboard button:
-// the "to do" rows (NextMoves.jsx) and the jobs under a phase (Phases.jsx)
-// carry the same action shapes as the quote's rail (lib/workflow.js), and run
-// them through the same server actions the rest of the app uses. Plain links
-// (link, tel) and the invoice chooser are rendered by the caller; this runs
-// everything that writes.
-import { setLeadStatus, createProjectFromLead, setInstallStep, setGridFile, markProjectWon } from "../../../lib/actions.js";
+// its rows and the client map's (all through actions.jsx) carry the same action
+// shapes as the quote's rail (lib/workflow.js), and run them through the same
+// server actions the rest of the app uses. Plain links (link, tel) and the
+// invoice chooser are rendered by the caller; this runs everything that writes.
+import { setLeadStatus, createProjectFromLead, setLeadCallback, doneLeadCallback, offerState } from "../../../lib/actions.js";
+import { requestChange } from "../../../lib/changeClient.js";
 import { sendOffer } from "../../../lib/sendOffer.js";
 import { mdDayKey } from "../../../lib/tz.js";
 
+/** Nothing was changed (the person said no, or it was refused): the row stays as it is. */
+const asked = (r) => (r.ok ? {} : { stay: true });
+
 /**
- * @returns {Promise<{ go?: string, copied?: string }>} where to navigate, or the
+ * @returns {Promise<{ go?: string, copied?: string, stay?: true }>} where to navigate, or the
  *   proposal link that was put on the clipboard
  */
 export async function runAction(a) {
@@ -21,23 +24,29 @@ export async function runAction(a) {
     case "lead_contacted":
       await setLeadStatus(a.id, "contacted");
       return {};
+    // the call-back day on a lead (lib/leadCallback.js): rang back as promised, or moved to another day
+    case "lead_callback_done":
+      await doneLeadCallback(a.id);
+      return {};
+    case "lead_callback":
+      await setLeadCallback(a.id, a.day || null);
+      return {};
     case "step":
-      await setInstallStep(a.projectId, a.step, a.done !== false);
-      return {};
+      return asked(await requestChange({ kind: "step", ids: [a.projectId], step: a.step, done: a.done !== false }));
     case "grid":
-      await setGridFile(a.projectId, a.clear
+      return asked(await requestChange({ kind: "grid", ids: [a.projectId], patch: a.clear
         ? { stage: a.stage, date: null }
-        : { stage: a.stage, date: mdDayKey(Date.now()), ...(a.operator ? { operator: a.operator } : {}) });
-      return {};
+        : { stage: a.stage, date: mdDayKey(Date.now()), ...(a.operator ? { operator: a.operator } : {}) } }));
     case "won":
-      await markProjectWon(a.projectId);
-      return {};
+      return asked(await requestChange({ kind: "won", ids: [a.projectId] }));
     case "send":
     case "copy_link": {
       const code = await sendOffer(a.projectId);
       const url = `${window.location.origin}/p/${code}`;
       try { await navigator.clipboard?.writeText(url); } catch { /* the link is shown either way */ }
-      return { copied: url };
+      // the link is right, but it shows what was sent before the last edits: the row says so
+      const s = await offerState(a.projectId).catch(() => null);
+      return { copied: url, old: !!s?.changes?.length };
     }
     case "portfolio":
       return { go: `/projects/${a.projectId}#portfolio` };
@@ -47,4 +56,4 @@ export async function runAction(a) {
 }
 
 /** The actions this module runs (the rest are links the caller renders). */
-export const RUNNABLE = new Set(["lead_quote", "lead_contacted", "step", "grid", "won", "send", "copy_link", "portfolio"]);
+export const RUNNABLE = new Set(["lead_quote", "lead_contacted", "lead_callback_done", "lead_callback", "step", "grid", "won", "send", "copy_link", "portfolio"]);

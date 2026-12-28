@@ -42,16 +42,24 @@
 .legal-body a { color: var(--app-ok); text-decoration: underline; text-underline-offset: 2px; }
 .legal-body em, .legal-body .muted { color: var(--app-muted); }
 .legal-body code { font-size: .9em; background: var(--app-ok-tint); color: var(--app-text);
-  padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  padding: 1px 6px; border-radius: 0; overflow-wrap: anywhere; }
 .legal-body .note { background: var(--app-warn-tint); border: 1px solid rgba(232,155,45,.35);
-  border-radius: 12px; padding: 16px 18px; font-size: 14.5px; color: var(--app-warn-ink); opacity: 1; margin: 0 0 30px; max-width: none; }
+  border-radius: 0; padding: 16px 18px; font-size: 14.5px; color: var(--app-warn-ink); opacity: 1; margin: 0 0 30px; max-width: none; }
 .legal-body hr { border: none; border-top: 1px solid var(--app-line); margin: 32px 0; }
 
 /* tables scroll inside their own box on a phone; the page never does */
-.legal-table { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--app-line); border-radius: 12px; }
+.legal-table { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--app-line); border-radius: 0; }
 .legal-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 460px; }
 .legal-table th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
   color: var(--app-muted); padding: 11px 14px; background: var(--app-surface); border-bottom: 1px solid var(--app-line); }
 .legal-table td { padding: 11px 14px; vertical-align: top; border-bottom: 1px solid var(--app-line); color: var(--app-text); }
 .legal-table tr:last-child td { border-bottom: none; }
 .legal-table td:first-child { font-weight: 600; }
+
+/* Touch screens: "Back to site" and the footer links are 44 px tall rows, easy to hit with a thumb. */
+@media (max-width: 640px), (pointer: coarse) {
+  .lg-logo { min-height: 44px; }
+  .lg-back { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px; margin-right: -6px; }
+  .lg-foot-in { gap: 0 20px; }
+  .lg-foot-in a { display: inline-flex; align-items: center; min-height: 44px; }
+}

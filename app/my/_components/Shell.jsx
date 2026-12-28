@@ -1,9 +1,11 @@
 // app/my/_components/Shell.jsx: the frame of every signed-in page: skip link, top navigation (dashboard, properties, analyses, reports, account
-// menu), language switch, and the main area. A server component: nothing here needs the browser except the language buttons.
+// menu), language switch, and the main area. A server component: nothing here needs the browser except the language buttons and
+// ForgetLoginWait, which clears the sign-in page's "check your email" note once the person is in.
 import Link from "next/link";
 import Logo from "./Logo.jsx";
 import Icon from "./Icon.jsx";
 import LangSwitch from "./LangSwitch.jsx";
+import ForgetLoginWait from "./ForgetLoginWait.jsx";
 import { PATHS } from "../../../lib/my/paths.js";
 import { homeFor } from "../../../lib/my/links.js";
 
@@ -18,22 +20,32 @@ export default function Shell({ ctx, t, active, busy = false, children }) {
   return (
     <>
       <a className="skip" href="#main">{t("skip")}</a>
+      <ForgetLoginWait />
       <header className="my-head">
         <div className="my-head-in">
           <Logo href={homeFor(ctx.lang)} />
           <nav className="my-nav" aria-label={t("nav_label")}>
+            {/* one nav for every width: a row of words on a wide screen; below 640 px (public/vm/my.css) a tab bar fixed to the bottom
+                of the screen, icon over a short word, where a thumb reaches it. Only one of the two words is shown at a time. */}
             {NAV.map(([id, href, key]) => (
-              <Link key={id} href={href} aria-current={active === id ? "page" : undefined}>{t(key)}</Link>
+              <Link key={id} href={href} aria-current={active === id ? "page" : undefined}>
+                <Icon name={id} className="nav-ico" />
+                <span className="nav-l">{t(key)}</span>
+                <span className="nav-s">{t(key + "_s")}</span>
+              </Link>
             ))}
           </nav>
           <div className="my-tools">
             <LangSwitch lang={ctx.lang} label={t("lang_label")} />
             <details className="acct">
               <summary aria-label={t("nav_account")}>
+                <Icon name="person" className="acct-ico" />
                 <span>{email}</span>
                 <Icon name="chevron" className="chev" />
               </summary>
               <div className="acct-menu">
+                {/* on a phone the button above is only an icon, so the menu says whose account this is */}
+                {email ? <p className="acct-who">{email}</p> : null}
                 <Link href={PATHS.settings}>{t("nav_settings")}</Link>
                 <a href={homeFor(ctx.lang)}>{t("nav_site")}</a>
                 <hr />

@@ -10,7 +10,7 @@ const t3 = (lang, ro, en, ru, uk) => (lang === "en" ? en : lang === "ru" ? ru : 
 const LOC = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 const KWH = { ru: "кВт·ч", uk: "кВт·год" };
 
-const box = { background: "#fff", border: "1px solid #E3E1D6", borderRadius: 12, padding: "14px 16px" };
+const box = { background: "#fff", border: "1px solid #E3E1D6", borderRadius: 0, padding: "14px 16px" };
 const h = { margin: "0 0 6px", fontSize: 14, fontWeight: 700, color: "#142A21" };
 const p = { margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "#142A21" };
 const small = { margin: "6px 0 0", fontSize: 12, lineHeight: 1.45, color: "#66756C" };

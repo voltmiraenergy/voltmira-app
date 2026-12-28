@@ -23,6 +23,35 @@ import { snapshotEngine } from "../../../../lib/engineSettings.js";
 import { offerQuoteInput } from "../../../../lib/offerInput.js";
 import { effectiveOfferCurrency } from "../../../../lib/offerCurrency.js";
 import { moneyFormatter } from "../../../../lib/money.js";
+import { offerSupportOn } from "../../../../lib/offerSwitches.js";
+import { stagesFor } from "../../../../lib/milestoneServer.js";
+import { lookupText, markOf, placeOf, projectKey } from "../../../../lib/clientMap.js";
+import { geoKey } from "../../../../lib/roofSite.js";
+import { lookedUp } from "../../../../lib/roofSiteServer.js";
+import { lct } from "../../../../lib/contactText.js";
+import { dt } from "../../../../lib/dashText.js";
+import { oft } from "../../../../lib/offersText.js";
+import { waited } from "../../../../lib/contacts.js";
+import { LOCALE, relTime } from "../../../../lib/relTime.js";
+
+const requestTime = () => Date.now();
+/** Where the house is and how sure that is, as the Oferte page says it (projects/offers.js), with what to ask the map service when only the town is known. */
+async function housePlace(p, lead, lang) {
+  const text = lookupText({ address: p.address, title: p.title, market: p.market });
+  const looked = await lookedUp(supabaseAdmin(), [text, p.address]), found = placeOf({ kind: "offer", row: p, lead }, looked), how = found?.how || null;
+  return {
+    at: found && how !== "district" ? found.at : null, how,
+    words: how === "pin" ? "" : how === "street" ? lct("pic_street", lang) : how === "estimate" ? lct("pic_est", lang) : how === "town" ? dt("mp_town", lang) : how === "district" ? dt("mp_district", lang) : lct("pic_none", lang),
+    ask: text && !["pin", "street"].includes(how) && !looked.has(geoKey(text)) ? { key: projectKey(p.id), mark: markOf(geoKey(text)) } : null,
+  };
+}
+/** "Opened 4 times, last yesterday", or for how long it has waited unread; only while the offer is out. */
+function readLine(p, prop, lang) {
+  if (p.status !== "sent" || !prop?.created_at) return "";
+  const now = requestTime(), n = Number(prop.opens) || 0, w = waited(prop.created_at, now);
+  const s = n > 0 ? oft(n === 1 ? "li_read_1" : "li_read", lang, { n, when: relTime(prop.last_open || prop.created_at, LOCALE[lang] || LOCALE.ro, now) }) : oft("li_unread", lang, { dur: lct("dur_" + w.unit, lang, { n: w.n }) });
+  return s.replace(/\*\*/g, "");
+}
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = appTitle("col_project");
@@ -34,8 +63,8 @@ export default async function ProjectPage(props) {
   // the security-definer my_company_id(), no recursion).
   const [{ data: p }, { data: co }, { data: prop }, { data: catalog }, { data: signedProp }, { data: wl }, { data: rb }] = await Promise.all([
     sb.from("projects").select("*").eq("id", params.id).single(),
-    sb.from("companies").select("name, logo_url, engine, currency, prosumer_limit_kw, subsidy_amount_ron, lang, legal_name, reg_no, legal_address, iban, install_warranty_years, vat_rate").single(),
-    sb.from("proposals").select("created_at").eq("project_id", params.id).limit(1).maybeSingle(),
+    sb.from("companies").select("name, logo_url, engine, currency, default_market, prosumer_limit_kw, subsidy_amount_ron, lang, legal_name, reg_no, legal_address, iban, install_warranty_years, vat_rate").single(),
+    sb.from("proposals").select("code, created_at, opens, last_open, snapshot").eq("project_id", params.id).limit(1).maybeSingle(),
     sb.from("products").select("*").order("created_at"),   // catalog for the bill of materials
     // the accepted + signed proposal, so the installer can view the signature back
     // (select("*") stays graceful before add-proposal-signature.sql has run).
@@ -52,6 +81,14 @@ export default async function ProjectPage(props) {
     // column is "off", as everywhere else.
     sb.from("companies").select("rbac_enabled").single(),
   ]);
+  // the country and the currency are asked only of a workspace that sells in more than one country (steps/ClientStep.jsx)
+  const home = co?.default_market || "MD";
+  const [{ data: abroad }, { data: leadRows }] = await Promise.all([
+    sb.from("projects").select("id").neq("market", home).limit(1),
+    // the contact behind the offer: the number they gave, shown beside their name, and what is known of where they live
+    sb.from("leads").select("*").eq("project_id", params.id).order("created_at", { ascending: true }).limit(5),
+  ]);
+  const phone = (leadRows || []).map((l) => String(l.phone || "").trim()).find(Boolean) || "";
   const rbacOn = !!rb?.rbac_enabled;
   if (!p) return (
     <div className="empty" style={{ maxWidth: 460, margin: "40px auto" }}>
@@ -84,7 +121,16 @@ export default async function ProjectPage(props) {
   // Live FX comes in via companyEngine so the editor's grant maths matches the
   // dashboard's. The editor is a client component, so the rate has to arrive as
   // a prop — it cannot fetch it itself.
-  const E = await companyEngine(co);
+  let E = await companyEngine(co);
+  // A won job is shown at the rates its client agreed to (the offer signed online, else the one sent): the page used to work it out again
+  // with today's settings, so its value, its invoice window and its contract moved with every change in Settings.
+  const agreedSnap = p.status === "won" ? (signedProp?.snapshot || prop?.snapshot || null) : null;
+  let agreedFeed = null;
+  if (agreedSnap?.engine && typeof agreedSnap.engine === "object") {
+    E = { ...snapshotEngine(agreedSnap.engine, co), tariffRules: E.tariffRules };
+    const own = offerQuoteInput(agreedSnap);
+    if (Number(own.feedOverride) > 0) agreedFeed = { feedOverride: own.feedOverride, feedMonthly: own.feedMonthly };
+  }
   const signed = signedProp ? {
     signature: signedProp.signature || null,
     signerName: signedProp.signer_name || null,
@@ -184,15 +230,20 @@ export default async function ProjectPage(props) {
       jobFee = { preview: await feePreview(admin, p, coFee), on: feePaywallOn(), sample };
     }
   }
+  // paid in stages (lib/milestones.js): its invoices are on the billing page, not one proforma
+  const staged = p.status === "won" && !(await stagesFor(sb, [p.id])).every((m) => m.status === "void");
   const sp = await props.searchParams;
   const feeOpen = ["locked", "idno", "sign", "retry", "kw"].includes(sp?.fee) ? sp.fee : null;
 
-  return <Editor initial={p} engineSettings={E} jobFee={jobFee} feeOpen={feeOpen} meName={me?.name || user?.email || ""} team={team || []} catalog={catalog || []}
+  const place = await housePlace(p, leadRows?.[0] || null, normLang(co?.lang));
+
+  return <Editor initial={p} place={place} readLine={readLine(p, prop, normLang(co?.lang))} engineSettings={E} jobFee={jobFee} feeOpen={feeOpen} meName={me?.name || user?.email || ""} team={team || []} catalog={catalog || []}
     canEditTechnical={canEditTech}
     prosumerLimitKw={Number(co?.prosumer_limit_kw ?? 10.8)} lang={normLang(co?.lang)} currency={co?.currency || "EUR"}
-    proposalSentAt={prop?.created_at || null} companyName={co?.name || "VoltMira"} companyLogo={co?.logo_url || ""}
+    proposalSentAt={p.status === "draft" ? null : prop?.created_at || null} offerCode={prop?.code || null} phone={phone}
+    manyMarkets={(p.market || home) !== home || !!abroad?.length} supportOn={offerSupportOn()} companyName={co?.name || "VoltMira"} companyLogo={co?.logo_url || ""}
     companyLegal={{ legal_name: co?.legal_name || "", reg_no: co?.reg_no || "", legal_address: co?.legal_address || "", iban: co?.iban || "", install_warranty_years: co?.install_warranty_years || null,
       contract_template_override: wl?.contract_template_override || "", commissioning_template_override: wl?.commissioning_template_override || "" }}
-    signed={signed} signedOffer={signedOffer} loans={loans} vatRatePct={Number(co?.vat_rate) || 0} cnedOn={cnedEnabled()} gridSub={gridSub} />;
+    signed={signed} signedOffer={signedOffer} agreedFeed={agreedFeed} loans={loans} vatRatePct={Number(co?.vat_rate) || 0} cnedOn={cnedEnabled()} gridSub={gridSub} staged={staged} />;
 }
 

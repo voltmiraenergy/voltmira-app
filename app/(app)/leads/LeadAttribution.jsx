@@ -4,6 +4,7 @@
 //
 // Kept light (2026-12-20, the user found the per-row bars bulky): one thin bar for the
 // whole mix of channels, then a plain list with two numbers per channel.
+import "./leadAttribution.css";
 import { t } from "../../../lib/i18n.js";
 import { CHANNEL_ORDER, CHANNEL_DOT, leadChannel } from "../../../lib/leadChannels.js";
 
@@ -27,7 +28,7 @@ export default function LeadAttribution({ leads, lang }) {
   const totalWon = rows.reduce((s, r) => s + r.won, 0);
 
   return (
-    <section className="dx-card ld-attr" aria-labelledby="ld-attr-h">
+    <section id="channels" className="dx-card ld-attr" aria-labelledby="ld-attr-h">
       <h2 id="ld-attr-h" className="ld-attr-h">{t("lead_attribution", lang)}</h2>
       <p className="ld-attr-sum">{t(totalWon ? "lead_attr_sum" : "lead_attr_sum_none", lang, { n: total, q: totalWon })}</p>
       <span className="ld-attr-mix" aria-hidden="true">

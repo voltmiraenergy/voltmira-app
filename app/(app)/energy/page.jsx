@@ -49,9 +49,10 @@ export default async function EnergyPage() {
   const lang = normLang(co?.lang);
   const loc = LOCALE[lang] || "en-GB";
   const pc = (v) => `${num(v, lang, 1)}%`;
-  const mw = (v) => `${num(v, lang, 2)} ${mwUnit(lang)}`;
-  const mwh = (v) => `${num(v, lang, 1)} ${mwhUnit(lang)}`;
-  const eurMwh = (v) => `${num(v, lang, 2)} EUR/${mwhUnit(lang)}`;
+  // joined by a no-break space: a figure and its unit never land on two different lines
+  const mw = (v) => `${num(v, lang, 2)}\u00a0${mwUnit(lang)}`;
+  const mwh = (v) => `${num(v, lang, 1)}\u00a0${mwhUnit(lang)}`;
+  const eurMwh = (v) => `${num(v, lang, 2)}\u00a0EUR/${mwhUnit(lang)}`;
   const day = (d) => fmtDate(d + "T12:00:00Z", loc, { day: "numeric", month: "long", year: "numeric" }).replace(/\.$/, "");
   const lei = (v) => (v >= 1e9 ? `${num(v / 1e9, lang, 1)} ${BILLION[lang] || BILLION.en} ${LEI[lang]}`
     : v >= 1e6 ? `${num(v / 1e6, lang, 0)} ${MILLION[lang] || MILLION.en} ${LEI[lang]}` : `${num(v, lang, 0)} ${LEI[lang]}`);

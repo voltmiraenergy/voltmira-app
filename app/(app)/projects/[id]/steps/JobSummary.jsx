@@ -2,12 +2,12 @@
 // app/(app)/projects/[id]/steps/JobSummary.jsx: the job's own summary, beside its cards (2026-12-08). The Job tab used to put its cards in
 // two columns, and a job with one card (an offer out, its grid file under way) left the right half of the page empty. It is now laid out
 // like the offer: the cards in the wide column, and this panel beside them with what an installer looks up while the job runs (what it is
-// worth, the system, the client and where, when it was sent or signed) and a way to each section of the page. On a computer it stays
+// worth, the system, the client and where, when it was sent or signed). On a computer it stays
 // beside the cards while they scroll; below 1100 px it sits above them.
 import { emptyText } from "../../../../../lib/emptyValue.js";
 import { st } from "./text.js";
 
-export default function JobSummary({ lang, nf, num, value, valueSub, kwp, panels, batt, battKwh, client, email, address, when, sections }) {
+export default function JobSummary({ lang, nf, num, value, valueSub, kwp, panels, batt, battKwh, client, email, address, when }) {
   return (
     <aside className="qsum qsum-job" aria-labelledby="qj-h">
       <div className="qsum-body">
@@ -45,15 +45,6 @@ export default function JobSummary({ lang, nf, num, value, valueSub, kwp, panels
             </div>
           ) : null}
         </dl>
-        {/* the way to each section of the job, when there is more than one */}
-        {sections.length > 1 ? (
-          <nav className="qj-nav" aria-label={st("job_on_page", lang)}>
-            <p className="qj-nav-h">{st("job_on_page", lang)}</p>
-            <ul>
-              {sections.map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}
-            </ul>
-          </nav>
-        ) : null}
       </div>
     </aside>
   );

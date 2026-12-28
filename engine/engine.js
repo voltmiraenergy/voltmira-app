@@ -5,6 +5,7 @@
  *
  * All money in EUR. Display conversion happens in the UI layer only.
  */
+import { DAYS, ROUND_TRIP, USABLE_OF_NOMINAL, monthFlows } from "./flows.js";
 
 // Per-market grid rules. `defaultPrice` (EUR/kWh) pre-fills a new quote for that
 // market; `feed` is the export tariff for surplus after self-consumption/credits.
@@ -14,7 +15,12 @@
 // each proposal freezes the numbers it was built with.
 // Moldova is the primary market (net billing since 2024-01-01: surplus paid at the
 // low producer price, consumption billed at retail — which is why a battery pays
-// off here). MD retail ≈ 3.59 lei/kWh (Premier, central/south) ≈ €0.18.
+// off here). MD retail: 4.58 lei/kWh, Premier Energy's regulated low-voltage
+// tariff without VAT, in force since 2026-11-27 (ANRE decision 738 of
+// 2026-11-25, https://premierenergy.md; https://www.legis.md/cautare/getResults?doc_id=157480)
+// = €0.2313 at the static rate below. Server code turns the lei tariff into euro
+// at the live rate instead (lib/retailPrice.js); this constant is the fallback.
+// Household electricity is zero-rated for VAT in 2026.
 //
 // MD `feed` was €0.07, taken from the solar AUCTION ceiling (€0.064–0.073). That
 // is the wrong series for a prosumer: an auction PPA prices utility-scale
@@ -48,7 +54,7 @@
 //   - EUR values here are at the static rate; the UAH figures sit in engine
 //     settings (uaFitUah, uaFeedAfterUah) and convert at the live NBU rate.
 export const MARKETS = {
-  MD: { name: "Moldova", scheme: "Net billing",      feed: 0.127, oneToOne: false, defaultPrice: 0.18, subsidyKey: "subsidyAmountMdl", subsidyFx: "MDL", prosumer: true },
+  MD: { name: "Moldova", scheme: "Net billing",      feed: 0.127, oneToOne: false, defaultPrice: 0.2313, subsidyKey: "subsidyAmountMdl", subsidyFx: "MDL", prosumer: true },
   RO: { name: "Romania", scheme: "Net metering 1:1", feed: 0.036, oneToOne: true,  defaultPrice: 0.21, subsidyKey: "subsidyAmountRon", subsidyFx: "RON", prosumer: true },
   UA: { name: "Ukraine", scheme: "Green tariff",     feed: 0.1203, oneToOne: false, defaultPrice: 0.0847, subsidyKey: null, subsidyFx: "UAH", prosumer: false,
         monthlyNet: true, fitEnds: 2030, feedAfter: 0.049, maxKw: 30 },
@@ -59,8 +65,29 @@ export const SOLAR_SEASON = [0.30,0.40,0.60,0.80,1.00,1.10,1.10,1.00,0.80,0.60,0
 // Per 1 EUR. UAH: NBU 50.97 on 2026-09-29.
 export const FX = { EUR: 1, RON: 4.97, MDL: 19.8, UAH: 51.0 };
 
+/**
+ * How the engine splits a year's production, by version of the method. Frozen in every offer (snapshot.engine.selfModel)
+ * so an offer already sent keeps the figures it was sent with:
+ *   1 (or absent)  the first method: one yearly share, a battery capped only by the year's consumption
+ *   2 (2026-12-28) month by month (engine/flows.js, the method of the independent check on /verify): in each month a
+ *                  battery can store only that month's surplus and deliver only what the house still needs, with its losses
+ */
+export const SELF_MODEL = 2;
+
+/**
+ * The share of each month's use that falls while the panels produce, per scenario band (method 2). VoltMira's planning
+ * assumptions, not measurements: the same figures the independent check on /verify uses (engine/economics.js USE_SCENARIOS,
+ * a test keeps them equal), so a client who checks the offer there meets the same method. Frozen with every offer.
+ */
+export const USE_SHARES = {
+  household: { pess: 0.25, expc: 0.35, opti: 0.50 },
+  business:  { pess: 0.45, expc: 0.60, opti: 0.75 },
+};
+
 export function defaultEngineSettings() {
   return {
+    selfModel: SELF_MODEL,
+    useShares: { household: { ...USE_SHARES.household }, business: { ...USE_SHARES.business } },
     costPerKw: 1050,
     batteryCost: 4200,          // legacy flat fallback (used only if battKwh is 0/absent)
     batteryCostPerKwh: 500,     // installed €/kWh — battery cost = capacity × this
@@ -72,26 +99,38 @@ export function defaultEngineSettings() {
     quoteValidityDays: 30,     // a sent quote is "valid until" sentAt + this; older = stale
     financeRatePct: 9,      // annual interest rate assumed for the monthly-payment estimate — a starting default like costPerKw, editable per company; never presented to a client as a real loan offer
     financeTermYears: 10,   // loan term assumed for the same estimate
-    // Moldova's differentiated day/night electricity tariff, ANRE-approved,
-    // MDL/kWh — a company-wide editable default, like costPerKw, not a
-    // permanently-correct figure: ANRE revises these periodically, and the
-    // real rate depends on which supplier serves this client. Defaults here
-    // are Premier Energy's (central/south MD), verified 2026-09 against
-    // premierenergy.md: night 2.94 MDL/kWh (23:00-07:00), day 3.75 MDL/kWh
-    // (07:00-23:00). FEE-Nord's (RED Nord's northern territory) real rates —
-    // night ~3.91, day ~4.89 MDL/kWh, per ANRE decisions referenced on
-    // fee-nord.md/legislatie — are offered as a one-click Settings preset
-    // (app/(app)/settings/page.jsx) rather than a second hardcoded default,
-    // since either supplier's client can be on this platform. Applies only
-    // to a project with tariffMode:"differentiated" — see simulate()'s own
-    // comment for why only the day rate feeds the payback math.
-    mdDayRateMdl: 3.75,
-    mdNightRateMdl: 2.94,
+    // Moldova's differentiated day/night electricity tariff, ANRE-approved, MDL/kWh without VAT: a company-wide default,
+    // editable in Settings, for a project with tariffMode "differentiated" (see simulate() for why only the day rate feeds
+    // the payback). Premier Energy's, in force since 2026-11-27: day (07:00-23:00) 4.77, night 3.96 (ANRE decision 738 of
+    // 2026-11-25, https://premierenergy.md). FEE-Nord's (the north) are 5.15 and 4.47 (ANRE decision 737,
+    // https://www.legis.md/cautare/getResults?doc_id=157479); Settings offers both with one click (lib/retailPrice.js).
+    mdDayRateMdl: 4.77,
+    mdNightRateMdl: 3.96,
     // Ukraine (market UA), UAH/kWh excl. VAT. The green tariff for household
     // solar up to 30 kW built 2026–2029 (NEURC, from 2026-07-01), and the price
     // assumed for surplus once the green tariff ends in 2030.
     uaFitUah: 6.1331,
     uaFeedAfterUah: 2.5,
+    bands: {
+      pess: { ym: 0.92, degr: 0.8, infl: 0 },
+      expc: { ym: 1.00, degr: 0.5, infl: 3 },
+      opti: { ym: 1.08, degr: 0.3, infl: 5 },
+    },
+  };
+}
+
+/**
+ * The defaults an offer sent before 2026-12-28 was computed with. Such an offer froze only the settings its workspace had
+ * changed, so the rest must come from here and never from today's defaults: a new tariff or a new method must not change
+ * what the client was shown. Never edit these values.
+ */
+export function legacyEngineSettings() {
+  const { selfModel: _m, useShares: _u, ...rest } = defaultEngineSettings();
+  return {
+    ...rest,
+    costPerKw: 1050, batteryCost: 4200, batteryCostPerKwh: 500, baseYield: 1100, opexPct: 0.5, horizon: 25,
+    subsidyAmountRon: 20000, subsidyAmountMdl: 0, quoteValidityDays: 30, financeRatePct: 9, financeTermYears: 10,
+    mdDayRateMdl: 3.75, mdNightRateMdl: 2.94, uaFitUah: 6.1331, uaFeedAfterUah: 2.5,
     bands: {
       pess: { ym: 0.92, degr: 0.8, infl: 0 },
       expc: { ym: 1.00, degr: 0.5, infl: 3 },
@@ -118,6 +157,10 @@ export function effectiveConsumption(p) {
  *   feedOverride?   — EUR/kWh paid for exported surplus, replacing the market default.
  *                     Use it to price a specific supply contract, or the operator's
  *                     published monthly buy-back weighted by this site's export shape.
+ *   feedMonthly?    — the same price month by month (12 values, EUR/kWh); method 2 values
+ *                     each month's surplus at that month's own price.
+ *   clientKind?     — 'household' (default) | 'sme' | 'company': how much of the use falls
+ *                     in daylight (E.useShares, method 2 only).
  *   startYear?      — when the system starts producing, as a fractional year
  *                     (2026.75 = October 2026). Only UA uses it: the green tariff
  *                     stops on 1 January 2030, so it decides how many years of
@@ -262,6 +305,28 @@ export function simulate(p, E, bandKey) {
   // existed; October 2026 is when the first of those were made.
   const startYear = Number(p.startYear) > 0 ? Number(p.startYear) : 2026.75;
 
+  // Method 2: each month on its own (engine/flows.js). `k` is the year's production against the first year's.
+  const v2 = Number(E.selfModel) >= 2;
+  const kind = p.clientKind === "sme" || p.clientKind === "company" ? "business" : "household";
+  const shares = (E.useShares && E.useShares[kind]) || USE_SHARES[kind];
+  const directShare = Math.min(1, Math.max(0, Number(shares[bandKey] ?? shares.expc) || 0));
+  const measured = p.useMonthly && Array.isArray(p.consMonthly) && p.consMonthly.length === 12;
+  const useByMonth = measured ? consByMonth : DAYS.map((d) => (cons * d) / 365);   // a yearly figure, spread by days
+  const battery = battKwh > 0 ? { usableKwh: battKwh * USABLE_OF_NOMINAL, roundTrip: ROUND_TRIP } : null;
+  const feedByMonth = Array.isArray(p.feedMonthly) && p.feedMonthly.length === 12 && p.feedMonthly.every((x) => Number(x) > 0)
+    ? p.feedMonthly.map(Number) : null;
+  const yearFlows = (prod) => {
+    const t = { self: 0, direct: 0, delivered: 0, charged: 0, exported: 0, imported: 0, feedValue: 0, months: [] };
+    for (let m = 0; m < 12; m++) {
+      const f = monthFlows({ p: prod * monthShare[m], c: useByMonth[m], days: DAYS[m], directShare, battery });
+      t.self += f.s + f.delivered; t.direct += f.s; t.delivered += f.delivered; t.charged += f.charged;
+      t.exported += f.x; t.imported += f.i; t.feedValue += f.x * (feedByMonth ? feedByMonth[m] : feed);
+      t.months.push({ prod: f.p, cons: f.c, self: f.s + f.delivered, exported: f.x, imported: f.i });
+    }
+    return t;
+  };
+  const first = v2 ? yearFlows(solar0) : null;
+
   let cum = -cost, payback = null, total = 0, year1 = 0;
   const rows = [];
   // Where each year's value comes from, for the proposal's breakdown (read-only: `val`, and so every figure
@@ -272,8 +337,11 @@ export function simulate(p, E, bandKey) {
     const prod = solar0 * Math.pow(1 - b.degr / 100, y - 1);
     const priceY = price * Math.pow(1 + b.infl / 100, y - 1);
     const selfPriceY = selfPriceBase * Math.pow(1 + b.infl / 100, y - 1);
-    const selfK = Math.min(prod * selfRatio, cons);
-    const expK = prod - selfK;
+    const fy = v2 ? (y === 1 ? first : yearFlows(prod)) : null;
+    const selfK = fy ? fy.self : Math.min(prod * selfRatio, cons);
+    const expK = fy ? fy.exported : prod - selfK;
+    // the surplus, at one price or (method 2, when the operator publishes them) at each month's own
+    const feedV = fy && feedByMonth ? fy.feedValue : expK * feed;
     let val, billY;
     if (mkt.oneToOne) {
       const imports = Math.max(0, cons - selfK);
@@ -301,7 +369,7 @@ export function simulate(p, E, bandKey) {
       val = fitShare * valFit + (1 - fitShare) * valAfter;
       billY = fitShare * offset * priceY + (1 - fitShare) * selfK * selfPriceY;
     } else {
-      val = selfK * selfPriceY + expK * feed;
+      val = selfK * selfPriceY + feedV;
       billY = selfK * selfPriceY;
     }
     const opexY = opexEur0 * Math.pow(1 + b.infl / 100, y - 1);
@@ -331,7 +399,13 @@ export function simulate(p, E, bandKey) {
     // the client's own outlay is undefined, and the old 999 rendered as a literal
     // "25-yr ROI 999%" on the proposal PDF. Callers must show "∞" / "—".
     roi: cost > 0 ? ((total - cost) / cost) * 100 : null,
-    self: selfRatioEff, rows, horizon, immediate, parts,
+    // `self`: the share of production used at home (directly or through the battery), first year
+    self: v2 ? (solar0 > 0 ? first.self / solar0 : 0) : selfRatioEff,
+    // the first year's energy, in kWh. Read these, not (1 - self): with a battery part of the production is lost in it.
+    energy: v2
+      ? { model: 2, self: first.self, exported: first.exported, imported: first.imported, loss: first.charged - first.delivered, charged: first.charged, delivered: first.delivered, months: first.months }
+      : { model: 1, self: selfRatioEff * solar0, exported: solar0 * (1 - selfRatioEff), imported: Math.max(0, cons - selfRatioEff * solar0), loss: 0, charged: 0, delivered: 0, months: null },
+    rows, horizon, immediate, parts,
   };
 }
 

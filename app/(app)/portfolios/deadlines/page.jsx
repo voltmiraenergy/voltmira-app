@@ -7,7 +7,8 @@ import "../../dx.css";
 import "../portfolio.css";
 import Link from "next/link";
 import { supabaseServer } from "../../../../lib/supabase.js";
-import { currentCompany } from "../../../../lib/session.js";
+import { currentCompany, currentUser } from "../../../../lib/session.js";
+import { projectVisibility } from "../../../../lib/projectAccess.js";
 import { normLang } from "../../../../lib/i18n.js";
 import { dlt, whenText } from "../../../../lib/deadlineText.js";
 import { plt } from "../../../../lib/plantText.js";
@@ -27,7 +28,7 @@ const LOC = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 function Table({ rows, lang }) {
   const loc = LOC[lang] || LOC.en;
   return (
-    <div className="pf-scroll">
+    <div className="pf-scroll dd-scroll">
       <table className="pf-t dd-t">
         <thead><tr>
           <th>{dlt("c_plant", lang)}</th><th>{dlt("c_item", lang)}</th><th>{dlt("c_owner", lang)}</th><th>{dlt("c_ref", lang)}</th>
@@ -36,10 +37,10 @@ function Table({ rows, lang }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${r.plantId}-${r.item}-${r.step || ""}-${i}`} className={r.overdue ? "dd-late" : ""}>
-              <td><b>{r.plantName || "-"}</b>{r.portfolioName ? <small>{r.portfolioName}</small> : null}</td>
+              <td><Link className="dd-name" href={r.projectId ? `/projects/${r.projectId}#workflow` : `/portfolios/${r.portfolioId}#plants`}><b>{r.plantName || "-"}</b></Link>{r.portfolioName ? <small>{r.portfolioName}</small> : null}</td>
               <td>{itemName(r, lang)}<small>{plt("ps_" + r.status, lang)}</small></td>
-              <td>{r.by}</td>
-              <td>{r.ref}</td>
+              <td data-l={dlt("c_owner", lang)}>{r.by}</td>
+              <td data-l={dlt("c_ref", lang)}>{r.ref}</td>
               <td className="r nw">{fmtDate(r.due, loc, { day: "numeric", month: "short", year: "numeric" })}</td>
               <td className="r nw dd-when">{whenText(r.days, lang)}</td>
               <td className="r"><Link className="btn ghost sm" href={r.projectId ? `/projects/${r.projectId}#workflow` : `/portfolios/${r.portfolioId}#plants`}>{dlt(r.projectId ? "open_quote" : "open", lang)}</Link></td>
@@ -59,8 +60,9 @@ export default async function DeadlinesPage() {
   const needsDb = !!error && /portfolios|schema cache|does not exist/i.test(error.message || "");
   const plants = collectDeadlines(portfolios || [], todayKey());
   // the won quotes whose grid file waits on the operator
-  const { data: quotes } = await sb.from("projects").select("id, title, status, market, install_progress").eq("status", "won");
-  const grid = quoteGridDeadlines((quotes || []).filter((q) => q.install_progress?.gridFile), todayKey());
+  const { data: quotes } = await sb.from("projects").select("id, title, status, market, install_progress, owner_id").eq("status", "won");
+  const sees = await projectVisibility(await currentUser(), co);
+  const grid = quoteGridDeadlines((quotes || []).filter((q) => q.install_progress?.gridFile && sees(q)), todayKey());
   const d = { rows: [...plants.rows, ...grid.rows].sort((a, b) => a.due.localeCompare(b.due) || a.plantName.localeCompare(b.plantName)), undated: plants.undated };
   const hasPlants = grid.rows.length > 0 || (portfolios || []).some((p) => Array.isArray(p.assets?.[PLANTS_KEY]) && p.assets[PLANTS_KEY].length);
   const late = d.rows.filter((r) => r.overdue);

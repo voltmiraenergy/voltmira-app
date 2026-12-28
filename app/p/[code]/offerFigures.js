@@ -14,7 +14,7 @@ import { t } from "../../../lib/i18n.js";
 import { isPlaceholderTitle } from "../../../lib/quoteTitle.js";
 import { fmtDate } from "../../../lib/tz.js";
 import { SOLAR_SEASON, effectiveConsumption } from "@voltmira/engine";
-import { designCheck } from "../../../lib/designCheck.js";
+import { designCheck, registerMatch } from "../../../lib/designCheck.js";
 import { kindLabel, localSpec } from "../../../lib/quoteAnalysis.js";
 import { termsFor, warrantyTable, inverterFacts, productOf } from "../../../lib/offerTerms.js";
 import { scheduleOf, splitAmounts } from "../../../lib/milestones.js";
@@ -36,8 +36,8 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
   const kw = Number(inputs.kw) || 0;
   const kwU = kwUnit(lang);
   const kwhU = kwhUnit(lang);
-  const kwp = `${nf(kw, 2)} ${lang === "ru" || lang === "uk" ? "кВт" : "kWp"}`;
-  const kwh = (v) => `${Math.round(v).toLocaleString(loc)} ${kwhU}`;
+  const kwp = `${nf(kw, 2)}\u00a0${lang === "ru" || lang === "uk" ? "кВт" : "kWp"}`;
+  const kwh = (v) => `${Math.round(v).toLocaleString(loc)}\u00a0${kwhU}`;
 
   const rowsE = bands.expc.rows || [];
   const lifeNet = rowsE.length ? rowsE[rowsE.length - 1] : 0;
@@ -71,7 +71,7 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
     const perKwp = l.kind === "mounting" && kw > 0 && Math.abs(Number(l.qty) - Math.round(kw * 10) / 10) < 1e-9;
     return {
       kind: l.kind, label: kindLabel(l.kind, lang), name: [l.brand, l.model].filter(Boolean).join(" ").trim() || localSpec(l.spec, lang),
-      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), qtyText: perKwp ? p("g_mount_set", { p: panelCount > 0 ? panelsN(panelCount, lang) : kwp }) : `× ${Number(l.qty)}`, warranty,
+      spec: cat || localSpec(l.brand || l.model ? l.spec : "", lang), fromCat: !!cat, qty: Number(l.qty), qtyText: perKwp ? p("g_mount_set", { p: (panelCount > 0 ? panelsN(panelCount, lang) : kwp).replace(/ /g, "\u00a0") }) : `× ${Number(l.qty)}`, warranty,
       photo: pr ? photos?.[pr.photoUrl] || null : null, photoUrl: pr?.photoUrl || null, productUrl: pr?.productUrl || null,
     };
   });
@@ -80,12 +80,13 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
   // with the roof's strings frozen in the offer (lib/proposalSnapshot.js roofWiring), the checks run on them; an offer sent
   // before they were kept has none, and keeps its even split
   const dc = designCheck({ bom: lines, kw, battKwh, consKwh: consEff, market: inputs.market, roof: inputs.roofWiring && typeof inputs.roofWiring === "object" ? inputs.roofWiring : null });
-  // AC power: the datasheet register's (designCheck), else the maker's catalogue for that exact model (the same source the
-  // equipment list prints "6,0 kW AC" from); with neither it stays "to be confirmed", never the line's own words or a guess
-  const invLine = lines.find((l) => l.kind === "inverter");
-  const invCat = invLine ? productOf(invLine) : null;
-  const acKw = dc.fromBom?.inverter ? dc.acKw
-    : invCat && Number(invCat.kw) > 0 ? Number(invCat.kw) * Math.max(1, Math.round(Number(invLine.qty) || 0)) : null;
+  // AC power: every inverter of the order, each from the datasheet register, else the maker's catalogue for that exact model (the
+  // same source the equipment list prints "6,0 kW AC" from); one with neither leaves it "to be confirmed", never the line's own
+  // words or a guess
+  const invLines = lines.filter((l) => l.kind === "inverter");
+  const unitAc = (l) => { const m = registerMatch(l, "inverter"); return Number(m && m.status === "exact" ? m.entry.rating : productOf(l)?.kw) || 0; };
+  const acKw = invLines.length && invLines.every((l) => unitAc(l) > 0)
+    ? invLines.reduce((s, l) => s + unitAc(l) * Math.max(1, Math.round(Number(l.qty) || 0)), 0) : null;
   const ratio = acKw > 0 ? kw / acKw : null;
   const panelQty = lines.filter((l) => l.kind === "panel").reduce((s, l) => s + (Number(l.qty) || 0), 0);
   const inv = inverterFacts(lines);
@@ -108,8 +109,11 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
   const selfKwh = (q.self || 0) * q.prod0;
   const fromSolar = Math.min(selfKwh, consEff);
   const coverPct = consEff > 0 ? Math.round((fromSolar / consEff) * 100) : 0;
-  const expKwh = Math.max(0, q.prod0 - selfKwh);
-  const impKwh = Math.max(0, consEff - fromSolar);
+  // an offer worked out month by month says itself what is sold and bought, the battery's losses taken off; an older one has only the share
+  const en = q.energy?.model === 2 ? q.energy : null;
+  const expKwh = en ? Math.max(0, en.exported) : Math.max(0, q.prod0 - selfKwh);
+  const impKwh = en ? Math.max(0, en.imported) : Math.max(0, consEff - fromSolar);
+  const expPct = q.prod0 > 0 ? Math.round((expKwh / q.prod0) * 100) : 0;
   // the engine's split of the expected case (bill reduction, export payments, upkeep); absent from an older response
   const parts = q.parts && q.parts.year1 && q.parts.total ? q.parts : null;
   const isMD = inputs.market === "MD";
@@ -155,7 +159,7 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
     loc, fmt, nf, kw, kwU, kwhU, kwp, kwh, E, hz, bands, rowsE, lifeNet, mSave, loan, loanNet,
     consEff, priceY, inflPct, degrPct, lines, battKwh, items, many: items.length > 6,
     dc, acKw, ratio, panelQty, inv, orient, config, sysType, yieldUsed, pvgis,
-    prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, impKwh, parts, isMD, expPrice,
+    prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, expPct, impKwh, parts, isMD, expPrice,
     SC, validityDays, validTs, validUntil, issuedOn, headline, ref, vatRate, vatEur, sched, stageAmts, scope, wRows, opts,
   };
 }

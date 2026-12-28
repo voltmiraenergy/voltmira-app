@@ -28,7 +28,8 @@
   --v-orange-ink:#8F5609; --v-orange-bg:#FBF0DD;
   --v-red-ink:#A8432E; --v-red-bg:#F7E6E1;
   --v-gray-ink:#4B5A51; --v-gray-bg:#ECEEE7;
-  --r-ctl:10px; --r-fld:12px; --r-win:14px; --r-card:16px;
+  /* what you press or type into has the button corner (2026-12-26); cards and windows are square */
+  --r-ctl:var(--btn-r,6px); --r-fld:var(--btn-r,6px); --r-win:0; --r-card:0;
   --max:1120px; --pad:clamp(16px,4vw,40px);
   --f:'VM Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --fd:'VM Inter Tight','VM Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -39,15 +40,16 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-padding-top:96px}
 .my{min-height:100dvh;background:var(--bg-2);color:var(--ink);font:400 1rem/1.6 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.my h1,.my h2,.my h3,.my h4,.my p,.my ul,.my ol,.my dl,.my dd,.my figure{margin:0}
+/* :where() keeps the reset at the weight of a bare element, so a component's own margin wins (".my p" beat every single class) */
+:where(.my) h1,:where(.my) h2,:where(.my) h3,:where(.my) h4,:where(.my) p,:where(.my) ul,:where(.my) ol,:where(.my) dl,:where(.my) dd,:where(.my) figure{margin:0}
 .my ul,.my ol{padding:0;list-style:none}
 .my a{color:inherit}
 .my b,.my strong{font-weight:600}
 .my button,.my input,.my select,.my textarea{font-family:inherit}
 .my ::selection{background:var(--amber);color:var(--amber-ink)}
-.my :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.my :focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.skip{position:fixed;left:16px;top:-64px;z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r-ctl);text-decoration:none;font-weight:600;transition:top .2s}
+.skip{position:fixed;left:16px;top:-64px;z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--btn-r,6px);text-decoration:none;font-weight:600;transition:top .2s}
 .skip:focus{top:12px}
 .num,.kpi-n,.tnum{font-variant-numeric:tabular-nums}
 
@@ -58,24 +60,24 @@ html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-padding-top:96px}
 .logo b{font-weight:800;color:#142A21}
 .logo .wm-2{color:#1E6B4E}
 .my-nav{display:flex;align-items:center;gap:4px;margin-left:12px;min-width:0}
-.my-nav a{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-ctl);font-size:.94rem;font-weight:500;color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:color .2s,background .2s}
+.my-nav a{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--btn-r,6px);font-size:.94rem;font-weight:500;color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:color .2s,background .2s}
 .my-nav a:hover{color:var(--ink);background:var(--bg-2)}
 .my-nav a[aria-current="page"]{color:var(--ink);font-weight:600}
-.my-nav a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--amber)}
+.my-nav a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:0;background:var(--amber)}
 .my-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
-.langs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--bg-2)}
-.langs button{min-width:38px;min-height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:600 .78rem/1 var(--f);letter-spacing:.04em;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+.langs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:calc(var(--btn-r,6px) + 2px);background:var(--bg-2)}
+.langs button{min-width:38px;min-height:32px;padding:0 8px;border:0;border-radius:var(--btn-r,6px);background:transparent;font:600 .78rem/1 var(--f);letter-spacing:.04em;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
 .langs button:hover{color:var(--ink)}
 .langs button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(15,36,27,.14)}
 .acct{position:relative}
-.acct>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:230px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:var(--bg);font-size:.9rem;font-weight:500;color:var(--ink);cursor:pointer;transition:border-color .2s}
+.acct>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:230px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--btn-r,6px);background:var(--bg);font-size:.9rem;font-weight:500;color:var(--ink);cursor:pointer;transition:border-color .2s}
 .acct>summary::-webkit-details-marker{display:none}
 .acct>summary:hover{border-color:var(--ink)}
 .acct>summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct>summary svg{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .2s}
 .acct[open]>summary svg{transform:rotate(180deg)}
-.acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-win);box-shadow:var(--shadow-card);z-index:50}
-.acct-menu a,.acct-menu button{display:flex;align-items:center;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:500 .93rem/1 var(--f);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow-card);z-index:50}
+.acct-menu a,.acct-menu button{display:flex;align-items:center;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:var(--btn-r,6px);background:transparent;font:500 .93rem/1 var(--f);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
 .acct-menu a:hover,.acct-menu button:hover{background:var(--bg-2)}
 .acct-menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .acct-menu form{margin:0}
@@ -99,10 +101,10 @@ html[lang="ru"] .h1,.my[lang="ru"] .h1{letter-spacing:-.02em}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
 
 /* ---------- controls */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;max-width:100%;padding:10px 20px;border-radius:var(--r-ctl);border:1px solid transparent;font:600 .95rem/1.25 var(--f);text-align:center;text-decoration:none;cursor:pointer;white-space:normal;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;max-width:100%;padding:10px 20px;border-radius:var(--btn-r,6px);border:1px solid transparent;font:600 .95rem/1.25 var(--f);text-align:center;text-decoration:none;cursor:pointer;white-space:normal;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s,color .2s}
 .btn:active{transform:translateY(0)}
 .btn[disabled],.btn[aria-disabled="true"]{opacity:.6;cursor:default;pointer-events:none}
-.btn-lg{min-height:54px;padding:12px 28px;font-size:1.03rem;border-radius:12px}
+.btn-lg{min-height:54px;padding:12px 28px;font-size:1.03rem;border-radius:var(--btn-r,6px)}
 .btn-sm{min-height:38px;padding:8px 15px;font-size:.88rem}
 .btn-amber{background:var(--amber);color:var(--amber-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 26px -14px rgba(232,155,45,.9)}
 .btn-amber:hover{background:var(--amber-2);transform:translateY(-1px)}
@@ -124,7 +126,7 @@ html[lang="ru"] .h1,.my[lang="ru"] .h1{letter-spacing:-.02em}
 .field small{font-size:.82rem;line-height:1.45;color:var(--muted)}
 .field .ferr{font-size:.84rem;font-weight:500;color:var(--pess-ink)}
 .field .ferr:empty{display:none}
-.inp{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line-2);border-radius:var(--r-fld);background:#fff;font:400 1rem/1.2 var(--f);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line-2);border-radius:var(--btn-r,6px);background:#fff;font:400 1rem/1.2 var(--f);color:var(--ink);transition:border-color .2s,box-shadow .2s}
 .inp::placeholder{color:var(--faint)}
 .inp:hover{border-color:var(--faint)}
 .inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(30,107,78,.14)}
@@ -134,18 +136,18 @@ html[lang="ru"] .h1,.my[lang="ru"] .h1{letter-spacing:-.02em}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--green);flex:none}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
 .form-grid .wide{grid-column:1/-1}
-.form-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(18px,3vw,28px);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card)}
+.form-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(18px,3vw,28px);background:var(--bg);border:1px solid var(--line);border-radius:0}
 .form-sec>legend,.form-sec>.h3{margin-bottom:2px}
 fieldset.form-sec{min-width:0}
 .form-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .msg{margin:0;font-size:.92rem;font-weight:500;color:var(--pess-ink);max-width:62ch}
 .msg:empty{display:none}
 .msg-ok{color:var(--green)}
-.note{padding:12px 16px;border-radius:12px;background:var(--bg-3);color:var(--ink-2);font-size:.92rem;line-height:1.5;max-width:62ch}
+.note{padding:12px 16px;border-radius:0;background:var(--bg-3);color:var(--ink-2);font-size:.92rem;line-height:1.5;max-width:62ch}
 .note-warn{background:var(--amber-tint);color:var(--expc-ink)}
 
 /* ---------- chips and marks */
-.st{display:inline-flex;align-items:center;min-height:28px;padding:0 12px 0 10px;border-radius:99px;background:var(--v-gray-bg);color:var(--v-gray-ink);font-size:.84rem;font-weight:600;line-height:1.2}
+.st{display:inline-flex;align-items:center;min-height:28px;padding:0 12px 0 10px;border-radius:0;background:var(--v-gray-bg);color:var(--v-gray-ink);font-size:.84rem;font-weight:600;line-height:1.2}
 .st.v-ok{background:var(--v-green-bg);color:var(--v-green-ink)}
 .st.v-attention{background:var(--v-orange-bg);color:var(--v-orange-ink)}
 .st.v-problem{background:var(--v-red-bg);color:var(--v-red-ink)}
@@ -154,17 +156,17 @@ fieldset.form-sec{min-width:0}
 .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 18px}
 .states li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start;align-content:start}
 .center{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;background:var(--bg-2)}
-.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:99px;background:var(--bg-3);color:var(--ink-2);font:500 .7rem/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:0;background:var(--bg-3);color:var(--ink-2);font:500 .7rem/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .chip-green{background:var(--green-tint);color:var(--green)}
 .chip-amber{background:var(--amber-tint);color:var(--expc-ink)}
 .chip-line{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
-.vm{display:inline-block;width:3px;height:14px;margin-right:9px;border-radius:2px;background:var(--faint);transform:rotate(14deg);vertical-align:-2px;flex:none}
+.vm{display:inline-block;width:3px;height:14px;margin-right:9px;border-radius:0;background:var(--faint);transform:rotate(14deg);vertical-align:-2px;flex:none}
 .v-ok .vm{background:var(--opti)}
 .v-attention .vm{background:var(--expc)}
 .v-problem .vm{background:var(--pess)}
 
 /* ---------- cards and grids */
-.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:clamp(18px,3vw,26px)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:clamp(18px,3vw,26px)}
 .card-lift{box-shadow:var(--shadow-card)}
 a.card,a.card-link{display:block;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s,box-shadow .2s}
 a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow-card)}
@@ -180,7 +182,7 @@ a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-
 .kpi .ico{margin-bottom:6px}
 
 /* ---------- lists */
-.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);overflow:hidden}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:0;background:var(--bg);overflow:hidden}
 .rows>li+li{border-top:1px solid var(--line)}
 .rowlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:16px clamp(16px,2.4vw,22px);text-decoration:none;color:inherit;transition:background .2s}
 .rowlink:hover{background:var(--bg-2)}
@@ -196,7 +198,7 @@ a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-
 .act a:hover{text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px}
 .act time{font:500 .78rem/1.2 var(--fm);color:var(--muted);white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
-.filters a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid var(--line-2);border-radius:99px;font-size:.9rem;font-weight:500;color:var(--ink-2);text-decoration:none;background:var(--bg);transition:border-color .2s,color .2s,background .2s}
+.filters a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid var(--line-2);border-radius:var(--btn-r,6px);font-size:.9rem;font-weight:500;color:var(--ink-2);text-decoration:none;background:var(--bg);transition:border-color .2s,color .2s,background .2s}
 .filters a:hover{border-color:var(--ink);color:var(--ink)}
 .filters a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
@@ -207,7 +209,7 @@ a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-
 .facts dt{font:500 .72rem/1.2 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .facts dd{font:500 1.02rem/1.4 var(--f);overflow-wrap:anywhere}
 .facts dd small{display:block;font-size:.84rem;color:var(--muted);font-weight:400}
-.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-win);background:var(--bg)}
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:0;background:var(--bg)}
 .tbl{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
 .tbl th,.tbl td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl thead th{font:500 .7rem/1.2 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg-2)}
@@ -216,9 +218,9 @@ a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-
 .tbl tr.rec{background:var(--green-tint)}
 .bullets{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .bullets li{position:relative;padding-left:20px;color:var(--ink-2);line-height:1.55}
-.bullets li::before{content:"";position:absolute;left:2px;top:.52em;width:3px;height:13px;border-radius:2px;background:var(--amber);transform:rotate(14deg)}
+.bullets li::before{content:"";position:absolute;left:2px;top:.52em;width:3px;height:13px;border-radius:0;background:var(--amber);transform:rotate(14deg)}
 .pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pay>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 16px;border-radius:var(--r-win);background:var(--bg-2);border-top:3px solid var(--line-2)}
+.pay>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 16px;border-radius:0;background:var(--bg-2);border-top:3px solid var(--line-2)}
 .pay .p{border-top-color:var(--pess)}
 .pay .e{border-top-color:var(--expc)}
 .pay .o{border-top-color:var(--opti)}
@@ -226,27 +228,27 @@ a.card:hover,a.card-link:hover{border-color:var(--line-2);transform:translateY(-
 .pay small{font-size:.84rem;color:var(--muted)}
 
 /* ---------- empty states */
-.empty{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;text-align:center;padding:clamp(32px,6vw,64px) 20px;background:var(--bg);border:1px dashed var(--line-2);border-radius:var(--r-card)}
+.empty{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;text-align:center;padding:clamp(32px,6vw,64px) 20px;background:var(--bg);border:1px dashed var(--line-2);border-radius:0}
 .empty .ico-lg{width:44px;height:44px;color:var(--green)}
 .empty .h2{max-width:26ch}
 .empty p{max-width:44ch;color:var(--ink-2)}
 .empty .row{justify-content:center;margin-top:6px}
-.hero-empty{padding:clamp(28px,5vw,52px);background:var(--forest);color:var(--on-forest);border-radius:var(--r-card);display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:0}
+.hero-empty{padding:clamp(28px,5vw,52px);background:var(--forest);color:var(--on-forest);border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:0}
 .hero-empty .h2{color:#fff;max-width:20ch}
 .hero-empty p{color:var(--on-forest-2);max-width:46ch}
 .hero-empty .row{margin-top:8px}
 
 /* ---------- dialog */
-dialog.dlg{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);color:var(--ink);box-shadow:0 40px 90px -30px rgba(13,33,24,.55)}
+dialog.dlg{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);box-shadow:0 40px 90px -30px rgba(13,33,24,.55)}
 dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .dlg-in{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:clamp(20px,4vw,28px)}
 .dlg-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:6px}
 
 /* ---------- sign in (redrawn 2026-12-15) */
-/* The homepage's first screen as a door. The white bar on top (the logo, the way back on a laptop, the language), then a giant solar
-   canopy against a deep blue evening sky under the homepage's shade, with one heading, one line, a white field and the amber button
-   standing on it. On a phone the words sit at the top, in the sky, so the keyboard never covers the field and nothing needs scrolling,
-   and the canopy's panels fill the screen below; on a laptop the words stand on the left and the canopy reaches out to the right.
+/* The homepage's first screen as a door. The white bar on top (the logo, the way back on a laptop, the language), then a quiet street in
+   the evening sun (since 2026-12-23; the homepage keeps the canopy) under the homepage's shade, with one heading, one line, a white field
+   and the amber button standing on it. On a phone the words sit at the top, in the sky, so the keyboard never covers the field and nothing
+   needs scrolling, and the house with the solar roof fills the screen below; on a laptop the words stand on the left and the house on the right.
    The only gradient in the workspace is this shade (.si-stage::before). */
 .si{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:100dvh;background:var(--forest)}
 .si-bar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 var(--pad);background:#fff;border-bottom:1px solid var(--line)}
@@ -255,26 +257,25 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .si-back:hover{text-decoration-color:var(--amber)}
 /* the language, as on the homepage: flag, code, chevron; the list on white, the current language on grey */
 .lm{position:relative;flex:none}
-.lm-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:#fff;color:var(--ink-2);font:600 .84rem/1 var(--f);cursor:pointer;transition:border-color .2s}
+.lm-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--btn-r,6px);background:#fff;color:var(--ink-2);font:600 .84rem/1 var(--f);cursor:pointer;transition:border-color .2s}
 .lm-btn:hover,.lm.open .lm-btn{border-color:var(--ink)}
-.lm .lf{display:block;width:21px;height:15px;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(15,36,27,.14)}
+.lm .lf{display:block;width:21px;height:15px;flex:none;border-radius:0;box-shadow:0 0 0 1px rgba(15,36,27,.14)}
 .lm-chev{width:14px;height:14px;color:var(--muted);transition:transform .2s}
 .lm.open .lm-chev{transform:rotate(180deg)}
-.lm-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;display:grid;gap:2px;min-width:180px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 22px 44px -24px rgba(15,36,27,.5);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s,transform .16s,visibility 0s linear .16s}
+.lm-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;display:grid;gap:2px;min-width:180px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:0;box-shadow:0 22px 44px -24px rgba(15,36,27,.5);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s,transform .16s,visibility 0s linear .16s}
 .lm.open .lm-menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.lm-opt{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 11px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:500 .95rem/1.2 var(--f);text-align:left;cursor:pointer}
+.lm-opt{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 11px;border:0;border-radius:var(--btn-r,6px);background:transparent;color:var(--ink);font:500 .95rem/1.2 var(--f);text-align:left;cursor:pointer}
 .lm-opt:hover{background:var(--bg-2)}
 .lm-opt[aria-selected="true"]{background:var(--bg-3);font-weight:600}
 /* the stage: the photograph, the shade, the words and the form, the foot */
 .si-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;color:#fff}
 .si-pic{position:absolute;inset:0;z-index:-2;display:block;overflow:hidden;animation:si-settle 2.4s var(--ease) both}
-/* on a phone, the slice with the canopy's panels and its tip */
-.si-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+/* on a phone, the slice with the house and its solar roof */
+.si-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}
 .si-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,18,20,.66) 0,rgba(6,18,20,.52) 48%,rgba(6,18,20,.16) 74%,rgba(6,18,20,.58) 100%)}
 .si-in{display:grid;align-content:start;width:100%;max-width:calc(1200px + 2 * var(--pad));margin-inline:auto;padding:clamp(28px,7vw,44px) var(--pad) 28px}
-.si-col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:min(100%,38rem)}
 .si-kicker{display:inline-flex;align-items:center;gap:10px;font:600 1rem/1 var(--fd);letter-spacing:-.005em;color:#fff;animation:si-rise .7s var(--ease) both}
-.si-kicker::before{content:"";width:4px;height:18px;border-radius:1px;background:var(--amber);transform:skewX(-18deg)}
+.si-kicker::before{content:"";width:4px;height:18px;border-radius:0;background:var(--amber);transform:skewX(-18deg)}
 .si-step{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .si-step>*{animation:si-rise .7s var(--ease) both}
 .si-step>:nth-child(2){animation-delay:.06s}
@@ -282,35 +283,35 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .si-step>:nth-child(4){animation-delay:.18s}
 .si-step>:nth-child(n+5){animation-delay:.24s}
 .si-h1{font:600 clamp(2.5rem,5.2vw,4.5rem)/1.02 var(--fd);letter-spacing:-.03em;color:#fff;text-wrap:balance}
-.my[lang="ru"] .si-h1{font-size:clamp(2.1rem,4.3vw,3.7rem);letter-spacing:-.02em}
+.si[lang="ru"] .si-h1{font-size:clamp(2.1rem,4.3vw,3.7rem);letter-spacing:-.02em}
 .si-h2{font:600 clamp(1.2rem,2vw,1.5rem)/1.25 var(--fd);letter-spacing:-.015em;color:#fff}
 .si-sub{margin-bottom:8px;font-size:clamp(1.08rem,1.6vw,1.28rem);line-height:1.45;color:rgba(255,255,255,.92);text-wrap:pretty}
 /* the address: the homepage's white field and amber button, side by side where there is room */
 .si-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.si-inp{display:block;width:100%;height:56px;padding:0 16px;border:1px solid rgba(255,255,255,.7);border-radius:6px;background:#fff;color:var(--ink);font:500 1.05rem/1.2 var(--f)}
+.si-inp{display:block;width:100%;height:56px;padding:0 16px;border:1px solid rgba(255,255,255,.7);border-radius:var(--btn-r,6px);background:#fff;color:var(--ink);font:500 1.05rem/1.2 var(--f)}
 .si-inp::placeholder{color:var(--muted)}
 .si-inp:focus{outline:3px solid var(--amber);outline-offset:2px}
 .si-inp[aria-invalid="true"]{outline:3px solid var(--amber);outline-offset:2px}
-.si .btn.si-go{min-height:56px;padding:0 26px;border-radius:6px;font-size:1.05rem;white-space:nowrap;box-shadow:none}
+.si .btn.si-go{min-height:56px;padding:0 26px;border-radius:var(--btn-r,6px);font-size:1.05rem;white-space:nowrap;box-shadow:none}
 .si .btn.si-go:hover{transform:none}
-.si-stage :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.si-stage :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .si-note{font-size:.95rem;line-height:1.45;color:rgba(255,255,255,.86)}
 /* "Continue with Google" (MY_GOOGLE=on): a quiet white button as wide as the field and its button, after an "or" between two hairlines; the
    amber button stays the key action. Two classes, so the workspace's own link colour (.my a: inherit, white here) cannot reach its words. */
 .si-alt{display:grid;gap:12px;width:100%}
 .si-or{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:0;color:rgba(255,255,255,.8);font-size:.92rem}
 .si-or::before,.si-or::after{content:"";height:1px;background:rgba(255,255,255,.36)}
-.si .si-google{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 20px;border:1px solid #dadce0;border-radius:6px;background:#fff;color:#1f1f1f;font:600 1rem/1.2 var(--f);text-decoration:none;transition:background-color .15s}
+.si .si-google{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 20px;border:1px solid #dadce0;border-radius:var(--btn-r,6px);background:#fff;color:#1f1f1f;font:600 1rem/1.2 var(--f);text-decoration:none;transition:background-color .15s}
 .si .si-google:hover{background:#f4f5f2}
 .si-g{width:20px;height:20px;flex:none}
 /* a message, or the "did you mean" question: white on the shade, marked by one amber leaning stroke */
 .si-msg{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:10px;margin:0;font-size:1rem;font-weight:600;line-height:1.45;color:#fff}
 .si-msg:empty{display:none}
-.si-msg::before{content:"";width:4px;height:16px;margin-top:.2em;border-radius:1px;background:var(--amber);transform:skewX(-18deg)}
+.si-msg::before{content:"";width:4px;height:16px;margin-top:.2em;border-radius:0;background:var(--amber);transform:skewX(-18deg)}
 .si-hint{padding:0;border:0;background:none;color:#fff;font:600 1rem/1.45 var(--f);text-align:left;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer;overflow-wrap:anywhere}
 /* the code step: the address as a chip, the code as six boxes (one field underneath, so pasting and the phone's own fill-in work) */
 .si-sent{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.92)}
-.si-mail{min-width:0;max-width:100%;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;overflow-wrap:anywhere}
+.si-mail{min-width:0;max-width:100%;padding:3px 9px;border-radius:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;overflow-wrap:anywhere}
 .si-change{padding:0;border:0;background:none;color:#fff;font:600 .95rem/1.4 var(--f);text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-decoration-thickness:1.5px;text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .2s}
 .si-change:hover{text-decoration-color:var(--amber)}
 .si-otp{position:relative;width:min(100%,25rem);margin-top:6px}
@@ -318,13 +319,13 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .si-otp-inp::selection{background:transparent}
 .si .si-otp-inp:focus,.si .si-otp-inp:focus-visible{outline:none}
 .si-boxes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.si-box{display:grid;place-items:center;height:64px;border:1px solid rgba(255,255,255,.7);border-radius:6px;background:#fff;color:var(--ink);font:500 1.8rem/1 var(--fm);font-variant-numeric:tabular-nums}
+.si-box{display:grid;place-items:center;height:64px;border:1px solid rgba(255,255,255,.7);border-radius:var(--btn-r,6px);background:#fff;color:var(--ink);font:500 1.8rem/1 var(--fm);font-variant-numeric:tabular-nums}
 .si-box.on{animation:si-pop .18s var(--ease)}
 .si-otp:focus-within .si-box.cur{outline:3px solid var(--amber);outline-offset:2px}
 .si-otp:has([aria-invalid="true"]) .si-box{border-color:var(--amber)}
 .si-code .btn.si-go{width:min(100%,25rem)}
 .si-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.si-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1px solid rgba(255,255,255,.62);border-radius:6px;background:rgba(6,18,20,.3);color:#fff;font:600 .98rem/1.2 var(--f);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.si-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1px solid rgba(255,255,255,.62);border-radius:var(--btn-r,6px);background:rgba(6,18,20,.3);color:#fff;font:600 .98rem/1.2 var(--f);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
 .si-ghost:hover{border-color:#fff;background:rgba(6,18,20,.5)}
 .si-ghost[disabled]{opacity:.6;cursor:default}
 .si-wait{font-size:.95rem;color:rgba(255,255,255,.84);font-variant-numeric:tabular-nums}
@@ -332,12 +333,29 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 /* local test mode only (nothing is e-mailed): one small line, never a banner */
 .si-test{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.3);font-size:.86rem;line-height:1.5;color:rgba(255,255,255,.8)}
 .si-test a{color:#fff;font-weight:600;text-underline-offset:4px}
-.si-tag{padding:1px 6px;border-radius:4px;background:var(--amber);color:var(--amber-ink);font:600 .76rem/1.5 var(--f)}
+.si-tag{padding:1px 6px;border-radius:0;background:var(--amber);color:var(--amber-ink);font:600 .76rem/1.5 var(--f)}
 /* the foot: the way back (on a phone; a laptop has it in the bar) and the privacy policy */
 .si-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;width:100%;max-width:calc(1200px + 2 * var(--pad));margin-inline:auto;padding:8px var(--pad) max(14px,env(safe-area-inset-bottom))}
 .si-foot a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:.95rem;font-weight:600;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-decoration-thickness:1.5px;text-underline-offset:5px;transition:text-decoration-color .2s}
 .si-foot a:hover{text-decoration-color:var(--amber)}
 .si-priv{margin-left:auto}
+/* the two tabs (2026-12-23), drawn like Studio's: one pill on the shade, and a white thumb that slides under the chosen one. The heading
+   and its line are drawn anew when the tab changes; a new account also says, in three lines, what it keeps */
+.si-head{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.si-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,25rem);padding:4px;border:1px solid rgba(255,255,255,.42);border-radius:calc(var(--btn-r,6px) + 2px);background:rgba(6,18,20,.38)}
+.si-seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--btn-r,6px);background:#fff;box-shadow:0 8px 18px -10px rgba(6,18,20,.7);transition:transform .38s var(--ease)}
+.si-seg.up .si-seg-thumb{transform:translateX(100%)}
+.si-seg button{position:relative;z-index:1;min-height:44px;padding:0 12px;border:0;border-radius:var(--btn-r,6px);background:transparent;color:rgba(255,255,255,.9);font:600 .98rem/1.2 var(--f);cursor:pointer;transition:color .25s}
+.si-seg button:hover{color:#fff}
+.si-seg button[aria-selected="true"]{color:var(--ink)}
+.si-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.si-gets{display:grid;gap:8px;animation:si-rise .5s var(--ease) both}
+.si-gets-k{font:600 .92rem/1.3 var(--f);color:rgba(255,255,255,.8)}
+.si-gets ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.si-gets li{position:relative;padding-left:18px;font-size:1rem;line-height:1.45;color:#fff}
+.si-gets li::before{content:"";position:absolute;left:2px;top:.36em;width:3px;height:13px;border-radius:0;background:var(--amber);transform:rotate(14deg)}
+.si .si-note a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .2s}
+.si .si-note a:hover{text-decoration-color:var(--amber)}
 @keyframes si-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes si-settle{from{transform:scale(1.06)}to{transform:none}}
 @keyframes si-pop{from{transform:scale(.92)}to{transform:none}}
@@ -351,17 +369,17 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 @media (max-width:899px){.si-back{display:none}}
 @media (max-width:560px){.si-row{grid-template-columns:minmax(0,1fr)}.si .btn.si-go{width:100%}.si-box{height:58px;font-size:1.6rem}.si-boxes{gap:6px}}
 @media (max-width:360px){.si-more .si-ghost{width:100%}}
-@media (prefers-reduced-motion:reduce){.si-pic,.si-kicker,.si-step>*,.si-box.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.si-pic,.si-kicker,.si-step>*,.si-box.on,.si-gets{animation:none}.si-seg-thumb{transition:none}}
 .spin{width:16px;height:16px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- saved analysis page */
 .ad-head{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:clamp(20px,3vw,32px)}
 .ad-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.ad-edit{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:end;padding:clamp(16px,2.6vw,22px);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card)}
-.frozen{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:var(--r-win);background:var(--green-tint);color:var(--ink-2);font-size:.92rem;line-height:1.5}
+.ad-edit{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:end;padding:clamp(16px,2.6vw,22px);background:var(--bg);border:1px solid var(--line);border-radius:0}
+.frozen{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:0;background:var(--green-tint);color:var(--ink-2);font-size:.92rem;line-height:1.5}
 .frozen .ico{margin-top:2px;width:20px;height:20px}
-.viewer-wrap{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:clamp(18px,3vw,32px)}
+.viewer-wrap{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:clamp(18px,3vw,32px)}
 
 /* ---------- responsive */
 @media (max-width:1000px){
@@ -412,36 +430,36 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 }
 
 /* ==========================================================================
-   December 2026: the signed-in pages in the site's own brand. White paper, forest green, sun yellow for the one key action, 6 to 8 px corners,
+   December 2026: the signed-in pages in the site's own brand. White paper, forest green, sun yellow for the one key action, square corners,
    one type family (no monospace labels, no capitals), no pills, flat (no glow, no lift). Scoped to the signed-in frame (.my-head, .my-main) so
    the sign-in page, which is kept exactly as it is, does not change.
    ========================================================================== */
 .my:has(.my-main){background:#fff}
 .my-head{border-bottom:0;box-shadow:0 1px 0 var(--line)}
 .my-head-in{min-height:68px}
-.my-nav a{border-radius:6px}
+.my-nav a{border-radius:var(--btn-r,6px)}
 .my-nav a[aria-current="page"]::after{left:12px;right:12px;bottom:2px;height:2px;border-radius:0;background:var(--ink)}
-.my-head .langs{padding:2px;border-radius:6px;background:#fff}
-.my-head .langs button{border-radius:4px;letter-spacing:0}
+.my-head .langs{padding:2px;border-radius:calc(var(--btn-r,6px) + 2px);background:#fff}
+.my-head .langs button{border-radius:var(--btn-r,6px);letter-spacing:0}
 .my-head .langs button[aria-pressed="true"]{background:var(--forest);color:#fff;box-shadow:none}
-.my-head .acct>summary{border-radius:6px}
-.my-head .acct-menu{border-radius:8px;box-shadow:0 18px 40px -22px rgba(15,36,27,.4)}
-.my-head .acct-menu a,.my-head .acct-menu button{border-radius:4px}
-.my-main{--r-ctl:6px;--r-fld:6px;--r-win:8px;--r-card:8px;--shadow-card:none}
+.my-head .acct>summary{border-radius:var(--btn-r,6px)}
+.my-head .acct-menu{border-radius:0;box-shadow:0 18px 40px -22px rgba(15,36,27,.4)}
+.my-head .acct-menu a,.my-head .acct-menu button{border-radius:var(--btn-r,6px)}
+.my-main{--r-ctl:var(--btn-r,6px);--r-fld:var(--btn-r,6px);--r-win:0;--r-card:0;--shadow-card:none}
 .my-main .eyebrow{font:600 .95rem/1.3 var(--f);letter-spacing:0;text-transform:none;color:var(--green)}
 .my-main .label,.my-main .facts dt{font:600 .84rem/1.3 var(--f);letter-spacing:0;text-transform:none;color:var(--ink-2)}
 .my-main .tbl thead th{font:600 .82rem/1.3 var(--f);letter-spacing:0;text-transform:none;color:var(--ink-2);background:#F4F1E8}
 .my-main .act time{font:500 .8rem/1.2 var(--f)}
-.my-main .chip{min-height:24px;padding:0 9px;border-radius:4px;font:600 .8rem/1 var(--f);letter-spacing:0;text-transform:none}
-.my-main .filters a{border-radius:6px}
-.my-main .btn-lg{border-radius:6px}
+.my-main .chip{min-height:24px;padding:0 9px;border-radius:0;font:600 .8rem/1 var(--f);letter-spacing:0;text-transform:none}
+.my-main .filters a{border-radius:var(--btn-r,6px)}
+.my-main .btn-lg{border-radius:var(--btn-r,6px)}
 .my-main .btn-amber{box-shadow:none}
 .my-main .btn-amber:hover{background:#D88A1C;transform:none}
 .my-main .btn-light{background:#fff;color:var(--ink);border-color:#fff}
 .my-main .btn-light:hover{background:var(--amber-tint)}
 .my-main .btn:active{transform:translateY(1px)}
 .my-main a.card:hover,.my-main a.card-link:hover{transform:none;box-shadow:none;border-color:var(--ink)}
-.my-main .note{border-radius:6px;background:#F4F1E8}
+.my-main .note{border-radius:0;background:#F4F1E8}
 /* a state is a coloured word with a thin rule beside it, never a filled pill */
 .my-main .st{min-height:0;padding:1px 0 1px 9px;border-radius:0;background:none;border-left:3px solid currentColor;font-size:.86rem}
 .my-main .st .vm{display:none}
@@ -456,7 +474,7 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .dash-now,.dash-side{display:grid;gap:14px;min-width:0;align-content:start}
 .dash-side{gap:20px}
 .dash-now .sec-h{margin-bottom:2px}
-.jn{display:grid;gap:14px;padding:clamp(18px,2.6vw,24px);background:#fff;border:1px solid var(--line);border-radius:8px}
+.jn{display:grid;gap:14px;padding:clamp(18px,2.6vw,24px);background:#fff;border:1px solid var(--line);border-radius:0}
 .jn-top{display:grid;gap:2px}
 .jn-top .h3{font-size:1.15rem}
 .jn-top .h3 a{text-decoration:none}
@@ -515,7 +533,7 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .home-secs{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2.6vw,26px);margin-bottom:clamp(24px,4vw,40px)}
 .home-lead{max-width:68ch}
 .home-sum{font-size:.98rem;line-height:1.55;color:var(--ink-2);max-width:72ch;font-variant-numeric:tabular-nums}
-.home-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px 14px;align-items:start;padding:16px;border-radius:var(--r-win);background:var(--bg-2)}
+.home-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px 14px;align-items:start;padding:16px;border-radius:0;background:var(--bg-2)}
 .home-form-2{grid-template-columns:repeat(2,minmax(0,220px)) auto}
 .home-form-go{padding-top:26px}
 .home-form-hint,.home-form .msg{grid-column:1/-1}
@@ -538,8 +556,8 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .mc-tick,.mc-lab{fill:var(--muted);font:500 11px/1 var(--f);font-variant-numeric:tabular-nums}
 .mc-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.84rem;color:var(--ink-2)}
 .mc-legend span{display:inline-flex;align-items:center;gap:8px}
-.mc-key{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--green)}
-.mc-key-mark{height:3px;border-radius:2px;background:var(--ink)}
+.mc-key{display:inline-block;width:12px;height:12px;border-radius:0;background:var(--green)}
+.mc-key-mark{height:3px;border-radius:0;background:var(--ink)}
 /* the home file */
 .home-items{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .home-item{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
@@ -548,10 +566,10 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .home-item-t{font:600 1rem/1.35 var(--fd);overflow-wrap:anywhere}
 .home-due{display:grid;gap:6px}
 .home-due li{position:relative;padding-left:18px;font-size:.92rem;font-weight:500;color:var(--expc-ink)}
-.home-due li::before{content:"";position:absolute;left:2px;top:.28em;width:3px;height:13px;border-radius:2px;background:var(--amber);transform:rotate(14deg)}
+.home-due li::before{content:"";position:absolute;left:2px;top:.28em;width:3px;height:13px;border-radius:0;background:var(--amber);transform:rotate(14deg)}
 .home-due li.is-past{color:var(--ink-2)}
 .home-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
-.home-item-form{display:grid;gap:16px;padding:16px;border-radius:var(--r-win);background:var(--bg-2)}
+.home-item-form{display:grid;gap:16px;padding:16px;border-radius:0;background:var(--bg-2)}
 /* the installer's questions */
 .iq-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0;counter-reset:iq}
 .iq-q{display:grid;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
@@ -560,7 +578,7 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 .iq-text{margin:0;font-size:1rem;line-height:1.55;color:var(--ink);max-width:72ch}
 .iq-q.is-settled .iq-text{color:var(--muted)}
 .iq-states{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0;min-width:0}
-.iq-st{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-ctl);font-size:.88rem;font-weight:600;color:var(--ink-2);cursor:pointer;transition:border-color .2s,background-color .2s}
+.iq-st{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--btn-r,6px);font-size:.88rem;font-weight:600;color:var(--ink-2);cursor:pointer;transition:border-color .2s,background-color .2s}
 .iq-st input{position:absolute;opacity:0;width:1px;height:1px}
 .iq-st:hover{border-color:var(--ink)}
 .iq-st.on{background:var(--green-tint);border-color:var(--green);color:var(--green)}
@@ -570,3 +588,256 @@ dialog.dlg::backdrop{background:rgba(13,33,24,.5)}
 @media (max-width:900px){.home-form{grid-template-columns:repeat(2,minmax(0,1fr))}.home-form-go{padding-top:0;grid-column:1/-1}.home-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.home-form,.home-form-2{grid-template-columns:minmax(0,1fr)}.home-form-go .btn{width:100%}.home-facts{grid-template-columns:minmax(0,1fr)}.iq-st{flex:1 1 calc(50% - 6px);justify-content:center}}
 @media (prefers-reduced-motion:reduce){.iq-st{transition:none}}
+
+/* ==========================================================================
+   The homepage's look (design v20, 2026-12-23; public/landing/v20/home20.css): warm paper behind, deep teal ink, natural green for saving,
+   orange for the one key action, square controls and corners (since 2026-12-24), and the site's own type for small labels (no code face, no capitals).
+   Tokens and shapes only: no layout, id or behaviour depends on this block. Kept before the phone block below, so that one still wins.
+   ========================================================================== */
+:root{
+  --bg-2:#F4F3EE; --bg-3:#ECEAE2;
+  --ink:#16272A; --ink-2:#2A3734; --muted:#5E6A66; --faint:#7F8B84;
+  --line:#DEDBD1; --line-2:#CBC7BA;
+  --forest:#133026; --green:#2E7D5B; --green-tint:#E7F0EA;
+  --amber:#E88B42; --amber-2:#EE9A57; --amber-ink:#1E1307; --amber-tint:#FBEBDD;
+  --r-ctl:var(--btn-r,6px); --r-fld:var(--btn-r,6px); --r-win:0; --r-card:0;
+  --fm:var(--f);
+  --shadow-card:0 1px 0 rgba(22,39,42,.04),0 24px 48px -32px rgba(22,39,42,.35);
+}
+.eyebrow,.label,.facts dt,.tbl thead th,.chip{font-family:var(--f);font-weight:600;letter-spacing:0;text-transform:none}
+.eyebrow{font-size:.86rem}
+.label,.facts dt{font-size:.8rem}
+.tbl thead th{font-size:.78rem}
+.btn-lg{border-radius:var(--btn-r,6px)}
+.btn-amber{box-shadow:0 10px 22px -12px rgba(232,139,66,.95)}
+.btn-amber:hover{background:#DB7A30}
+.card,.panel{border-radius:0}
+/* the signed-in pages on the homepage's paper (they were white since the December restyle), white cards on it; the quiet boxes on a
+   slightly deeper paper so they still show */
+.my:has(.my-main){background:var(--bg-2)}
+.my-main .note,.my-main .pay>div{background:var(--bg-3)}
+/* the workspace's pages had their own sharper shapes (6 px, from the 2026-12 restyle above): now the homepage's, pills and soft corners */
+.my-main{--r-ctl:var(--btn-r,6px);--r-fld:var(--btn-r,6px);--r-win:0;--r-card:0}
+.my-main .btn-lg,.my-main .filters a{border-radius:var(--btn-r,6px)}
+.my-main .btn-amber{color:var(--amber-ink)}
+.my-main .btn-amber:hover{background:#DB7A30}
+.my-head .acct-menu a,.my-head .acct-menu button{border-radius:var(--btn-r,6px)}
+.jn{border-radius:0}
+.my-main .note{border-radius:0}
+.my-nav a{border-radius:var(--btn-r,6px)}
+/* the bar on top: frosted paper, as on the homepage; the account button and its menu in the same rounded shapes */
+.my-head{background:rgba(244,243,238,.9);-webkit-backdrop-filter:saturate(1.3) blur(14px);backdrop-filter:saturate(1.3) blur(14px);box-shadow:0 1px 0 rgba(22,39,42,.08)}
+.my-head .acct>summary{border-radius:var(--btn-r,6px)}
+.my-head .acct-menu{border-radius:0}
+/* the first box a new person sees: the sign-in's photograph under the same shade */
+.hero-empty{position:relative;isolation:isolate;overflow:hidden;border-radius:0;background:#0C201A}
+.hero-empty::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(8,22,18,.62)}
+.hero-empty::after{content:"";position:absolute;inset:0;z-index:-2;background:#0C201A url(/landing/v20/photo/street-1800.webp) 80% 45% / cover no-repeat;background:#0C201A image-set(url(/landing/v20/photo/street-1800.avif) type("image/avif"),url(/landing/v20/photo/street-1800.webp) type("image/webp")) 80% 45% / cover no-repeat}
+.hero-empty p{color:rgba(255,255,255,.88)}
+.hero-empty .btn{border-radius:var(--btn-r,6px)}
+.hero-empty .btn-amber{color:var(--amber-ink)}
+/* the flag language menu in pills, on the sign-in and on every signed-in page */
+.lm-btn{border-radius:var(--btn-r,6px);padding:0 12px}
+.lm-menu{border-radius:0}
+.lm-opt{border-radius:var(--btn-r,6px)}
+.lm-btn:disabled{opacity:.6;cursor:default}
+/* the sign-in: the site's paper bar (nothing scrolls under it, so no frost), rounder fields and buttons */
+.si-bar{background:var(--bg-2)}
+.si-inp,.si-box{border-radius:var(--btn-r,6px)}
+.si-ghost,.si .btn.si-go,.si .si-google{border-radius:var(--btn-r,6px)}
+.si .btn.si-go{color:var(--amber-ink)}
+/* who this door is for, after the product's name, lighter */
+.si-for{font-weight:500;color:rgba(255,255,255,.8)}
+/* the three steps of signing in: the one the person is on in white, the ones behind filled, the ones ahead outlined (orange stays the
+   button's); in a row on a laptop, three even columns on a phone */
+.si-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:2px;font-size:.92rem;line-height:1.3;color:rgba(255,255,255,.74)}
+.si-steps li{display:inline-flex;align-items:center;gap:8px}
+.si-steps li span{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1.5px solid rgba(255,255,255,.55);border-radius:0;color:#fff;font:600 .8rem/1 var(--f);font-variant-numeric:tabular-nums}
+.si-steps li.done span{border-color:transparent;background:rgba(255,255,255,.24)}
+.si-steps li[aria-current="step"]{color:#fff;font-weight:600}
+.si-steps li[aria-current="step"] span{border-color:#fff;background:#fff;color:var(--ink)}
+@media (max-width:560px){.si-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:.88rem}.si-steps li{flex-direction:column;align-items:flex-start;gap:6px}}
+/* the other door, for installers and engineers: one quiet line under a hairline */
+.si-pro{margin-top:4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22);font-size:.95rem;line-height:1.5;color:rgba(255,255,255,.84)}
+.si-pro a{padding-block:12px;color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:5px}
+.si-pro a:hover{text-decoration-color:#fff}
+
+/* ---------- phones: the section links become a tab bar at the bottom of the screen (thumb reach, always visible), the top bar is one
+   short row that scrolls away with the page, and the account button is an icon (the menu says whose account it is). Kept at the end of
+   the file so it wins over the restyle above at the same specificity. */
+.my-nav .nav-ico,.my-nav .nav-s,.acct-ico,.acct-who{display:none}
+@media (max-width:640px){
+  /* no frost here: a backdrop filter would make the bar the frame of the fixed tab bar inside it, which would then sit on the bar */
+  .my-head{position:relative;background:var(--bg-2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hero-empty{padding:24px 20px}
+  .hero-empty .row .btn{padding-inline:16px}
+  .my-head-in{flex-wrap:nowrap;gap:8px;min-height:60px;padding-block:8px}
+  .my-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;order:0;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;
+    padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:visible;
+    background:rgba(244,243,238,.94);-webkit-backdrop-filter:saturate(1.3) blur(14px);backdrop-filter:saturate(1.3) blur(14px);border-top:1px solid var(--line);box-shadow:0 -10px 24px -20px rgba(22,39,42,.35)}
+  .my-nav a{flex-direction:column;justify-content:center;gap:4px;min-height:60px;padding:7px 2px 6px;border-radius:var(--btn-r,6px);font-size:.74rem;font-weight:500;line-height:1.15;color:var(--muted);text-align:center}
+  .my-nav a:hover{background:transparent;color:var(--ink)}
+  .my-nav a[aria-current="page"]{color:var(--ink);font-weight:600}
+  .my-nav a[aria-current="page"]::after{left:28%;right:28%;top:0;bottom:auto;height:2px;background:var(--ink)}
+  .my-nav .nav-ico{display:block;width:22px;height:22px;flex:none}
+  .my-nav .nav-l{display:none}
+  .my-nav .nav-s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem}
+  .my-main{padding-bottom:calc(48px + 61px + env(safe-area-inset-bottom,0px))}
+  .my-tools{gap:8px}
+  .my-tools .lm-btn{height:44px;padding:0 10px}
+  .acct>summary,.my-head .acct>summary{width:44px;height:44px;max-width:none;padding:0;justify-content:center}
+  .acct>summary span,.acct>summary .chev{display:none}
+  .acct>summary .acct-ico,.acct[open]>summary .acct-ico{display:block;width:21px;height:21px;color:var(--ink);transform:none}
+  .acct-who{display:block;margin:0;padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+  .acct-menu a,.acct-menu button{min-height:44px}
+  .filters a,.btn-sm{min-height:44px}
+  .tbl thead th{font-size:.75rem}
+}
+/* any touch screen, phone or tablet: the small controls of the workspace are 44 px tall, the logo link too */
+@media (pointer:coarse){.filters a,.btn-sm{min-height:44px}.my-head .logo,.si-bar .logo{min-height:44px}.lm-btn{height:44px}}
+@media (max-width:360px){
+  .my-tools{gap:6px}
+  .my-head-in{gap:6px}
+  .my-tools .lm-btn{gap:5px;padding:0 8px}
+}
+
+/* ---------- the sign-in, laid out like the installers' (2026-12-23, evening; the user: "make the page like the studio login like this and
+   also i dont like the round edges make them square"): the sentence on the photograph at the left, the form in a white card at the right,
+   the card square, its buttons and fields with the button corner (since 2026-12-26). On a phone the photograph is a band under the bar with the sentence on it, and the card rises over the
+   band's foot, as on the installers' sign-in. Kept at the end of the file so it wins over the rounder rules above. */
+.si .lm-btn,.si .lm-opt{border-radius:var(--btn-r,6px)}
+.si .lm-menu,.si .lm .lf{border-radius:0}
+.si-kicker::before,.si-msg::before,.si-gets li::before{border-radius:0}
+/* the sentence: the product and who it is for, what the account holds, what it does and costs */
+.si-copy{display:grid;align-content:start;gap:16px;min-width:0;color:#fff}
+.si-copy .si-kicker{margin:0}
+.si-pitch{margin:0;font:600 clamp(2.5rem,4.6vw,4.25rem)/1.02 var(--fd);letter-spacing:-.03em;color:#fff;text-wrap:balance;animation:si-rise .7s var(--ease) .07s both}
+.si[lang="ru"] .si-pitch{font-size:clamp(2.1rem,3.9vw,3.5rem);letter-spacing:-.02em}
+.si-nw{white-space:nowrap}
+.si-lead{margin:0;max-width:30rem;font-size:1.125rem;line-height:1.5;color:rgba(255,255,255,.88);text-wrap:pretty;animation:si-rise .7s var(--ease) .14s both}
+/* the card: white and square, lifted off the photograph by one long soft shadow */
+.si-card{min-width:0;padding:clamp(24px,2.6vw,34px);background:#fff;color:var(--ink);box-shadow:0 40px 80px -40px rgba(0,0,0,.6);animation:si-rise .8s var(--ease) .12s both}
+.si-card .si-step{gap:16px}
+.si-card .si-head{gap:6px}
+.si .si-card .si-h1{font:600 clamp(1.625rem,2.2vw,2rem)/1.08 var(--fd);letter-spacing:-.025em;color:var(--ink)}
+.si-card .si-h2{color:var(--ink)}
+.si-card .si-sub{margin:0;font-size:.97rem;line-height:1.5;color:var(--ink-2)}
+/* the two tabs: flat, the chosen one a white tile with a hairline */
+.si-card .si-seg{width:100%;padding:3px;border:1px solid var(--line);border-radius:calc(var(--btn-r,6px) + 2px);background:var(--bg-2)}
+.si-card .si-seg-thumb{top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border:1px solid var(--line-2);border-radius:var(--btn-r,6px);background:#fff;box-shadow:none}
+.si-card .si-seg button{min-height:44px;border-radius:var(--btn-r,6px);color:var(--muted);font-size:.94rem}
+.si-card .si-seg button:hover,.si-card .si-seg button[aria-selected="true"]{color:var(--ink)}
+.si-seg button:focus-visible{outline-offset:-3px} /* the ring inside its own half: outside it ran over the other one */
+/* the address: its label, the field, the amber button under it */
+.si-card .si-row{grid-template-columns:minmax(0,1fr);gap:0}
+.si-lab{display:block;margin-bottom:8px;font-size:.875rem;font-weight:600;color:var(--ink-2)}
+.si-card .si-inp,.si-card .si-box{border:1px solid var(--line-2);border-radius:var(--btn-r,6px)}
+.si-card .si-inp{height:54px;font-size:1rem}
+.si-card .si-inp:hover{border-color:var(--faint)}
+.si .si-card .btn.si-go{width:100%;min-height:56px;margin-top:14px;border-radius:var(--btn-r,6px)}
+.si .si-card .si-code .btn.si-go,.si .si-card .si-more .btn.si-go{margin-top:0}
+.si-card .si-msg,.si-card .si-hint{color:var(--ink)}
+.si-card .si-or{color:var(--muted);font-size:.85rem}
+.si-card .si-or::before,.si-card .si-or::after{background:var(--line)}
+.si .si-card .si-google{border-color:var(--line-2);border-radius:var(--btn-r,6px);color:var(--ink)}
+.si .si-card .si-google:hover{border-color:var(--ink);background:#fff}
+.si-card .si-note{font-size:.9rem;color:var(--muted)}
+.si .si-card .si-note a{color:var(--ink);text-decoration-color:var(--line-2)}
+.si .si-card .si-note a:hover{text-decoration-color:var(--amber)}
+.si-card .si-gets-k{color:var(--muted)}
+.si-card .si-gets li{color:var(--ink)}
+/* the three steps: three even columns, square marks, the one the person is on filled in ink */
+.si-card .si-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:.88rem;color:var(--muted)}
+.si-card .si-steps li{flex-direction:column;align-items:flex-start;gap:6px}
+.si-card .si-steps li span{border-color:var(--line-2);border-radius:0;color:var(--ink)}
+.si-card .si-steps li.done span{border-color:transparent;background:var(--bg-3)}
+.si-card .si-steps li[aria-current="step"]{color:var(--ink)}
+.si-card .si-steps li[aria-current="step"] span{border-color:var(--ink);background:var(--ink);color:#fff}
+.si-card .si-pro{border-top-color:var(--line);color:var(--muted)}
+.si-card .si-pro a{color:var(--green);text-decoration-color:var(--line-2)}
+.si-card .si-pro a:hover{text-decoration-color:var(--amber)}
+/* the code step */
+.si-card .si-sent{color:var(--ink-2)}
+.si-card .si-mail{border-radius:0;background:var(--bg-3);color:var(--ink)}
+/* the check step's sentence runs as one paragraph: the address is marked inside it, wraps anywhere when long, and the full stop stays
+   with it (as flex items, the text after the address started its own line with ".") */
+.si-card .si-check .si-sent{display:block;line-height:1.75}
+.si-card .si-check .si-mail{display:inline;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.si-card .si-change{color:var(--ink);text-decoration-color:var(--line-2)}
+.si-card .si-change:hover{text-decoration-color:var(--amber)}
+.si-card .si-otp,.si .si-card .si-code .btn.si-go{width:100%}
+.si-card .si-ghost{border-color:var(--line-2);border-radius:var(--btn-r,6px);background:#fff;color:var(--ink)}
+.si-card .si-ghost:hover{border-color:var(--ink);background:var(--bg-2)}
+.si-card .si-wait,.si-card .si-fine{color:var(--muted)}
+.si-card .si-test{border-top-color:var(--line-2);color:var(--muted)}
+.si-card .si-test a{color:var(--ink)}
+.si-card .si-tag{border-radius:0}
+@media (min-width:900px){
+  .si-in{grid-template-columns:minmax(0,600px) minmax(360px,440px);justify-content:space-between;align-items:center;column-gap:clamp(32px,5vw,112px)}
+}
+/* a short laptop screen: the card tighter, so it fits beside the sentence */
+@media (min-width:900px) and (max-height:960px){
+  .si-in{padding-block:28px}
+  .si-card{padding:22px 28px}
+  .si-card .si-step{gap:13px}
+  .si-card .si-inp{height:48px}
+  .si .si-card .btn.si-go{min-height:50px}
+  .si-lead{font-size:1rem}
+}
+/* a phone or a narrow window: the photograph is a band under the bar with the sentence on it, and the card rises over the band's foot.
+   The band's picture and its shade take their place from the grid (they are absolutely placed inside the rows they name). */
+@media (max-width:899px){
+  .si-stage{grid-template-columns:[full-start] var(--pad) [mid-start] minmax(0,1fr) [mid-end] var(--pad) [full-end];
+    grid-template-rows:[band] auto [lap] 44px [rest] auto [gap] minmax(16px,1fr) [foot] auto;background:var(--bg-2);color:var(--ink)}
+  .si-pic,.si-stage::before{grid-column:full;grid-row:band / rest}
+  .si-stage::before{background:linear-gradient(180deg,rgba(6,18,20,.42) 0,rgba(6,18,20,.66) 70%,rgba(6,18,20,.78) 100%)}
+  .si-in{display:contents}
+  .si-copy{grid-column:mid;grid-row:band;align-self:end;gap:12px;padding:30px 0 22px}
+  .si-pitch{font-size:clamp(1.875rem,8.6vw,2.625rem)}
+  .si[lang="ru"] .si-pitch{font-size:clamp(1.625rem,7.4vw,2.25rem)}
+  .si-lead{display:none}
+  .si-card{grid-column:mid;grid-row:lap / gap;align-self:start;padding:22px 18px}
+  .si-foot{grid-column:full;grid-row:foot}
+  .si-foot a{color:var(--ink);text-decoration-color:var(--line-2)}
+}
+@media (prefers-reduced-motion:reduce){.si-card,.si-pitch,.si-lead{animation:none}}
+
+/* ---------- e-mail and password (2026-12-24, the user: "make it email with password, something easy to do, use the studio login as an
+   example"): two labelled fields, the password shown or hidden by a word inside its field, "Ai uitat parola?" under it on the sign-in tab,
+   the password's strength on the new-account tab (advice only), and a calm line for answers that are not problems. Square, as the rest. */
+.si-field{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.si-pw{position:relative}
+.si-card .si-pw .si-inp{padding-right:96px}
+.si-pw-t{position:absolute;top:50%;right:4px;transform:translateY(-50%);min-width:76px;min-height:44px;padding:0 12px;border:0;border-radius:var(--btn-r,6px);background:transparent;color:var(--ink);font:600 .9rem/1 var(--f);text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer;transition:text-decoration-color .2s}
+.si-pw-t:hover{text-decoration-color:var(--amber)}
+.si-pw-row{display:flex;justify-content:flex-end;margin:4px 0 0}
+.si-link{min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:600 .9rem/1.2 var(--f);text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer;transition:text-decoration-color .2s}
+.si-link:hover{text-decoration-color:var(--amber)}
+.si-link[disabled]{opacity:.6;cursor:default}
+/* the password's strength (PwStrength.jsx), drawn as Studio's sign-in draws it: the rule while the field is empty, then a thin line across
+   the field and a word under it. Both share one place, so the button below never moves; 12px keeps them clear of the field's focus ring. */
+.pw-str{display:grid;margin:12px 0 0;min-height:calc(12px + 1.35em);font-size:.86rem;line-height:1.35;color:var(--muted)}
+.pw-str>*{grid-area:1/1}
+.pw-form .pw-str{margin-top:4px} /* its field already leaves 8px between its rows */
+.pw-str-now{display:grid;align-content:start;gap:8px;visibility:hidden}
+.pw-str.on .pw-str-now{visibility:visible}
+.pw-str.on .pw-str-rule{visibility:hidden}
+.pw-str-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pw-str-bar i{display:block;height:4px;background:var(--line);transition:background-color .25s}
+.pw-str.s1 .pw-str-bar i:nth-child(1){background:var(--expc)}
+.pw-str.s2 .pw-str-bar i:nth-child(-n+2){background:var(--opti)}
+.pw-str.s3 .pw-str-bar i{background:var(--green)}
+@media (max-width:359.98px){.pw-str{min-height:calc(12px + 2.7em)}}
+.si-ok{margin:0;padding:12px 14px;border-left:3px solid var(--green);background:var(--green-tint);color:var(--ink);font-size:.95rem;line-height:1.45}
+.si-ok:empty{display:none}
+.si-ts:empty{display:none}
+.si-check .btn.si-go{margin-top:0}
+.si .si-card .si-check .btn.si-go{margin-top:0}
+.si-card .si-check .si-more{gap:6px 18px}
+/* the page that sets a new password, in the workspace */
+.pw-in{position:relative}
+.pw-in .inp{padding-right:96px;border-radius:var(--btn-r,6px)}
+.pw-t{position:absolute;top:50%;right:4px;transform:translateY(-50%);min-width:76px;min-height:44px;padding:0 12px;border:0;border-radius:var(--btn-r,6px);background:transparent;color:var(--ink);font:600 .9rem/1 var(--f);text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
+.pw-t:hover{text-decoration-color:var(--amber)}
+.pw-form .row-actions{display:flex;flex-wrap:wrap;gap:10px}
+.pw-form .msg:empty{display:none}

@@ -3,13 +3,13 @@
 // the offer's variants and financing), folded behind one line that says what is inside. The essentials (client, system, price, payback)
 // are never in a group. A group starts open when the quote already uses something in it (`used`), so nothing in use is ever hidden; after
 // that the person's own choice is kept on this device. A link to something inside (#workflow, say) opens it. Works the same on a phone
-// and a computer; marked data-keep so the phone's own folding (components/FoldColumn.jsx) leaves it alone.
+// and a computer. `lazy`: what is inside is read from the server, so it is only drawn once opened. Marked data-keep so the phone's own folding (components/FoldColumn.jsx) leaves it alone.
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 const KEY = (id) => "vm_qgroup_" + id;
 
-export default function EditorGroup({ id, title, summary, used = false, children }) {
+export default function EditorGroup({ id, title, summary, used = false, lazy = false, children }) {
   const ref = useRef(null);
   const [open, setOpen] = useState(used);
   // the choice made on this device wins over the default (read after the first paint, so the server and the browser agree)
@@ -38,7 +38,7 @@ export default function EditorGroup({ id, title, summary, used = false, children
         <span className="qgroup-s">{summary}</span>
         <ChevronDown className="qgroup-c" size={18} strokeWidth={2} aria-hidden="true" />
       </button>
-      <div className="qgroup-b stack" id={"qgb-" + id} hidden={!open}>{children}</div>
+      <div className="qgroup-b stack" id={"qgb-" + id} hidden={!open}>{(open || !lazy) && children}</div>
     </section>
   );
 }

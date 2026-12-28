@@ -136,6 +136,15 @@
       if (cc === "RO" || cc === "MD") setCountry(cc);   // before the address: a country change swaps the example address
       if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && window.VMAddr) window.VMAddr.set({ lat: lat, lon: lon, label: a, cc: cc });
       else addr.value = a;
+      // the homepage's small form (landing-v20.html) also brings the monthly bill; its "See the full calculation" adds run=1, so the
+      // estimate runs at once and the same answers are not asked twice (brought from the 2026-12-22 backup, 2026-12-23)
+      var bv = parseFloat(q.get("bill"));
+      if (isFinite(bv) && bv >= 1 && bv <= 100000) {
+        bill.value = String(Math.round(bv));
+        if (q.get("run") === "1") setTimeout(function(){ try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true })); } catch (e) { /* the button is there */ } }, 0);
+        else try { run.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
+        return;
+      }
       // the next thing to fill is the bill; on a phone the keyboard would cover the map, so only a mouse gets the focus moved
       if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) try { bill.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
     })();

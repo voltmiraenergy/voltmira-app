@@ -23,7 +23,7 @@ export const maxDuration = 30;
 
 const MODEL = process.env.BOM_GENERATE_MODEL || "claude-opus-5";
 
-const SYSTEM = `You are a solar-PV estimator building a bill of materials for a residential installer in Romania or Moldova. You are given the installer's OWN product catalog and a target system. Choose real products from that catalog only.
+const SYSTEM = `You are a solar-PV estimator building a bill of materials for a residential installer in Moldova, Romania or Ukraine. You are given the installer's OWN product catalog and a target system. Choose real products from that catalog only.
 
 Return ONLY a single minified JSON object (no prose, no code fences):
 {"lines":[{"id":"<product id from the catalog>","qty":<integer>}],"kw":<number>,"notes":"<one short sentence>"}
@@ -65,7 +65,7 @@ export async function POST(req) {
 
   const prompt = String(body?.prompt || "").slice(0, 500).trim();
   const kwHint = Number(body?.kw) || 0;
-  const market = ["RO", "MD"].includes(body?.market) ? body.market : "MD";
+  const market = ["RO", "MD", "UA"].includes(body?.market) ? body.market : "MD";
 
   // Trust nothing from the client for pricing — but we DO pass the catalog to the
   // model so it can pick. We re-validate every returned id against this list.

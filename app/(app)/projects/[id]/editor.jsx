@@ -5,25 +5,33 @@
 // matches the live demo (editor grid, cards, bands, financing, modal).
 //
 // Batch 14 (2026-12-07): the quote is filled in five steps (steps/EditorSteps.jsx: client and home, consumption, system,
-// price, offer), each input in one place, and every figure the inputs produce (price, system, production, payback,
-// saving, the installer's margin) in one summary beside them (steps/SummaryPanel.jsx), once. This file keeps the
-// quote's state, its saving and the actions; the steps only lay the inputs out.
+// price, sending), each input in one place. Since 2026-12-28 the house and the offer's figures stand over them in one band
+// (steps/OfferBand.jsx), once, and beside them the client's own page on a phone, which follows every save and opens the step
+// of whatever is pressed on it (steps/ClientPhone.jsx). This file keeps the quote's state, its saving and the actions; the
+// steps only lay the inputs out.
 import "../../dx.css";
+import "../../leads/contacts.css";
 import "./builder.css";
+import "./editor.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "../../../../lib/supabase-browser.js";
-import { saveProjectRow } from "../../../../lib/projectSave.js";
-import { regenerateProposal, saveQuoteTemplate, markProjectWon, offerPhone, issueInvoice } from "../../../../lib/actions.js";
-import { sendOffer, feeHoldAnswer } from "../../../../lib/sendOffer.js";
+import { saveProjectRow, NO_ROW } from "../../../../lib/projectSave.js";
+import { createSaveQueue } from "../../../../lib/saveQueue.js";
+import { quoteMargin } from "../../../../lib/margin.js";
+import { startingPrice, priceUpdate, operatorOf } from "../../../../lib/retailPrice.js";
+import { saveQuoteTemplate, offerPhone, issueInvoice, markOfferSent, offerState } from "../../../../lib/actions.js";
+import { requestChange } from "../../../../lib/changeClient.js";
+import { offerLink } from "../../../../lib/sendOffer.js";
 import { isStandalone, openPdfInApp } from "../../../../lib/openPdf.js";
 import { showPreparing } from "../../../../lib/preparingTab.js";
 import { aiOn } from "../../../../lib/featureFlags.js";
 import SiteDesigner from "../../../../components/SiteDesigner.jsx";
-import BackLink from "../../../../components/BackLink.jsx";
 import { productionPower } from "../../../../lib/gridPower.js";
-import MoreMenu from "../../../../components/MoreMenu.jsx";
+import { usePhone } from "../../../../components/side/page.js";
 import { useBuyback } from "../../../../components/SurplusPanel.jsx";
-import InstallChecklist from "./InstallChecklist.jsx";
+import JobSteps from "./JobSteps.jsx";
+import JobParts from "./JobParts.jsx";
+import JobStock from "./JobStock.jsx";
 import GridFile from "./GridFile.jsx";
 import FoldColumn from "../../../../components/FoldColumn.jsx";
 import StudioJobLine from "./StudioJobLine.jsx";
@@ -44,14 +52,15 @@ const quoteCounts = (bom) => {
   return { panel: n("panel"), inverter: n("inverter"), battery: n("battery") };
 };
 import { quote, MARKETS, FX, effectiveConsumption } from "@voltmira/engine";
-import { financials, bomTotal } from "../../../../lib/quoteAnalysis.js";
-import { startYearOf, mdFeedFor, offerPriceInput } from "../../../../lib/quoteInput.js";
+import { financials } from "../../../../lib/quoteAnalysis.js";
+import { optionFigures } from "../../../../lib/offerOptions.js";
+import { startYearOf, mdFeedInputs, offerPriceInput } from "../../../../lib/quoteInput.js";
 import { t } from "../../../../lib/i18n.js";
 import { dec } from "../../../../lib/decimals.js";
 import { xt } from "../../../../lib/integrationText.js";
 import { autoBom, recommendMount, findPanel } from "../../../../lib/supplierCatalog.js";
 import { catalogBom } from "../../../../lib/quoteOptions.js";
-import { fmtDate } from "../../../../lib/tz.js";
+import { fmtDate, mdDayKey } from "../../../../lib/tz.js";
 import { blendYields, fetchSideYield } from "../../../../lib/sideYield.js";
 import { withLoss } from "../../../../lib/skyShare.js";
 import { roofSummaryFor, roofForCount } from "../../../../lib/roofWiring.js";
@@ -63,25 +72,32 @@ import LinkLabels from "../../../../components/LinkLabels.jsx";
 import { ovt } from "../../../../lib/offerVersionText.js";
 import { isPlaceholderTitle, nextAutoTitle } from "../../../../lib/quoteTitle.js";
 import { panelPower, powerAgrees, powerPatch, sizeToTarget } from "../../../../lib/panelSizing.js";
-import EditorSteps, { StepPane, StepFoot, useEditorStep } from "./steps/EditorSteps.jsx";
-import SummaryPanel from "./steps/SummaryPanel.jsx";
+import EditorSteps, { STEPS, StepPane, StepFoot, useEditorStep } from "./steps/EditorSteps.jsx";
+import OfferBand, { useHouse } from "./steps/OfferBand.jsx";
+import ClientPhone from "./steps/ClientPhone.jsx";
 import JobSummary from "./steps/JobSummary.jsx";
 import ClientStep from "./steps/ClientStep.jsx";
 import ConsumptionStep from "./steps/ConsumptionStep.jsx";
 import SystemStep from "./steps/SystemStep.jsx";
 import PriceStep from "./steps/PriceStep.jsx";
 import OfferStep from "./steps/OfferStep.jsx";
-import { Qi, t3 } from "./steps/shared.jsx";
+import { t3 } from "./steps/shared.jsx";
 import { st } from "./steps/text.js";
+import { annualConsFromBill } from "../../../../lib/leadSizing.js";
+import { changeList } from "../../../../lib/offerVersionText.js";
+import { oft } from "../../../../lib/offersText.js";
+import { priceInRange } from "../../../../lib/priceRange.js";
+import { Eye } from "lucide-react";
 
 // System-size slider range — raised to 500 kW: Site Designer's own real,
 // drawn-roof panel counts can land well past a "residential" size for a large
 // commercial roof, and the slider must be able to show whatever it applied.
 const KW_MIN = 2, KW_MAX = 500;
+const NO_BILL_KWH = annualConsFromBill(null, 1, 1);
 
 // `currency` is the WORKSPACE's (companies.currency); the offer may name its
 // own (p.offerCurrency, null = follow the workspace), see lib/offerCurrency.js.
-export default function Editor({ initial, engineSettings: E, prosumerLimitKw, lang, currency: workspaceCurrency = "EUR", team = [], catalog = [], proposalSentAt = null, companyName = "VoltMira", companyLogo = "", companyLegal = {}, signed = null, signedOffer = null, canEditTechnical = true, vatRatePct = 0, cnedOn = false, loans = [], gridSub = null, jobFee = null, feeOpen = null, meName = "" }) {
+export default function Editor({ initial, engineSettings: E, prosumerLimitKw, lang, currency: workspaceCurrency = "EUR", team = [], catalog = [], proposalSentAt = null, offerCode: codeFromServer = null, phone = "", manyMarkets = true, supportOn = false, companyName = "VoltMira", companyLogo = "", companyLegal = {}, signed = null, signedOffer = null, agreedFeed = null, canEditTechnical = true, vatRatePct = 0, cnedOn = false, loans = [], gridSub = null, staged = false, jobFee = null, feeOpen = null, meName = "", place = { at: null, how: null, words: "", ask: null }, readLine = "" }) {
   const tr = (k, v) => t(k, lang, v);
   const router = useRouter();
   const [p, setP] = useState({
@@ -125,19 +141,25 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // selects: { kind: "switched" | "suggest", currency } (lib/offerCurrency.js).
   const [curNote, setCurNote] = useState(null);
   const [saved, setSaved] = useState("saved");     // saved | saving | error
+  const [saves, setSaves] = useState(0);            // how many times it was saved: the client's phone asks for the page again
   // the price typed for this offer could not be kept: the database has not had add-offer-price.sql yet
   const [priceNotKept, setPriceNotKept] = useState(false);
   // what went wrong with sending, the PDF or the sun data, said under the action buttons with the way to try again
   // ({ text, retry? }); it replaces the browser alerts and the failures that used to close a tab without a word
   const [flowMsg, setFlowMsg] = useState(null);
   const [pvgisBusy, setPvgisBusy] = useState(false);
-  const [propUrl, setPropUrl] = useState(null);
+  const [propUrl, setPropUrl] = useState(null);   // the send window is open, on this link
+  // the offer's link once it exists, and when the offer left for the client (null while it is a draft)
+  const [offerCode, setOfferCode] = useState(codeFromServer);
+  const [sentAt, setSentAt] = useState(proposalSentAt);
+  const [stale, setStale] = useState(null);       // { at, changes } when the client reads an older version than this quote
+  const [pdfAsk, setPdfAsk] = useState(false);    // a draft's PDF was opened: "did you give it to the client?"
+  const [sentMsg, setSentMsg] = useState(null);   // in the send window: recorded, or could not be
+  const [waPhone, setWaPhone] = useState("");     // the client's number, for WhatsApp's own chat
   const [sendingVia, setSendingVia] = useState(null);   // "viber" | "wa" while the header's one-tap send works
-  const [refreshing, setRefreshing] = useState(false);
   const [refreshMsg, setRefreshMsg] = useState(null);
-  // Emailing the PDF: the recipient isn't stored on the project (only the client's
-  // NAME is), so this always starts empty rather than guessing an address.
-  const [emailTo, setEmailTo] = useState("");
+  // Emailing the PDF: to the client's address when the quote has one
+  const [emailTo, setEmailTo] = useState(initial.client_email || "");
   // Deposit % for the proforma. The invoice page has supported ?deposit= since
   // it was written, but nothing ever passed it — so the single most useful part
   // of a proforma (asking for money up front) was reachable only by hand-editing
@@ -162,9 +184,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const pickView = (v) => {
     setView(v);
     try { sessionStorage.setItem(viewKey, v); } catch { /* not remembered, still switches */ }
-    // switched from far down the page: back to the top of the new tab (the switch itself stays pinned)
-    const panel = document.querySelector(".qb-pin");
-    if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: "start" });
+    // the switch is in the band on top; asked for from far down the page, the new tab opens at its top as well
+    const top = document.getElementById("qb-top");
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
   };
   useEffect(() => {
     // after the first paint: the tab this browser had open on this quote, then a link's card
@@ -201,6 +223,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   useEffect(() => { setRailProg(null); }, [initial.install_progress]);
   const [legalDocsOpen, setLegalDocsOpen] = useState(false);
   const [legalTab, setLegalTab] = useState("contract");
+  const [gridDetails, setGridDetails] = useState(undefined);   // the applicant's details, once saved on this page
   const [siteDesignerOpen, setSiteDesignerOpen] = useState(false);
   const [siteDesignApplying, setSiteDesignApplying] = useState(false);
   const [depPct, setDepPct] = useState(30);
@@ -215,9 +238,17 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const [tplName, setTplName] = useState("");
   const [tplBusy, setTplBusy] = useState(false);
   const [disc, setDisc] = useState(6);   // % real discount rate, for NPV/LCOE
-  const timer = useRef(null);
+  // one save at a time, the newest last (lib/saveQueue.js); persist is defined below, so the queue reaches it through a ref
+  const persistRef = useRef(null);
+  const saver = useRef(null);
+  if (saver.current === null) saver.current = createSaveQueue({ write: (next) => persistRef.current(next) });
+  // the row's own updated_at after our last save: an edit kept while the page was closing is put back only on the row it was made on
+  const rowStamp = useRef(initial.updated_at || null);
   // the open step, kept in the address (#sistem); a link into a step opens it (steps/EditorSteps.jsx)
   const [step, goStep] = useEditorStep("client");
+  const [see, setSee] = useState(false);            // the client's phone is open over a small screen
+  const waiting = useRef(null);                      // the part pressed on it, opened once it is closed
+  const [sending, setSending] = useState(false);
   // The power follows the panels (lib/panelSizing.js). An older quote whose typed power and panels disagreed when it was
   // opened is never moved on its own: the notice under the header asks which one stands.
   const [follow, setFollow] = useState(() => powerAgrees(+initial.kw, panelPower(initial.bom)));
@@ -231,7 +262,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!name) return;
     setTplBusy(true);
     try {
-      await saveQuoteTemplate({ name, kw: p.kw, market: p.market, batt: p.batt, price: p.price, cons: p.cons });
+      await saveQuoteTemplate({ name, kw: p.kw, market: p.market, batt: p.batt, battKwh: p.batt ? p.battKwh : null, price: p.price, cons: p.cons });
       setTplOpen(false); setTplSaved(true); setTimeout(() => setTplSaved(false), 2200);
     } catch { /* non-fatal */ } finally { setTplBusy(false); }
   }
@@ -246,9 +277,11 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // the versioned tariff rule in force today for this job's operator
   // (lib/tariffRules.js, E.tariffRules from companyEngine): the same price an
   // offer issued now freezes, so the screen and the offer agree
-  const feedOverride = useMemo(() => (isMD
-    ? mdFeedFor({ install_progress: initial.install_progress, address: p.address, title: p.title }, E.tariffRules)
-    : undefined), [isMD, initial.install_progress, p.address, p.title, E.tariffRules]);
+  const feed = useMemo(() => (isMD && agreedFeed ? agreedFeed : isMD
+    ? mdFeedInputs({ install_progress: initial.install_progress, address: p.address, title: p.title }, E)
+    : {}), [isMD, initial.install_progress, p.address, p.title, E, agreedFeed]);
+  // who the client is (the Price step's support card): it decides how much of the use falls in daylight (engine USE_SHARES)
+  const [clientKind, setClientKind] = useState(initial.client_kind || undefined);
   // Ukraine's green tariff ends with 2029, so the year the system starts decides
   // how many years of it the client gets (engine: startYear).
   const startYear = useMemo(() => startYearOf(initial.created_at), [initial.created_at]);
@@ -257,12 +290,12 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // this client in the Price step (offerPriceInput, lib/quoteInput.js); the bill of materials is the installer's
   // cost, never a price override.
   const q = useMemo(
-    () => quote({ ...p, startYear, ...offerPriceInput(p.offerPrice), ...(feedOverride ? { feedOverride } : {}) }, E),
-    [p, E, feedOverride, startYear]);
+    () => quote({ ...p, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...feed }, E),
+    [p, E, feed, startYear, clientKind]);
   // the same system at the rate in Settings: what the typed price is compared with, and where "back to Settings" goes
   const rateGross = useMemo(
-    () => (Number(p.offerPrice) > 0 ? quote({ ...p, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) }, E).e.grossCost : q.e.grossCost),
-    [p, E, feedOverride, startYear, q]);
+    () => (Number(p.offerPrice) > 0 ? quote({ ...p, startYear, costOverride: 0, ...feed }, E).e.grossCost : q.e.grossCost),
+    [p, E, feed, startYear, q]);
   // Money in the OFFER's currency (by default the workspace's: lei in Moldova)
   // at today's rate; the engine and the stored quote stay in EUR
   // (lib/money.js). Every figure below, and every panel handed `fmt`, follows it.
@@ -270,7 +303,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const fmt = moneyFormatter({ currency: offerCur, lang, fx: E?.fx });
   const nf = numFor(lang);
   const num = n => Math.round(Number(n) || 0).toLocaleString({ en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB");
-  const yrs = n => n === null ? "25+" : n === 0 ? tr("pp_immediate") : nf(n, 1);
+  // not paid back within the years the offer is worked out for (Settings): "20+" when that is 20, it always read "25+"
+  const yrs = n => n == null ? (Number(E.horizon) || 25) + "+" : n === 0 ? tr("pp_immediate") : nf(n, 1);
   // per-kWh prices need decimals, and 0.036 must not print as "0.04"
   const eurKwh = v => fmt.local ? fmt.perKwh(v) : "€" + Number(v).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
   // the system price per watt, in the offer's currency: "1,10 €/W", "21,78 lei/W"
@@ -310,18 +344,23 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // current pick.
   const sweepBase = useMemo(() => {
     const { batt, battKwh, ...rest } = p;
-    return { ...rest, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) };
-  }, [p, feedOverride, startYear]);
+    return { ...rest, startYear, clientKind, costOverride: 0, ...feed };
+  }, [p, feed, startYear, clientKind]);
+  // the other versions compared on the offer, at the prices the client will read (lib/offerOptions.js)
+  const optFigs = useMemo(() => p.options.map((o) => (Number(o?.kw) > 0
+    ? optionFigures({ ...p, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...feed }, [o], E)[0] : null)),
+    [p, E, feed, startYear, clientKind]);
 
   /* debounced autosave — MUST surface failure: a false "Saved" while the write
      was rejected (expired session, offline, RLS) silently loses the edit. */
   async function persist(next) {
+    setSaved("saving");
     try {
       const sb = supabaseBrowser();
       // ONE write with every column (lib/projectSave.js): a column a migration has not added yet is left out, and only that one;
       // any other failure is a failure. It used to be one write plus nine unchecked ones, so "Saved" could show while the BOM,
       // the roof design or the coordinates were lost.
-      const { error, dropped } = await saveProjectRow((row) => sb.from("projects").update(row).eq("id", initial.id), {
+      const { error, dropped, rows } = await saveProjectRow((row) => sb.from("projects").update(row).eq("id", initial.id).select("id, updated_at"), {
         title: next.title, client_name: next.client, address: next.address,
         market: next.market,
         kw: next.kw, price: next.price, cons: next.cons,
@@ -349,27 +388,41 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       setPriceNotKept(dropped.includes("offer_price") && Number(next.offerPrice) > 0);
       // a missing column stays missing until its migration runs: said once, and not sent again on every save
       for (const c of dropped) if (!missingCols.current.has(c)) { missingCols.current.add(c); console.warn(`${c} not stored: this database has not had its migration yet`); }
-      // The one status change the editor makes itself, draft to sent when the offer goes out: written
-      // only while the job is still a draft, so a job won, lost or signed meanwhile keeps its status.
+      // Edits kept on the device by an earlier version of the app may still say "sent" (sending now records itself,
+      // lib/offerServer.js): written only while the job is still a draft, so a job won or lost meanwhile keeps its status.
       if (!error && next.status === "sent" && statusRef.current === "draft") {
-        const { error: se } = await sb.from("projects").update({ status: "sent" }).eq("id", initial.id).eq("status", "draft");
+        const { data: sr, error: se } = await sb.from("projects").update({ status: "sent" }).eq("id", initial.id).eq("status", "draft").select("updated_at");
         if (!se) statusRef.current = "sent";
+        if (sr?.[0]?.updated_at) rowStamp.current = sr[0].updated_at;
       }
       // No signal: keep the edit on this device and save it when the signal
       // is back (lib/offline.js), instead of calling it a failure.
-      if (error && isNetworkError(error)) { if (saveOutbox(initial.id, next)) { setSaved("device"); return; } }
+      if (error && isNetworkError(error)) { if (saveOutbox(initial.id, next)) { setSaved("device"); return false; } }
       // Ukraine before supabase/add-ukrainian.sql has run: the database still
       // refuses the UA market. Say that, not "check your connection".
-      if (error && /projects_market_check/.test(error.message || "")) { setSaved("db"); return; }
+      if (error && /projects_market_check/.test(error.message || "")) { setSaved("db"); return false; }
+      // the database wrote no row: the sign-in has ended, or the quote was deleted or is no longer theirs. It answers without an error,
+      // so this used to read "Saved" while every edit was lost. The edit is kept on this device until it can be saved.
+      if (error?.message === NO_ROW) { saveOutbox(initial.id, next); setSaved("signin"); return false; }
       // "Saved" only now that everything this database can hold is written; the edit kept on the device is cleared only then
       setSaved(error ? "error" : "saved");
-      if (error) console.error("autosave failed:", error.message);
-      else clearOutbox(initial.id);
+      if (error) { console.error("autosave failed:", error.message); return false; }
+      if (rows?.[0]?.updated_at) rowStamp.current = rows[0].updated_at;
+      clearOutbox(initial.id);
+      setSaves((n) => n + 1);
+      return true;
     } catch (e) {
-      if (isNetworkError(e) && saveOutbox(initial.id, next)) { setSaved("device"); return; }
+      if (isNetworkError(e) && saveOutbox(initial.id, next)) { setSaved("device"); return false; }
       setSaved("error");
       console.error("autosave threw:", e?.message || e);
+      return false;
     }
+  }
+  useEffect(() => { persistRef.current = persist; });
+  // Everything typed so far, in the database now. The offer, its PDF and the invoice are made from what the database holds, so each waits
+  // for this first; when it cannot be saved nothing goes out, and the person is told why.
+  async function saveNow() {
+    if (!(await saver.current.flush())) throw new Error("not_saved");
   }
   // A quote that was just created has nothing in it yet: put the cursor in the client's name, so the
   // first thing typed lands there instead of after a click. Desktop only (a phone's keyboard would
@@ -387,10 +440,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     const flush = () => {
       const box = readOutbox(initial.id);
       if (!box) return;
+      // kept only in case the page closed before the save answered: once the row has moved on, that save (or a newer one) went through
+      if (box.closing && box.stamp !== rowStamp.current) { clearOutbox(initial.id); return; }
       pRef.current = box.data;
       setP(box.data);
       setSaved(navigator.onLine === false ? "device" : "saving");
-      if (navigator.onLine !== false) persist(box.data);
+      saver.current.push(box.data);
+      if (navigator.onLine !== false) saver.current.flush();
     };
     flush();
     window.addEventListener("online", flush);
@@ -405,14 +461,30 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!("title" in patch)) { const auto = nextAutoTitle(prev, next, lang); if (auto) next.title = auto; }
     pRef.current = next;
     setP(next); setSaved("saving");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => persist(next), 600);
+    saver.current.push(next);
   }
+  // Leaving within the 600 ms after the last keystroke used to lose it. Going to another page of the app saves it at once; closing the
+  // tab or putting the phone away also keeps a copy on the device, in case the save does not get through.
+  useEffect(() => {
+    const queue = saver.current;
+    const away = () => {
+      if (!queue.dirty()) return;
+      saveOutbox(initial.id, pRef.current, { closing: true, stamp: rowStamp.current });
+      queue.flush();
+    };
+    const hidden = () => { if (document.visibilityState === "hidden") away(); };
+    window.addEventListener("pagehide", away);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pagehide", away);
+      document.removeEventListener("visibilitychange", hidden);
+      if (queue.dirty()) queue.flush();
+    };
+  }, [initial.id]);
   // side-by-side comparison options (max 2 alternatives beyond the base quote)
   const setOption = (i, patch) => update({ options: p.options.map((o, j) => j === i ? { ...o, ...patch } : o) });
   const addOption = () => { if (p.options.length < 2) update({ options: [...p.options, { label: "", kw: p.kw, battKwh: 0 }] }); };
   const removeOption = (i) => update({ options: p.options.filter((_, j) => j !== i) });
-  useEffect(() => () => clearTimeout(timer.current), []);
   // /projects/<id>?docs=contract (from the Documents page) opens the legal
   // documents straight on that tab.
   useEffect(() => {
@@ -444,12 +516,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (at < 0 || !model) return;
     setBom(bom.map((l, i) => (i === at ? { ...l, brand: brand || l.brand, model } : l)));
   }
-  // as many of the quote's inverter as end the clipping
+  // as many of the quote's inverter as end the clipping, those on its other lines counted (the same model twice)
   function setInverterQty(n) {
     const bom = Array.isArray(pRef.current.bom) ? pRef.current.bom : [];
     const at = firstLine(bom, "inverter");
     if (at < 0 || !(n >= 1)) return;
-    setBom(bom.map((l, i) => (i === at ? { ...l, qty: Math.round(n) } : l)));
+    const rest = bom.reduce((s, l, i) => s + (i !== at && l?.kind === "inverter" ? Math.max(0, Math.round(Number(l.qty) || 0)) : 0), 0);
+    setBom(bom.map((l, i) => (i === at ? { ...l, qty: Math.max(1, Math.round(n) - rest) } : l)));
   }
   // as many panels as the quote's inverters take; a roof set to its own count follows the quote again, so the two agree
   function setPanelQty(n) {
@@ -478,8 +551,29 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     update({
       address: a.address, lat: a.lat, lon: a.lng,
       ...(moved && p.yieldOverride ? { yieldOverride: undefined, monthlyYieldShape: undefined } : {}),
+      ...operatorPrice(a.address),
     });
   }
+  // An address typed by hand is another place until a suggestion is picked: the pin goes, and the sun data found for the old pin with it
+  function typeAddress(s) {
+    const cur = pRef.current;
+    update({ address: s, lat: null, lon: null, ...(cur.lat != null && cur.yieldOverride ? { yieldOverride: undefined, monthlyYieldShape: undefined } : {}) });
+  }
+  // Premier Energy and FEE-Nord sell at different regulated prices: a quote still on the first one's price takes the other's when its
+  // address moves to the other's area. A price the installer typed stays.
+  function operatorPrice(address) {
+    const cur = pRef.current;
+    if (cur.market !== "MD") return {};
+    const where = { title: cur.title, install_progress: initial.install_progress };
+    const from = operatorOf({ ...where, address: cur.address }), to = operatorOf({ ...where, address });
+    const src = { rules: E.tariffRules, fx: E.fx, ...where };
+    if (from === to || Math.abs(Number(cur.price) - startingPrice("MD", { ...src, address: cur.address })) > 0.0015) return {};
+    return { price: startingPrice("MD", { ...src, address }) };
+  }
+  // the app's own starting price from before the tariff of 27 November 2026, still on this quote (lib/retailPrice.js)
+  const [oldPriceKept, setOldPriceKept] = useState(false);
+  const newTariff = !oldPriceKept && (p.status === "draft" || p.status === "sent")
+    ? priceUpdate({ market: p.market, price: p.price, address: p.address, title: p.title, install_progress: initial.install_progress }, { rules: E.tariffRules, fx: E.fx }) : null;
 
   // A side's fresh PVGIS yield has no shade in it: the side's saved shade, month by month, is taken off again
   // (lib/skyShare.js), so the quote never loses the shade the roof designer counted.
@@ -513,7 +607,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         : `address=${encodeURIComponent(p.address)}`;
       const r = await fetch(`/api/pvgis?${query}`);
       const j = await r.json();
-      if (j.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
+      if (j.yieldPerKwp) { setPvgisDown(false); update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape }); }
+      // the service itself does not answer (it closes for days for maintenance): nothing to correct in the address
+      else if (j.error === "pvgis_failed") { setPvgisDown(true); setFlowMsg({ text: st("pvgis_down", lang), retry: fetchPVGIS }); }
       else setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
     } catch {
       setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
@@ -526,26 +622,27 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // yield from its sides (the designer), not from this south-facing default, so it is left alone. The button stays for a
   // fresh lookup by hand, and a new place clears the old yield (pickAddress), which starts this again.
   const [pvgisTick, setPvgisTick] = useState(0);
+  const [pvgisDown, setPvgisDown] = useState(false);   // the solar service did not answer: said in the System step, with what is used meanwhile
   const pvgisAuto = useRef({ key: "", tries: 0 });
   useEffect(() => {
     const cur = pRef.current;
     if (cur.lat == null || cur.lon == null || cur.yieldOverride || cur.status !== "draft") return;
     if ((Array.isArray(cur.siteDesign?.sides) ? cur.siteDesign.sides : []).some((x) => x.count > 0)) return;
     const key = `${Number(cur.lat).toFixed(5)},${Number(cur.lon).toFixed(5)}`;
-    const st = pvgisAuto.current;
-    if (st.key !== key) { st.key = key; st.tries = 0; }
-    if (st.tries >= 4) return;
+    const auto = pvgisAuto.current;
+    if (auto.key !== key) { auto.key = key; auto.tries = 0; }
+    if (auto.tries >= 4) return;
     let gone = false;
     const timer = setTimeout(async () => {
-      st.tries += 1;
+      auto.tries += 1;
       let j = null;
       try { const r = await fetch(`/api/pvgis?lat=${cur.lat}&lon=${cur.lon}`); j = r.ok ? await r.json() : null; } catch { j = null; }
       if (gone) return;
       const now = pRef.current;
       const same = now.lat === cur.lat && now.lon === cur.lon && !now.yieldOverride;
-      if (same && j?.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
-      else if (same) setPvgisTick((n) => n + 1);
-    }, [0, 8000, 30000, 90000][st.tries]);
+      if (same && j?.yieldPerKwp) { setPvgisDown(false); update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape }); }
+      else if (same) { setPvgisDown(true); setPvgisTick((n) => n + 1); }
+    }, [0, 8000, 30000, 90000][auto.tries]);
     return () => { gone = true; clearTimeout(timer); };
   }, [p.lat, p.lon, p.yieldOverride, p.status, pvgisTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -559,8 +656,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // current drawn layout implies — same engine call as the main quote above,
   // just with kw swapped for the layout's, so the two can never disagree.
   const computeSiteDesignQuote = useCallback((kw, extra) =>
-    quote({ ...p, kw, ...offerPriceInput(p.offerPrice), ...(extra || {}), ...(feedOverride ? { feedOverride } : {}) }, E),
-    [p, E, feedOverride]);
+    quote({ ...p, kw, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...(extra || {}), ...feed }, E),
+    [p, E, feed, startYear, clientKind]);
 
   // the roof side that holds most of the panels: the one the structural loads read (they read
   // the first side drawn, which on a roof with a small dormer drawn first was the wrong one)
@@ -628,6 +725,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // An offer is never sent without makes and models: a quote with no equipment gets the starter system (the
   // installer's catalog first, else the supplier catalog), saved before the offer is made and said in the share panel.
   const [equipNote, setEquipNote] = useState(false);
+  const [histTick, setHistTick] = useState(0);   // the versions list reads again
+  const [makingOffer, setMakingOffer] = useState(false);
   async function ensureEquipment() {
     const cur = pRef.current;
     if (Array.isArray(cur.bom) && cur.bom.length) return;
@@ -636,7 +735,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!bom?.length) return;
     const next = { ...cur, bom, ...powerPatch(bom, { follow }) };
     pRef.current = next; setP(next);
-    await persist(next);
+    saver.current.push(next);
     setEquipNote(true);
   }
 
@@ -644,38 +743,71 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // keeps the message of the button that asked
   // refusals the installer fixes in the editor (no retry button): a price that is not one for a kWh, or a quote with no system yet
   const refused = (e) => e?.message === "price_range" || e?.message === "no_system";
-  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : e?.message === "no_system" ? st("no_system_offer", lang) : fallback);
-
-  async function makeProposal() {
+  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : e?.message === "no_system" ? st("no_system_offer", lang)
+    : e?.message === "not_saved" ? st("not_saved_offer", lang) : /^fee_hold/.test(e?.message || "") ? feeT("e_hold_offers", lang) : fallback);
+  /** The last edit on record, then the link showing the quote as it is now ({ code, updated, version, history }). */
+  async function getOffer({ update = true } = {}) {
     await ensureEquipment();
-    let code;
-    try { code = await sendOffer(initial.id); } catch (e) {
-      if (refused(e)) { setFlowMsg({ text: offerFail(e, "") }); return null; }
-      throw e;
+    await saveNow();
+    const r = await offerLink(initial.id, { update });
+    setOfferCode(r.code);
+    if (r.updated) {
+      setStale(null);
+      // the earlier versions are kept once add-proposal-versions.sql has run (lib/proposalVersions.js)
+      const key = { saved: "upd_saved", needs_db: "upd_needs_db", failed: "upd_failed" }[r.history];
+      if (key && pRef.current.status !== "draft") setRefreshMsg({ ok: r.history === "saved", text: ovt(key, lang, { n: r.version }) });
+      setHistTick((n) => n + 1);
     }
-    setPropUrl(`${location.origin}/p/${code}`);
-    if (p.status === "draft") update({ status: "sent" });
-    return code;
+    return r;
   }
 
-  // One tap from the header to the client's messenger, the way Moldovan
-  // clients actually get links: makes (or reuses) the offer link, marks the
-  // quote sent, and opens Viber or WhatsApp with the message and link written.
-  // WhatsApp goes straight to the client's chat when their phone is known
-  // (lib/actions.js offerPhone); Viber always lets you pick the contact.
+  /** The offer has left for the client: a draft becomes sent, once (lib/offerServer.js). True when it is on record. */
+  async function markSent(via) {
+    const r = await markOfferSent(initial.id, via).catch(() => null);
+    if (!r?.ok) { const text = ovt("sent_fail", lang); setSentMsg({ ok: false, text }); return false; }
+    nowSent(r.sentAt);
+    return true;
+  }
+  function nowSent(at) {
+    setPdfAsk(false);
+    if (at) setSentAt(at);
+    if (pRef.current.status !== "draft") return;
+    const next = { ...pRef.current, status: "sent" };
+    pRef.current = next; statusRef.current = "sent"; setP(next);
+    setSentMsg({ ok: true, text: ovt("sent_now", lang) });
+    setHistTick((n) => n + 1);
+  }
+
+  // The send window: it gets the link ready with the quote as it is now. Opening it sends nothing; the ways to send
+  // inside it do. An offer the client already has moves to a new version here, which is what its button says.
+  async function makeProposal() {
+    if (makingOffer) return null;   // a second press while the first is on its way
+    setMakingOffer(true);
+    setFlowMsg(null); setSentMsg(null); setRefreshMsg(null);
+    let r;
+    try { r = await getOffer({ update: true }); } catch (e) {
+      setFlowMsg({ text: offerFail(e, tr("send_fail")), retry: refused(e) ? null : makeProposal });
+      return null;
+    } finally { setMakingOffer(false); }
+    offerPhone(initial.id).then(setWaPhone).catch(() => { /* WhatsApp then asks who to send it to */ });
+    setEmailTo((cur) => cur || pRef.current.clientEmail || "");
+    setPropUrl(`${location.origin}/p/${r.code}`);
+    return r.code;
+  }
+
+  // One tap to the client's messenger, the way Moldovan clients actually get links: the current version, marked sent,
+  // and Viber or WhatsApp opened with the message and link written. WhatsApp goes straight to the client's chat when
+  // their phone is known (lib/actions.js offerPhone); Viber always lets you pick the contact.
   async function sendVia(app) {
     // the WhatsApp tab opens inside the click, before any await, or a phone's popup blocker eats it
     const tab = app === "wa" ? window.open("", "_blank") : null;
     setSendingVia(app);
     setFlowMsg(null);
     try {
-      await ensureEquipment();
-      const [code, phone] = await Promise.all([
-        propUrl ? propUrl.split("/p/")[1] : sendOffer(initial.id),
-        app === "wa" ? offerPhone(initial.id).catch(() => "") : "",
-      ]);
-      if (p.status === "draft") update({ status: "sent" });
-      const msg = tr("wa_message", { client: p.client || tr("your_client"), company: companyName, url: `${location.origin}/p/${code}` });
+      const { code } = await getOffer({ update: true });
+      const phone = app === "wa" ? await offerPhone(initial.id).catch(() => "") : "";
+      if (!(await markSent(app === "wa" ? "whatsapp" : "viber"))) setFlowMsg({ text: ovt("sent_fail", lang) });
+      const msg = tr("wa_message", { client: pRef.current.client || tr("your_client"), company: companyName, url: `${location.origin}/p/${code}` });
       if (app === "wa") {
         const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
         if (tab) { tab.opener = null; tab.location.href = url; } else window.location.href = url;
@@ -690,36 +822,25 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     }
   }
 
-  // The link itself never changes (createProposal is idempotent by design —
-  // never bait-and-switch a client), but everything the link SHOWS is frozen
-  // at first-generate time. Edited the BOM, drawn the roof, changed the price
-  // since then? Nothing reaches the client until this runs. Refuses server-side
-  // once the client has actually accepted — see regenerateProposal's own comment.
-  async function refreshProposal() {
-    setRefreshing(true); setRefreshMsg(null);
-    try {
-      await ensureEquipment();
-      const r = feeHoldAnswer(await regenerateProposal(initial.id));
-      // the offer is now version n; the earlier ones are kept once add-proposal-versions.sql has run (lib/proposalVersions.js)
-      const key = { saved: "upd_saved", needs_db: "upd_needs_db", failed: "upd_failed" }[r?.history];
-      setRefreshMsg({ ok: r?.history === "saved", text: key ? ovt(key, lang, { n: r.version }) : tr("prop_refreshed") });
-      setHistTick((n) => n + 1);
-    } catch (e) {
-      setRefreshMsg({ ok: false, text: e.message === "already_accepted" ? tr("prop_refresh_accepted") : /^fee_hold/.test(e.message) ? feeT("e_hold_offers", lang) : offerFail(e, tr("prop_refresh_err")) });
-    } finally {
-      setRefreshing(false);
-    }
-  }
+  // The offer never changes under a client by itself: what the link shows is frozen until a new version is sent. So
+  // while the offer is out, the quote is compared with the version they read, after every save (lib/offerServer.js).
+  const isOut = p.status === "sent" && !!offerCode;
+  useEffect(() => {
+    if (!isOut || saved !== "saved") return;
+    let live = true;
+    const id = setTimeout(() => offerState(initial.id).then((r) => {
+      if (live && r && !r.error) setStale(r.changes?.length ? { at: r.at, changes: r.changes } : null);
+    }).catch(() => { /* offline: said after the next save */ }), 900);
+    return () => { live = false; clearTimeout(id); };
+  }, [isOut, saved, initial.id, histTick]);
 
   // The preview (app/offer-preview/[id]): the offer and its PDF exactly as the client would receive them if sent now,
   // with the earlier versions. The tab opens inside the click (popup blockers), the last edit is saved first, then the
   // tab goes to the preview. Nothing is sent or recorded.
-  const [histTick, setHistTick] = useState(0);
   async function openPreview() {
     const tab = window.open("", "_blank");
     showPreparing(tab, { title: ovt("preparing", lang), note: ovt("preparing_note", lang), lang });
-    clearTimeout(timer.current);
-    try { await persist(pRef.current); } catch { /* the preview shows what is saved */ }
+    if (!(await saver.current.flush())) { if (tab) tab.close(); setFlowMsg({ text: st("not_saved_offer", lang), retry: openPreview }); return; }
     const url = `/offer-preview/${initial.id}`;
     if (tab) { tab.opener = null; tab.location.href = url; } else router.push(url);
   }
@@ -730,42 +851,24 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     showPreparing(tab, { title: tr("pdf_preparing"), note: tr("pdf_preparing_note"), lang });
   }
 
+  // Looking at the PDF is not sending it. A draft's PDF shows the quote as it is now, and afterwards the page asks
+  // whether the client got it; an offer already out gives the PDF of the version the client has (the bar says so).
   async function downloadPdf() {
-    // The installed app: the PDF opens in the app's own viewer, with an X and
-    // Save (lib/openPdf.js). Opened like a page, it used to fill the app with
-    // no way back.
-    if (isStandalone()) {
-      let code = propUrl ? propUrl.split("/p/")[1] : null;
-      if (!code) { try { code = await sendOffer(initial.id); } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf }); return; } }
-      if (p.status === "draft") update({ status: "sent" });
-      openPdfInApp(`/api/proposal/${code}/pdf`, p.title || "");
-      return;
-    }
-    // Open the tab synchronously, inside the click gesture, so mobile popup
-    // blockers don't swallow it — they do when window.open runs after an await,
-    // which is why "Download PDF" appeared to do nothing on a phone.
-    const tab = window.open("", "_blank");
-    preparing(tab);
+    const inApp = isStandalone();
+    // Open the tab synchronously, inside the click gesture, so mobile popup blockers don't swallow it. The installed
+    // app shows the PDF in its own viewer, with an X and Save (lib/openPdf.js), instead of filling the app.
+    const tab = inApp ? null : window.open("", "_blank");
+    if (!inApp) preparing(tab);
     setFlowMsg(null);
-    let code = propUrl ? propUrl.split("/p/")[1] : null;
     try {
-      await ensureEquipment();
-      // createProposal is idempotent (returns the existing code), so this does
-      // NOT open the share modal — that's why it no longer mirrors "Generate".
-      if (!code) code = await sendOffer(initial.id);
+      const { code } = await getOffer({ update: false });
+      const url = `/api/proposal/${code}/pdf`;
+      if (inApp) openPdfInApp(url, pRef.current.title || ""); else if (tab) tab.location.href = url; else window.location.href = url;
+      if (pRef.current.status === "draft") setPdfAsk(true);
     } catch (e) {
       if (tab) tab.close();
       setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf });
-      return;
     }
-    if (p.status === "draft") update({ status: "sent" });
-    // Clean, server-rendered PDF: headless Chromium with displayHeaderFooter:false,
-    // so there's NO browser header/footer stamp (page title, URL, date) the way
-    // a client-side window.print() leaves. Chromium is pre-warmed when the share
-    // panel opens (see the effect below), so this is a short wait, and the tab
-    // shows the actual PDF — saveable on desktop and on a phone.
-    const url = `/api/proposal/${code}/pdf`;
-    if (tab) tab.location.href = url; else window.location.href = url;
   }
 
   // Chromium's cold launch is ~3.5s. Kick it off when the share modal appears so
@@ -776,22 +879,34 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     fetch("/api/proposal/warm", { method: "POST", keepalive: true }).catch(() => { });
   }, [propUrl, invOpen]);
 
-  // Signed (from the rail, or before an invoice): record it (activity, CRM hook, the fee), then save the status
-  // through this editor's own autosave, so a pending edit still waiting on its timer cannot write the old status back.
+  // Escape closes the window that is open: the link to send, the invoice, the question before signing
+  useEffect(() => {
+    if (!propUrl && !invOpen && !signAsk) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") { setPropUrl(null); setInvOpen(false); setSignAsk(false); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [propUrl, invOpen, signAsk]);
+
+  // Signed (from the rail, or before an invoice). The last edit is saved first: the first invoice is a share of the
+  // price on record, and the question says that amount (components/ChangeHost.jsx). True when it was marked.
   async function markSigned() {
-    clearTimeout(timer.current);
-    await markProjectWon(initial.id);
+    if (!(await saver.current.flush())) { setFlowMsg({ text: tr("save_failed"), retry: markSigned }); return false; }
+    const r = await requestChange({ kind: "won", ids: [initial.id] }).catch(() => ({ ok: false, lost: true }));
+    if (r.lost) setFlowMsg({ text: tr("save_failed"), retry: markSigned });
+    if (!r.ok) return false;
     const next = { ...pRef.current, status: "won" };
     pRef.current = next;
     statusRef.current = "won";
     setP(next);
-    await persist(next);
     router.refresh();
+    return true;
   }
-  // an invoice is issued for a signed job; a quote still out asks to mark it signed first
+  // The job's invoices: in stages, on their own page; a job with the older single proforma opens that. An offer not
+  // signed yet asks to be marked signed first, and signing issues the first stage by itself.
   function openInvoice() {
-    if (pRef.current.status === "won") setInvOpen(true);
-    else setSignAsk(true);
+    if (pRef.current.status !== "won") { if (jobFee?.preview) setSignAsk(true); else markSigned(); return; }
+    if (staged) router.push(`/projects/${initial.id}/billing`);
+    else setInvOpen(true);
   }
 
   // The PDF is of an issued invoice: Download issues it first (the one click that draws the number), then opens it.
@@ -800,13 +915,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     preparing(w);
     setInvMsg(null);
     try {
+      await saveNow();
       const r = await issueInvoice(initial.id, depPct);
       if (!r?.ok) throw new Error("issue");
       const url = `/api/projects/${initial.id}/invoice${depPct > 0 ? `?deposit=${depPct}` : ""}`;
       if (w) w.location.href = url; else window.open(url, "_blank", "noopener");
-    } catch {
+    } catch (e) {
       w?.close();
-      setInvMsg({ ok: false, text: tr("inv_issue_fail") });
+      setInvMsg({ ok: false, text: e?.message === "not_saved" ? st("not_saved_inv", lang) : tr("inv_issue_fail") });
     }
   }
 
@@ -814,6 +930,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!invTo.trim()) return;
     setInvBusy(true); setInvMsg(null);
     try {
+      await saveNow();
       const r = await fetch(`/api/projects/${initial.id}/invoice`, {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ to: invTo.trim(), deposit: depPct }),
@@ -821,8 +938,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       const d = await r.json().catch(() => ({}));
       if (r.ok) setInvMsg({ ok: true, text: tr("email_sent_to", { to: invTo.trim() }) });
       else setInvMsg({ ok: false, text: d.error === "email_not_configured" ? tr("email_off") : d.error === "demo_only" ? feeT("demo_only", lang) : tr("email_failed") });
-    } catch {
-      setInvMsg({ ok: false, text: tr("email_failed") });
+    } catch (e) {
+      setInvMsg({ ok: false, text: e?.message === "not_saved" ? st("not_saved_inv", lang) : tr("email_failed") });
     } finally { setInvBusy(false); }
   }
 
@@ -836,7 +953,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         body: JSON.stringify({ to: emailTo.trim() }),
       });
       const d = await r.json().catch(() => ({}));
-      if (r.ok) setEmailMsg({ ok: true, text: tr("email_sent_to", { to: emailTo.trim() }) });
+      // the server marked it sent with the mail itself
+      if (r.ok) { setEmailMsg({ ok: true, text: tr("email_sent_to", { to: emailTo.trim() }) }); if (d.marked !== false) nowSent(d.sentAt); }
       else setEmailMsg({ ok: false, text: d.error === "email_not_configured" ? tr("email_off") : d.error === "fee_hold_offers" ? feeT("e_hold_offers", lang) : d.error === "demo_only" ? feeT("demo_only", lang) : tr("email_failed") });
     } catch {
       setEmailMsg({ ok: false, text: tr("email_failed") });
@@ -849,7 +967,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // Proposal validity: a sent quote is valid for `quoteValidityDays` from when the
   // link was created; older = stale (panel/inverter prices drift — flag it).
   const validityDays = E.quoteValidityDays || 30;
-  const validUntilDate = proposalSentAt ? new Date(new Date(proposalSentAt).getTime() + validityDays * 86400000) : null;
+  const validUntilDate = sentAt ? new Date(new Date(sentAt).getTime() + validityDays * 86400000) : null;
   const quoteStale = validUntilDate ? validUntilDate.getTime() < Date.now() : false;
   // app timezone, so this matches the date printed on the client's PDF
   const validUntilStr = validUntilDate ? fmtDate(validUntilDate, { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB") : null;
@@ -864,8 +982,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // euro (a fair choice anywhere) and is offered the local currency in one click.
   function changeMarket(m) {
     const patch = { market: m };
-    const oldDef = (MARKETS[p.market] || {}).defaultPrice;
-    if (MARKETS[m] && Math.abs((p.price || 0) - (oldDef || 0)) < 0.0015) patch.price = MARKETS[m].defaultPrice;
+    const src = { rules: E.tariffRules, fx: E.fx, address: p.address, title: p.title, install_progress: initial.install_progress };
+    if (MARKETS[m] && Math.abs((p.price || 0) - startingPrice(p.market, src)) < 0.0015) patch.price = startingPrice(m, src);
     const c = currencyOnMarketChange({ offerCurrency: p.offerCurrency, workspaceCurrency, from: p.market, to: m });
     patch.offerCurrency = c.offerCurrency;
     setCurNote(c.note);
@@ -884,49 +1002,47 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // A demo-style .check toggle row.
 
   // The margin behind the price, from the same bill-of-materials total BomCard shows.
-  const materials = bomTotal(p.bom);
-  const margin = q.e.grossCost - materials;
-  const marginPct = q.e.grossCost > 0 ? Math.round((margin / q.e.grossCost) * 100) : 0;
-  const clientLine = [p.client, String(p.address || "").split(",").slice(0, 2).join(",").trim()].filter(Boolean).join(", ");
+  const clientLine = [p.client !== p.title && p.client, String(p.address || "").split(",").slice(0, 2).join(",").trim()].filter(Boolean).join(", ");
+  // without the VAT the installer passes on, and marked when the work itself is not among the costs (lib/margin.js)
+  const mg = quoteMargin({ grossEur: q.e.grossCost, bom: p.bom, vatPct: vatRatePct });
+  const materials = mg.costs, margin = mg.margin, marginPct = mg.pct;
 
-  // The job's own cards (lib/jobFees.js fee, the install steps, on site, the grid file, the portfolio). In their
-  // own tab once the job is signed or its grid file is under way; under the results before that.
+  // The job (JobSteps.jsx): one list of seven steps, each holding what it needs. In its own tab once the offer is signed, or
+  // while it is out, where the operator's papers can be prepared before the client signs.
   const gridShown = (isMD || isUA) && (p.status !== "draft" || !!initial.install_progress?.gridFile);
   const jobTab = p.status === "won" || gridShown;
-  // each card that always draws something sits in a section with its own id, so the job's summary can lead to it (#job-grid ...)
-  const signedShown = !!(signed && (signed.signature || signed.signerName));
-  const jobCards = [
-    signedShown && <div key="signed" id="job-signed" className="qj-sec"><SignedContract signed={signed} lang={lang} /></div>,
-    /* VoltMira's fee for this job: what it will cost, free, on a statement, paid, or nothing when the client gave up (lib/jobFees.js) */
+  const jobProg = railProg || initial.install_progress || {};
+  const gridPart = (step) => gridShown ? (
+    <GridFile key={step + p.market + JSON.stringify(jobProg.gridFile || null)} step={step} main={p.status === "won"} projectId={initial.id} market={p.market}
+      address={[p.address, p.title].filter(Boolean).join(", ")} initial={jobProg.gridFile} lang={lang} onProgress={setRailProg} onDetails={setGridDetails}
+      onAnnex={() => { setLegalTab("annex"); setLegalDocsOpen(true); }}
+      client={{ client_name: p.client || "", client_email: p.clientEmail || "", address: p.address || "", client_kind: initial.client_kind || null }}
+      submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }} />
+  ) : null;
+  const sitePart = (part) => (
+    <SiteRecord key={part} part={part} projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName}
+      clientName={p.client || ""} clientLang={initial.client_lang || null} quoteCounts={quoteCounts(p.bom)} />
+  );
+  const parts = {
+    contract: signed && (signed.signature || signed.signerName) ? <SignedContract signed={signed} lang={lang} /> : null,
+    permit: gridPart("permit"),
+    order: <JobParts bom={p.bom} projectId={initial.id} lang={lang} refreshKey={JSON.stringify(jobProg)} />,
+    install: sitePart("work"),
+    grid: gridPart("grid"),
+    commission: sitePart("handover"),
+  };
+  const jobMain = [
+    /* VoltMira's fee for this job, while fees are on (lib/jobFees.js) */
     jobFee && <div key="fee" id="job-fee" className="qj-sec"><FeeCard projectId={initial.id} lang={lang} status={p.status} state={jobFee} open={feeOpen}
       onGaveUp={() => { const next = { ...pRef.current, status: "lost" }; pRef.current = next; statusRef.current = "lost"; setP(next); }} /></div>,
-    p.status === "won" && <div key="steps" id="job-steps" className="qj-sec"><InstallChecklist key={"steps" + (railProg ? JSON.stringify(railProg) : "init")} projectId={initial.id}
-      initial={railProg || initial.install_progress} lang={lang} /></div>,
-    /* The grid-connection file, Moldova's or Ukraine's: from the moment the offer is out (some installers apply
-       for the approval before the client signs). */
-    gridShown && <div key="grid" id="job-grid" className="qj-sec"><GridFile key={"grid" + p.market + (railProg?.gridFile ? JSON.stringify(railProg.gridFile) : "")} projectId={initial.id}
-      market={p.market} address={[p.address, p.title].filter(Boolean).join(", ")}
-      initial={(railProg || initial.install_progress)?.gridFile} lang={lang}
-      client={{ client_name: p.client || "", client_email: p.clientEmail || "", address: p.address || "", client_kind: initial.client_kind || null }} submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }} /></div>,
-    /* on site: checklist, serial numbers, photos and the client's signature, with no signal too (Phase 3) */
-    p.status === "won" && <div key="site" id="job-site" className="qj-sec"><SiteRecord projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName}
-      clientName={p.client || ""} clientLang={initial.client_lang || null} quoteCounts={quoteCounts(p.bom)} /></div>,
+    <JobSteps key="steps" lang={lang} signedOn={signed?.acceptedAt ? mdDayKey(Date.parse(signed.acceptedAt)) : null} parts={parts} onSign={markSigned} onProgress={setRailProg}
+      project={{ id: initial.id, status: p.status, market: p.market, install_progress: jobProg, invoice_no: initial.invoice_no || null, commissioned_at: initial.commissioned_at || null, client: p.client || "" }} />,
+  ].filter(Boolean);
+  const jobExtras = [
     /* A signed job in Moldova or Ukraine goes into a portfolio for a lender (renders nothing otherwise). */
     <AddToPortfolio key="portfolio" projectId={initial.id} lang={lang} status={p.status} market={p.market} />,
     /* the Studio job this quote belongs to, when one is linked */
     <StudioJobLine key="studio" projectId={initial.id} kw={p.kw} lang={lang} />,
-  ].filter(Boolean);
-  // on a phone these job cards stay open (the fee, the install steps, the grid file, the on-site record); the
-  // contract details, the portfolio and the Studio line fold (components/FoldColumn.jsx)
-  const keepJobCard = (c) => /^(fee|steps|grid|site)/.test(String(c.key || ""));
-  // A signed job (or one whose grid file is under way) has two pages, the quote and the job, laid out alike (2026-12-08): the cards
-  // in the wide column, the summary beside them. The switch between them is pinned at the top.
-  const jobSections = [
-    signedShown && ["job-signed", st("js_signed", lang)],
-    jobFee && ["job-fee", st("js_fee", lang)],
-    p.status === "won" && ["job-steps", st("js_steps", lang)],
-    gridShown && ["job-grid", st("js_grid", lang)],
-    p.status === "won" && ["job-site", st("js_site", lang)],
   ].filter(Boolean);
   /* ---- the power from the panels (lib/panelSizing.js) ---- */
   const pp = useMemo(() => panelPower(p.bom), [p.bom]);
@@ -941,15 +1057,21 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setFollow(true); setMmAnswered(true);
     if (cur?.known && cur.kwp > 0) update({ kw: cur.kwp });
   };
-  const keepTyped = () => setMmAnswered(true);
-  const mismatch = !mmAnswered && !follow && pp?.known && pp.kwp > 0 && !powerAgrees(p.kw, pp);
+  // the answer "keep" holds for these two figures, on this device: the question used to come back at every opening of the quote
+  const mmKey = `voltmira_kw_kept_${initial.id}`, mmPair = `${Number(p.kw)}|${pp?.kwp ?? 0}`;
+  const [mmKept, setMmKept] = useState("");
+  useEffect(() => { try { setMmKept(localStorage.getItem(mmKey) || ""); } catch { /* asked again */ } }, [mmKey]);
+  const keepTyped = () => { setMmAnswered(true); setMmKept(mmPair); try { localStorage.setItem(mmKey, mmPair); } catch { /* asked again next time */ } };
+  // never on a signed job: its power is what the client signed
+  const mismatch = p.status !== "won" && !mmAnswered && mmKept !== mmPair && !follow && pp?.known && pp.kwp > 0 && !powerAgrees(p.kw, pp);
   const mainPanel = pp?.lines?.length ? pp.lines.reduce((a, b) => (b.qty * b.watt > a.qty * a.watt ? b : a), pp.lines[0]) : null;
 
   // what each step needs before it counts as filled: its number turns green (no tick)
-  const sent = !!(proposalSentAt || propUrl || p.status !== "draft");
-  // A new quote starts at the database's 5,000 kWh (supabase/schema.sql). Left there, the step reads "to check", never done:
-  // an offer must not go out on a consumption nobody looked at.
-  const consDefault = !p.useMonthly && Number(p.cons) === 5000;
+  const sent = p.status !== "draft";
+  // A new quote starts at the database's 5,000 kWh (supabase/schema.sql), one sized for a contact with no bill at a typical
+  // home's 4,200 (lib/leadSizing.js). Left there, the step reads "to check", never done: an offer must not go out on a
+  // consumption nobody looked at.
+  const consDefault = !p.useMonthly && [5000, NO_BILL_KWH].includes(Number(p.cons));
   // a new quote opens empty (lib/newQuote.js BLANK_QUOTE): 0 kW reads "choose the system", never a 0 lei offer
   const noSystem = !(Number(p.kw) > 0);
   const done = {
@@ -968,14 +1090,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setTimeout(() => document.getElementById("bom")?.scrollIntoView({ block: "start" }), 30);
   };
 
-  // where the job is in the workflow and the one next thing to do (lib/workflow.js): in the Offer step while the offer is
-  // out, at the head of the Job tab once the job is signed; one instance, so #workflow always finds it
+  // where the offer is and the one next thing to do (lib/workflow.js), in the Offer step while it is out; once signed, the
+  // job's own steps take over, #workflow with them
   const rail = (
     <WorkflowRail projectId={initial.id} lang={lang} status={p.status} hideSend
       onAction={async (a) => {
         if (a.type === "send" || a.type === "copy_link") { makeProposal(); return true; }
         if (a.type === "invoice") { openInvoice(); return true; }
-        if (a.type === "won") { await markSigned(); return true; }
+        if (a.type === "won") return (await markSigned()) ? true : "stay";
         return false;
       }}
       onChange={({ installProgress, gridFile }) => {
@@ -991,18 +1113,100 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const c = {
     consDefault,
     lang, tr, p, pRef, update, fmt, nf, num, yrs, E, q, initial, team, catalog, canEditTechnical,
-    clientRef, pickAddress, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
+    clientRef, pickAddress, typeAddress, optFigs, clientKind, setClientKind, pvgisDown, makingOffer, feedEur: feed.feedOverride, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
     designRoof: () => setSiteDesignerOpen("auto"), setLineModel, setInverterQty, setPanelQty,
     prosumerWarn, prosumerLimitKw,
     consEff, mkt, isMD, isUA, buyback, sweepBase, applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh,
     pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX,
     fin, disc, setDisc, lifetime, netProfit, grants, vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn,
-    rateGross, priceNotKept, noSystem,
-    cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia, sendingVia, histTick, rail, jobTab, jobCards, sent,
+    rateGross, priceNotKept, noSystem, coverage, onIntro: () => setSaves((n) => n + 1),
+    cnedOn, validityDays, validUntilStr, quoteStale, sentAt, openPreview, sendVia, sendingVia, histTick, rail, sent, manyMarkets, supportOn, meName,
   };
 
+  const dateLoc = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
+  /* ---- the house on top, and what each step holds */
+  const [first] = useState({ address: initial.address, lat: p.lat, lon: p.lon });
+  const house = useHouse({ id: initial.id, p, was: first, place, lang });
+  // with a point on the map the house is marked by drawing its roof; without one, the address comes first
+  const markHouse = () => { if (p.lat != null && p.lon != null) setSiteDesignerOpen(true); else showField("client", "#q-house"); };
+  const noAddress = p.lat == null && !String(p.address || "").trim();
+  const notes = {
+    client: !String(p.client || "").trim() ? st("n_name", lang) : noAddress ? st("n_addr", lang) : house.sure ? st("n_filled", lang) : st("n_mark", lang),
+    consum: done.consum ? st("n_kwh", lang, { v: num(consEff) }) : st("n_check", lang),
+    sistem: noSystem ? st("n_missing", lang) : `${nf(Number(p.kw), p.kw >= 100 ? 0 : 2)}\u00a0${st("u_kwp", lang)}`,
+    pret: Number(p.offerPrice) > 0 ? st("n_own", lang) : st("n_rate", lang),
+    oferta: stale && isOut ? st("n_new", lang) : tr("st_" + p.status),
+  };
+
+  /* ---- the one amber button: on to the next step, and at the end what sending still needs, or sending */
+  const toStep = (id) => { goStep(id); requestAnimationFrame(() => document.getElementById("qs-" + id)?.focus({ preventScroll: true })); };
+  const nextStep = STEPS[STEPS.findIndex((s) => s.id === step) + 1];
+  const stepName = (id) => st(STEPS.find((s) => s.id === id).label, lang);
+  const lacks = p.status === "won" ? null : noSystem ? "sistem" : !priceInRange(p.price) ? "consum" : null;   // lib/actions.js createProposal refuses these
+  const main = nextStep ? { label: st("next", lang, { s: st(nextStep.label, lang) }), onClick: () => toStep(nextStep.id) }
+    : lacks ? { label: st("fill", lang, { s: stepName(lacks) }), onClick: () => toStep(lacks) }
+    : { label: p.status === "won" ? st("offer_link", lang) : stale && isOut ? ovt("stale_btn", lang) : isOut ? st("resend", lang) : st("send", lang), quiet: p.status === "won",
+      busy: sending, onClick: async () => { setSending(true); try { await makeProposal(); } finally { setSending(false); } } };
+
+  /* ---- the client's phone: a part of it pressed opens the field it comes from. On a small screen it fills the screen, as one step of the
+     browser's history, so Back closes it; what was pressed waits until it is closed, or its step would be written on the wrong page */
+  const small = usePhone();
+  function showField(id, sel) {
+    if (id !== step) goStep(id, { scroll: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      if (el.getAttribute("aria-expanded") === "false") el.click();
+      el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.6 ? "start" : "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const field = el.matches("input, textarea, select, button") ? el : el.querySelector("input:not([type=file]):not(:disabled), textarea:not(:disabled), select, button, a");
+      field?.focus({ preventScroll: true });
+      el.classList.remove("eb-lit"); void el.offsetWidth; el.classList.add("eb-lit");
+      setTimeout(() => el.classList.remove("eb-lit"), 1700);
+    }));
+  }
+  const fieldNow = useRef(showField);
+  useEffect(() => { fieldNow.current = showField; });
+  const pressPart = (id, sel) => { if (small && see) { waiting.current = [id, sel]; history.back(); } else showField(id, sel); };
+  const openSee = () => { history.pushState({ ...history.state, vmSee: 1 }, "", location.href); setSee(true); };
+  const closeSee = () => { if (see) history.back(); };
+  useEffect(() => {
+    if (!see) return undefined;
+    const root = document.documentElement, away = () => {
+      setSee(false);
+      const to = waiting.current;
+      waiting.current = null;
+      if (to) fieldNow.current(...to); else requestAnimationFrame(() => document.getElementById("eb-see")?.focus({ preventScroll: true }));
+    };
+    const esc = (e) => { if (e.key === "Escape") history.back(); };
+    root.classList.add("eb-lock");
+    document.getElementById("eb-shut")?.focus();
+    window.addEventListener("popstate", away);
+    document.addEventListener("keydown", esc);
+    return () => { root.classList.remove("eb-lock"); window.removeEventListener("popstate", away); document.removeEventListener("keydown", esc); };
+  }, [see]);
+  // the screen grew past the small layout while it was open
+  useEffect(() => { if (!small && see) history.back(); }, [small, see]);
+
+  const who = String(p.client || "").trim() || st("ph_client", lang);
+  const staleDay = stale ? fmtDate(stale.at, dateLoc, { day: "numeric", month: "short" }) : "";
+  const press = noSystem || p.status === "won" ? "" : " " + st("ph_press", lang);
+  const says = stale && isOut ? (
+    <><b>{ovt("stale_h", lang, { d: staleDay })}</b> {ovt("stale_p", lang, { list: changeList(stale.changes, lang, nf) })} {st("ph_new", lang)}{step !== "oferta" && <> <button type="button" className="ct-link" onClick={makeProposal}>{ovt("stale_btn", lang)}</button></>}</>
+  ) : p.status === "draft" ? <><b>{st("ph_draft", lang, { c: who })}</b> {st("ph_draft_p", lang)}{press}</>
+    : isOut ? <><b>{st("ph_sent", lang, { c: who })}</b>{press}</>
+    : <b>{signedOffer ? st("ph_won", lang, { c: who }) : st("ph_lost", lang)}</b>;
+
+  // what went wrong with sending, the PDF or the sun data, with the way to try again
+  const flowNote = flowMsg && (
+    <p className="qb-flow-msg" role="alert">
+      <span>{flowMsg.text}</span>
+      {flowMsg.retry && <button type="button" className="btn ghost sm" onClick={() => { const again = flowMsg.retry; setFlowMsg(null); again(); }}>{tr("try_again")}</button>}
+      <button type="button" className="qb-flow-x" onClick={() => setFlowMsg(null)} aria-label={tr("close")}>✕</button>
+    </p>
+  );
+
   const viewTabs = jobTab ? (
-    <div className="qb-switch" role="tablist" aria-label={tr("q_views_label")}>
+    <div className="eb-tabs" role="tablist" aria-label={tr("q_views_label")}>
       {[["offer", tr("q_view_offer")], ["job", tr("q_view_job")]].map(([id, label]) => (
         <button key={id} type="button" role="tab" id={"q-tab-" + id} aria-selected={view === id} aria-controls={"q-" + id}
           onClick={() => pickView(id)}>{label}</button>
@@ -1010,9 +1214,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     </div>
   ) : null;
   // the job's summary: what it is worth, the system, the client and where, and when it was signed or sent
-  const dateLoc = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
   const jobWhen = signed?.acceptedAt ? { signed: true, date: fmtDate(signed.acceptedAt, dateLoc) }
-    : proposalSentAt ? { signed: false, date: fmtDate(proposalSentAt, dateLoc),
+    : sentAt ? { signed: false, date: fmtDate(sentAt, dateLoc),
       valid: p.status !== "won" && p.status !== "lost" && validUntilStr ? tr("q_valid_until", { d: validUntilStr }) + (quoteStale ? ", " + tr("q_stale").toLowerCase() : "") : "" }
     : null;
   const jobValue = noSystem ? st("sum_empty", lang) : fmt(q.e.cost);
@@ -1020,75 +1223,68 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
 
   return (
     <div className="qb">
-      <header className="qb-head">
-        <BackLink href="/projects">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
-          {tr("nav_projects")}
-        </BackLink>
-        <div className="qb-head-main">
-          <div className="qb-id">
-            <div className="qb-title-row">
-              {/* A hidden copy of the title sizes the field (see .qb-title-wrap), so the
-                  status and save state sit right after the name at any length. */}
-              <span className="qb-title-wrap" data-value={p.title || " "}>
-                <input className="proj-title qb-title" value={p.title} aria-label={tr("col_project")} size={1}
-                  onChange={e => update({ title: e.target.value })} />
-              </span>
-              <span className={"chip static " + p.status}>{tr("st_" + p.status)}</span>
-              <span className={"qb-saved s-" + saved} role="status">
-                {saved === "saving" ? tr("saving") : saved === "error" ? tr("save_failed") : saved === "device" ? tr("saved_device") : saved === "db" ? tr("save_needs_ua_db") : tr("saved")}
-                {saved === "error" && (
-                  <button className="btn sm danger" style={{ marginLeft: 8 }} onClick={() => { setSaved("saving"); persist(p); }}>{tr("retry")}</button>
-                )}
-              </span>
-            </div>
-            <p className="qb-sub">
-              {clientLine}
-              {/* once the client has signed, the offer's validity no longer matters */}
-              {proposalSentAt && p.status !== "won" && p.status !== "lost" && (
-                <span className={"qb-valid" + (quoteStale ? " stale" : "")}>
-                  {tr("q_valid_until", { d: validUntilStr })}{quoteStale ? ", " + tr("q_stale").toLowerCase() : ""}
-                </span>
-              )}
-            </p>
-            {/* the client's loan applications from this offer (docs/FINANCING.md) */}
-            {loans.length > 0 && (
-              <p className="qb-loans">{loans.map((l) => <span key={l.id} className={"qb-loan s-" + l.status}>{l.text}</span>)}</p>
-            )}
+      <OfferBand lang={lang} tr={tr} title={p.title} onTitle={(title) => update({ title })} back={tr("nav_projects")} house={house} onHouse={markHouse}
+        saved={{ tone: saved, text: saved === "saving" ? tr("saving") : saved === "error" ? tr("save_failed") : saved === "device" ? tr("saved_device") : saved === "db" ? tr("save_needs_ua_db") : saved === "signin" ? st("save_signin", lang) : tr("saved"),
+          retry: saved === "error" || saved === "signin" ? () => { saver.current.push(pRef.current); saver.current.flush(); } : null,
+          signin: saved === "signin" ? st("signin", lang) : "" }}
+        tabs={viewTabs}
+        // the amber button at the foot of the steps does the next thing; the rest of what can be done with an offer is here
+        items={[
+          { label: ovt("btn_preview", lang), onClick: openPreview },
+          p.status !== "won" && step !== "oferta" && { label: stale ? ovt("stale_btn", lang) : st("send", lang), onClick: makeProposal },
+          { label: tr("dl_pdf"), onClick: downloadPdf },
+          { label: tr("inv_button"), onClick: openInvoice },
+          { label: tr("ld_open"), onClick: () => { setLegalTab("contract"); setLegalDocsOpen(true); } },
+          { label: st("m_hist", lang), onClick: openHistory },
+          { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
+        ]}
+        extra={tplOpen && (
+          <div className="qb-tpl">
+            <input autoFocus className="input" value={tplName} maxLength={40}
+              onChange={e => setTplName(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") saveTemplate(); if (e.key === "Escape") setTplOpen(false); }}
+              placeholder={tr("tpl_name_ph")} aria-label={tr("tpl_save")} />
+            <button type="button" className="btn primary sm" disabled={tplBusy || !tplName.trim()} onClick={saveTemplate}>{tr("tpl_save_confirm")}</button>
+            <button type="button" className="eb-b" onClick={() => setTplOpen(false)}>{tr("tpl_cancel")}</button>
           </div>
-          {/* two actions and one menu: preview, send, and the rest (template, PDF, invoice, documents, history); Viber and WhatsApp
-              are in the Offer step and in the window sending opens */}
-          <div className="qb-actions">
-            {tplOpen && (
-              <span className="qb-tpl">
-                <input autoFocus className="input" value={tplName} maxLength={40}
-                  onChange={e => setTplName(e.target.value)}
-                  onKeyDown={e => { if (e.key === "Enter") saveTemplate(); if (e.key === "Escape") setTplOpen(false); }}
-                  placeholder={tr("tpl_name_ph")} aria-label={tr("tpl_save")} />
-                <button className="btn primary sm" disabled={tplBusy || !tplName.trim()} onClick={saveTemplate}>{tr("tpl_save_confirm")}</button>
-                <button className="btn ghost sm" onClick={() => setTplOpen(false)} aria-label={tr("tpl_cancel")}>✕</button>
-              </span>
-            )}
-            <button type="button" className="btn ghost qb-prev" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
-            {/* hidden on the Offer step, which has its own, and on a phone, where sending comes last, after the steps */}
-            <button type="button" className={"btn amber qb-go" + (step === "oferta" ? " is-here" : "")} onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
-            <MoreMenu text={st("more", lang)} label={tr("more_actions")} items={[
-              { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
-              { label: tr("dl_pdf"), onClick: downloadPdf },
-              { label: tr("inv_button"), onClick: openInvoice },
-              { label: tr("ld_open"), onClick: () => { setLegalTab("contract"); setLegalDocsOpen(true); } },
-              { label: st("m_hist", lang), onClick: openHistory },
-            ]} />
-          </div>
-          {flowMsg && (
-            <p className="qb-flow-msg" role="alert">
-              <span>{flowMsg.text}</span>
-              {flowMsg.retry && <button type="button" className="btn ghost sm" onClick={() => { const again = flowMsg.retry; setFlowMsg(null); again(); }}>{tr("try_again")}</button>}
-              <button type="button" className="qb-flow-x" onClick={() => setFlowMsg(null)} aria-label={tr("close")}>✕</button>
-            </p>
+        )}
+        sub={<>
+          {clientLine && <span>{clientLine}</span>}
+          {phone && <a className="qb-tel" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+          <span className="eb-stage">{p.status === "sent" ? (sentAt ? oft("out_since", lang, { date: fmtDate(sentAt, dateLoc, { day: "numeric", month: "long" }) }) : oft("out_0", lang)) : tr("st_" + p.status)}</span>
+          {readLine && p.status === "sent" && sentAt === proposalSentAt && <span>{readLine}</span>}
+          {/* once the client has signed, the offer's validity no longer matters */}
+          {sentAt && p.status !== "won" && p.status !== "lost" && (
+            <span className={quoteStale ? "eb-over" : undefined}>{tr("q_valid_until", { d: validUntilStr })}{quoteStale ? ", " + tr("q_stale").toLowerCase() : ""}</span>
           )}
+          {/* on a small screen the phone that says this is closed */}
+          {stale && isOut && <span className="eb-over eb-small">{ovt("stale_h", lang, { d: staleDay })}</span>}
+          {/* the client's loan applications from this offer (docs/FINANCING.md) */}
+          {loans.map((l) => <span key={l.id}>{l.text}</span>)}
+        </>}
+        figures={!jobTab || view === "offer"}
+        f={{ fmt, num, nf, yrs, q, yearsWord: tr("yrs"), kwp: Number(p.kw) || 0, panels: fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null,
+          batt: !!p.batt, battKwh: Number(p.battKwh) || 0, perW: costPerW > 0 ? perW(costPerW) : "", grants, materials, margin, marginPct, marginVat: mg.vatPct, marginLabour: mg.labour,
+          consGuess: consDefault, onAddCosts: toCosts, empty: noSystem, onChoose: () => goStep("sistem") }} />
+
+      <div className="eb-notes">
+      {/* on the offer, what went wrong is said beside the button that was pressed (the foot of the steps) */}
+      {jobTab && view === "job" && flowNote}
+      {/* a draft's PDF was opened: whether the client got it is theirs to say */}
+      {pdfAsk && p.status === "draft" && (
+        <div className="qs-mm is-note" role="status">
+          <div><b>{ovt("pdf_ask", lang)}</b><p>{ovt("pdf_ask_p", lang)}</p></div>
+          <div className="qs-mm-acts">
+            <button type="button" className="btn primary sm" onClick={async () => { if (!(await markSent("pdf"))) setFlowMsg({ text: ovt("sent_fail", lang) }); }}>{ovt("pdf_yes", lang)}</button>
+            <button type="button" className="btn ghost sm" onClick={() => setPdfAsk(false)}>{ovt("pdf_no", lang)}</button>
+          </div>
         </div>
-      </header>
+      )}
+
+      {/* a signed offer's figures are fixed */}
+      {p.status === "won" && view === "offer" && (
+        <div className="qs-mm is-note" role="note"><p>{ovt(signedOffer ? "won_signed" : "won_marked", lang)}</p></div>
+      )}
 
       {/* an older quote whose power and panels disagree: the installer says which one stands, once */}
       {mismatch && (
@@ -1098,44 +1294,61 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             <p>{st("mm_p", lang, { kw: dec(p.kw, 2, lang), n: pp.count, w: mainPanel?.watt || "", kwp: dec(pp.kwp, 2, lang) })}</p>
           </div>
           <div className="qs-mm-acts">
-            <button type="button" className="btn amber sm" onClick={takePanels}>{st("mm_use", lang, { kwp: dec(pp.kwp, 2, lang) })}</button>
+            <button type="button" className="btn primary sm" onClick={takePanels}>{st("mm_use", lang, { kwp: dec(pp.kwp, 2, lang) })}</button>
             <button type="button" className="btn ghost sm" onClick={keepTyped}>{st("mm_keep", lang, { kw: dec(p.kw, 2, lang) })}</button>
           </div>
         </div>
       )}
 
-      {/* a signed job has two pages, the quote and the job itself: the switch stays pinned */}
-      {viewTabs && <div className="qb-pin has-switch">{viewTabs}</div>}
+      {/* a price the app itself filled in before the tariff changed: the saving on this quote is measured against it */}
+      {newTariff && (
+        <div className="qs-mm" role="status">
+          <div>
+            <b>{st("np_h", lang)}</b>
+            <p>{st("np_p", lang, { a: dec(newTariff.oldMdl, 2, lang), b: dec(newTariff.newMdl, 2, lang) })}</p>
+          </div>
+          <div className="qs-mm-acts">
+            <button type="button" className="btn ghost sm" onClick={() => update({ price: newTariff.price })}>{st("np_use", lang, { b: dec(newTariff.newMdl, 2, lang) })}</button>
+            <button type="button" className="btn ghost sm" onClick={() => setOldPriceKept(true)}>{st("np_keep", lang)}</button>
+          </div>
+        </div>
+      )}
+      </div>
 
       <LinkLabels root="#q-offer" />
-      <div className="qb-flow q-pane" id="q-offer" hidden={jobTab && view !== "offer"} role={jobTab ? "tabpanel" : undefined} aria-labelledby={jobTab ? "q-tab-offer" : undefined}>
-        <div className="qb-main">
-          <EditorSteps step={step} onStep={goStep} done={done} check={{ consum: consDefault, sistem: noSystem }} lang={lang} />
-          <StepPane id="client" step={step}><ClientStep c={c} /><StepFoot id="client" onStep={goStep} lang={lang} /></StepPane>
-          <StepPane id="consum" step={step}><ConsumptionStep c={c} /><StepFoot id="consum" onStep={goStep} lang={lang} /></StepPane>
-          <StepPane id="sistem" step={step}><SystemStep c={c} /><StepFoot id="sistem" onStep={goStep} lang={lang} /></StepPane>
-          <StepPane id="pret" step={step}><PriceStep c={c} /><StepFoot id="pret" onStep={goStep} lang={lang} /></StepPane>
-          <StepPane id="oferta" step={step}><OfferStep c={c} /><StepFoot id="oferta" onStep={goStep} lang={lang} /></StepPane>
+      <div className="qb-flow q-pane eb-two" id="q-offer" hidden={jobTab && view !== "offer"} role={jobTab ? "tabpanel" : undefined} aria-labelledby={jobTab ? "q-tab-offer" : undefined}>
+        <div className="qb-main eb-work">
+          <EditorSteps step={step} onStep={goStep} done={done} check={{ consum: consDefault, sistem: noSystem }} note={notes} lang={lang} />
+          <div className="eb-form">
+            <StepPane id="client" step={step}><ClientStep c={c} /></StepPane>
+            <StepPane id="consum" step={step}><ConsumptionStep c={c} /></StepPane>
+            <StepPane id="sistem" step={step}><SystemStep c={c} /></StepPane>
+            <StepPane id="pret" step={step}><PriceStep c={c} /></StepPane>
+            <StepPane id="oferta" step={step}><OfferStep c={c} /></StepPane>
+          </div>
+          <StepFoot id={step} onStep={toStep} lang={lang} main={main} onSee={openSee} see={<><Eye size={17} aria-hidden="true" />{st("ph_see", lang)}</>}>{flowNote}</StepFoot>
         </div>
-        <SummaryPanel lang={lang} yearsWord={tr("yrs")} fmt={fmt} num={num} nf={nf} yrs={yrs} q={q}
-          kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
-          batt={!!p.batt} battKwh={Number(p.battKwh) || 0} consEff={consEff} coverage={coverage}
-          perW={costPerW > 0 ? perW(costPerW) : ""} grants={grants} materials={materials} margin={margin} marginPct={marginPct}
-          yieldFromPvgis={!!p.yieldOverride} onAddCosts={toCosts} empty={noSystem} onChoose={() => goStep("sistem")} />
+        <ClientPhone id={initial.id} lang={lang} step={step} tick={saves} live={(!jobTab || view === "offer") && (!small || see)} empty={noSystem} open={small && see}
+          onPart={pressPart} onChoose={() => pressPart("sistem", "#q-power")} onClose={closeSee} words={{ again: st("ph_again", lang), close: st("ph_back", lang) }}>
+          {says}
+        </ClientPhone>
       </div>
 
       {/* the job: where it is first, then its cards in the wide column and its summary beside them, as on the offer */}
       {jobTab && (
         <div className="q-pane q-job-wrap" id="q-job" hidden={view !== "job"} role="tabpanel" aria-labelledby="q-tab-job">
-          {rail}
           <div className="qb-flow q-job-flow">
             <div className="qb-main">
-              <FoldColumn className="qs-cards" lang={lang} keep={keepJobCard}>{jobCards}</FoldColumn>
+              {/* the steps outside the folds, so turning a phone sideways never closes what is open; the rest folds on a phone */}
+              <div className="qs-cards">
+                {jobMain}
+                <FoldColumn className="qs-cards" lang={lang}>{jobExtras}</FoldColumn>
+              </div>
             </div>
             <JobSummary lang={lang} nf={nf} num={num} value={jobValue} valueSub={jobValueSub}
               kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
               batt={!!p.batt} battKwh={Number(p.battKwh) || 0} client={p.client} email={p.clientEmail}
-              address={String(p.address || "").trim()} when={jobWhen} sections={jobSections} />
+              address={String(p.address || "").trim()} when={jobWhen} />
           </div>
         </div>
       )}
@@ -1153,7 +1366,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           onApply={applySiteDesignLayout} applying={siteDesignApplying} autoStart={siteDesignerOpen === "auto"}
           projectInputs={p} onComputeQuote={computeSiteDesignQuote} money={fmt}
           // the roof plan PDF reads what is saved: the last edit goes now, not after the autosave's pause
-          onFlush={async () => { clearTimeout(timer.current); await persist(pRef.current); }}
+          onFlush={async () => { await saver.current.flush(); }}
           onClose={() => setSiteDesignerOpen(false)} />
       )}
 
@@ -1169,19 +1382,19 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             <div className="modal-acts">
               <button type="button" className="btn ghost" onClick={() => setSignAsk(false)}>{feeT("not_now", lang)}</button>
               <button type="button" className="btn amber" disabled={signBusy} aria-busy={signBusy}
-                onClick={async () => { setSignBusy(true); try { await markSigned(); setSignAsk(false); setInvOpen(true); } finally { setSignBusy(false); } }}>
+                onClick={async () => { setSignBusy(true); try { setSignAsk(false); await markSigned(); } finally { setSignBusy(false); } }}>
                 {feeT("sign_yes", lang)}
               </button>
             </div>
-            <style>{`.app .fee-sign{max-width:440px;display:grid;gap:10px}.app .fee-sign h3{margin:0;font-size:19px}.app .fee-sign p{margin:0;line-height:1.5}.app .fee-sign-fee{padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}`}</style>
+            <style>{`.app .fee-sign{max-width:440px;display:grid;gap:10px}.app .fee-sign h3{margin:0;font-size:19px}.app .fee-sign p{margin:0;line-height:1.5}.app .fee-sign-fee{padding:10px 12px;border-radius:0;background:var(--paper);border:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}`}</style>
           </div>
         </div>
       )}
 
       {invOpen && (
         <div className="overlay" onClick={() => setInvOpen(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h4>{tr("inv_dep_title")}</h4>
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="inv-h" onClick={e => e.stopPropagation()}>
+            <h4 id="inv-h">{tr("inv_dep_title")}</h4>
             <p className="sub">{tr("inv_dep_sub")}</p>
             <div className="dep-seg" role="radiogroup" aria-label={tr("inv_dep_title")}>
               {[0, 30, 50].map(v => (
@@ -1230,7 +1443,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           signNeeded={!!jobFee?.on && !jobFee?.sample && p.status !== "won"}
           docsNote={!!jobFee?.on && !jobFee?.sample && jobFee?.fee?.status === "due" && !jobFee?.fee?.docs_at}
           company={{ name: companyName, ...companyLegal }}
-          project={{ id: initial.id, clientName: signedOffer?.clientName ?? p.client, address: signedOffer?.address ?? p.address, kw: signedOffer?.kw ?? p.kw, price: signedOffer?.price ?? fmt.toLocal(q.e.cost), currency: signedOffer?.currency ?? fmt.currency, batt: signedOffer ? signedOffer.batt : p.batt, battKwh: signedOffer?.battKwh ?? p.battKwh, market: p.market, bom: signedOffer?.bom ?? p.bom, gridOperator: initial.install_progress?.gridFile?.operator, title: p.title,
+          project={{ id: initial.id, clientName: signedOffer?.clientName ?? p.client, address: signedOffer?.address ?? p.address, kw: signedOffer?.kw ?? p.kw, price: signedOffer?.price ?? fmt.toLocal(q.e.cost), currency: signedOffer?.currency ?? fmt.currency, batt: signedOffer ? signedOffer.batt : p.batt, battKwh: signedOffer?.battKwh ?? p.battKwh, market: p.market, bom: signedOffer?.bom ?? p.bom, gridOperator: jobProg.gridFile?.operator, gridDetails: gridDetails === undefined ? jobProg.gridFile?.details : gridDetails, title: p.title,
             // the roof's strings: the ones frozen with the signed offer (none on an offer sent before they were kept), else the roof as drawn now
             roof: signedOffer ? signedOffer.roofWiring || null : roofSummaryFor(p.siteDesign, { bom: p.bom, kw: p.kw, market: p.market }) }} />
       )}
@@ -1238,40 +1451,30 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       {/* proposal modal */}
       {propUrl && (
         <div className="overlay" onClick={() => setPropUrl(null)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h4>{tr("prop_title")}</h4>
-            <p className="sub">{tr("prop_desc", { client: p.client || tr("your_client") })}</p>
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="send-h" onClick={e => e.stopPropagation()}>
+            <h4 id="send-h">{st("send", lang)}</h4>
+            <p className="sub">{tr("prop_desc", { client: p.client || tr("your_client") })}{p.status === "draft" && <>{" "}{ovt("send_draft", lang)}</>}</p>
             {equipNote && <p className="warn-card" role="status" style={{ marginBottom: 10 }}>{tr("equip_autofilled")}</p>}
             <div className="link-row">
               <code>{propUrl}</code>
               <button className="btn sm amber" onClick={() => {
                 navigator.clipboard?.writeText(propUrl);
                 setCopied(true); setTimeout(() => setCopied(false), 1800);
+                markSent("link");
               }}>{copied ? tr("t_copied") : tr("copy")}</button>
             </div>
             {/* a quote with no address shows the client no picture of their house from above */}
             {!String(p.address || "").trim() && p.lat == null && <p className="sub" role="note">{tr("offer_site_hint")}</p>}
-            {/* The link stays the same; this refreshes what it SHOWS from the
-                project's current state — the escape hatch for edits made after
-                the first "Generate" click, which createProposal() itself will
-                never pick up. Server refuses once the client has accepted; the
-                status check here just avoids showing a button that would fail. */}
-            {p.status !== "won" && (
-              <div className="prop-refresh-row">
-                <button className="btn sm ghost" disabled={refreshing} onClick={refreshProposal}>
-                  {refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}
-                </button>
-                {refreshMsg && <span className={"email-msg " + (refreshMsg.ok ? "ok" : "bad")} style={{ margin: 0 }}>{refreshMsg.text}</span>}
-              </div>
-            )}
+            {/* what the client reads now, when opening this window moved the offer to a new version */}
+            {refreshMsg && <p className={"email-msg " + (refreshMsg.ok ? "ok" : "bad")} role="status">{refreshMsg.text}</p>}
             {/* Where Moldovan clients actually read messages: Viber first, then
                 WhatsApp and Telegram. Each opens the app with the message and the
                 tracked link already written. */}
             <div className="share-lbl">{tr("share_on")}</div>
             <div className="share-row">
-              <a className="btn viber" href={`viber://forward?text=${encodeURIComponent(shareMsg)}`}>Viber</a>
-              <a className="btn wapp" href={`https://wa.me/?text=${encodeURIComponent(shareMsg)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-              <a className="btn tg" href={`https://t.me/share/url?url=${encodeURIComponent(propUrl)}&text=${encodeURIComponent(tr("share_msg_nolink", { client: p.client || tr("your_client"), company: companyName }))}`} target="_blank" rel="noopener noreferrer">Telegram</a>
+              <a className="btn viber" onClick={() => markSent("viber")} href={`viber://forward?text=${encodeURIComponent(shareMsg)}`}>Viber</a>
+              <a className="btn wapp" onClick={() => markSent("whatsapp")} href={`https://wa.me/${waPhone}?text=${encodeURIComponent(shareMsg)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a className="btn tg" onClick={() => markSent("telegram")} href={`https://t.me/share/url?url=${encodeURIComponent(propUrl)}&text=${encodeURIComponent(tr("share_msg_nolink", { client: p.client || tr("your_client"), company: companyName }))}`} target="_blank" rel="noopener noreferrer">Telegram</a>
             </div>
             {/* Email the PDF. Rendering happens server-side, so this takes a
                 couple of seconds — the button states say so rather than looking
@@ -1288,10 +1491,11 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             {emailMsg && (
               <div className={"email-msg" + (emailMsg.ok ? " ok" : " bad")}>{emailMsg.text}</div>
             )}
+            {sentMsg && <p className={"email-msg " + (sentMsg.ok ? "ok" : "bad")} role="status">{sentMsg.text}</p>}
 
             <ShareCard lang={lang} companyName={companyName} companyLogo={companyLogo}
               client={p.client || tr("your_client")}
-              systemLabel={`${nf(p.kw, 1)} kW${p.batt ? " + " + nf(p.battKwh || 10, Number.isInteger(+(p.battKwh || 10)) ? 0 : 1) + " kWh" : ""}`}
+              systemLabel={`${nf(p.kw, 1)} kW${p.batt && Number(p.battKwh) > 0 ? " + " + nf(Number(p.battKwh) || 0, Number.isInteger(Number(p.battKwh) || 0) ? 0 : 1) + " kWh" : ""}`}
               bands={[
                 { label: tr("pessimistic"), years: yrs(q.p.payback) + " " + tr("yrs") },
                 { label: tr("expected"), years: yrs(q.e.payback) + " " + tr("yrs") },

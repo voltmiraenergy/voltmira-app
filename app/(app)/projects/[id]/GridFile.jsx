@@ -7,27 +7,35 @@
 // and the green-tariff stages (lib/uaGrid.js). When a stage has waited on
 // the operator long enough, the card says so, and the dashboard lists it as a
 // call to make (lib/dashboardMoves.js). Stored in install_progress.gridFile
-// through setGridFile (lib/actions.js).
+// through requestChange (lib/changeClient.js), which asks first when a stage
+// issues an invoice.
 import "./gridfile.css";
 import { useState, useTransition } from "react";
-import { Download, Phone, Check, RotateCcw } from "lucide-react";
-import { setGridFile } from "../../../../lib/actions.js";
+import { Download, FileText, Phone, Check, RotateCcw } from "lucide-react";
+import { requestChange } from "../../../../lib/changeClient.js";
 import { queueAction } from "../../../../lib/offlineQueue.js";
 import { isNetworkError } from "../../../../lib/offline.js";
 import { t } from "../../../../lib/i18n.js";
 import { gridFileStatus } from "../../../../lib/mdGrid.js";
 import { gridFor } from "../../../../lib/gridFile.js";
+import { stagesOfStep } from "../../../../lib/jobSteps.js";
 import { mdDayKey } from "../../../../lib/tz.js";
 import GridDetails from "./GridDetails.jsx";
 import GridSubmit from "./GridSubmit.jsx";
 
-export default function GridFile({ projectId, address, initial, lang, market = "MD", client = {}, submission = null }) {
+/**
+ * step: the job's step it is shown in (lib/jobSteps.js): "permit" with the papers for the operator, "grid" with the meter and
+ * the supplier's contract only. onProgress: the steps changed here; onDetails: the applicant's details saved here; onAnnex: opens the technical annex.
+ */
+export default function GridFile({ projectId, address, initial, lang, market = "MD", client = {}, submission = null, step = "permit", main = false, onProgress, onDetails, onAnnex }) {
   const [file, setFile] = useState(() => ({ operator: null, stages: {}, ...(initial || {}) }));
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   const grid = gridFor(market) || gridFor("MD");
   const isUA = grid.market === "UA";
   const OPERATORS = grid.operators, GRID_STAGES = grid.stages;
+  const shown = GRID_STAGES.filter((s) => stagesOfStep(grid.market, step).includes(s.id));
+  const papers = step === "permit";
   const op = OPERATORS[file.operator] ? file.operator : grid.suggest(address);
   const opShort = op ? OPERATORS[op].short : t("gf_ua_pick", lang);
   const today = mdDayKey(Date.now());
@@ -40,8 +48,10 @@ export default function GridFile({ projectId, address, initial, lang, market = "
     setFailed(false);
     start(async () => {
       try {
-        const fresh = await setGridFile(projectId, patch);
-        if (fresh && typeof fresh === "object") setFile({ operator: null, stages: {}, ...fresh });
+        const r = await requestChange({ kind: "grid", ids: [projectId], patch });
+        if (!r.ok) { setFile(before); return; }
+        if (r.progress?.gridFile) setFile({ operator: null, stages: {}, ...r.progress.gridFile });
+        if (r.progress) onProgress?.(r.progress);
       } catch (e) {
         // no signal: the stage stays and is sent when the signal is back (lib/offlineQueue.js)
         if (isNetworkError(e) && queueAction("gridFile", [projectId, patch])) return;
@@ -62,15 +72,7 @@ export default function GridFile({ projectId, address, initial, lang, market = "
 
   return (
     <section className="card gf" aria-busy={pending}>
-      <div className="gf-head">
-        <div>
-          <h3>{t("gf_title", lang)}</h3>
-          <p>{t("gf_sub", lang, { op: opShort, d: status.done, n: status.total })}</p>
-        </div>
-        <span className="gf-count">{status.done}/{status.total}</span>
-      </div>
-
-      <div className="gf-op">
+      {papers && <div className="gf-op">
         <span className="gf-label">{t("gf_operator", lang)}</span>
         {isUA ? (
           // Ukraine: one company per oblast, too many for buttons
@@ -88,9 +90,9 @@ export default function GridFile({ projectId, address, initial, lang, market = "
           </div>
         )}
         {!file.operator && op && <p className="gf-hint">{t("gf_suggested", lang)}</p>}
-      </div>
+      </div>}
 
-      {isUA ? (
+      {!papers ? null : isUA ? (
         // No single national form in Ukraine: what goes with the notice instead.
         <div className="gf-docs">
           <b>{t("gf_ua_docs_h", lang)}</b>
@@ -104,7 +106,7 @@ export default function GridFile({ projectId, address, initial, lang, market = "
         <>
         {/* what the form needs that the quote does not hold: entered once, printed on the application */}
         <GridDetails projectId={projectId} client={client} details={file.details} lang={lang}
-          onSaved={(fresh) => fresh && typeof fresh === "object" && setFile({ operator: null, stages: {}, ...fresh })} />
+          onSaved={(fresh) => { if (fresh && typeof fresh === "object") { setFile({ operator: null, stages: {}, ...fresh }); onDetails?.(fresh.details || null); } }} />
         <a className="gf-dl" href={`/api/projects/${projectId}/racordare-pdf?op=${op}`} target="_blank" rel="noopener noreferrer">
           <Download size={16} aria-hidden="true" />
           <span><b>{t("gf_download", lang)}</b><small>{t("gf_download_h", lang)}</small></span>
@@ -114,18 +116,19 @@ export default function GridFile({ projectId, address, initial, lang, market = "
         </>
       )}
 
-      {status.chase && (
+      {papers && onAnnex && <button type="button" className="btn ghost sm gf-annex" onClick={onAnnex}><FileText size={14} aria-hidden="true" />{t("gf_annex", lang)}</button>}
+
+      {status.chase && shown.some((s) => s.id === status.next) && (
         <p className="gf-chase" role="status">
           <Phone size={15} aria-hidden="true" />
           {t("gf_chase", lang, { dur: dur(status.waitingDays), stage: t("gf_stage_" + status.next, lang), op: opShort })}
         </p>
       )}
-      {status.complete && <p className="gf-done" role="status"><Check size={15} aria-hidden="true" />{t("gf_complete", lang)}</p>}
 
       <ol className="gf-steps">
-        {GRID_STAGES.map((s, i) => {
+        {shown.map((s, i) => {
           const date = file.stages?.[s.id];
-          const isNext = status.next === s.id;
+          const isNext = shown.find((g) => !file.stages?.[g.id])?.id === s.id;
           return (
             <li key={s.id} className={(date ? "done" : "") + (isNext ? " next" : "")}>
               <span className="gf-dot" aria-hidden="true">{date ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
@@ -142,7 +145,7 @@ export default function GridFile({ projectId, address, initial, lang, market = "
                   </button>
                 </span>
               ) : (
-                <button type="button" className={"gf-mark" + (isNext ? " primary" : "")} onClick={() => mark(s.id, today)}>
+                <button type="button" className={"gf-mark" + (isNext && main ? " amber" : isNext ? " primary" : "")} onClick={() => mark(s.id, today)}>
                   {t("gf_mark", lang)}
                 </button>
               )}

@@ -3,13 +3,15 @@
 // session cookie; RLS scopes rows to their company. No session → 401.
 import { NextResponse } from "next/server";
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
-import { quote } from "@voltmira/engine";
 import { companyEngine } from "../../../lib/engineSettings.js";
 import { proposalStatsByProject } from "../../../lib/proposalStats.js";
-import { rowToQuoteInput } from "../../../lib/quoteInput.js";
-import { csvEsc } from "../../../lib/csv.js";
+import { rowFigures, agreedEngines } from "../../../lib/agreedFigures.js";
+import { t, normLang } from "../../../lib/i18n.js";
+import { csvEsc, csvNumbers } from "../../../lib/csv.js";
 import { currentCompany } from "../../../lib/session.js";
 import { projectVisibility } from "../../../lib/projectAccess.js";
+import { mdDayKey } from "../../../lib/tz.js";
+import { allRows } from "../../../lib/export1c.js";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +20,13 @@ export async function GET() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "auth" }, { status: 401 });
 
-  const [{ data: co }, { data: rows }, stats] = await Promise.all([
-    sb.from("companies").select("id, engine, subsidy_amount_ron").maybeSingle(),
-    sb.from("projects").select("*").order("updated_at", { ascending: false }),
+  const [{ data: co }, rows, stats] = await Promise.all([
+    sb.from("companies").select("id, engine, subsidy_amount_ron, currency, lang").maybeSingle(),
+    allRows(() => sb.from("projects").select("*").order("updated_at", { ascending: false }).order("id")),
     proposalStatsByProject(sb),
   ]);
   const E = await companyEngine(co);
+  const agreed = await agreedEngines(sb, co);
   const sees = await projectVisibility(user, await currentCompany());
   const daysAgo = (iso) => iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)) : "";
 
@@ -37,28 +40,37 @@ export async function GET() {
     return m ? (m.name || m.email) : "";
   };
 
-  const head = ["Title", "Client", "Address", "Market", "System kW", "Battery", "Payback (years)", "Value (EUR)", "Status", "Owner", "Opens", "Sent (days ago)", "Notes", "Updated"];
-  const lines = (rows || []).filter(sees).map(p => {
+  // in the workspace's language and currency: the sheet is read by the same people as the list
+  const lang = normLang(co?.lang);
+  const cur = co?.currency || "EUR";
+  const rate = cur === "EUR" ? 1 : Number(E?.fx?.[cur]) || 1;
+  const head = ({
+    ro: ["Titlu", "Client", "Adresă", "Țară", "Sistem (kW)", "Baterie", "Recuperare (ani)", `Valoare (${cur})`, "Stare", "Responsabil", "Deschideri", "Trimisă acum (zile)", "Note", "Actualizată"],
+    ru: ["Название", "Клиент", "Адрес", "Страна", "Система (кВт)", "Батарея", "Окупаемость (лет)", `Сумма (${cur})`, "Статус", "Ответственный", "Открытия", "Отправлено дней назад", "Заметки", "Обновлено"],
+    uk: ["Назва", "Клієнт", "Адреса", "Країна", "Система (кВт)", "Батарея", "Окупність (років)", `Сума (${cur})`, "Статус", "Відповідальний", "Відкриття", "Надіслано днів тому", "Нотатки", "Оновлено"],
+  })[lang] || ["Title", "Client", "Address", "Market", "System (kW)", "Battery", "Payback (years)", `Value (${cur})`, "Status", "Owner", "Opens", "Sent (days ago)", "Notes", "Updated"];
+  const { sep, num } = csvNumbers(lang);
+  const lines = rows.filter(sees).map(p => {
     // Same input builder as the dashboard/projects list, so the exported payback
     // and value match the app exactly (this used to omit the battery capacity and
     // the bill-of-materials total, so battery/BOM quotes exported wrong numbers).
-    const q = quote(rowToQuoteInput(p, E), E).e;
+    const q = rowFigures(p, E, agreed, cur);
     const st = stats.get(p.id);
     return [
       p.title || "", p.client_name || "", p.address || "", p.market,
-      (+p.kw).toFixed(1), p.batt ? "yes" : "no",
-      q.payback == null ? "25+" : q.payback.toFixed(1), Math.round(q.grossCost),
-      p.status, ownerName(p.owner_id),
-      st ? (st.opens || 0) : "", st ? daysAgo(st.sentAt) : "", p.notes || "",
-      new Date(p.updated_at).toISOString().slice(0, 10),
-    ].map(csvEsc).join(",");
+      num((Number(p.kw) || 0).toFixed(1)), p.batt ? `${num(Number(p.batt_kwh ?? 10))} kWh` : "",
+      q.payback == null ? `${E.horizon || 25}+` : num(q.payback.toFixed(1)), Math.round(q.grossCost * rate),
+      t("st_" + p.status, lang), ownerName(p.owner_id),
+      st ? (st.opens || 0) : "", st && p.status !== "draft" ? daysAgo(st.sentAt) : "", p.notes || "",
+      mdDayKey(p.updated_at),
+    ].map(csvEsc).join(sep);
   });
 
-  const csv = "﻿" + head.join(",") + "\n" + lines.join("\n");
+  const csv = "﻿" + head.map(csvEsc).join(sep) + "\n" + lines.join("\n");
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv;charset=utf-8",
-      "Content-Disposition": `attachment; filename="voltmira-pipeline-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="voltmira-pipeline-${mdDayKey(Date.now())}.csv"`,
     },
   });
 }

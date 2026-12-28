@@ -10,8 +10,9 @@ import Link from "next/link";
 import {
   MapPin, Zap, Euro as EuroIcon, FileText, Check, ChevronRight, Plug, HardHat, Activity, FileCheck2, ClipboardCheck, LineChart,
 } from "lucide-react";
-import { tx, jobStageContext, isStepDone, readJSON, installKey, actualsKey, systemFor } from "../../../studio-kit.jsx";
+import { tx, jobStageContext, isStepDone, readJSON, installKey, actualsKey, systemFor, fmtNUM } from "../../../studio-kit.jsx";
 import { p50Row } from "../../../fleet-data.js";
+import { readingsOf, readingYear } from "../../../../../../lib/studioReadings.js";
 import SiteRoofStep from "./SiteRoofStep.jsx";
 import EquipmentStep from "./EquipmentStep.jsx";
 import FinancialsStep from "./FinancialsStep.jsx";
@@ -23,7 +24,7 @@ export const STEPS = [
   { key: 0, icon: MapPin, label: { en: "Site & roof", ro: "Amplasament", ru: "Участок и крыша", uk: "Ділянка й дах" },
     desc: { en: "Where the system goes and how the roof faces the sun. Pitch, orientation and shading set this job's yield.", ro: "Unde se montează sistemul și cum e orientat acoperișul. Înclinarea, orientarea și umbrirea stabilesc producția lucrării.", ru: "Где стоит система и как крыша смотрит на солнце. Уклон, ориентация и затенение задают выработку объекта.", uk: "Де стоїть система і як дах дивиться на сонце. Нахил, орієнтація та затінення визначають генерацію об’єкта." } },
   { key: 1, icon: Zap, label: { en: "Equipment", ro: "Echipament", ru: "Оборудование", uk: "Обладнання" },
-    desc: { en: "Panels, inverter and battery from your supplier catalog. Tick two or more in a list to compare them side by side.", ro: "Panouri, invertor și baterie din catalogul furnizorilor. Bifează două sau mai multe dintr-o listă ca să le compari.", ru: "Панели, инвертор и батарея из каталога поставщиков. Отметьте два или больше в списке, чтобы сравнить их.", uk: "Панелі, інвертор і батарея з каталогу постачальників. Позначте два або більше у списку, щоб порівняти їх." } },
+    desc: { en: "Panels, inverter and battery from the equipment list. Tick two or more in a list to compare them side by side.", ro: "Panouri, invertor și baterie din lista de echipamente. Bifează două sau mai multe dintr-o listă ca să le compari.", ru: "Панели, инвертор и батарея из списка оборудования. Отметьте два или больше в списке, чтобы сравнить их.", uk: "Панелі, інвертор і батарея зі списку обладнання. Позначте два або більше у списку, щоб порівняти їх." } },
   { key: 2, icon: EuroIcon, label: { en: "Financials", ro: "Financiar", ru: "Финансы", uk: "Фінанси" },
     desc: { en: "How the client pays, and what the system does for their cash over 25 years.", ro: "Cum plătește clientul și ce face sistemul pentru banii lui în 25 de ani.", ru: "Как платит клиент и что система даёт его деньгам за 25 лет.", uk: "Як платить клієнт і що система дає його грошам за 25 років." } },
   { key: 3, icon: Plug, label: { en: "Grid connection", ro: "Racordare", ru: "Подключение", uk: "Приєднання" },
@@ -44,23 +45,23 @@ function stageFacts(job, derived, lang) {
   const fin = job.financing;
   const install = readJSON(installKey(job.id), {}) || {};
   const checks = Object.values(install.steps || {}).filter(Boolean).length;
-  const actuals = readJSON(actualsKey(job.id), null);
+  const actuals = readingsOf(readJSON(actualsKey(job.id), null), readingYear());
   let ytd = null;
-  if (Array.isArray(actuals)) {
+  if (actuals.some((v) => v !== "")) {
     const p50 = p50Row(job);
     let a = 0, p = 0;
     actuals.forEach((v, i) => { const n = Number(v); if (v !== "" && v != null && Number.isFinite(n)) { a += n; p += p50[i] || 0; } });
     if (p > 0) ytd = Math.round((a / p) * 100);
   }
   const docsReady = [job.roofFactor != null, !!job.panelId && !!job.inverterId, !!fin, !!job.paperworkFiled].filter(Boolean).length;
-  const payback = derived?.results?.e?.payback;
+  const payback = derived?.hasUse ? derived?.results?.e?.payback : null;
   const yrs = t({ en: "yrs", ro: "ani", ru: "лет", uk: "р." });
   return [
     job.roofFactor != null
       ? { v: `${Math.round(job.roofFactor * 100)}%`, sub: t({ en: "of the ideal yield", ro: "din producția ideală", ru: "от идеальной выработки", uk: "від ідеальної генерації" }) }
       : { v: emptyText(lang), sub: t({ en: "Survey the roof", ro: "Măsoară acoperișul", ru: "Осмотрите крышу", uk: "Огляньте дах" }) },
-    { v: `${(+job.kw || 0).toFixed(1)} kWp`, sub: job.inverterId ? `${sys.panel.brand}, ${sys.inverter.brand}` : t({ en: "Pick an inverter", ro: "Alege un invertor", ru: "Выберите инвертор", uk: "Виберіть інвертор" }) },
-    { v: payback == null ? emptyText(lang) : `${payback.toFixed(1)} ${yrs}`, sub: !fin ? t({ en: "Choose how they pay", ro: "Alege cum plătește", ru: "Выберите способ оплаты", uk: "Виберіть спосіб оплати" })
+    { v: `${fmtNUM(job.kw, 1, lang)} kWp`, sub: job.inverterId ? `${sys.panel.brand}, ${sys.inverter.brand}` : t({ en: "Pick an inverter", ro: "Alege un invertor", ru: "Выберите инвертор", uk: "Виберіть інвертор" }) },
+    { v: payback == null ? emptyText(lang) : `${fmtNUM(payback, 1, lang)} ${yrs}`, sub: !fin ? t({ en: "Choose how they pay", ro: "Alege cum plătește", ru: "Выберите способ оплаты", uk: "Виберіть спосіб оплати" })
       : fin.type === "credit" ? t({ en: `Green credit, ${fin.months} mo`, ro: `Credit verde, ${fin.months} luni`, ru: `Зелёный кредит, ${fin.months} мес.`, uk: `Зелений кредит, ${fin.months} міс.` })
       : t({ en: "Paid in cash", ro: "Plată cash", ru: "Оплата наличными", uk: "Оплата готівкою" }) },
     job.paperworkFiled
@@ -76,7 +77,6 @@ function stageFacts(job, derived, lang) {
 
 // `rev` is only a re-render trigger: stage facts read storage that the
 // Installation and Monitoring steps write without changing the job object.
-// eslint-disable-next-line no-unused-vars
 export function JobJourney({ job, derived, lang, step, setStep, rev }) {
   const t = (o) => tx(o, lang);
   const ctx = jobStageContext(job.id);
@@ -135,8 +135,8 @@ export default function WizardSteps({ job, patch, derived, lang, step, setStep, 
         {step === 1 && <EquipmentStep job={job} patch={patch} derived={derived} lang={lang} />}
         {step === 2 && <FinancialsStep job={job} patch={patch} derived={derived} lang={lang} />}
         {step === 3 && <GridConnectionStep job={job} patch={patch} derived={derived} lang={lang} />}
-        {step === 4 && <InstallationStep job={job} derived={derived} lang={lang} touch={touch} />}
-        {step === 5 && <MonitoringStep job={job} lang={lang} touch={touch} />}
+        {step === 4 && <InstallationStep job={job} patch={patch} derived={derived} lang={lang} touch={touch} />}
+        {step === 5 && <MonitoringStep job={job} derived={derived} lang={lang} touch={touch} />}
         {step === 6 && <DocumentsStep job={job} lang={lang} setStep={setStep} />}
       </div>
     </section>

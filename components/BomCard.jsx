@@ -20,8 +20,8 @@
 import { useMemo, useState } from "react";
 import NumInput from "./NumInput.jsx";
 import {
-  ALL_SUPPLIER_PRODUCTS, recommendInverter, recommendBattery, recommendPanel,
-  findMount, findSupplier, DEFAULT_IDS, autoBom,
+  LISTED_PRODUCTS, recommendInverter, recommendBattery, recommendPanel,
+  findMount, DEFAULT_IDS, autoBom,
 } from "../lib/supplierCatalog.js";
 import { bomTotal, kindLabel, localSpec } from "../lib/quoteAnalysis.js";
 
@@ -68,11 +68,12 @@ export default function BomCard({
     meta: r.track_stock ? `${r.stock ?? 0} ${t3(lang, "în stoc", "in stock", "в наличии", "у наявності")}` : "",
   })), [catalog, lang]);
 
-  const supplierRows = useMemo(() => ALL_SUPPLIER_PRODUCTS.map((p) => ({
+  // No distributor and no stock count here: the ones in lib/supplierCatalog.js are examples (the catalog's browser says so), and beside
+  // a real quote "240 in stock" read as fact. The note above the list says what the prices are.
+  const supplierRows = useMemo(() => LISTED_PRODUCTS.map((p) => ({
     key: "sup-" + p.id, kind: p.kind, brand: p.brand, model: p.model, spec: p.specString,
     unit_price: Number(p.price ?? p.eurPerKw) || 0,
-    meta: `${findSupplier(p.supplierId).name}, ${p.stock > 0 ? `${p.stock} ${t3(lang, "în stoc", "in stock", "в наличии", "у наявності")}` : t3(lang, "comandă", "order", "заказ", "замовлення")}`,
-  })), [lang]);
+  })), []);
 
   const pool = picking === "own" ? ownRows : supplierRows;
   const needle = q.trim().toLowerCase();
@@ -96,7 +97,7 @@ export default function BomCard({
       <div className="bom-head">
         <h3 style={{ margin: 0, flex: 1 }}>{title || t3(lang, "Echipament & deviz", "Equipment & bill of materials", "Оборудование и смета", "Обладнання та специфікація")}</h3>
         {bom.length > 0 && (
-          <button type="button" className="btn ghost sm" onClick={() => onChange([])}>
+          <button type="button" className="btn ghost sm" onClick={() => { if (bom.length < 2 || window.confirm(t3(lang, "Ștergi toate rândurile din deviz?", "Remove every line of the bill of materials?", "Удалить все строки сметы?", "Видалити всі рядки специфікації?"))) onChange([]); }}>
             {t3(lang, "golește", "clear", "очистить", "очистити")}
           </button>
         )}
@@ -147,7 +148,7 @@ export default function BomCard({
 
       <div className="bom-acts">
         <button type="button" className="btn ghost sm" onClick={() => { setPicking(picking === "supplier" ? null : "supplier"); setQ(""); }}>
-          {t3(lang, "+ din catalogul furnizorilor", "+ from the supplier catalog", "+ из каталога поставщиков", "+ з каталогу постачальників")}
+          {t3(lang, "+ din lista de echipamente", "+ from the equipment list", "+ из списка оборудования", "+ зі списку обладнання")}
         </button>
         <button type="button" className="btn ghost sm" disabled={ownRows.length === 0}
           onClick={() => { setPicking(picking === "own" ? null : "own"); setQ(""); }}>
@@ -155,6 +156,11 @@ export default function BomCard({
             ? t3(lang, `+ din catalogul meu (${ownRows.length})`, `+ from my catalog (${ownRows.length})`, `+ из моего каталога (${ownRows.length})`, `+ з мого каталогу (${ownRows.length})`)
             : t3(lang, "catalogul meu e gol", "my catalog is empty", "мой каталог пуст", "мій каталог порожній")}
         </button>
+        {ownRows.length > 0 && (
+          <button type="button" className="btn ghost sm" onClick={() => { setPicking(picking === "own" ? null : "own"); setQ(""); }}>
+            {t3(lang, `+ din catalogul meu (${ownRows.length})`, `+ from my catalog (${ownRows.length})`, `+ из моего каталога (${ownRows.length})`, `+ з мого каталогу (${ownRows.length})`)}
+          </button>
+        )}
         {/* labour, transport and paperwork: a cost of the job, so the margin is real; the client's offer never lists it */}
         {!bom.some((l) => l.kind === "labour") && (
           <button type="button" className="btn ghost sm"
@@ -173,12 +179,21 @@ export default function BomCard({
         <div className="bom-picker">
           <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={t3(lang, "caută brand, model sau tip…", "search brand, model or type…", "поиск бренда, модели или типа…", "пошук бренду, моделі або типу…")} />
+          {picking === "supplier" && (
+            <p className="bom-pick-note">
+              {t3(lang,
+                "Prețurile de aici sunt orientative. După ce alegi un produs, scrie prețul tău de achiziție.",
+                "The prices here are indicative. After you pick a product, type in what it costs you.",
+                "Цены здесь ориентировочные. Выбрав товар, впишите свою закупочную цену.",
+                "Ціни тут орієнтовні. Вибравши товар, впишіть свою закупівельну ціну.")}
+            </p>
+          )}
           <div className="bom-pick-list">
             {filtered.map((r) => (
               <button type="button" key={r.key} className="bom-pick" onClick={() => addLine(r)}>
                 <span className="bp-main">{r.brand} {r.model}</span>
                 <span className="bp-spec">{kindLabel(r.kind, lang)}{r.spec ? `, ${localSpec(r.spec, lang)}` : ""}</span>
-                <span className="bp-meta">{r.meta}</span>
+                {r.meta && <span className="bp-meta">{r.meta}</span>}
                 <b className="bp-price">{money(r.unit_price)}</b>
               </button>
             ))}
@@ -204,7 +219,7 @@ export default function BomCard({
               <b>{money(margin)} <em>{marginPct.toFixed(0)}%</em></b>
             </div>
           </>}
-          {materialsOnly && <div className="bom-sum-note">{t3(lang, "Prețul ofertei și marja ta sunt în Rezumat.", "The offer price and your margin are in the Summary.", "Цена предложения и ваша маржа: в сводке.", "Ціна пропозиції та ваша маржа: у підсумку.")}</div>}
+          {materialsOnly && <div className="bom-sum-note">{t3(lang, "Prețul ofertei și marja ta sunt în capul paginii.", "The offer price and your margin are at the top of the page.", "Цена предложения и ваша маржа вверху страницы.", "Ціна пропозиції та ваша маржа вгорі сторінки.")}</div>}
           {margin < 0 && (
             <div className="bom-warn">
               {t3(lang,
@@ -220,7 +235,7 @@ export default function BomCard({
         .bom-head{display:flex;align-items:center;gap:10px}
         .bom-lead{font-size:12.5px;color:var(--muted);margin:6px 0 14px;max-width:68ch;line-height:1.55}
         .bom-empty{font-size:12.5px;color:var(--muted);padding:12px;text-align:center;
-          background:var(--paper);border:1px dashed var(--line);border-radius:6px}
+          background:var(--paper);border:1px dashed var(--line);border-radius:0}
         .bom-table{display:grid}
         .bom-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
         .bom-row:first-child{padding-top:0}
@@ -232,13 +247,14 @@ export default function BomCard({
         .bom-row .bom-price{width:76px}
         .bom-op{font-size:12px;color:var(--muted)}
         .bom-total{margin-left:auto;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
-        .bom-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px;border-radius:6px;flex:none}
+        .bom-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px;border-radius:var(--btn-r,6px);flex:none}
         .bom-del:hover{background:var(--red-tint,var(--amber-tint));color:var(--red,#B4472F)}
         .bom-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-        .bom-picker{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px}
+        .bom-picker{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:0;padding:9px}
+        .bom-pick-note{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--muted)}
         .bom-pick-list{margin-top:8px;max-height:280px;overflow-y:auto;display:grid;gap:3px}
         .bom-pick{display:grid;grid-template-columns:1fr auto;grid-template-areas:"main price" "spec price" "meta price";
-          gap:0 10px;text-align:left;border:0;background:none;cursor:pointer;padding:8px 10px;border-radius:8px;width:100%}
+          gap:0 10px;text-align:left;border:0;background:none;cursor:pointer;padding:8px 10px;border-radius:var(--btn-r,6px);width:100%}
         .bom-pick:hover{background:var(--green-tint)}
         .bp-main{grid-area:main;font-size:13px;font-weight:600;color:var(--ink)}
         .bp-spec{grid-area:spec;font-size:11px;color:var(--muted)}
@@ -250,9 +266,9 @@ export default function BomCard({
         .bom-sum-row.margin{font-weight:600}
         .bom-sum-row.margin b{color:var(--green);font-size:16px}
         .bom-sum-row.margin b em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:5px}
-        .bom-sum-row.margin.neg b{color:#B4472F}
+        .bom-sum-row.margin.neg b{color:var(--red)}
         .bom-sum-note{font-size:12px;color:var(--muted)}
-        .bom-warn{font-size:12px;line-height:1.5;color:#B4472F;background:var(--amber-tint);border-radius:6px;padding:9px 11px}
+        .bom-warn{font-size:12px;line-height:1.5;color:var(--red);background:var(--amber-tint);border-radius:0;padding:9px 11px}
       ` }} />
     </section>
   );

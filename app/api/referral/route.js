@@ -10,6 +10,7 @@ import { logActivity } from "../../../lib/activity.js";
 import { escapeHtml } from "../../../lib/safe.js";
 import { sendEmail, emailConfigured, ownerAlertEmail } from "../../../lib/email.js";
 import { sendCrmWebhook } from "../../../lib/crmWebhook.js";
+import { sendLeadAlert } from "../../../lib/leadAlert.js";
 import { nt } from "../../../lib/notifyText.js";
 import { firstName } from "../../../lib/clientJourney.js";
 import { findByReferral } from "../../../lib/referral.js";
@@ -46,9 +47,10 @@ export async function POST(req) {
   // without the newer lead columns still gets the lead, without them.
   let lead = { company_id: prop.company_id, name, phone, note, hot: true, source: "referral", channel: "referral",
     ...(locality ? { address: locality } : {}), ...(bill ? { monthly_bill: bill } : {}) };
-  let error;
+  let error, id = null;
   for (let i = 0; i < 5; i++) {
-    ({ error } = await db.from("leads").insert(lead));
+    const made = await db.from("leads").insert(lead).select("id").single();
+    error = made.error; id = made.data?.id || null;
     const m = error?.message || "";
     if (!error) break;
     if (lead.source === "referral" && /source|check constraint/i.test(m)) lead = { ...lead, source: "manual" };
@@ -75,7 +77,7 @@ export async function POST(req) {
         const { html } = ownerAlertEmail({
           lang, kicker: nt("ref_kicker", lang), heading: nt("ref_heading", lang, { name, by: firstName(by) || by }),
           rows: [[nt("call_phone", lang), phone], ...(locality ? [[nt("ref_where", lang), locality]] : []), ...(bill ? [[nt("ref_bill", lang), String(bill)]] : []), [nt("ref_by", lang), by]],
-          lead: nt("ref_lead", lang), cta: { label: nt("ref_cta", lang), href: "/leads" }, foot: nt("foot", lang), appUrl: process.env.NEXT_PUBLIC_APP_URL,
+          lead: nt("ref_lead", lang), cta: { label: nt("ref_cta", lang), href: "/leads" + (id ? "#" + id : "") }, foot: nt("foot", lang), appUrl: process.env.NEXT_PUBLIC_APP_URL,
         });
         await sendEmail({ to: owner.email, subject: nt("ref_subject", lang, { name }), html });
       }
@@ -83,5 +85,11 @@ export async function POST(req) {
   } catch (e) {
     console.error("[referral] email failed:", e?.message);
   }
+  // and on Telegram, for each team member who connected theirs (the email above is this page's own)
+  await sendLeadAlert(db, {
+    companyId: prop.company_id, via: "referral", email: false,
+    lead: { id, name, phone, address: locality, bill: bill ? String(bill) : "" },
+    extra: (l) => (by ? [[nt("ref_by", l), by]] : []),
+  });
   return NextResponse.json({ ok: true, company: co?.short_name || co?.name || "" });
 }

@@ -14,15 +14,15 @@ export const metadata = {
 };
 
 const PROVIDERS = [
-  ["Supabase", "Database, sign-in and file storage for all app data. My VoltMira uses its own separate project, and Supabase Auth sends its sign-in codes and links by email"],
+  ["Supabase", "Database, sign-in and file storage for all app data. My VoltMira uses its own separate project, and Supabase Auth sends its account emails (confirming a new account, choosing a new password)"],
   ["Vercel", "Hosting, application servers and cookieless website statistics"],
   ["Anthropic", "The AI features described in section 4"],
-  ["Resend", "Service emails: proposal alerts, invitations, password resets"],
+  ["Resend", "Service emails: proposal alerts, new-lead alerts, invitations, password resets"],
   ["Cloudflare Turnstile", "Telling people from bots on the sign-in page"],
   ["Upstash", "Rate limiting, to stop abuse of public forms and the demo"],
   ["Sentry", "Error reports: what broke and on which page, when enabled"],
   ["Google", "Sign in with Google, in VoltMira Studio or My VoltMira, if you choose it, and map imagery in the roof designer when enabled"],
-  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer, the portfolio maps, and the address map of the homepage, Discover and the offer check (map requests only)"],
+  ["Esri (ArcGIS)", "Map tiles and satellite imagery in the roof designer, in VoltMira Studio's maps of clients, offers and portfolios and on a contact's own page, and in the address map of the homepage, Discover and the offer check (map requests only)"],
   ["OpenStreetMap tile server", "The street map of the address map on Discover and the offer check, when you switch to it (map requests only)"],
   ["OpenStreetMap Nominatim", "Turning an address or a place name into map coordinates, and a point into a village name (the text or the coordinates only)"],
   ["OpenStreetMap Overpass API", "The buildings around a project's address when the roof designer looks for the client's house, where the power grid is around a plant's site outside Moldova, and what a connection route crosses (coordinates only): overpass-api.de, or the private.coffee and kumi.systems mirrors when it is busy. In Moldova the power grid comes from a copy of OpenStreetMap kept in VoltMira, and nothing is sent for it"],
@@ -31,14 +31,15 @@ const PROVIDERS = [
 ];
 
 const OPTIONAL = [
-  ["Telegram", "Delivers the lead assistant's messages through the installer's own bot"],
+  ["Telegram", "Delivers the lead assistant's messages through the installer's own bot, and new-lead alerts (the lead's name, phone and what they left) through VoltMira's alerts bot to the team members who connect their own Telegram"],
+  ["Meta Platforms (Facebook, Instagram)", "Lead forms: the leads people send through a Facebook page's lead forms, on Facebook or on the Instagram account linked to the page, read once the installer connects that page (section 2)"],
   ["Huawei FusionSolar, Solarman, Growatt", "Production readings, using credentials the installer provides"],
   ["Make.com", "Automations the installer builds in their own Make.com scenario"],
 ];
 
 export default function Privacy() {
   return (
-    <LegalShell title="Privacy Policy" updated="20 December 2026">
+    <LegalShell title="Privacy Policy" updated="24 December 2026">
       <p className="note">
         This policy explains what personal data VoltMira processes, why, who helps us process it and
         what you can do about it. Our database and application servers are in the EU, we use no
@@ -100,6 +101,14 @@ export default function Privacy() {
           only to fetch production readings for that installer&rsquo;s systems.
         </li>
         <li>
+          <b>Connected Facebook pages</b>: if an installer connects a Facebook page, we store the
+          page&rsquo;s access token encrypted with AES-256-GCM and use it only to read the leads people
+          send through that page&rsquo;s lead forms, on Facebook or on the Instagram account linked to
+          the page: the answers the form asked for, such as name, phone, email and address, and the
+          installer&rsquo;s own questions. Answers about a person&rsquo;s birth date, gender, marital
+          status or identity numbers are never kept. Disconnecting the page deletes its token at once.
+        </li>
+        <li>
           <b>Technical data</b>: request logs, which record each web address requested (for the homepage estimate that includes the address and figures typed into it), IP addresses (held briefly for rate limiting and abuse
           prevention) and a shortened browser user-agent string, used for security and for the
           &ldquo;proposal opened&rdquo; alert.
@@ -121,9 +130,10 @@ export default function Privacy() {
           kilometre. The assessment is a preliminary screening from public data and the values you gave.
         </li>
         <li>
-          <b>My VoltMira accounts</b> (optional, for homeowners, businesses and farms): your email address,
-          which we use to send you a sign-in code and link (there is no password and no phone number), and
-          your language. If you choose &ldquo;Continue with Google&rdquo; instead, Google confirms your email
+          <b>My VoltMira accounts</b> (optional, for homeowners, businesses and farms): your email address
+          and a password you choose, and your language. Our server passes the password on to our sign-in provider
+          without keeping or logging it, and the provider stores only a one-way hash of it. The email address is used to confirm a new account once,
+          by a link, and to send a link for a new password when you ask for one (there is no phone number). If you choose &ldquo;Continue with Google&rdquo; instead, Google confirms your email
           address to our sign-in provider and also passes on the name and picture of your Google account;
           My VoltMira uses only the email address. Only what you choose to save is kept: the properties you add (a name, a type, the
           address or place, yearly electricity use, roof tilt and direction, electricity supplier, how much
@@ -269,7 +279,7 @@ export default function Privacy() {
           account; there is no automatic expiry in this version. In Settings you can delete your saved
           data, or the whole account, at any time. Deletion is immediate in the live database; the
           database provider&rsquo;s own backups age out on its schedule, and we cannot restore one
-          person&rsquo;s data. Sign-in codes and links are short-lived.</li>
+          person&rsquo;s data. The links in account emails are short-lived and work once.</li>
         <li>Proposal activity: up to 24 months, then deleted.</li>
         <li>Leads from the chat assistant, with the summary it prepared: in the installer&rsquo;s
           workspace until the installer deletes them or closes the account.</li>

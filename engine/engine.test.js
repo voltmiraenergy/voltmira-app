@@ -9,10 +9,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   simulate, quote, effectiveConsumption,
-  defaultEngineSettings, formatMoney, FX, amortizedMonthlyPayment,
+  defaultEngineSettings, legacyEngineSettings, formatMoney, FX, amortizedMonthlyPayment,
 } from "./engine.js";
 
 const E = defaultEngineSettings();
+// the first method (offers sent before 2026-12-28): its hand calculations below must keep holding, those offers still use it
+const E1 = legacyEngineSettings();
 
 const BASE = {
   kw: 6, price: 0.21, cons: 5000,
@@ -34,7 +36,7 @@ const BASE = {
  *          opex = 6300*0.005 = 31.5 → net year1 = 1076.1
  * ------------------------------------------------------------------ */
 test("base case: cost, production, year-1 savings match hand calculation", () => {
-  const r = simulate(BASE, E, "expc");
+  const r = simulate(BASE, E1, "expc");
   assert.equal(r.cost, 6300);
   assert.equal(r.prod0, 6600);
   assert.ok(Math.abs(r.year1 - 1076.1) < 0.05, `year1=${r.year1}`);
@@ -94,9 +96,9 @@ test("markets: RO 1:1 credit is capped at what the household imports", () => {
 });
 
 test("MD differentiated tariff: self-consumption values at the day rate, not the flat price", () => {
-  const flat = simulate({ ...BASE, market: "MD", price: 0.18 }, E, "expc");
-  const diff = simulate({ ...BASE, market: "MD", price: 0.18, tariffMode: "differentiated" }, E, "expc");
-  const dayRateEur = E.mdDayRateMdl / FX.MDL; // 3.75/19.8 ≈ 0.189394, above the 0.18 flat price here
+  const flat = simulate({ ...BASE, market: "MD", price: 0.18 }, E1, "expc");
+  const diff = simulate({ ...BASE, market: "MD", price: 0.18, tariffMode: "differentiated" }, E1, "expc");
+  const dayRateEur = E1.mdDayRateMdl / FX.MDL; // 3.75/19.8 ≈ 0.189394, above the 0.18 flat price here
   assert.ok(dayRateEur > 0.18);
   assert.ok(diff.year1 > flat.year1, `diff ${diff.year1} should exceed flat ${flat.year1}`);
   // Hand check: solar0=6600, selfK=2750, expK=3850 (same as the feedOverride block below)
@@ -118,10 +120,10 @@ test("MD differentiated tariff is a no-op outside MD (RO's 1:1 credit isn't in s
  * ------------------------------------------------------------------ */
 test("feedOverride prices exports at a contracted rate, not the market default", () => {
   // default MD feed .127 → 2750*.21 + 3850*.127 − 31.5 = 577.5 + 488.95 − 31.5
-  const def = simulate({ ...BASE, market: "MD" }, E, "expc");
+  const def = simulate({ ...BASE, market: "MD" }, E1, "expc");
   assert.ok(Math.abs(def.year1 - 1034.95) < 0.05, `default=${def.year1}`);
   // override .05      → 2750*.21 + 3850*.05  − 31.5 = 577.5 + 192.50 − 31.5
-  const low = simulate({ ...BASE, market: "MD", feedOverride: 0.05 }, E, "expc");
+  const low = simulate({ ...BASE, market: "MD", feedOverride: 0.05 }, E1, "expc");
   assert.ok(Math.abs(low.year1 - 738.50) < 0.05, `override=${low.year1}`);
 });
 
@@ -224,7 +226,7 @@ test("both paths agree exactly when consumption is the binding cap", () => {
     `annual self ${annual.self} vs monthly ${monthly.self}`);
 });
 
-test("KNOWN GAP: on a normal system a flat monthly profile ≠ the annual formula", () => {
+test("first method, KNOWN GAP (closed by method 2): on a normal system a flat monthly profile ≠ the annual formula", () => {
   // Documents real current behaviour rather than hiding it. The annual path takes
   // min(0.85, max(0.2, cons/prod * 0.55)) once; the monthly path applies that same
   // clamped expression twelve times against a seasonal production curve. Because
@@ -241,8 +243,8 @@ test("KNOWN GAP: on a normal system a flat monthly profile ≠ the annual formul
   // money. Under RO's 1:1 netting a self-consumed and an exported kWh are worth
   // the same, so the same divergence in `self` produces no divergence in savings.
   const MD = { ...BASE, market: "MD", price: 0.18 };
-  const flat = simulate({ ...MD, cons: 6000 }, E, "expc");
-  const even = simulate({ ...MD, cons: 6000, useMonthly: true, consMonthly: Array(12).fill(500) }, E, "expc");
+  const flat = simulate({ ...MD, cons: 6000 }, E1, "expc");
+  const even = simulate({ ...MD, cons: 6000, useMonthly: true, consMonthly: Array(12).fill(500) }, E1, "expc");
   const gap = Math.abs(flat.year1 - even.year1) / flat.year1;
   assert.ok(even.year1 < flat.year1, "the monthly path should be the more conservative one");
   assert.ok(gap > 0.005 && gap < 0.05,

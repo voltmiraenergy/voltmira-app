@@ -157,3 +157,6 @@
 .a17-more a{font-weight:600;color:var(--forest);text-underline-offset:4px}
 
 @media (prefers-reduced-motion:reduce){.need-t,.need-go,.p17-demo{transition:none}}
+
+/* touch screens: the two links under the address form are full 44 px rows, stacked, so a thumb cannot hit the wrong one */
+@media (max-width:640px),(pointer:coarse){.h18-links{gap:0 26px}.h18-links a{display:inline-flex;align-items:center;min-height:44px}}

@@ -4,7 +4,6 @@
 import "../dx.css";
 import "./portfolio.css";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany } from "../../../lib/session.js";
 import { normLang } from "../../../lib/i18n.js";
@@ -65,7 +64,7 @@ export default async function PortfoliosPage(props) {
             {/* a developer's own plant comes first, and is the one primary action of the card: the guided
                 start asks for the site, the parts, the sale and the loan. The samples are for looking around. */}
             <div className="pf-plants-acts">
-              <Link className="btn primary" href="/portfolios/start">{plt("st_cta", lang)}<ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" /></Link>
+              <Link className="btn primary" href="/portfolios/start">{plt("st_cta", lang)}</Link>
             </div>
             <p className="pf-or">{plt("sample_or", lang)}</p>
             <div className="pf-plants-acts">

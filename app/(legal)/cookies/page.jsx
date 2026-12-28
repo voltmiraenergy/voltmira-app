@@ -5,6 +5,8 @@
 // switchers (landing, /login) and the app layout. The My VoltMira cookies
 // (vm-my-auth, vm_my) are defined in lib/my/cookies.js; vm-my-auth-code-verifier
 // is the Google sign-in's one-time check (lib/my/auth.js handleGoogleStart).
+// vm_onboard_done is set by the first-steps card of the dashboard
+// (app/(app)/dashboard/OnboardingChecklist.jsx).
 // If any changes, change the table too.
 import LegalShell from "../LegalShell.jsx";
 
@@ -22,16 +24,20 @@ const COOKIES = [
   ["vm_my", "VoltMira", "A marker that says you are signed in to My VoltMira, so the public pages can show \"My VoltMira\" instead of \"Sign in\". It holds no identity and no credential", "30 days, or until you sign out"],
   ["Turnstile cookies, if any", "Cloudflare", "Telling a person from a bot on the sign-in page", "Session"],
   ["voltmira_lang", "VoltMira", "Remembers the language you picked, so the sign-in page opens in it", "1 year"],
+  ["vm_onboard_done", "VoltMira", "Remembers that you hid the first steps on your dashboard, so they stay hidden. Set only when you press Hide", "1 year"],
 ];
 
 const STORAGE = [
   ["voltmira_theme", "Your light or dark theme choice"],
   ["voltmira_lang", "The language you chose, for pages that run in your browser"],
+  ["voltmira_dash_tab", "The tab you last opened on your dashboard"],
+  ["vm_dx_done", "The clients you left for tomorrow on your dashboard"],
+  ["vm_map_asked", "Which client addresses your map and your contacts page have already looked up, so they do not ask again"],
 ];
 
 export default function Cookies() {
   return (
-    <LegalShell title="Cookie Policy" updated="19 December 2026">
+    <LegalShell title="Cookie Policy" updated="28 December 2026">
       <p className="note">
         We use no advertising or cross-site tracking cookies, so there is no cookie banner: every
         cookie below is either <b>strictly necessary</b> to run the service or remembers a choice you

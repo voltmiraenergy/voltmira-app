@@ -51,12 +51,12 @@ export default async function NotFound() {
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
           <Link href="/" style={{
             background: "#1E6B4E", color: "#fff", padding: "12px 20px",
-            borderRadius: 6, fontWeight: 700, fontSize: 14.5, textDecoration: "none",
+            borderRadius: "var(--btn-r,6px)", fontWeight: 700, fontSize: 14.5, textDecoration: "none",
           }}>{w.home}</Link>
           <Link href="/demo" style={{
             background: "transparent", color: "var(--app-text)",
             border: "1px solid var(--app-line)", padding: "12px 20px",
-            borderRadius: 6, fontWeight: 600, fontSize: 14.5, textDecoration: "none",
+            borderRadius: "var(--btn-r,6px)", fontWeight: 600, fontSize: 14.5, textDecoration: "none",
           }}>{w.demo}</Link>
         </div>
       </main>

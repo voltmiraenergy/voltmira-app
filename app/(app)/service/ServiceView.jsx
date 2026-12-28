@@ -6,13 +6,14 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, MessageSquareWarning, CalendarCheck, ShieldCheck, Plus, Link2, CalendarPlus, Check, X, Truck, MessageCircle } from "lucide-react";
+import { FileText, Activity, MessageSquareWarning, CalendarCheck, ShieldCheck, Plus, CalendarPlus, Check, X } from "lucide-react";
 import { clientUpdate, MONTHS_LONG } from "../../../lib/clientUpdate.js";
 import { svt } from "../../../lib/serviceText.js";
 import { nextStatuses, REQUEST_KINDS, OPEN_STATUSES } from "../../../lib/service.js";
 import { openRequest, moveRequestTo, requestDetail, bookCheck, markCheckDone, setChecksOff, saveWarranty, saveServiceSettings, serviceLink } from "../../../lib/serviceActions.js";
 import { saveVisit } from "../../../lib/jobActions.js";
 import InverterPortals from "../studio/monitoring/InverterPortals.jsx";
+import MoreMenu from "../../../components/MoreMenu.jsx";
 import { tagClass } from "../../../components/ui/tagClass.js";
 
 // what each system health and request status means, as the shared tag's tone
@@ -30,14 +31,16 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
   const monthOf = (m) => (m ? new Date(m.slice(0, 7) + "-15T00:00:00Z").toLocaleDateString(loc, { month: "short", year: "numeric", timeZone: "UTC" }) : "");
   const [tab, setTab] = useState(tab0);
   const [note, setNote] = useState("");
+  const [bad, setBad] = useState(false);
   const [newReq, setNewReq] = useState(null);     // the "new request" dialog
   // the request open in its dialog: the one an email linked to (?r=), else none
   const [req, setReq] = useState(() => (openId ? (data?.requests || []).find((x) => x.id === openId) || null : null));
   const [visit, setVisit] = useState(null);       // the visit dialog: { kind, projectId, then }
   const [done, setDone] = useState(null);         // the "check done" dialog
   const [upd, setUpd] = useState(null);           // the client's monthly note: the system
-  const [filter, setFilter] = useState({ systems: "attention", requests: "open", checks: "due" });
-  const flash = (s) => { setNote(s); setTimeout(() => setNote(""), 2400); };
+  const [filter, setFilter] = useState({ systems: (data?.systems || []).some((s) => s.attention) ? "attention" : "all", requests: "open", checks: "due" });
+  // the note stands over an open dialog (it was drawn behind it), and an error is red and stays long enough to read
+  const flash = (s) => { const bad = ["e_save", "e_fields", "e_owner", "needs_db"].some((k) => S(k) === s); setNote(s); setBad(bad); setTimeout(() => setNote(""), bad ? 6000 : 2400); };
   const pick = (t) => { setTab(t); window.history.replaceState(null, "", t === "systems" ? "/service" : `/service?tab=${t}`); };
   const systems = useMemo(() => data?.systems || [], [data]);
   const sysById = useMemo(() => new Map(systems.map((s) => [s.id, s])), [systems]);
@@ -57,7 +60,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
     if (!r.ok) { flash(S(r.error === "needs_db" ? "needs_db" : "e_save")); return; }
     try { await navigator.clipboard.writeText(window.location.origin + r.path); flash(S("a_copied")); } catch { window.open(r.path, "_blank", "noopener"); }
   }
-  const healthChip = (h) => <span className={tagClass(SV_TONE["h-" + h.status])}>{S("h_" + h.status)}</span>;
+  const healthChip = (h) => <span className={tagClass(SV_TONE["h-" + h.status])}>{S("h_" + (h.cause === "no_reading" ? "nodata" : h.status))}</span>;
 
   return (
     <div className="dx svx">
@@ -70,11 +73,11 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
           <nav className="dx-tabs" aria-label={S("title")}>
             {TABS.map(([k, I]) => <button key={k} type="button" className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => pick(k)}><I size={14} aria-hidden="true" />{S("tab_" + k)}</button>)}
           </nav>
-          {!data?.needsDb && systems.length > 0 && <button type="button" className="btn amber" onClick={() => setNewReq({ projectId: systems[0].id, kind: "no_production", description: "", contact_name: "", contact_phone: "" })}><Plus size={15} aria-hidden="true" />{S("r_new_h")}</button>}
+          {!data?.needsDb && systems.length > 0 && <button type="button" className="btn amber" onClick={() => setNewReq({ projectId: systems.length === 1 ? systems[0].id : "", kind: "no_production", description: "", contact_name: "", contact_phone: "" })}><Plus size={15} aria-hidden="true" />{S("r_new_h")}</button>}
         </div>
       </header>
       {data?.needsDb && <p className="sv-warn" role="status">{S("needs_db")}</p>}
-      {note && <p className="sv-note" role="status">{note}</p>}
+      {note && <p className={"app-flash" + (bad ? " bad" : "")} role={bad ? "alert" : "status"}>{note}</p>}
 
       {tab === "systems" && (
         <>
@@ -86,7 +89,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
           </dl>
           <Pills value={filter.systems} options={[["attention", S("f_attention")], ["all", S("f_all")]]} onChange={(v) => setFilter({ ...filter, systems: v })} />
           <section className="dx-card sv-card">
-            {systems.length === 0 ? <p className="dx-muted-note">{S("empty_systems")}</p> : (
+            {systems.length === 0 ? <p className="dx-muted-note">{S("empty_systems")}</p> : filter.systems === "attention" && !systems.some((s) => s.attention) ? <p className="dx-muted-note">{S("none_attention")}</p> : (
               <div className="sv-scroll">
                 <table className="sv-table">
                   <thead><tr><th scope="col">{S("col_system")}</th><th scope="col">{S("col_health")}</th><th scope="col" className="r">{S("col_ratio")}</th><th scope="col">{S("col_last")}</th><th scope="col">{S("col_portal")}</th><th scope="col">{S("col_next")}</th><th scope="col"><span className="sr">{S("a_request")}</span></th></tr></thead>
@@ -94,21 +97,23 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
                     {systems.filter((s) => filter.systems === "all" || s.attention).map((s) => (
                       <tr key={s.id}>
                         <td><Link className="sv-name" href={`/projects/${s.id}`}>{s.title || s.client}</Link><small>{s.client && s.title ? `${s.client}, ` : ""}{s.kw.toLocaleString(loc)} kW</small></td>
-                        <td>{healthChip(s.health)}{s.health.cause && <small>{S("c_" + s.health.cause)}</small>}</td>
-                        <td className="r">{s.health.ratio != null ? `${Math.round(s.health.ratio * 100)}%` : ""}</td>
+                        <td>{healthChip(s.health)}{s.health.lowMonth != null && <small>{S("h_month", { p: Math.round(s.health.lowMonth * 100) })}</small>}{s.health.cause && <small>{S("c_" + s.health.cause)}</small>}</td>
+                        {/* the last whole month, the one the state beside it is about, then the year: only the year's 97% stood beside "below the offer" */}
+                        <td className="r">{s.health.ratio == null || s.health.cause === "no_reading" ? "" : <>{Math.round((s.health.lastRatio ?? s.health.ratio) * 100)}%<small>{S("ratio_year", { p: Math.round(s.health.ratio * 100) })}</small></>}</td>
                         <td className="sv-nowrap">{monthOf(s.health.lastMonth)}</td>
                         <td>{s.portal ? <span className="vm-tag ok">{S("portal_on")}</span> : <span className="sv-muted">{S("portal_off")}</span>}</td>
                         <td className="sv-nowrap">{s.checksOff ? <span className="sv-muted">{S("ch_off")}</span> : s.due ? <>{day(s.due)}{s.dueState !== "later" && <small className={"st-" + s.dueState}>{S("ch_" + s.dueState)}</small>}</> : ""}</td>
                         <td className="sv-acts">
-                          <button type="button" className="sv-icon" title={S("a_request")} aria-label={S("a_request")} disabled={data?.needsDb} onClick={() => setNewReq({ projectId: s.id, kind: s.health.cause === "no_reading" || s.health.status === "critical" ? "no_production" : "other", description: s.attention && s.health.cause ? S("c_" + s.health.cause) : "", contact_name: s.client, contact_phone: "" })}><MessageSquareWarning size={15} /></button>
-                          <button type="button" className="sv-icon" title={S("a_link")} aria-label={S("a_link")} disabled={data?.needsDb} onClick={() => copyLink(s.id)}><Link2 size={15} /></button>
-                          {/* the month in words for the client: weather or a real fault (lib/clientUpdate.js) */}
-                          <button type="button" className="sv-icon" title={S("a_update")} aria-label={S("a_update")} onClick={() => setUpd(s)}><MessageCircle size={15} /></button>
-                          {/* a system that needs a look: a crew on a date, straight from here */}
-                          {s.attention && (
-                            <button type="button" className="sv-icon is-key" title={S("a_crew")} aria-label={S("a_crew")} disabled={data?.needsDb}
-                              onClick={() => setVisit({ kind: "service", projectId: s.id, note: s.health.cause ? S("c_" + s.health.cause) : "" })}><Truck size={15} /></button>
-                          )}
+                          {/* one worded button: a crew where the system needs a look, else the month in words for the client
+                              (lib/clientUpdate.js); the rest in a menu */}
+                          {s.attention
+                            ? <button type="button" className="dx-btn" disabled={data?.needsDb} onClick={() => setVisit({ kind: "service", projectId: s.id, note: s.health.cause ? S("c_" + s.health.cause) : "" })}>{S("a_crew")}</button>
+                            : <button type="button" className="dx-btn" onClick={() => setUpd(s)}>{S("a_update")}</button>}
+                          <MoreMenu label={S("a_menu")} items={[
+                            s.attention && { label: S("a_update"), onClick: () => setUpd(s) },
+                            { label: S("a_request"), disabled: data?.needsDb, onClick: () => setNewReq({ projectId: s.id, kind: s.health.cause === "no_reading" || s.health.status === "critical" ? "no_production" : "other", description: s.attention && s.health.cause ? S("c_" + s.health.cause) : "", contact_name: s.client, contact_phone: "" }) },
+                            { label: S("a_link"), disabled: data?.needsDb, onClick: () => copyLink(s.id) },
+                          ]} />
                         </td>
                       </tr>
                     ))}
@@ -119,7 +124,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
           </section>
           <details className="dx-card sv-card sv-portals">
             <summary>{S("portals_h")}</summary>
-            <InverterPortals lang={lang} jobs={[]} fire={flash} onReadings={async () => router.refresh()} />
+            <InverterPortals lang={lang} jobs={[]} titled={false} fire={flash} onReadings={async () => router.refresh()} />
           </details>
         </>
       )}
@@ -201,7 +206,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
             if (r.ok) { setNewReq(null); router.refresh(); pick("requests"); }
             else flash(S(r.error === "invalid" ? "e_fields" : r.error === "needs_db" ? "needs_db" : "e_save"));
           }}>
-            <Field id="nrSys" label={S("r_system")}><select id="nrSys" className="input" value={newReq.projectId} onChange={(e) => setNewReq({ ...newReq, projectId: e.target.value })}>{systems.map((s) => <option key={s.id} value={s.id}>{s.title || s.client}</option>)}</select></Field>
+            <Field id="nrSys" label={S("r_system")}><select id="nrSys" className="input" required value={newReq.projectId} onChange={(e) => setNewReq({ ...newReq, projectId: e.target.value })}><option value="" disabled>{S("pick")}</option>{systems.map((s) => <option key={s.id} value={s.id}>{s.title || s.client}</option>)}</select></Field>
             <Field id="nrKind" label={S("r_kind")}><select id="nrKind" className="input" value={newReq.kind} onChange={(e) => setNewReq({ ...newReq, kind: e.target.value })}>{REQUEST_KINDS.map((k) => <option key={k} value={k}>{S("rk_" + k)}</option>)}</select></Field>
             <Field id="nrDesc" label={S("r_desc")}><textarea id="nrDesc" className="input" rows={4} maxLength={2000} value={newReq.description} onChange={(e) => setNewReq({ ...newReq, description: e.target.value })} /></Field>
             <div className="sv-two">
@@ -473,6 +478,8 @@ function UpdateDialog({ sys, lang, S, onClose }) {
         <label htmlFor="svUpdText" className="sr">{S("a_update")}</label>
         <textarea id="svUpdText" className="input sv-upd-text" rows={9} value={msg} onChange={(e) => setText(e.target.value)} />
         <p className="sv-muted sv-upd-hint">{S("u_edit")}</p>
+        {/* the same year on paper, once it has at least one month's reading (lib/performanceDoc.js) */}
+        {h.months > 0 && <a className="btn ghost sm sv-report" href={`/api/projects/${sys.id}/performance-pdf?lang=${msgLang}`} target="_blank" rel="noopener noreferrer"><FileText size={14} aria-hidden="true" />{S("a_report")}</a>}
         <div className="modal-acts">
           <button type="button" className="btn ghost" onClick={copy}>{copied ? S("u_copied") : S("u_copy")}</button>
           <a className="btn ghost" href={`viber://forward?text=${encodeURIComponent(msg)}`}>Viber</a>

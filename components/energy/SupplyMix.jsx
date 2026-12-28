@@ -56,6 +56,8 @@ export default function SupplyMix({ lang = "en" }) {
   const bw = Math.max(6, Math.min(30, step * 0.7));
   const xOf = (i) => PL + step * (i + (rows[i].yearly ? 0 : 1)) + (step - bw) / 2;
   const yOf = (v) => PT + plotH - (v / 100) * plotH;
+  // a year's name takes about 28 px and wants a gap: where the columns stand closer, every second or third year is named, counted from the first
+  const every = Math.max(1, Math.ceil(36 / step));
   const shiftX = PL + step * (COVERAGE.yearly.length + 1) - (step - bw) / 4;
 
   const tip = hover != null ? rows[hover] : null;
@@ -103,7 +105,7 @@ export default function SupplyMix({ lang = "en" }) {
                   {/* the whole column height answers the pointer */}
                   <rect x={x - (step - bw) / 2} y={PT} width={step} height={plotH} fill="transparent" onMouseEnter={() => setHover(i)} />
                   {r.yearly
-                    ? <text x={x + bw / 2} y={H - PB + 16} className="en-ax" textAnchor="middle">{r.period}</text>
+                    ? i % every === 0 && <text x={x + bw / 2} y={H - PB + 16} className="en-ax" textAnchor="middle">{r.period}</text>
                     : (r.period.endsWith("-01") || r.period.endsWith("-04") || r.period.endsWith("-07") || r.period.endsWith("-10")) && (
                       <text x={x + bw / 2} y={H - PB + 16} className="en-ax" textAnchor="middle">{monthName(r.period)}</text>
                     )}

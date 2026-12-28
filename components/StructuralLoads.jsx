@@ -67,7 +67,7 @@ export default function StructuralLoads({ lang, roofPitchDeg }) {
           <label>{t3(lang, "sₖ: încărcare zăpadă pe sol (kN/m²)", "sₖ: characteristic ground snow load (kN/m²)", "sₖ: снеговая нагрузка на грунт (кН/м²)", "sₖ: характеристичне снігове навантаження на ґрунт (кН/м²)")}</label>
           <input className="input" type="number" min="0" step="0.1" value={sk} onChange={(e) => setSk(e.target.value)} />
           <button type="button" className="sl-fill-btn" onClick={() => setSk(String(MD_SNOW_EXAMPLE.skKNm2))}>
-            {t3(lang, `Completează exemplul documentat (${MD_SNOW_EXAMPLE.skKNm2})`, `Fill the documented example (${MD_SNOW_EXAMPLE.skKNm2})`, `Заполнить документированный пример (${MD_SNOW_EXAMPLE.skKNm2})`, `Заповнити задокументованим прикладом (${MD_SNOW_EXAMPLE.skKNm2})`)}
+            {t3(lang, `Completează exemplul documentat (${dec(MD_SNOW_EXAMPLE.skKNm2, 1, lang)})`, `Fill the documented example (${dec(MD_SNOW_EXAMPLE.skKNm2, 1, lang)})`, `Заполнить документированный пример (${dec(MD_SNOW_EXAMPLE.skKNm2, 1, lang)})`, `Заповнити задокументованим прикладом (${dec(MD_SNOW_EXAMPLE.skKNm2, 1, lang)})`)}
           </button>
         </div>
         <div className="field">
@@ -133,7 +133,10 @@ export default function StructuralLoads({ lang, roofPitchDeg }) {
         .sl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
         .sl-head h4{margin:0;font-size:14px}
         .sl-note{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 14px}
-        .sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+        .sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 12px;margin-bottom:4px}
+        .app .sl-grid .field{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;align-content:start;margin:0 0 14px}
+        .sl-grid .field>label{align-self:end}
+        .sl-grid .sl-fill-btn{justify-self:start}
         .sl-cpe-hint{font-size:11px;color:var(--muted);line-height:1.45;margin:6px 0 0}
         .sl-fill-btn{display:block;margin-top:5px;font-family:inherit;font-size:11px;font-weight:600;
           color:var(--green);background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;text-align:left}

@@ -42,7 +42,7 @@ export default function GlobalError({ error, reset }) {
             {w.p}
           </p>
           <button onClick={() => reset()} style={{
-            padding: "10px 20px", borderRadius: 8, border: "none", cursor: "pointer",
+            padding: "10px 20px", borderRadius: "var(--btn-r,6px)", border: "none", cursor: "pointer",
             background: "#3FA66B", color: "#fff", fontWeight: 600, fontSize: 14,
           }} suppressHydrationWarning>{w.b}</button>
         </div>

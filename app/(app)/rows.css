@@ -1,0 +1,37 @@
+/* app/(app)/rows.css: rows that scroll sideways, on every Studio page (loaded by the workspace layout, app/(app)/layout.jsx).
+   A row wider than its place fades at the side where it goes on, so a tab or a card cut by the edge reads as one to scroll to. The
+   browser draws it from the row's own scroll, with no script: a row that fits does not scroll, so it has no fade. The animation is
+   written out in full: the build folds the short form and the timeline into one line browsers do not read. The rules start at html
+   so a page's own entrance (dx.css .dx > *) does not take their place. */
+
+/* each row is the place its hidden words (.sr) hang on: a word in a far column would otherwise make the whole page wider */
+html .app :is(.jb-board, .jb-grid-wrap, .ws-line, .dx-tabs, .st-nav-row, .pv-tabs) { position: relative; }
+
+@property --fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes dx-strip {
+  0% { --fade-l: 0px; --fade-r: 30px; }
+  12% { --fade-l: 30px; }
+  88% { --fade-r: 30px; }
+  100% { --fade-l: 30px; --fade-r: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  html .app :is(.jb-board, .ws-line) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    animation-name: dx-strip; animation-duration: auto; animation-delay: 0s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline);
+  }
+  /* the week keeps its crews in place at the left, so only its right side fades */
+  html .app .jb-grid-wrap {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade-r)), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade-r)), transparent);
+    animation-name: dx-strip; animation-duration: auto; animation-delay: 0s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline);
+  }
+  @media (max-width: 900px) {
+    html .app :is(.dx-tabs, .st-nav-row, .pv-tabs) {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+      animation-name: dx-strip; animation-duration: auto; animation-delay: 0s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline);
+    }
+  }
+}

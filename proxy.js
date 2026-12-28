@@ -4,6 +4,7 @@
 // request and puts on its own scripts.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { isAppPath } from "./lib/appPaths.js";
 import { aiOn, isAiPath } from "./lib/featureFlags.js";
 import { buildCsp, makeNonce, scriptHash } from "./lib/csp.js";
 import { APP_INLINE_SCRIPTS } from "./lib/inlineScripts.js";
@@ -111,12 +112,9 @@ export async function proxy(req) {
   // Next. That last part matters: an unknown path now renders the branded 404
   // (app/not-found.jsx) instead of bouncing to /login, so stale links and
   // crawlers get a real 404 rather than a 307 redirect.
-  const isProtected = path.startsWith("/dashboard") || path.startsWith("/projects")
-    || path.startsWith("/settings") || path.startsWith("/team") || path.startsWith("/leads")
-    || path.startsWith("/guide") || path.startsWith("/catalog") || path.startsWith("/profile")
-    || path.startsWith("/activity") || path.startsWith("/documents")
-    || path.startsWith("/studio") || path.startsWith("/traction") || path.startsWith("/portfolios")
-    || path.startsWith("/energy") || path.startsWith("/admin") || path.startsWith("/offer-preview");
+  // Every folder of app/(app) is here (lib/appPaths.js, held to it by its test): one left out still asked for a sign-in in its layout, but
+  // nothing renewed the session there, so someone who worked only on /jobs or /service was signed out after an hour.
+  const isProtected = isAppPath(path);
 
   if (!isProtected) return res;
 

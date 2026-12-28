@@ -10,20 +10,30 @@
 // reload (or a link from elsewhere) lands on the same section.
 import "../dx.css";
 import "./settings.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Receipt, Calculator, Bot, Bell, UserRound, Upload, Trash2, RotateCcw, Download, Lock, PencilLine, Globe, Leaf } from "lucide-react";
 import Link from "next/link";
+import { studioJobCount } from "../../../lib/studioLink.js";
+import { JOBS_KEY } from "../../../lib/studioKeys.js";
 import { et } from "../../../lib/energyText.js";
+import NudgeDays from "./NudgeDays.jsx";
 import { supabaseBrowser } from "../../../lib/supabase-browser.js";
 import { saveCompany, seedSampleData, clearSampleData, getMyRole } from "../../../lib/actions.js";
 import { sendTestEmail, testWebhook } from "../../../lib/notifyTest.js";
 import { defaultEngineSettings } from "@voltmira/engine";
+import NumInput from "../../../components/NumInput.jsx";
+import { retailRates, withCurrentDayNight } from "../../../lib/retailPrice.js";
+import { ENGINE_BOUNDS, BAND_BOUNDS } from "../../../lib/engineClean.js";
 import { t, normLang, LANGS, LANG_NAMES } from "../../../lib/i18n.js";
+import { showTab } from "../../../lib/tabRow.js";
 import { xt } from "../../../lib/integrationText.js";
 import { dlt } from "../../../lib/deadlineText.js";
 import { CONTRACT_TOKENS, COMMISSIONING_TOKENS } from "../../../lib/legalDocs.js";
 import LeadAssistant from "./LeadAssistant.jsx";
+import TelegramAlerts from "./TelegramAlerts.jsx";
+import MetaLeads from "./MetaLeads.jsx";
+import { ot } from "../../../lib/opsText.js";
 import FeesPanel from "./FeesPanel.jsx";
 import { DefaultPayPlan } from "../../../components/PayPlan.jsx";
 import { pt } from "../../../lib/payText.js";
@@ -36,8 +46,9 @@ import { termsFor } from "../../../lib/offerTerms.js";
 // the assistants and the website widget are hidden until AI is switched on (lib/featureFlags.js)
 const TABS = [
   { id: "company", Icon: Building2, label: "st_tab_company", hint: "st_tab_company_h" },
-  { id: "documents", Icon: Receipt, label: "st_tab_docs", hint: "st_tab_docs_h" },
+  // the price comes right after the company: every offer is worked out from it
   { id: "calculations", Icon: Calculator, label: "st_tab_calc", hint: "st_tab_calc_h" },
+  { id: "documents", Icon: Receipt, label: "st_tab_docs", hint: "st_tab_docs_h" },
   ...(aiOn() ? [{ id: "assistants", Icon: Bot, label: "st_tab_ai", hint: "st_tab_ai_h" }] : []),
   { id: "estimate", Icon: Globe, label: "st_tab_estimate", hint: "st_tab_estimate_h" },
   { id: "notifications", Icon: Bell, label: "st_tab_alerts", hint: "st_tab_alerts_h" },
@@ -126,7 +137,31 @@ function TestWebhook({ lang }) {
 
 const COUNTRY_CURRENCY = { MD: "MDL", UA: "UAH", RO: "RON" };
 
+// the page's own language while the company loads: the layout has already put it on <html> (lib/HtmlLang.jsx)
+const noChanges = () => () => {};
+const pageLang = () => normLang(document.documentElement.lang || "ro");
+
+/** The older jobs of the Atelier, which left the menu on 2026-12-26: a way to open them, while the workspace has any. */
+function OldJobs({ lang }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    // the ones saved in the workspace, or those kept only in this browser
+    let here = 0;
+    try { const list = JSON.parse(localStorage.getItem(JOBS_KEY) || "[]"); here = Array.isArray(list) ? list.length : 0; } catch { /* storage blocked */ }
+    studioJobCount().catch(() => 0).then((c) => { if (live) setN(Math.max(c, here)); });
+    return () => { live = false; };
+  }, []);
+  if (!n) return null;
+  return (
+    <Card title={t("st_old_jobs_h", lang)} desc={t("st_old_jobs_p", lang)}>
+      <div className="st-plan-acts"><Link className="dx-btn" href="/studio">{t("st_old_jobs_go", lang)}</Link></div>
+    </Card>
+  );
+}
+
 export default function Settings() {
+  const loadLang = useSyncExternalStore(noChanges, pageLang, () => "ro");
   const sb = supabaseBrowser();
   const router = useRouter();
   const [co, setCo] = useState(null);
@@ -168,12 +203,18 @@ export default function Settings() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // On a phone the tabs are one sideways row: keep the open one in view (only the row scrolls, not the page)
+  // On a phone the tabs are one sideways row: keep the open one in view (only the row scrolls, not the page). The row is there once the
+  // company row is in; a link straight to a tab finds it already in place, a tap slides to it.
+  const ready = !!co;
+  const slid = useRef(false);
   useEffect(() => {
     const on = document.querySelector(".st-nav-i.on");
     const row = on?.parentElement;
-    if (on && row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
-  }, [tab]);
+    if (!on || !row) return;
+    const stop = showTab(row, on, { smooth: slid.current });
+    slid.current = true;
+    return stop;
+  }, [tab, ready]);
 
   // The tab title in the workspace language once the company row is in.
   const coLang = co?.lang;
@@ -206,12 +247,13 @@ export default function Settings() {
     if (typeof window !== "undefined" && window.innerWidth < 900) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (!co) return <div className="st-loading">{t("loading", "en")}</div>;
+  if (!co) return <div className="st-loading">{t("loading", loadLang)}</div>;
 
   // Full engine incl. scenario bands, with defaults filled in for any missing
   // field so the bands editor always has values to bind to.
   const DEF = defaultEngineSettings();
-  const ce = co.engine || {};
+  // a day/night pair the app itself filled in under an earlier tariff is shown as the calculation uses it: the one in force
+  const ce = withCurrentDayNight(co.engine || {});
   const eng = {
     ...DEF, ...ce,
     bands: {
@@ -226,13 +268,15 @@ export default function Settings() {
     setSaving(true);
     setMsg(t("s_saving", lang));
     try {
-      await saveCompany({
+      const saved = await saveCompany({
         name: co.name, short_name: co.short_name, logo_url: co.logo_url,
         default_market: co.default_market, currency: co.currency, lang: normLang(co.lang),
         subsidy_amount_ron: co.subsidy_amount_ron, prosumer_limit_kw: co.prosumer_limit_kw,
         notify_open: co.notify_open !== false,
         notify_deadlines: co.notify_deadlines !== false,
         notify_calls: co.notify_calls !== false,
+        // the new-lead email, once add-lead-alerts.sql has added its column (select("*") then returns it)
+        ...("notify_leads" in co ? { notify_leads: co.notify_leads !== false } : {}),
         notify_open_mode: co.notify_open_mode === "digest" ? "digest" : "instant",
         notify_quiet: co.notify_quiet === true,
         notify_accepted: co.notify_accepted !== false,
@@ -248,16 +292,18 @@ export default function Settings() {
         ...("negotiation" in co ? { negotiation: co.negotiation || {} } : {}),
         contract_template_override: co.contract_template_override || "",
         commissioning_template_override: co.commissioning_template_override || "",
-        engine: eng,
+        // only what this workspace set itself: the rest keeps following the app's defaults (lib/engineClean.js)
+        engine: ce,
       });
-      setMsg(t("s_saved", lang));
+      setMsg(t(saved?.partial === "ukraine_db" ? "s_saved_no_ua" : "s_saved", lang));
       setDirty(false);
       // Re-render the shared layout (sidebar nav) and clear the client Router
       // Cache so a language change shows on every tab at once. Pairs with
       // revalidatePath("/","layout") in saveCompany.
       router.refresh();
     } catch (e) {
-      setMsg(e.message || "Error");
+      console.error("settings not saved:", e?.message);
+      setMsg(t("act_failed", lang));
     } finally {
       setSaving(false);
     }
@@ -295,14 +341,14 @@ export default function Settings() {
   async function loadDemo() {
     setDemoBusy(true); setDemoMsg(t("dd_loading", lang));
     try { await seedSampleData(); setDemoMsg(t("dd_loaded", lang)); router.refresh(); }
-    catch (e) { setDemoMsg(e.message || "Error"); }
+    catch { setDemoMsg(t("act_failed", lang)); }
     finally { setDemoBusy(false); }
   }
   async function clearDemo() {
     if (!confirm(t("dd_clear_confirm", lang))) return;
     setDemoBusy(true);
     try { await clearSampleData(); setDemoMsg(t("dd_cleared", lang)); router.refresh(); }
-    catch (e) { setDemoMsg(e.message || "Error"); }
+    catch { setDemoMsg(t("act_failed", lang)); }
     finally { setDemoBusy(false); }
   }
 
@@ -357,19 +403,26 @@ export default function Settings() {
     touch();
   };
   const setLangPick = (e) => { setCo({ ...co, lang: e.target.value }); touch(); };
-  const setEng = (k) => (e) => { setCo({ ...co, engine: { ...eng, [k]: +e.target.value } }); touch(); };
-  const setBand = (band, k) => (e) => { setCo({
-    ...co, engine: { ...eng, bands: { ...eng.bands, [band]: { ...eng.bands[band], [k]: +e.target.value } } },
+  const setEng = (k) => (v) => { setCo({ ...co, engine: { ...ce, [k]: v } }); touch(); };
+  const setBand = (band, k) => (v) => { setCo({
+    ...co, engine: { ...ce, bands: { ...eng.bands, [band]: { ...eng.bands[band], [k]: v } } },
   }); touch(); };
-  const setCoNum = (k) => (e) => { setCo({ ...co, [k]: +e.target.value }); touch(); };
-  function restoreDefaults() { setCo({ ...co, engine: defaultEngineSettings() }); touch(); }
+  const setCoNum = (k) => (v) => { setCo({ ...co, [k]: v }); touch(); };
+  // the calculation goes back to the app's own values; the installer's "included / not included" lists are not a calculation and stay
+  function restoreDefaults() { setCo({ ...co, engine: ce.offerTerms ? { offerTerms: ce.offerTerms } : {} }); touch(); }
+  // the regulated day and night prices in force for a supplier (lib/tariffSeed.js, with their source)
+  const loadRates = (operator) => () => {
+    const r = retailRates(operator);
+    if (r) { setCo((c) => ({ ...c, engine: { ...(c.engine || {}), mdDayRateMdl: r.day, mdNightRateMdl: r.night } })); touch(); }
+  };
 
   // One number field with an optional unit. A CALLED function, not a
   // <Component/>, so the <input> keeps its identity and never loses focus.
-  const numField = (id, label, value, step, suffix, onChange) => (
+  // A field that is emptied keeps its last number until another is typed: it used to become 0 at once, and 0 was saved.
+  const numField = (id, label, value, step, suffix, onValue, [min, max] = []) => (
     <div className="field" key={id}>
       <label htmlFor={id}>{label}{suffix ? <span className="st-unit">{suffix}</span> : null}</label>
-      <input className="input" id={id} type="number" step={step} value={value} onChange={onChange} />
+      <NumInput className="input" id={id} step={step} min={min} max={max} value={value} onValue={onValue} />
     </div>
   );
   const textField = (id, label, key, placeholder, extra = {}) => (
@@ -385,7 +438,7 @@ export default function Settings() {
   const BAND_COL = { pess: "st_col_pess", expc: "st_col_exp", opti: "st_col_opt" };
   const BAND_ROW = { ym: "st_band_yield", degr: "st_band_degr", infl: "st_band_infl" };
   const bandInput = (band, k, step) => (
-    <input className="input" type="number" step={step} value={eng.bands[band][k]} onChange={setBand(band, k)} aria-label={`${t(BAND_COL[band], lang)}: ${t(BAND_ROW[k], lang)}`} />
+    <NumInput className="input" step={step} min={BAND_BOUNDS[k][0]} max={BAND_BOUNDS[k][1]} value={eng.bands[band][k]} onValue={setBand(band, k)} aria-label={`${t(BAND_COL[band], lang)}: ${t(BAND_ROW[k], lang)}`} />
   );
   const ownerOnly = (
     <section className="dx-card st-card">
@@ -461,12 +514,12 @@ export default function Settings() {
           <DefaultPayPlan lang={lang} />
         </Card>
         <Card title={t("s_invoicing", lang)} desc={t("s_invoicing_sub", lang)}
-          extra={<><a className="dx-btn" href="/api/export-invoices"><Download size={14} aria-hidden="true" />CSV</a> <a className="dx-btn" href="/documents/export"><Download size={14} aria-hidden="true" />{xt("ex_link", lang)}</a></>}>
+          extra={<span className="st-card-acts"><a className="dx-btn" href="/api/export-invoices"><Download size={14} aria-hidden="true" />CSV</a><a className="dx-btn" href="/documents/export"><Download size={14} aria-hidden="true" />{xt("ex_link", lang)}</a></span>}>
           <div className="set-grid">
             {textField("sLegal", t("s_legal_name", lang), "legal_name", co.name || "SolarTech SRL")}
             {textField("sReg", t("s_reg_no", lang), "reg_no", "IDNO")}
             {textField("sVat", t("s_vat_no", lang), "vat_no", "")}
-            {numField("iVat", t("s_vat_rate", lang), co.vat_rate ?? 0, 1, "%", setCoNum("vat_rate"))}
+            {numField("iVat", t("s_vat_rate", lang), co.vat_rate ?? 0, 1, "%", setCoNum("vat_rate"), [0, 30])}
             {textField("sIban", t("s_iban", lang), "iban", "MD24 AG00 0000 0225 1000 1310")}
             {textField("sPrefix", t("s_inv_prefix", lang), "invoice_prefix", "PF", { maxLength: 6 })}
           </div>
@@ -475,7 +528,7 @@ export default function Settings() {
         </Card>
         <Card title={t("s_install_warranty", lang)} desc={t("s_install_warranty_sub", lang)}>
           <div className="set-grid st-narrow">
-            {numField("iInstWarr", t("s_install_warranty_years", lang), co.install_warranty_years ?? "", 1, t("unit_years", lang), setCoNum("install_warranty_years"))}
+            {numField("iInstWarr", t("s_install_warranty_years", lang), co.install_warranty_years ?? "", 1, t("unit_years", lang), setCoNum("install_warranty_years"), [0, 30])}
           </div>
         </Card>
         {/* what the price includes and leaves out, printed in every offer (lib/offerTerms.js); the standard lists until
@@ -489,7 +542,7 @@ export default function Settings() {
                   value={(eng.offerTerms?.[k] ?? termsFor(null, lang)[k]).join("\n")}
                   onChange={(e) => {
                     const cur = { include: eng.offerTerms?.include ?? termsFor(null, lang).include, exclude: eng.offerTerms?.exclude ?? termsFor(null, lang).exclude };
-                    setCo({ ...co, engine: { ...eng, offerTerms: { ...cur, [k]: e.target.value.split("\n") } } }); touch();
+                    setCo({ ...co, engine: { ...ce, offerTerms: { ...cur, [k]: e.target.value.split("\n") } } }); touch();
                   }} />
               </div>
             ))}
@@ -523,15 +576,15 @@ export default function Settings() {
         <Card title={t("st_grp_cost", lang)} desc={t("st_engine_desc", lang)}
           extra={<button type="button" className="dx-btn" onClick={restoreDefaults}><RotateCcw size={14} aria-hidden="true" />{t("restore_defaults", lang)}</button>}>
           <div className="set-grid">
-            {numField("eCost", t("e_cost", lang), eng.costPerKw, 10, "€/kW", setEng("costPerKw"))}
-            {numField("eBatt", t("e_batt_kwh", lang), eng.batteryCostPerKwh ?? 500, 25, "€/kWh", setEng("batteryCostPerKwh"))}
+            {numField("eCost", t("e_cost", lang), eng.costPerKw, 10, "€/kW", setEng("costPerKw"), ENGINE_BOUNDS.costPerKw)}
+            {numField("eBatt", t("e_batt_kwh", lang), eng.batteryCostPerKwh ?? 500, 25, "€/kWh", setEng("batteryCostPerKwh"), ENGINE_BOUNDS.batteryCostPerKwh)}
           </div>
         </Card>
         <Card title={t("st_grp_prod", lang)}>
           <div className="set-grid">
-            {numField("eYield", t("e_yield", lang), eng.baseYield, 10, t("unit_kwp_yr", lang), setEng("baseYield"))}
-            {numField("eOpex", t("as_om", lang), eng.opexPct, 0.1, t("opex_unit", lang), setEng("opexPct"))}
-            {numField("eHorizon", t("pdf_horizon", lang), eng.horizon, 1, t("unit_years", lang), setEng("horizon"))}
+            {numField("eYield", t("e_yield", lang), eng.baseYield, 10, t("unit_kwp_yr", lang), setEng("baseYield"), ENGINE_BOUNDS.baseYield)}
+            {numField("eOpex", t("as_om", lang), eng.opexPct, 0.1, t("opex_unit", lang), setEng("opexPct"), ENGINE_BOUNDS.opexPct)}
+            {numField("eHorizon", t("pdf_horizon", lang), eng.horizon, 1, t("unit_years", lang), setEng("horizon"), ENGINE_BOUNDS.horizon)}
           </div>
         </Card>
         <Card title={t("st_grp_md_tariff", lang)} desc={t("st_md_tariff_note", lang)}>
@@ -540,29 +593,29 @@ export default function Settings() {
               buttons only fill the fields below; nothing is locked afterwards. */}
           <div className="st-presets">
             <button type="button" className="dx-btn"
-              onClick={() => { setCo(c => ({ ...c, engine: { ...eng, mdDayRateMdl: 3.75, mdNightRateMdl: 2.94 } })); touch(); }}>
+              onClick={loadRates("premier")}>
               {t("e_md_preset_premier", lang)}
             </button>
             <button type="button" className="dx-btn"
-              onClick={() => { setCo(c => ({ ...c, engine: { ...eng, mdDayRateMdl: 4.89, mdNightRateMdl: 3.91 } })); touch(); }}>
+              onClick={loadRates("rednord")}>
               {t("e_md_preset_feenord", lang)}
             </button>
           </div>
           <div className="set-grid">
-            {numField("eMdDay", t("e_md_day_rate", lang), eng.mdDayRateMdl ?? 3.75, 0.01, "MDL/kWh", setEng("mdDayRateMdl"))}
-            {numField("eMdNight", t("e_md_night_rate", lang), eng.mdNightRateMdl ?? 2.94, 0.01, "MDL/kWh", setEng("mdNightRateMdl"))}
+            {numField("eMdDay", t("e_md_day_rate", lang), eng.mdDayRateMdl, 0.01, "MDL/kWh", setEng("mdDayRateMdl"), ENGINE_BOUNDS.mdDayRateMdl)}
+            {numField("eMdNight", t("e_md_night_rate", lang), eng.mdNightRateMdl, 0.01, "MDL/kWh", setEng("mdNightRateMdl"), ENGINE_BOUNDS.mdNightRateMdl)}
           </div>
         </Card>
         <Card title={t("st_grp_limits", lang)}>
           <div className="set-grid">
-            {numField("eProsumer", t("prosumer_limit", lang), co.prosumer_limit_kw, 0.1, "kW", setCoNum("prosumer_limit_kw"))}
-            {numField("eValidity", t("s_validity", lang), eng.quoteValidityDays, 5, t("unit_days", lang), setEng("quoteValidityDays"))}
+            {numField("eProsumer", t("prosumer_limit", lang), co.prosumer_limit_kw, 0.1, "kW", setCoNum("prosumer_limit_kw"), [0, 1000])}
+            {numField("eValidity", t("s_validity", lang), eng.quoteValidityDays, 5, t("unit_days", lang), setEng("quoteValidityDays"), ENGINE_BOUNDS.quoteValidityDays)}
           </div>
         </Card>
         <Card title={t("st_grp_finance", lang)} desc={t("st_finance_note", lang)}>
           <div className="set-grid">
-            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, t("opex_unit", lang), setEng("financeRatePct"))}
-            {numField("eFinTerm", t("e_finance_term", lang), eng.financeTermYears ?? 10, 1, t("unit_years", lang), setEng("financeTermYears"))}
+            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, t("opex_unit", lang), setEng("financeRatePct"), ENGINE_BOUNDS.financeRatePct)}
+            {numField("eFinTerm", t("e_finance_term", lang), eng.financeTermYears ?? 10, 1, t("unit_years", lang), setEng("financeTermYears"), ENGINE_BOUNDS.financeTermYears)}
           </div>
         </Card>
         <Card title={t("scenario_bands", lang)} desc={t("st_bands_desc", lang)}>
@@ -641,6 +694,18 @@ export default function Settings() {
       <>
         <Card title={t("st_emails_h", lang)} desc={t("st_emails_p", lang)}>
           <div className="st-toggles">
+            {/* first: a new lead is the most time-critical email (lib/leadAlert.js) */}
+            {"notify_leads" in co ? (
+              <Toggle checked={co.notify_leads !== false} onChange={e => { setCo({ ...co, notify_leads: e.target.checked }); touch(); }}
+                title={ot("al_toggle", lang)} note={ot("al_note", lang)} />
+            ) : (
+              <label className="check st-toggle is-off">
+                <input type="checkbox" checked={co.notify_calls !== false} disabled readOnly />
+                <span className="toggle-pill" />
+                <span className="txt">{ot("al_toggle", lang)}<small>{ot("al_needs_db", lang)}</small></span>
+              </label>
+            )}
+            <TestEmail kind="leads" lang={lang} />
             <Toggle checked={co.notify_open !== false} onChange={e => { setCo({ ...co, notify_open: e.target.checked }); touch(); }}
               title={t("s_notify", lang)} note={t("s_notify_note", lang)} />
             {co.notify_open !== false && (
@@ -672,8 +737,17 @@ export default function Settings() {
                 stays off until someone turns it on (add-proposal-nudges.sql). */}
             <Toggle checked={co.nudge_enabled === true} onChange={e => { setCo({ ...co, nudge_enabled: e.target.checked }); touch(); }}
               title={t("s_nudge", lang)} note={t("s_nudge_note", lang)} />
+            {co.nudge_enabled === true && <NudgeDays lang={lang} />}
             <TestEmail kind="nudge" lang={lang} />
           </div>
+        </Card>
+        {/* each person connects their own Telegram; new leads then arrive there too (app/api/telegram/alerts) */}
+        <Card title={ot("tg_h", lang)} desc={ot("tg_p", lang)}>
+          <TelegramAlerts lang={lang} />
+        </Card>
+        {/* a connected Facebook page's lead forms (and its Instagram's) come straight into Leads (app/api/meta) */}
+        <Card title={ot("meta_h", lang)} desc={ot("meta_p", lang)}>
+          <MetaLeads lang={lang} />
         </Card>
         {/* Sends real pipeline data to a URL the installer controls: opt-in,
             Pro and up, and owner-only (saveCompany drops it for anyone else). */}
@@ -698,11 +772,18 @@ export default function Settings() {
     ),
 
     resources: (
+      <>
       <Card title={et("pg_h1", lang)} desc={t("st_res_energy_p", lang)}>
         <div className="st-plan-acts">
           <Link className="dx-btn primary" href="/energy">{t("st_res_open", lang)}</Link>
         </div>
       </Card>
+      {/* for larger plants and lenders; it joins the menu once there is one (lib/studioMenu.js) */}
+      <Card title={t("st_res_pf_h", lang)} desc={t("st_res_pf_p", lang)}>
+        <div className="st-plan-acts"><Link className="dx-btn" href="/portfolios">{t("st_res_pf_go", lang)}</Link></div>
+      </Card>
+      <OldJobs lang={lang} />
+      </>
     ),
 
     fees: (
@@ -742,12 +823,14 @@ export default function Settings() {
 
       <div className="st-layout">
         <nav className="st-nav" aria-label={t("st_nav_label", lang)}>
+          <div className="st-nav-row">
           {TABS.map(({ id, Icon, label, hint }) => (
             <button key={id} type="button" className={"st-nav-i" + (tab === id ? " on" : "")} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
               <span className="st-nav-ic"><Icon size={17} aria-hidden="true" /></span>
               <span className="st-nav-tx"><b>{t(label, lang)}</b><small>{t(hint, lang)}</small></span>
             </button>
           ))}
+          </div>
         </nav>
 
         <div className="st-panel" key={tab}>

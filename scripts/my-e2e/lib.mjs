@@ -70,18 +70,19 @@ export async function newPage(browser, { width = 1280, height = 900 } = {}) {
 }
 export const cspViolations = (page) => page.evaluate(() => window.__csp || []).catch(() => []);
 
-function mailLines(email) {
+function mailLines(email, kind = null) {
   if (!fs.existsSync(FAKE_LOG)) throw new Error(`The sign-in look-alike's output is not at ${FAKE_LOG}. Start it with: node scripts/my-fake-supabase.mjs > "${FAKE_LOG}"`);
-  return fs.readFileSync(FAKE_LOG, "utf8").split("\n").filter((l) => l.startsWith("[mail]") && l.includes(" " + email + " "));
+  return fs.readFileSync(FAKE_LOG, "utf8").split("\n").filter((l) => l.startsWith("[mail]") && l.includes(" " + email + " ") && (!kind || l.includes(" kind " + kind + " ")));
 }
-/** The newest sign-in code the look-alike "e-mailed" to an address, read from its output. */
+/** The newest sign-in code the look-alike "e-mailed" to an address, read from its output (the codes are off unless MY_EMAIL_CODE=on). */
 export function mailCode(email) {
   const last = mailLines(email).pop();
   const m = last && /code (\d+)/.exec(last);
   return m ? m[1] : null;
 }
-export function mailLink(email) {
-  const last = mailLines(email).pop();
+/** The newest link of an e-mail to an address; `kind` picks one kind: "signup" (confirm a new account), "recovery" (a new password), "otp". */
+export function mailLink(email, kind = null) {
+  const last = mailLines(email, kind).pop();
   const m = last && /link (\S+)/.exec(last);
   return m ? m[1] : null;
 }
@@ -117,6 +118,48 @@ export async function type(page, sel, value) {
   });
   await page.keyboard.press("Backspace");
   await page.keyboard.type(value, { delay: 5 });
+}
+/** The password every journey account gets. The accounts live only in the local stand-in's memory. */
+export const TEST_PASSWORD = "Soare-pe-acoperis-2026";
+
+/** Waits for an e-mail of one kind to an address that is newer than the `seen` ones before it; returns its link. */
+export async function nextMailLink(email, kind, seen = 0, timeout = 15000) {
+  const until = Date.now() + timeout;
+  while (Date.now() < until) {
+    const lines = mailLines(email, kind);
+    if (lines.length > seen) { const m = /link (\S+)/.exec(lines[lines.length - 1]); if (m) return m[1]; }
+    await sleep(250);
+  }
+  throw new Error(`no new ${kind} e-mail for ${email}`);
+}
+export const mailCount = (email, kind) => mailLines(email, kind).length;
+
+/**
+ * A new My VoltMira account, made as a person makes one (since 2026-12-24): "New account" on the sign-in page, an e-mail and a password, then the
+ * confirmation link from the stand-in's e-mail, pressed in this tab. Ends on the page the link goes on to (`next`, the dashboard by default).
+ */
+export async function signUp(page, email, { password = TEST_PASSWORD, next = "/my" } = {}) {
+  const seen = mailCount(email, "signup");
+  await page.goto(`${BASE}/my/login?mode=signup&next=${encodeURIComponent(next)}`, { waitUntil: "networkidle2" });
+  await type(page, "#si-email", email);
+  await type(page, "#si-pw", password);
+  await click(page, "form .si-go");
+  await page.waitForSelector(".si-check", { visible: true, timeout: 30000 });
+  const link = await nextMailLink(email, "signup", seen);
+  await page.goto(BASE + link, { waitUntil: "networkidle2" });
+  await click(page, "form button[type=submit]");
+  await page.waitForFunction((p) => location.pathname === p, { timeout: 30000 }, next.split("?")[0]);
+  await settled(page);
+}
+
+/** An existing account signs in with its password on the sign-in page; ends on `next`. */
+export async function signIn(page, email, { password = TEST_PASSWORD, next = "/my" } = {}) {
+  await page.goto(`${BASE}/my/login?next=${encodeURIComponent(next)}`, { waitUntil: "networkidle2" });
+  await type(page, "#si-email", email);
+  await type(page, "#si-pw", password);
+  await click(page, "form .si-go");
+  await page.waitForFunction((p) => location.pathname === p, { timeout: 30000 }, next.split("?")[0]);
+  await settled(page);
 }
 /** Wait until an element's text matches a pattern; returns the text, or null on timeout. */
 export async function waitText(page, sel, re, timeout = 20000) {

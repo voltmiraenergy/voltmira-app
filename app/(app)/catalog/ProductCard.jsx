@@ -1,23 +1,25 @@
 "use client";
-// app/(app)/catalog/ProductCard.jsx — one supplier-catalog card: hero image,
-// brand/model, key spec line, compat hint, stock/lead time, price, a compare
+// app/(app)/catalog/ProductCard.jsx — one card of the equipment list: hero image,
+// brand/model, key spec line, compat hint, price, a compare
 // checkbox and the existing "Add to catalog" button. Extracted out of
 // SupplierCatalogBrowser.jsx so the grid component stays about layout/state,
 // not per-card markup.
 import { productImage, placeholderImage } from "../../../lib/catalogImages.js";
 import { compatibleInverters, compatiblePanels } from "../../../lib/stringDesign.js";
 import { PANELS, INVERTERS } from "../../../lib/supplierCatalog.js";
+import { localSpec } from "../../../lib/quoteAnalysis.js";
+import { fillWords } from "../../../lib/plural.js";
 import { t } from "../../../lib/i18n.js";
 
-// The battery spec said "cicluri" in every language, with English digit grouping.
 const LOC = { en: "en-IE", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
-const CYCLES = { en: "cycles", ro: "cicluri", ru: "циклов", uk: "циклів" };
+const CYCLES = { en: "{n#cycle|cycles}", ro: "{n#ciclu|cicluri|de cicluri}", ru: "{n#цикл|цикла|циклов}", uk: "{n#цикл|циклів}" };
 
+// In the reader's words and decimals, as everywhere else a spec is shown: "hibrid", "Voc 39,6 V", "acoperiș de țiglă", "6.000 de cicluri".
 function specLine(p, lang) {
-  if (p.kind === "panel") return `${p.watt} Wp, Voc ${p.voc} V, ${p.eff}%`;
-  if (p.kind === "inverter") return `${p.kw} kW, ${p.type}, ${p.phases === 3 ? "3~" : "1~"}, ${p.mppt} MPPT`;
-  if (p.kind === "battery") return `${p.kwh} kWh, ${p.chem}, ${p.cycles.toLocaleString(LOC[lang] || LOC.en)} ${CYCLES[lang] || CYCLES.en}`;
-  return p.type;
+  if (p.kind === "panel") return localSpec(`${p.watt} Wp, Voc ${p.voc} V, ${p.eff}%`, lang);
+  if (p.kind === "inverter") return localSpec(`${p.kw} kW, ${p.type}, ${p.phases === 3 ? "3~" : "1~"}, ${p.mppt} MPPT`, lang);
+  if (p.kind === "battery") return `${localSpec(`${p.kwh} kWh, ${p.chem}`, lang)}, ${fillWords(CYCLES[lang] || CYCLES.en, { n: p.cycles.toLocaleString(LOC[lang] || LOC.en) }, lang)}`;
+  return localSpec(p.type, lang);
 }
 
 // The string-design rules (lib/stringDesign.js) answer "can these two be
@@ -32,10 +34,9 @@ function compatCount(p) {
 }
 
 export default function ProductCard({
-  p, lang, supplierName, isAdded, addPending, onAdd, onOpenDetail,
+  p, lang, isAdded, addPending, onAdd, onOpenDetail,
   compareEnabled, isCompared, compareFull, onToggleCompare,
 }) {
-  const inStock = p.stock > 0;
   const compat = compatCount(p);
 
   return (
@@ -69,16 +70,9 @@ export default function ProductCard({
               : t(p.kind === "panel" ? "cat_sup_compat_inv" : "cat_sup_compat_panel", lang, { n: compat.n, of: compat.of })}
           </span>
         )}
-        <div className="supbrowser-stockrow">
-          <span className={"cat-stock " + (inStock ? "ok" : "low")}>
-            {inStock ? t("cat_sup_instock", lang, { n: p.stock }) : t("cat_sup_order", lang)}
-          </span>
-          {p.leadDays > 0 && <span className="supbrowser-lead">{t("cat_sup_days", lang, { n: p.leadDays })}</span>}
-        </div>
-        <span className="supbrowser-supname">{supplierName}</span>
         <div className="cat-foot">
           <span className="cat-price">€{Math.round(p.price ?? p.eurPerKw).toLocaleString(LOC[lang] || LOC.en)}<small>{t("cat_price_each", lang)}</small></span>
-          <button type="button" className={"btn sm " + (isAdded ? "ghost" : "primary")} style={{ marginLeft: "auto" }}
+          <button type="button" className={"btn sm " + (isAdded ? "ghost" : "primary")}
             disabled={isAdded || addPending} onClick={() => onAdd(p)}>
             {isAdded ? t("cat_sup_added", lang) : t("cat_sup_add", lang)}
           </button>

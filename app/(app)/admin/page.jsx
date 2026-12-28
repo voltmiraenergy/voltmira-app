@@ -60,7 +60,7 @@ function Bars({ data, label, fmt = INT }) {
       <div className="ov-ticks" aria-hidden="true">
         {data.map((d, i) => <span key={d.k}>{i % every === 0 || i === data.length - 1 ? d.label : ""}</span>)}
       </div>
-      <table className="sr"><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.k}><th>{d.label}</th><td>{fmt(d.v)}</td></tr>)}</tbody></table>
+      <div className="sr"><table><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.k}><th>{d.label}</th><td>{fmt(d.v)}</td></tr>)}</tbody></table></div>
     </figure>
   );
 }

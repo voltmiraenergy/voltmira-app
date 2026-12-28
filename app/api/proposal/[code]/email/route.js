@@ -19,6 +19,8 @@ import { isRateLimited, clientIp } from "../../../../../lib/ratelimit.js";
 import { logActivity } from "../../../../../lib/activity.js";
 import { isDemoEmail } from "../../../../../lib/demo.js";
 import { holdFor } from "../../../../../lib/feeHold.js";
+import { markSentWith } from "../../../../../lib/offerServer.js";
+import { sendCrmWebhook } from "../../../../../lib/crmWebhook.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -102,6 +104,11 @@ export async function POST(req, props) {
     return NextResponse.json({ error: res.error || "send_failed" }, { status: 502 });
   }
 
+  // The offer has left: a draft becomes sent. The mail is already out, so a failure here is logged, not returned as one.
+  const sent = await markSentWith(admin, prop.project_id, "email").catch((e) => ({ ok: false, error: e?.message }));
+  if (!sent.ok) console.error("[pdfmail] not marked sent:", sent.error);
+  else if (!sent.already) await sendCrmWebhook(co.id, "proposal.sent", { projectId: prop.project_id, title: sent.project.title || "", code, via: "email" });
+
   // Same feed the rest of the app writes to, so "I emailed this" is visible to
   // the whole team rather than living only in the sender's memory.
   try {
@@ -109,9 +116,9 @@ export async function POST(req, props) {
       companyId: co.id, kind: "sent", key: "act_emailed",
       params: { b: snap.title || code, to },
       text: `Emailed the proposal for <b>${snap.title || code}</b> to ${to}`,
-      actor: await currentActor(),
+      actor: await currentActor(), link: `/projects/${prop.project_id}`,
     });
   } catch { /* the mail already went; never fail the request on the log */ }
 
-  return NextResponse.json({ ok: true, to });
+  return NextResponse.json({ ok: true, to, marked: !!sent.ok, sentAt: sent.sentAt || null });
 }

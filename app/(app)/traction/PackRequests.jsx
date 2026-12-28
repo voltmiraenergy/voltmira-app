@@ -41,7 +41,7 @@ export default function PackRequests({ initial = [] }) {
                 <td>{TIER[r.tier] || r.tier}</td>
                 <td className="n">{EUR(r.amount_eur)}</td>
                 <td style={{ whiteSpace: "pre-line", maxWidth: 280 }}>{r.billing || "None given"}</td>
-                <td>{new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</td>
+                <td>{new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Chisinau" })}</td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button type="button" className="dx-btn" disabled={busy === r.id} onClick={() => act(r.id)}>Paid: unlock</button>{" "}
                   <button type="button" className="dx-btn" disabled={busy === r.id} onClick={() => act(r.id, true)}>Close</button>

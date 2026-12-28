@@ -94,3 +94,13 @@ body.page-sun{background:var(--night);color:var(--on-night)}
 .sm-cta a.l{font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:var(--sun);text-underline-offset:5px;text-decoration-thickness:1.5px}
 .sm-cta a.l:hover{color:var(--sun-hi)}
 @media (max-width:599px){.sm-cta .btn{width:100%}}
+
+/* ---------- touch screens: the date chips are 44 px tall; the dial's small labels and the twelve month bars read at 12 px or more */
+@media (max-width:640px),(pointer:coarse){
+  .dial-chips button{min-height:44px}
+  .dial-per,.dial-time label,.dial-facts dt{font-size:.75rem}
+  .dial-pw b small{font-size:.6em}
+  .mb{font-size:.75rem;letter-spacing:0}
+  .mb b{font-size:.75rem}
+  .sm-cta a.l{display:inline-flex;align-items:center;min-height:44px}
+}

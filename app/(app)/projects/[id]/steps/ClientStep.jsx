@@ -5,42 +5,20 @@
 // The inputs and handlers are the editor's own (editor.jsx keeps the quote's state and its saving); this file only lays them out.
 import AddressField from "../../../../../components/AddressField.jsx";
 import RoofPhoto from "../RoofPhoto.jsx";
+import SurveyPart from "../SurveyPart.jsx";
+import EditorGroup from "../../../../../components/EditorGroup.jsx";
 import { Qi, t3, curTxt } from "./shared.jsx";
+import { st } from "./text.js";
 import { normCurrency } from "../../../../../lib/offerCurrency.js";
 
 export default function ClientStep({ c }) {
-  const { lang, tr, p, update, clientRef, pickAddress, openDesigner, initial, team, changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency } = c;
+  const { lang, tr, p, update, clientRef, pickAddress, typeAddress, openDesigner, initial, team, changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency, manyMarkets, meName } = c;
   const drawn = Array.isArray(p.siteDesign?.planes) && p.siteDesign.planes.length > 0;
   const noPin = p.lat == null || p.lon == null;
-  return (
-    <div className="qs-cards">
-      <section className="card">
-        <h3>{tr("client_site")}</h3>
-        <div className="qs-2">
-          <div className="field"><label>{tr("client_name")}</label>
-            <input ref={clientRef} className="input" value={p.client} autoComplete="off" onChange={(e) => update({ client: e.target.value })} /></div>
-          {/* where the follow-up reminders go, when they are switched on in Settings; optional */}
-          <div className="field"><label>{tr("client_email")}</label>
-            <input type="email" className="input" value={p.clientEmail || ""} placeholder={tr("client_email_ph")}
-              onChange={(e) => update({ clientEmail: e.target.value })} /></div>
-        </div>
-        <div className="field"><label>{tr("address")}</label>
-          <AddressField lang={lang} value={p.address} lat={p.lat} lng={p.lon} mapSize={300}
-            onText={(s) => update({ address: s, lat: null, lon: null })} onPick={pickAddress} />
-        </div>
-        {/* the roof drawn on the satellite picture (components/SiteDesigner.jsx) needs the pin; the photo is the offer's picture */}
-        <div className="qb-tools">
-          <button type="button" className={"qb-tool" + (drawn ? " done" : "")} disabled={noPin}
-            title={noPin ? tr("site_designer_need_address") : undefined} onClick={openDesigner}>
-            <span className="qb-tool-ic"><Qi d="roof" size={17} /></span>
-            <span className="qb-tool-tx"><b>{tr("site_designer_open")}</b><small>{noPin ? tr("site_designer_need_address") : tr("qb_tool_roof_sub")}</small></span>
-            <Qi d="chev" size={15} />
-          </button>
-          <RoofPhoto projectId={initial.id} url={p.siteDesign?.photoUrl || null} lang={lang}
-            onChange={(url) => { const sd = { ...(p.siteDesign || {}) }; delete sd.photoPlace; if (url) sd.photoUrl = url; else delete sd.photoUrl; update({ siteDesign: sd }); }} />
-        </div>
-        {/* the country and the currency the client reads every amount in (offer, PDF, proforma), side by side */}
-        <div className="qs-2" style={{ marginTop: 15 }}>
+  // the country and the currency the client reads every amount in (offer, PDF, proforma), side by side
+  const where = (
+    <>
+        <div className="qs-2" style={manyMarkets ? { marginTop: 15 } : undefined}>
           <div className="field"><label>{tr("market")}</label>
             <select className="input" value={p.market} onChange={(e) => changeMarket(e.target.value)}>
               <option value="MD">{tr("market_md")}</option>
@@ -50,7 +28,7 @@ export default function ClientStep({ c }) {
           <div className="field">
             <label htmlFor="offer-currency">{t3(lang, "Moneda ofertei", "Currency of the offer", "Валюта оферты", "Валюта пропозиції")}</label>
             <select id="offer-currency" className="input" value={p.offerCurrency || ""} onChange={(e) => changeOfferCurrency(e.target.value)}>
-              <option value="">{t3(lang, "Ca în setări", "Workspace default", "Как в настройках", "Як у налаштуваннях")} ({curTxt(lang, normCurrency(workspaceCurrency) || "EUR", "short")})</option>
+              <option value="">{t3(lang, "Ca în setări", "As in Settings", "Из настроек", "Як у налаштуваннях")} ({curTxt(lang, normCurrency(workspaceCurrency) || "EUR", "short")})</option>
               {["MDL", "UAH", "EUR", "RON"].map((cc) => <option key={cc} value={cc}>{curTxt(lang, cc, "opt")}</option>)}
             </select></div>
         </div>
@@ -82,7 +60,49 @@ export default function ClientStep({ c }) {
             )}
           </div>
         )}
+    </>
+  );
+  return (
+    <div className="qs-cards">
+      <section className="card">
+        <h3>{tr("client_site")}</h3>
+        <div className="qs-2" id="q-client">
+          <div className="field"><label>{tr("client_name")}</label>
+            <input ref={clientRef} className="input" value={p.client} autoComplete="off" onChange={(e) => update({ client: e.target.value })} /></div>
+          {/* where the follow-up reminders go, when they are switched on in Settings; optional */}
+          <div className="field"><label>{tr("client_email")}</label>
+            <input type="email" className="input" value={p.clientEmail || ""} placeholder={tr("client_email_ph")}
+              onChange={(e) => update({ clientEmail: e.target.value })} /></div>
+        </div>
+        <div className="field" id="q-house"><label>{tr("address")}</label>
+          <AddressField lang={lang} value={p.address} lat={p.lat} lng={p.lon} mapSize={300}
+            onText={typeAddress} onPick={pickAddress} />
+        </div>
+        {/* the roof drawn on the satellite picture (components/SiteDesigner.jsx) needs the pin; the photo is the offer's picture */}
+        <div className="qb-tools">
+          <button type="button" className={"qb-tool" + (drawn ? " done" : "")} disabled={noPin}
+            title={noPin ? tr("site_designer_need_address") : undefined} onClick={openDesigner}>
+            <span className="qb-tool-ic"><Qi d="roof" size={17} /></span>
+            <span className="qb-tool-tx"><b>{tr("site_designer_open")}</b><small>{noPin ? tr("site_designer_need_address") : tr("qb_tool_roof_sub")}</small></span>
+            <Qi d="chev" size={15} />
+          </button>
+          <RoofPhoto projectId={initial.id} url={p.siteDesign?.photoUrl || null} lang={lang}
+            onChange={(url) => { const sd = { ...(p.siteDesign || {}) }; delete sd.photoPlace; if (url) sd.photoUrl = url; else delete sd.photoUrl; update({ siteDesign: sd }); }} />
+        </div>
+        {manyMarkets && where}
       </section>
+
+      {/* a workspace that sells in one country has nothing to choose here: folded, one line */}
+      {!manyMarkets && (
+        <EditorGroup id="q-market" title={st("market_h", lang)} summary={`${tr("market_" + String(p.market || "MD").toLowerCase())}, ${curTxt(lang, offerCur, "short")}`} used={!!curHint}>
+          <div className="qs-sub">{where}</div>
+        </EditorGroup>
+      )}
+
+      {/* the technical visit before signing: its day, and what was found; for the crew, never on the client's offer */}
+      <EditorGroup id="q-survey" title={st("survey_h", lang)} summary={st("survey_s", lang)} lazy>
+        <div className="qs-sub"><SurveyPart projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName} /></div>
+      </EditorGroup>
 
       {/* the installer's own follow-up: never on the client's offer */}
       <section className="card">

@@ -20,6 +20,7 @@ import { supabaseBrowser } from "../../lib/supabase-browser.js";
 import { LOGIN_LANGS, SITE_PATH } from "./copy.js";
 import { bootstrapWorkspace } from "../../lib/bootstrapWorkspace.js";
 import PhoneField from "../../components/PhoneField.jsx";
+import { useKeepEarlyTyping } from "../my/_components/useHydrated.js";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -44,7 +45,7 @@ const LANG_NAME = { ro: "Română", en: "English", ru: "Русский" };
 
 // The language menu: the flag and code of the page's language; open, the three languages, each a link to this page in it.
 // Escape, a click outside or tabbing out closes it.
-function LangMenu({ lang, label, dev }) {
+function LangMenu({ lang, label, dev, mode }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   useEffect(() => {
@@ -66,7 +67,7 @@ function LangMenu({ lang, label, dev }) {
       <ul className="lng-menu" id="lngMenu" hidden={!open}>
         {LOGIN_LANGS.map((l) => (
           <li key={l}>
-            <a href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
+            <a href={`/login?lang=${l}${dev ? "&for=developer" : ""}${mode === "signup" && !dev ? "&mode=signup" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
               onClick={() => rememberLang(l)}>{FLAGS[l]}<span>{LANG_NAME[l]}</span></a>
           </li>
         ))}
@@ -86,8 +87,9 @@ async function keepSignedIn() {
   } catch { /* the sign-in itself worked; the renewal tries again in the app */ }
 }
 
-export default function LoginForm({ lang, c, error = "", dev = false }) {
-  const [mode, setMode] = useState(dev ? "signup" : "signin"); // signin | signup
+export default function LoginForm({ lang, c, error = "", dev = false, start = "signin", leftDemo = false }) {
+  // ?mode=signup (the homepage's "Create an account") opens on the second tab
+  const [mode, setMode] = useState(dev || start === "signup" ? "signup" : "signin"); // signin | signup
   const dest = dev ? "/portfolios/start" : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -98,6 +100,11 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [sb] = useState(() => supabaseBrowser());
+  // letters typed while the page was still loading, or the browser's own autofill, stay in the fields
+  const emailRef = useRef(null), passwordRef = useRef(null), companyRef = useRef(null);
+  useKeepEarlyTyping(emailRef, setEmail);
+  useKeepEarlyTyping(passwordRef, setPassword);
+  useKeepEarlyTyping(companyRef, setCompany);
   const M = c.msg;
 
   // ---- toast ----
@@ -109,6 +116,14 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
     toastTimer.current = setTimeout(() => setMsg(""), toastMs(text));
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Came here from inside the demo: end the demo's session in this browser, so the new account or the real sign-in is not taken back to it
+  useEffect(() => {
+    if (!leftDemo) return undefined;
+    sb.auth.signOut().catch(() => { /* the session may already be gone */ });
+    const id = setTimeout(() => toast(M.demo_left), 0);
+    return () => clearTimeout(id);
+  }, [leftDemo, sb, M, toast]);
 
   // Back from a Google round trip that didn't complete (/auth/callback sends ?error=auth).
   // (in a callback, after the first paint, so the notice slides in rather than being set during the effect)
@@ -283,7 +298,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
           </a>
           <div className="fp-bar-r">
             <a className="fp-back" href={SITE_PATH[lang]}>{c.back}</a>
-            <LangMenu lang={lang} label={c.lang} dev={dev} />
+            <LangMenu lang={lang} label={c.lang} dev={dev} mode={mode} />
             <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={c.theme} title={c.theme}>
               <svg className="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
@@ -313,7 +328,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
               <div>
                 <div className="field">
                   <label htmlFor="company">{c.company}</label>
-                  <input id="company" placeholder={c.company_ph} value={company} autoComplete="organization"
+                  <input ref={companyRef} id="company" placeholder={c.company_ph} value={company} autoComplete="organization"
                          onChange={e => setCompany(e.target.value)}
                          required={isUp} disabled={!isUp} tabIndex={isUp ? 0 : -1} />
                 </div>
@@ -324,7 +339,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
 
             <div className="field">
               <label htmlFor="email">{c.email}</label>
-              <input id="email" type="email" placeholder={c.email_ph} value={email}
+              <input ref={emailRef} id="email" type="email" placeholder={c.email_ph} value={email}
                      onChange={e => setEmail(e.target.value)} required autoComplete="email" inputMode="email" />
             </div>
 
@@ -333,7 +348,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
               <div className="pw-wrap">
                 {/* autoComplete follows the mode so password managers offer to save a
                     new credential on signup instead of autofilling the old one. */}
-                <input id="password" type={showPw ? "text" : "password"} placeholder="••••••••"
+                <input ref={passwordRef} id="password" type={showPw ? "text" : "password"} placeholder="••••••••"
                        value={password} onChange={e => setPassword(e.target.value)} required minLength={8}
                        autoComplete={isUp ? "new-password" : "current-password"} />
                 <button type="button" className="pw-toggle" onClick={() => setShowPw(v => !v)}
@@ -372,6 +387,13 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
             </button>
 
             <p className="fine" dangerouslySetInnerHTML={{ __html: c.fine }} />
+            {/* the other ways in, so nobody is stuck on the wrong door: a homeowner's account is My VoltMira, and the demo needs no account */}
+            {!dev && (
+              <div className="alt">
+                <p>{c.alt_home} <a href={`/my/login?lang=${lang}`}>{c.alt_home_a}</a></p>
+                <p>{c.alt_demo} <a href="/demo">{c.alt_demo_a}</a></p>
+              </div>
+            )}
           </form>
           <a className="fp-back-m" href={SITE_PATH[lang]}>{c.back}</a>
         </div>

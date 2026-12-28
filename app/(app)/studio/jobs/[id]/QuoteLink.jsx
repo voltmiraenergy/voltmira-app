@@ -5,7 +5,7 @@
 // open it, a note when the two system sizes differ, and unlinking.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { tx } from "../../studio-kit.jsx";
+import { tx, fmtNUM } from "../../studio-kit.jsx";
 import { quotesForLink, quoteSummary, createQuoteFromJob } from "../../../../../lib/studioLink.js";
 
 const T = {
@@ -23,7 +23,8 @@ const T = {
   failed: { en: "It did not work. Try again.", ro: "Nu a mers. Încearcă din nou.", ru: "Не получилось. Попробуйте снова.", uk: "Не вдалося. Спробуйте ще раз." },
 };
 
-export default function QuoteLink({ job, lang, onLink }) {
+export default function QuoteLink({ job, lang, onLink, onQuote = () => {} }) {
+  const kw = (n) => fmtNUM(n, 1, lang);
   const t = (o, v = {}) => tx(o, lang).replace(/\{(\w+)\}/g, (m, k) => (v[k] == null ? m : v[k]));
   const [quote, setQuote] = useState(undefined);     // undefined loading, null none/gone, object linked
   const [list, setList] = useState([]);
@@ -33,9 +34,10 @@ export default function QuoteLink({ job, lang, onLink }) {
 
   useEffect(() => {
     let alive = true;
-    if (job.projectId) quoteSummary(job.projectId).then((q) => { if (alive) setQuote(q); }).catch(() => alive && setQuote(null));
+    if (job.projectId) quoteSummary(job.projectId).then((q) => { if (!alive) return; setQuote(q); if (q) onQuote(q); }).catch(() => { if (alive) { setQuote(null); setFailed(true); } });
     else quotesForLink().then((l) => { if (alive) { setList(l); setQuote(null); } }).catch(() => alive && setQuote(null));
     return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job.projectId]);
 
   const make = async () => {
@@ -49,8 +51,8 @@ export default function QuoteLink({ job, lang, onLink }) {
       <h3>{t(T.h)}</h3>
       {job.projectId && quote ? (
         <>
-          <p style={{ margin: "0 0 10px" }}><b>{quote.title || quote.client}</b>{quote.client && quote.title !== quote.client ? `, ${quote.client}` : ""}, {quote.kw.toFixed(1)} kW</p>
-          {Math.abs(quote.kw - (+job.kw || 0)) > 0.05 && <p className="pv-warn" style={{ margin: "0 0 10px" }}>{t(T.differs, { q: quote.kw.toFixed(1), j: (+job.kw || 0).toFixed(1) })}</p>}
+          <p style={{ margin: "0 0 10px" }}><b>{quote.title || quote.client}</b>{quote.client && quote.title !== quote.client ? `, ${quote.client}` : ""}, {kw(quote.kw)} kW</p>
+          {Math.abs(quote.kw - (+job.kw || 0)) > 0.05 && <p className="pv-warn" style={{ margin: "0 0 10px" }}>{t(T.differs, { q: kw(quote.kw), j: kw(job.kw) })}</p>}
           <p style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: 0 }}>
             <Link href={`/projects/${quote.id}`} className="btn primary sm">{t(T.open)}</Link>
             <button type="button" className="btn ghost sm" onClick={() => onLink(null)}>{t(T.unlink)}</button>
@@ -58,7 +60,7 @@ export default function QuoteLink({ job, lang, onLink }) {
         </>
       ) : (
         <>
-          {job.projectId && <p className="pv-warn" style={{ margin: "0 0 10px" }}>{t(T.gone)}</p>}
+          {job.projectId && !failed && <p className="pv-warn" style={{ margin: "0 0 10px" }}>{t(T.gone)}</p>}
           <p style={{ margin: "0 0 10px" }}>{t(T.none)}</p>
           <button type="button" className="btn primary sm" disabled={busy} onClick={make}>{busy ? t(T.creating) : t(T.create)}</button>
           {list.length > 0 && (
@@ -66,7 +68,7 @@ export default function QuoteLink({ job, lang, onLink }) {
               <label htmlFor={`ql-${job.id}`} style={{ fontSize: 13, color: "var(--muted)" }}>{t(T.pick)}</label>
               <select id={`ql-${job.id}`} className="pv-input" style={{ maxWidth: 320 }} value={pick} onChange={(e) => setPick(e.target.value)}>
                 <option value="">{t(T.choose)}</option>
-                {list.map((q) => <option key={q.id} value={q.id}>{[q.title, q.client, `${q.kw.toFixed(1)} kW`].filter(Boolean).join(", ")}</option>)}
+                {list.map((q) => <option key={q.id} value={q.id}>{[q.title, q.client, `${kw(q.kw)} kW`].filter(Boolean).join(", ")}</option>)}
               </select>
               <button type="button" className="btn ghost sm" disabled={!pick} onClick={() => onLink(pick)}>{t(T.link)}</button>
             </div>

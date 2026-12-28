@@ -216,22 +216,28 @@ export default function AddressField({
       <style dangerouslySetInnerHTML={{ __html: `
         .af-wrap{position:relative}
         .af-inputrow{position:relative;display:flex;align-items:center}
-        .af-inputrow input{flex:1;padding-right:106px}
+        .af-inputrow input,.af-inputrow input.input{flex:1;min-width:0;padding-right:118px}
         .af-mode{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;
-          letter-spacing:.02em;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+          letter-spacing:.02em;padding:3px 8px;border-radius:0;pointer-events:none;white-space:nowrap}
         .af-mode.demo{background:var(--amber-tint);color:var(--amber-ink)}
         .af-mode.live{background:var(--green-tint);color:var(--green)}
+        /* on a phone the address takes the whole field and the map's name stands under it */
+        @media (max-width:560px){
+          .af-inputrow{flex-wrap:wrap}
+          .af-inputrow input,.af-inputrow input.input,.ep-panel .af-inputrow input.ep-input{flex:1 1 100%;padding-right:12px}
+          .af-mode{position:static;transform:none;margin:5px 0 0 auto}
+        }
         .af-drop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;background:var(--paper-2);
-          border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-lg,var(--shadow));list-style:none;
+          border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow-lg,var(--shadow));list-style:none;
           margin:0;padding:6px;display:grid;gap:2px;max-height:260px;overflow-y:auto}
-        .af-drop li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+        .af-drop li{padding:8px 10px;border-radius:var(--btn-r,6px);cursor:pointer;display:flex;flex-direction:column;gap:1px}
         .af-drop li:hover{background:var(--green-tint)}
         .af-drop li b{font-size:13px;color:var(--ink);font-weight:600}
         .af-drop li span{font-size:11px;color:var(--muted)}
         .af-drop li.af-empty{cursor:default;color:var(--muted);font-size:12px}
         .af-drop li.af-empty:hover{background:none}
         .af-map{margin-top:10px;display:inline-flex;flex-direction:column;gap:5px}
-        .af-map-box{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+        .af-map-box{position:relative;border-radius:0;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
         .af-pin{position:absolute}
         .af-map-attr{font-size:10px;color:var(--muted)}
       ` }} />

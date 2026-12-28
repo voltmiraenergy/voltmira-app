@@ -87,10 +87,10 @@ const T = {
     uk: "Синхронізацію з порталами ще не ввімкнено для цього робочого простору.",
   },
   noKey: {
-    en: "Connecting portals is off until the server has an encryption key for stored logins.",
-    ro: "Conectarea portalurilor este oprită până când serverul are o cheie de criptare pentru datele de autentificare.",
-    ru: "Подключение порталов выключено, пока на сервере нет ключа шифрования для сохранённых логинов.",
-    uk: "Підключення порталів вимкнено, доки на сервері немає ключа шифрування для збережених логінів.",
+    en: "Connecting portals is not switched on yet.",
+    ro: "Conectarea portalurilor nu e pornită încă.",
+    ru: "Подключение порталов ещё не включено.",
+    uk: "Підключення порталів ще не ввімкнено.",
   },
   noManage: {
     en: "Only the workspace owner or a manager can connect portals and link stations.",
@@ -492,7 +492,7 @@ function Connection({ c, stations, lang, jobs, projects, canManage, onSync, onRe
  * `jobs` are the Studio jobs a station can be linked to; `onReadings` pulls
  * the workspace copy back into this browser after a sync wrote new months.
  */
-export default function InverterPortals({ lang, jobs, fire, onReadings }) {
+export default function InverterPortals({ lang, jobs, fire, onReadings, titled = true }) {
   const t = (o) => tx(o, lang);
   const [data, setData] = useState(null);     // GET /api/inverters
   const [state, setState] = useState("loading");
@@ -558,7 +558,7 @@ export default function InverterPortals({ lang, jobs, fire, onReadings }) {
       <div className="pv-panel ip-panel">
         <div className="ip-head">
           <div className="ip-head-tx">
-            <h2 className="mn-h2" id="ip-title">{t(T.title)} {state === "ready" && conns.length > 0 && <span>{conns.length}</span>}</h2>
+            <h2 className={titled ? "mn-h2" : "sr"} id="ip-title">{t(T.title)} {state === "ready" && conns.length > 0 && <span>{conns.length}</span>}</h2>
             {state === "loading" ? <div className="ip-skel" aria-hidden="true" />
               : state === "error" ? <p className="ip-sub">{t(T.loadErr)}</p>
               : conns.length ? (
@@ -613,22 +613,33 @@ export default function InverterPortals({ lang, jobs, fire, onReadings }) {
 }
 
 const CSS = `
+/* the fields and the table have their look here too: the Service page shows this part without the Atelier's own styles (studio-kit.jsx) */
+.app :where(.ip) .pv-field{margin-bottom:13px}
+.app :where(.ip) .pv-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.app :where(.ip) .pv-input{width:100%;background-color:var(--paper-2);border:1px solid var(--line);font-size:14px;padding:9px 11px;border-radius:var(--btn-r,6px)}
+.app :where(.ip) .pv-input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px rgba(30,107,78,.12)}
+.app :where(.ip) .pv-tbl-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.app :where(.ip) .pv-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.app :where(.ip) .pv-tbl th{font-size:12.5px;font-weight:650;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.app :where(.ip) .pv-tbl td{border-bottom:1px solid var(--line);vertical-align:middle}
+.app :where(.ip) .pv-tbl tr:last-child td{border-bottom:0}
 .app .ip-panel{padding:18px 20px}
+.app .sv-portals .ip-panel{padding:0}
 .app .ip-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .app .ip-head-tx{flex:1 1 320px;min-width:0}
 .app .ip-head .mn-h2{margin:0 0 4px}
 .app .ip-sub{margin:0;font-size:13px;color:var(--muted);line-height:1.5;max-width:70ch}
-.app .ip-skel{height:12px;width:min(340px,70%);border-radius:6px;background:var(--line);margin-top:6px;animation:ip-pulse 1.2s ease-in-out infinite}
+.app .ip-skel{height:12px;width:min(340px,70%);border-radius:0;background:var(--line);margin-top:6px;animation:ip-pulse 1.2s ease-in-out infinite}
 @keyframes ip-pulse{50%{opacity:.5}}
 .app .ip-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.app .ip-notice{margin:14px 0 0;font-size:13px;color:var(--ink-soft);background:var(--amber-tint);border-radius:6px;padding:10px 12px;line-height:1.5}
+.app .ip-notice{margin:14px 0 0;font-size:13px;color:var(--ink-soft);background:var(--amber-tint);border-radius:0;padding:10px 12px;line-height:1.5}
 .app .ip-empty{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
 .app .ip-linkhelp{margin:14px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55;max-width:80ch}
 .app .ip-err{margin:10px 0 0;font-size:12.5px;color:var(--red);line-height:1.5}
 
 .app .ip-form{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
 .app .ip-prov{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}
-.app .ip-prov-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:6px;
+.app .ip-prov-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:var(--btn-r,6px);
   border:1px solid var(--line);background:var(--paper);cursor:pointer;transition:border-color .14s,box-shadow .14s}
 .app .ip-prov-opt b{font-size:13.5px;color:var(--ink)}
 .app .ip-prov-opt span{font-size:11.5px;color:var(--muted)}
@@ -641,7 +652,7 @@ const CSS = `
 .app .ip-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;flex:1 1 260px}
 
 .app .ip-conns{display:flex;flex-direction:column;gap:10px}
-.app .ip-conn{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--paper)}
+.app .ip-conn{border:1px solid var(--line);border-radius:0;padding:12px 14px;background:var(--paper)}
 .app .ip-conn-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .app .ip-conn-who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .app .ip-conn-who b{font-size:14px;color:var(--ink)}
@@ -649,7 +660,7 @@ const CSS = `
 .app .ip-conn-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
 .app .ip-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--green);background:none;border:0;cursor:pointer;padding:4px 0}
 .app .ip-toggle:disabled{color:var(--muted);cursor:default}
-.app .ip-toggle em{font-style:normal;font-family:var(--font-m,monospace);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.app .ip-toggle em{font-style:normal;font-family:var(--font-m,monospace);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:0;padding:1px 6px}
 .app .ip-q{font-size:12.5px;color:var(--ink-soft)}
 .app .ip-danger{color:var(--red)}
 .app .ip-stations{margin-top:10px}

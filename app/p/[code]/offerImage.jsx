@@ -30,7 +30,7 @@ export function offerImage(f, lang = "ro") {
       <div style={{ display: "flex", flexDirection: "column" }}>
         {f?.co ? <div style={{ display: "flex", fontSize: 32, fontWeight: 500, color: ON2, letterSpacing: -0.3 }}>{f.co}</div> : null}
         <div style={{ display: "flex", marginTop: f?.co ? 30 : 0 }}>
-          <div style={{ display: "flex", padding: "6px 14px", borderRadius: 4, background: "rgba(255,255,255,.12)", fontSize: 26, fontWeight: 500, color: ON }}>
+          <div style={{ display: "flex", padding: "6px 14px", borderRadius: 0, background: "rgba(255,255,255,.12)", fontSize: 26, fontWeight: 500, color: ON }}>
             {lp("kicker", lang)}
           </div>
         </div>

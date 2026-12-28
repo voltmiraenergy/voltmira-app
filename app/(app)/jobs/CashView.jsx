@@ -3,19 +3,22 @@
 // stage (lib/milestones.js). Four tiles (overdue, due within 7 days, the next 30 days, received this month), the
 // invoices with their state and what to do with each (copy the pay link, mark it received, see the client's proof,
 // pause the job's reminders), and the earlier months. Loaded by lib/cashActions.js loadCash.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Link2, Check, FileImage, BellOff, Bell, ExternalLink, Eye } from "lucide-react";
+import ReceivedDialog from "../../../components/ReceivedDialog.jsx";
 import { pt, money, dayName } from "../../../lib/payText.js";
-import { markReceived, setReminders, proofLink } from "../../../lib/cashActions.js";
+import { setReminders, proofLink } from "../../../lib/cashActions.js";
 
 export default function CashView({ cash, lang }) {
   const router = useRouter();
   const P = (k, v) => pt(k, lang, v);
   const [filter, setFilter] = useState("open");
   const [note, setNote] = useState("");
+  const [bad, setBad] = useState(false);
   const [pay, setPay] = useState(null);   // the invoice in the "received" dialog
+  const closePay = useCallback(() => setPay(null), []);
   const [busy, setBusy] = useState(false);
   // "how it works" stays open until it is folded once (remembered on this device)
   const howRef = useRef(null);
@@ -34,7 +37,7 @@ export default function CashView({ cash, lang }) {
   if (cash?.needsDb) return <p className="jb-warn" role="status">{P("e_needs_db")}</p>;
   const t = cash?.tiles;
   const nInv = (n) => (n === 1 ? P("t_n1") : P("t_n", { n }));
-  const flash = (s) => { setNote(s); setTimeout(() => setNote(""), 2200); };
+  const flash = (s) => { const bad = ["e_save", "e_amount", "e_needs_db"].some((k) => P(k) === s); setNote(s); setBad(bad); setTimeout(() => setNote(""), bad ? 6000 : 2200); };
   const lateDays = (r) => Math.max(1, Math.round((Date.parse(cash.today + "T12:00:00Z") - Date.parse(r.due_on + "T12:00:00Z")) / 864e5));
   const chip = (r) => {
     if (r.state === "overdue") return <span className="vm-tag bad">{P("s_overdue", { n: lateDays(r) })}</span>;
@@ -60,6 +63,8 @@ export default function CashView({ cash, lang }) {
 
   return (
     <div className="cs">
+      {/* over an open dialog, where it used to be drawn behind it */}
+      {note && <p className={"app-flash" + (bad ? " bad" : "")} role={bad ? "alert" : "status"}>{note}</p>}
       {/* how it works, in four steps, with the client's own page one click away */}
       <details ref={howRef} className="cs-how" open onToggle={(e) => { try { localStorage.setItem("vm_cash_how", e.currentTarget.open ? "open" : "closed"); } catch { /* storage blocked */ } }}>
         <summary>{P("how_h")}</summary>
@@ -85,13 +90,13 @@ export default function CashView({ cash, lang }) {
         <nav className="cs-pills" aria-label={P("c_status")}>
           {["open", "all"].map((f) => <button key={f} type="button" className={filter === f ? "on" : ""} aria-pressed={filter === f} onClick={() => setFilter(f)}>{P("f_" + f)}</button>)}
         </nav>
-        {note && <span className="cs-note" role="status">{note}</span>}
+        
       </div>
 
       <section className="dx-card cs-card">
         {rows.length === 0 ? <p className="dx-muted-note">{P("cash_empty")}</p> : (
           <div className="cs-scroll">
-            <table className="cs-table">
+            <table className="cs-table cs-inv">
               <thead><tr><th scope="col">{P("c_invoice")}</th><th scope="col">{P("c_job")}</th><th scope="col">{P("c_stage")}</th><th scope="col" className="r">{P("c_amount")}</th><th scope="col">{P("c_due")}</th><th scope="col">{P("c_status")}</th><th scope="col"><span className="sr">{P("more")}</span></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
@@ -100,12 +105,12 @@ export default function CashView({ cash, lang }) {
                     <td><Link href={`/projects/${r.projectId}/billing`} className="cs-job">{r.job || r.client || "?"}</Link>{r.client && r.job ? <small>{r.client}</small> : null}</td>
                     <td>{P("tr_" + r.trigger)}<small>{r.seq} / {r.of}, {r.pct}%</small></td>
                     <td className="r cs-nowrap"><b>{M(r.amount_minor, r.currency)}</b></td>
-                    <td className="cs-nowrap">{r.due_on ? dayName(r.due_on, lang) : ""}</td>
+                    <td className="cs-nowrap" data-l={P("c_due")}>{r.due_on ? dayName(r.due_on, lang) : null}</td>
                     <td>{chip(r)}{r.proof && r.state !== "paid" ? <span className="vm-tag ok">{P("s_proof")}</span> : null}{r.paused && r.state !== "paid" ? <small>{P("paused")}</small> : null}</td>
                     <td className="cs-acts">
                       {r.invoice_no && r.state !== "paid" && (
                         <>
-                          <button type="button" className="btn primary sm" onClick={() => setPay({ ...r, amount: "", paidAt: cash.today })}><Check size={14} aria-hidden="true" />{P("a_paid")}</button>
+                          <button type="button" className="btn primary sm" onClick={() => setPay(r)}><Check size={14} aria-hidden="true" />{P("a_paid")}</button>
                           <button type="button" className="cs-icon" title={P("a_copy")} aria-label={P("a_copy")} onClick={() => copy(r)}><Link2 size={15} /></button>
                           {r.proof && <button type="button" className="cs-icon" title={P("a_proof")} aria-label={P("a_proof")} onClick={() => proof(r)}><FileImage size={15} /></button>}
                           <button type="button" className="cs-icon" disabled={busy} title={P(r.paused ? "a_resume" : "a_pause")} aria-label={P(r.paused ? "a_resume" : "a_pause")} onClick={() => toggle(r)}>{r.paused ? <Bell size={15} /> : <BellOff size={15} />}</button>
@@ -139,32 +144,7 @@ export default function CashView({ cash, lang }) {
         </div>
       </section>
 
-      {pay && (
-        <div className="overlay" onClick={() => setPay(null)}>
-          <form className="modal cs-modal" role="dialog" aria-modal="true" aria-labelledby="cs-pay-h" onClick={(e) => e.stopPropagation()}
-            onSubmit={async (e) => {
-              e.preventDefault(); setBusy(true);
-              const x = await markReceived(pay.id, { amount: pay.amount, paidAt: pay.paidAt }).catch(() => ({ ok: false }));
-              setBusy(false);
-              if (x.ok || x.error === "already") { setPay(null); router.refresh(); }
-              else flash(P(x.error === "amount" ? "e_amount" : "e_save"));
-            }}>
-            <h3 id="cs-pay-h">{P("mp_h", { no: pay.invoice_no })}</h3>
-            <div className="field">
-              <label htmlFor="csAmt">{P("mp_amount")}</label>
-              <input id="csAmt" className="input" inputMode="decimal" placeholder={M(pay.amount_minor - pay.paid_minor, pay.currency)} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="csDay">{P("mp_date")}</label>
-              <input id="csDay" className="input" type="date" max={cash.today} value={pay.paidAt} onChange={(e) => setPay({ ...pay, paidAt: e.target.value })} />
-            </div>
-            <div className="modal-acts">
-              <button type="button" className="btn ghost" onClick={() => setPay(null)}>{P("cancel")}</button>
-              <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>{P("mp_save")}</button>
-            </div>
-          </form>
-        </div>
-      )}
+      {pay && <ReceivedDialog row={pay} today={cash.today} lang={lang} onClose={closePay} onSaved={() => { setPay(null); router.refresh(); }} />}
     </div>
   );
 }

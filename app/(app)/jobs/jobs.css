@@ -3,29 +3,33 @@
 
 .app .jbx .dx-head-tools .btn{display:inline-flex;align-items:center;gap:7px}
 .app .jbx .dx-tabs button{display:inline-flex;align-items:center;gap:6px}
-.app .jb-warn{margin:0;padding:10px 14px;border-radius:6px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
+.app .jb-warn{margin:0;padding:10px 14px;border-radius:0;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
 .app .jb-err{margin:8px 0 0;color:var(--app-bad);font-size:13.5px;font-weight:600}
 .app .jb-hint{margin:0;font-size:12.5px;color:var(--app-muted)}
 
 /* the board: one column per install step, side by side, scrolling sideways on a phone */
-.app .jb-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
-.app .jb-col{display:flex;flex-direction:column;gap:8px;min-height:180px;padding:10px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line);scroll-snap-align:start;transition:border-color .15s,background .15s}
+.app .jb-board{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.app .jb-col{display:flex;flex-direction:column;gap:8px;min-height:180px;padding:10px;border-radius:0;background:var(--app-surface);border:1px solid var(--app-line);scroll-snap-align:start;transition:border-color .15s,background .15s}
+/* a step with no job in it takes only its name, so the steps that hold work are all on screen */
+.app .jb-col{min-width:200px}
+.app .jb-col.is-empty{min-width:136px}
 .app .jb-col.is-target{border-style:dashed;border-color:var(--app-ok)}
 .app .jb-col h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 4px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--app-text)}
 .app .jb-none{margin:4px 2px;font-size:12.5px;color:var(--app-muted)}
-.app .jb-card{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:6px;background:var(--app-bg);border:1px solid var(--app-line);cursor:grab}
+.app .jb-card{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:0;background:var(--app-bg);border:1px solid var(--app-line);cursor:grab}
 .app .jb-card:active{cursor:grabbing}
 .app .jb-card small{font-size:12px;color:var(--app-muted);line-height:1.4;display:flex;align-items:center;gap:5px}
+.app .jb-card small svg{flex:none}
 .app .jb-name{font-weight:650;font-size:13.5px;color:var(--app-text);text-decoration:none}
 .app .jb-name:hover{text-decoration:underline}
 .app .jb-next{color:var(--app-ok)!important;font-weight:600}
 .app .jb-site{color:var(--app-text)!important}
 /* a card past the working rule for its next step (lib/jobBoard.js stuckOf): an amber edge and one line saying how long, and where to act */
 .app .jb-card.is-stuck{border-left:3px solid var(--amber);padding-left:9px}
-.app .jb-stuck{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;line-height:1.4;font-weight:600;color:var(--amber-ink)}
-.app .jb-stuck svg{flex:none}
-.app .jb-stuck a{font-weight:600;color:var(--app-text);text-decoration:underline;text-underline-offset:2px}
-.app .jb-move select{margin-top:6px;width:100%;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid var(--app-line);background:var(--app-surface);color:var(--app-text);font:inherit;font-size:12.5px}
+.app .jb-stuck{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 6px;font-size:12px;line-height:1.4;font-weight:600;color:var(--amber-ink)}
+.app .jb-stuck svg{margin-top:2px}
+.app .jb-stuck a{grid-column:2;justify-self:start;font-weight:600;color:var(--app-text);text-decoration:underline;text-underline-offset:2px}
+.app .jb-move select{margin-top:6px;width:100%;min-height:30px;padding:3px 8px;border-radius:var(--btn-r,6px);border:1px solid var(--app-line);background:var(--app-surface);color:var(--app-text);font:inherit;font-size:12.5px}
 
 /* the week */
 .app .jb-week{display:grid;gap:14px}
@@ -36,19 +40,22 @@
 .app .jb-grid{width:100%;min-width:820px;border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed}
 .app .jb-grid th,.app .jb-grid td{border-bottom:1px solid var(--app-line);padding:8px 6px;vertical-align:top;text-align:left}
 .app .jb-grid thead th{font-size:12px;font-weight:650;color:var(--app-muted);white-space:nowrap}
-.app .jb-grid th[scope=row]{width:150px;font-weight:650;color:var(--app-text)}
+.app .jb-grid th[scope=row]{font-weight:650;color:var(--app-text)}
+/* the crews stay in view while the days scroll */
+.app .jb-grid th[scope=row],.app .jb-grid thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper-2)}
 .app .jb-grid th[scope=row] small{display:block;font-weight:500;font-size:11.5px;color:var(--app-muted);margin:2px 0 0 14px}
 .app .jb-grid .is-today{background:color-mix(in srgb,var(--app-ok-tint) 55%,transparent)}
-.app .jb-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
-.app .jb-visit{display:grid;gap:1px;width:100%;margin-bottom:6px;padding:6px 7px;border-radius:6px;border:1px solid var(--app-line);border-left-width:4px;background:var(--app-surface);color:var(--app-text);text-align:left;cursor:pointer;font:inherit}
+.app .jb-dot{display:inline-block;width:9px;height:9px;border-radius:0;margin-right:6px;vertical-align:1px}
+.app .jb-visit{display:grid;gap:1px;width:100%;margin-bottom:6px;padding:6px 7px;border-radius:var(--btn-r,6px);border:1px solid var(--app-line);border-left-width:4px;background:var(--app-surface);color:var(--app-text);text-align:left;cursor:pointer;font:inherit}
 .app .jb-visit:hover{background:var(--app-bg)}
 .app .jb-visit b{font-size:12px;font-variant-numeric:tabular-nums}
-.app .jb-visit span{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app .jb-visit small{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--app-muted)}
+/* a visit names its client in full: a long name takes a second line */
+.app .jb-visit span{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.app .jb-visit small{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;font-size:11.5px;color:var(--app-muted)}
 .app .jb-crews h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:14px}
 .app .jb-crews ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
 .app .jb-crews li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13.5px}
-.app .jb-crews li span:not(.jb-dot){color:var(--app-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .jb-crews li span:not(.jb-dot){color:var(--app-muted);min-width:0;overflow-wrap:anywhere}
 .app .jb-crews li.is-off{opacity:.55}
 
 /* the dialogs */
@@ -57,30 +64,31 @@
 .app .jb-form .field{display:grid;gap:4px;margin:0}
 .app .jb-form .field>span{font-size:12.5px;font-weight:600;color:var(--app-muted)}
 .app .jb-when{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
-.app .jb-color input{width:56px;height:36px;border:1px solid var(--app-line);border-radius:6px;padding:2px;background:var(--app-surface)}
+.app .jb-color input{width:56px;height:36px;border:1px solid var(--app-line);border-radius:var(--btn-r,6px);padding:2px;background:var(--app-surface)}
 .app .jb-acts{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .app .jb-sp{flex:1}
-@media (max-width:560px){.app .jb-when{grid-template-columns:1fr 1fr}.app .jb-when .field:first-child{grid-column:1 / -1}}
+@media (max-width:560px){.app .jb-when{grid-template-columns:1fr 1fr}.app .jb-when .field:first-child{grid-column:1 / -1}
+  .app .jb-acts .jb-sp{display:none}.app .jb-acts .btn{flex:1 1 auto;justify-content:center;padding-left:12px;padding-right:12px}}
 
 /* "Încasări": the four tiles (received this month in green), the invoices, the months */
 .app .cs{display:grid;gap:12px}
 .app .cs-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
-.app .cs-tiles>div{padding:14px 15px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
+.app .cs-tiles>div{padding:14px 15px;border-radius:0;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
 .app .cs-tiles dt{font-size:12.5px;font-weight:650;color:var(--app-muted)}
 .app .cs-tiles dd{margin:2px 0 0;font-size:12.5px;color:var(--app-muted)}
 .app .cs-tiles dd.cs-big{margin:4px 0 2px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--app-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .app .cs-tiles .is-late dd.cs-big{color:var(--app-bad)}
 .app .cs-tiles .cs-in{background:var(--app-ok);border-color:transparent}
-.app .cs-tiles .cs-in dt,.app .cs-tiles .cs-in dd{color:color-mix(in srgb,#fff 82%,var(--app-ok))}
-.app .cs-tiles .cs-in dd.cs-big{color:#fff}
+.app .cs-tiles .cs-in dt,.app .cs-tiles .cs-in dd{color:color-mix(in srgb,var(--on-green) 82%,var(--app-ok))}
+.app .cs-tiles .cs-in dd.cs-big{color:var(--on-green)}
 .app .cs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .app .cs-pills{display:flex;gap:6px}
-.app .cs-pills button{padding:5px 13px;border-radius:4px;font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
-.app .cs-pills button.on{background:var(--app-ok);border-color:var(--app-ok);color:#fff}
+.app .cs-pills button{padding:5px 13px;border-radius:var(--btn-r,6px);font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
+.app .cs-pills button.on{background:var(--app-ok);border-color:var(--app-ok);color:var(--on-green)}
 .app .cs-note{font-size:12.5px;font-weight:650;color:var(--app-ok)}
 .app .cs-card{padding:6px 10px}
 .app .cs-h{margin:10px 6px 4px;font-size:15px}
-.app .cs-scroll{overflow-x:auto}
+.app .cs-scroll{position:relative;overflow-x:auto;container:cs / inline-size}
 .app .cs-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .app .cs-table th{text-align:left;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--app-muted);padding:9px 10px;border-bottom:1.5px solid var(--app-line);white-space:nowrap}
 .app .cs-table td{padding:11px 10px;border-bottom:1px solid var(--app-line);vertical-align:top;color:var(--app-text)}
@@ -94,19 +102,59 @@
 .app .cs-no:hover,.app .cs-job:hover{text-decoration:underline}
 .app .cs-acts{white-space:nowrap;text-align:right}
 .app .cs-acts .btn{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
-.app .cs-icon{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:4px;border-radius:8px;border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);cursor:pointer;vertical-align:middle}
+.app .cs-icon{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:4px;border-radius:var(--btn-r,6px);border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);cursor:pointer;vertical-align:middle}
 .app .cs-icon:hover{border-color:var(--app-ok)}
-.app .cs-modal{max-width:420px;display:grid;gap:12px}
-.app .cs-modal h3{margin:0;font-size:18px}
 @media (max-width:900px){.app .cs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the invoices in a narrow card: each one is a block, the job and its amount first, then the stage, the dates and what to do */
+@container cs (max-width:800px){
+  .app .cs-inv,.app .cs-inv tbody{display:block}
+  .app .cs-inv thead{display:none}
+  .app .cs-inv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;padding:13px 6px;border-bottom:1px solid var(--app-line)}
+  .app .cs-inv tr:last-child{border-bottom:0}
+  .app .cs-inv td{display:block;min-width:0;padding:0;border:0}
+  .app .cs-inv td:nth-child(2){grid-area:1 / 1}
+  .app .cs-inv td:nth-child(4){grid-area:1 / 2}
+  .app .cs-inv td:nth-child(3){grid-area:2 / 1;color:var(--app-muted);font-size:12.5px}
+  .app .cs-inv td:nth-child(3) small{display:inline;margin:0 0 0 6px}
+  .app .cs-inv td:nth-child(6){grid-area:2 / 2;justify-self:end;text-align:right}
+  .app .cs-inv td:nth-child(1){grid-area:3 / 1;font-size:12.5px}
+  .app .cs-inv td:nth-child(5){grid-area:3 / 2;justify-self:end;font-size:12.5px;color:var(--app-muted)}
+  .app .cs-inv td:nth-child(5):not(:empty)::before{content:attr(data-l) ": "}
+  .app .cs-inv td:nth-child(7){grid-area:4 / 1 / 5 / 3;text-align:left;margin-top:7px}
+  .app .cs-inv td:empty{display:none}
+}
+/* on a phone the state takes a line of its own, so the job's name keeps its width */
+@container cs (max-width:520px){
+  .app .cs-inv tr{grid-template-columns:auto minmax(0,1fr) auto}
+  .app .cs-inv td:nth-child(2){grid-area:1 / 1 / 2 / 3}
+  .app .cs-inv td:nth-child(4){grid-area:1 / 3}
+  .app .cs-inv td:nth-child(3){grid-area:2 / 1 / 3 / 4}
+  .app .cs-inv td:nth-child(6){grid-area:3 / 1 / 4 / 4;justify-self:start;text-align:left;margin:4px 0}
+  .app .cs-inv td:nth-child(1){grid-area:4 / 1}
+  .app .cs-inv td:nth-child(5){grid-area:4 / 2 / 5 / 4}
+  .app .cs-inv td:nth-child(7){grid-area:5 / 1 / 6 / 4}
+}
+/* the narrowest phones, or a long invoice number: the due date goes under the number instead of beside it */
+@container cs (max-width:320px){
+  .app .cs-inv td:nth-child(1){grid-area:4 / 1 / 5 / 4}
+  .app .cs-inv td:nth-child(5){grid-area:5 / 1 / 6 / 4;justify-self:start}
+  .app .cs-inv td:nth-child(7){grid-area:6 / 1 / 7 / 4}
+}
+/* a second mark ("proof received") under the first one starts at the same edge */
+.app .cs-inv .vm-tag:not(:last-child){margin-right:4px}
+.app .cs-inv .vm-tag + .vm-tag{margin:4px 0 0}
+@container cs (max-width:380px){
+  .app .cs-table:not(.cs-inv) th,.app .cs-table:not(.cs-inv) td{padding-left:6px;padding-right:6px}
+  .app .cs-table{font-size:13px}
+}
 
 /* "Încasări", how it works: four steps and the client's page one click away */
-.app .cs-how{padding:12px 16px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line)}
+.app .cs-how{padding:12px 16px;border-radius:0;background:var(--app-surface);border:1px solid var(--app-line)}
 .app .cs-how summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--app-text)}
 .app .cs-how[open] summary{margin-bottom:12px}
 .app .cs-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:cs-step}
 .app .cs-steps li{display:grid;gap:4px;align-content:start;counter-increment:cs-step;font-size:13px;line-height:1.5;color:var(--app-muted)}
-.app .cs-steps li::before{content:counter(cs-step);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-weight:800;font-size:13px}
+.app .cs-steps li::before{content:counter(cs-step);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:0;background:var(--app-warn-tint);color:var(--app-warn-ink);font-weight:800;font-size:13px}
 .app .cs-steps b{color:var(--app-text);font-size:13.5px}
 .app .cs-how-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .app .cs-how-acts .btn{display:inline-flex;align-items:center;gap:6px}

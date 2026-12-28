@@ -2,17 +2,19 @@
 // app/(app)/leads/AddLead.jsx — "Add lead" for everything the widget can't
 // catch: the phone call, the walk-in, the neighbour's referral. Opens a small
 // dialog, saves through createLead() (source "manual", with the channel picked
-// here) and the new lead lands at the top of the list.
+// here) and the new lead lands at the top of the list. The dashboard's "Add lead" comes here with ?new=1, which opens it.
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import "./addLead.css";
 import { useRouter } from "next/navigation";
 import { createLead } from "../../../lib/actions.js";
 import { t } from "../../../lib/i18n.js";
+import { nt, billUnit } from "../../../lib/newOfferText.js";
 import { CHANNEL_ORDER } from "../../../lib/leadChannels.js";
 
-const EMPTY = { name: "", phone: "", email: "", channel: "coldcall", address: "", note: "", hot: false };
+const EMPTY = { name: "", phone: "", email: "", channel: "coldcall", address: "", monthly_bill: "", note: "", hot: false };
 
-export default function AddLead({ lang }) {
+export default function AddLead({ lang, market = "MD", onAdded = null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState(EMPTY);
@@ -23,6 +25,12 @@ export default function AddLead({ lang }) {
     if (k === "name" && err) setErr("");
     setF((p) => ({ ...p, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   };
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("new") !== "1") return;
+    setOpen(true);
+    window.history.replaceState(null, "", "/leads");   // so a reload does not open it again
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -38,10 +46,11 @@ export default function AddLead({ lang }) {
     setErr("");
     start(async () => {
       try {
-        await createLead(f);
+        const id = await createLead(f);
         setF(EMPTY);
         setOpen(false);
-        router.refresh();
+        // the action already brings the page its new rows; the new contact opens beside the list
+        if (onAdded && id) onAdded(id); else router.refresh();
       } catch {
         setErr(t("lead_add_failed", lang));
       }
@@ -50,9 +59,9 @@ export default function AddLead({ lang }) {
 
   return (
     <>
-      <button type="button" className="dx-new" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button type="button" className="dx-btn ld-add" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-        {t("lead_add", lang)}
+        <span className="ld-add-tx">{t("lead_add", lang)}</span>
       </button>
 
       {/* Portalled to the app root so the page's entrance animation can't pin it. */}
@@ -84,6 +93,9 @@ export default function AddLead({ lang }) {
               </label>
               <label className="wide">{t("lead_field_address", lang)}
                 <input id="ld-add-address" value={f.address} onChange={set("address")} maxLength={200} autoComplete="off" />
+              </label>
+              <label className="wide">{nt("bill", lang, { u: billUnit(market, lang) })}
+                <input id="ld-add-bill" value={f.monthly_bill} onChange={set("monthly_bill")} maxLength={12} inputMode="decimal" autoComplete="off" />
               </label>
               <label className="wide">{t("lead_field_note", lang)}
                 <textarea id="ld-add-note" value={f.note} onChange={set("note")} maxLength={500} rows={3} />

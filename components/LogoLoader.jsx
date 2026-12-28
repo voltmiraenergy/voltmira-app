@@ -6,7 +6,7 @@
 // It is a status for assistive technology (role="status"), and still under reduced motion.
 import { LOGO_INK } from "../lib/Logo.jsx";
 
-export const LOADER_CSS_HREF = "/vm/loader.css?v=2";
+export const LOADER_CSS_HREF = "/vm/loader.css?v=3";
 
 export function LoaderMark() {
   return (

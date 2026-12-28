@@ -7,12 +7,12 @@
 // thumb. The knee (dashed amber) is where the next kWh stops paying for itself;
 // the solid dot is the capacity currently quoted.
 import { useMemo } from "react";
-import { batterySweep } from "../lib/quoteAnalysis.js";
+import { batterySweep, BATTERY_WORTH_YEARS } from "../lib/quoteAnalysis.js";
 import { dec } from "../lib/decimals.js";
 
 const t3 = (lang, ro, en, ru, uk) => (lang === "en" ? en : lang === "ru" ? ru : lang === "uk" ? (uk ?? en) : ro);
 
-function Curve({ pts, deltas, knee, paysOff, current, max, step, money, lang, narrow = false }) {
+function Curve({ pts, deltas, knee, current, max, step, money, lang, narrow = false }) {
   // Plot the value ADDED over having no battery at all, not the absolute yearly
   // saving. Against an absolute axis the whole curve sits near the top and looks
   // flat — the €100 that decides the battery is invisible next to the €700 the
@@ -44,9 +44,9 @@ function Curve({ pts, deltas, knee, paysOff, current, max, step, money, lang, na
       <line x1={PADL} y1={zero} x2={W - PADR} y2={zero} stroke="var(--line)" strokeWidth="1.2" />
       <text x={PADL - 7} y={zero + 3} textAnchor="end" fontSize={FS} fill="var(--muted)">{money(0)}</text>
       <text x={PADL - 7} y={Y(hi) + 3} textAnchor="end" fontSize={FS} fill="var(--muted)">{money(hi)}</text>
-      {lo < 0 && <text x={PADL - 7} y={Y(lo) + 3} textAnchor="end" fontSize={FS} fill="#B4472F">{money(lo)}</text>}
+      {lo < 0 && <text x={PADL - 7} y={Y(lo) + 3} textAnchor="end" fontSize={FS} fill="var(--red)">{money(lo)}</text>}
       <path d={line} fill="none" stroke={hi > 0 ? "var(--green)" : "#C4543B"} strokeWidth="2.4" strokeLinecap="round" />
-      {paysOff && (
+      {knee > 0 && (
         <>
           <line x1={X(knee)} y1={PADT} x2={X(knee)} y2={Y(bot)} stroke="var(--amber)" strokeWidth="1.3" strokeDasharray="3 3" />
           <text x={X(knee)} y={PADT - 6} textAnchor="middle" fontSize={FS_K} fontWeight="700" fill="var(--amber)">{dec(knee, 1, lang)} kWh</text>
@@ -92,20 +92,24 @@ export default function BatterySizingPanel({ lang, base, E, battKwh, onApply, mo
       </p>
 
       <div className="bsp-cw">
-        <Curve pts={sweep.pts} deltas={sweep.deltas} knee={sweep.knee} paysOff={sweep.paysOff}
+        <Curve pts={sweep.pts} deltas={sweep.deltas} knee={sweep.knee}
         current={battKwh} max={sweep.max} step={sweep.step} money={money} lang={lang} />
       </div>
       <div className="bsp-cn">
-        <Curve narrow pts={sweep.pts} deltas={sweep.deltas} knee={sweep.knee} paysOff={sweep.paysOff}
+        <Curve narrow pts={sweep.pts} deltas={sweep.deltas} knee={sweep.knee}
         current={battKwh} max={sweep.max} step={sweep.step} money={money} lang={lang} />
       </div>
 
       <div className="bsp-metrics">
         <div className={"bsp-m" + (sweep.paysOff ? " good" : " bad")}>
-          <b>{sweep.paysOff ? `${dec(sweep.knee, 1, lang)} kWh` : t3(lang, "fără baterie", "no battery", "без батареи", "без батареї")}</b>
-          <span>{t3(lang, "recomandat pentru acest client", "recommended for this client", "рекомендовано клиенту", "рекомендовано клієнту")}</span>
+          <b>{sweep.earns ? `${dec(sweep.knee, 1, lang)} kWh` : t3(lang, "fără baterie", "no battery", "без батареи", "без батареї")}</b>
+          <span>{sweep.paysOff
+            ? t3(lang, "recomandat pentru acest client", "recommended for this client", "рекомендовано клиенту", "рекомендовано клієнту")
+            : sweep.earns
+              ? t3(lang, `cel mai bun randament, dar se recuperă în ${dec(sweep.kneeYears, 0, lang)} ani`, `the best return, but it takes ${dec(sweep.kneeYears, 0, lang)} years to pay back`, `лучшая отдача, но окупается за ${dec(sweep.kneeYears, 0, lang)} лет`, `найкраща віддача, але окупається за ${dec(sweep.kneeYears, 0, lang)} р.`)
+              : t3(lang, "recomandat pentru acest client", "recommended for this client", "рекомендовано клиенту", "рекомендовано клієнту")}</span>
         </div>
-        <div className="bsp-m"><b>{money(sweep.atKnee - sweep.base0)}</b><span>{t3(lang, "valoare anuală la recomandare", "annual value at the recommendation", "годовая ценность (рекоменд.)", "річна цінність (рекоменд.)")}</span></div>
+        <div className="bsp-m"><b>{money(sweep.atKnee - sweep.base0)}</b><span>{t3(lang, "valoare anuală la această capacitate", "annual value at this capacity", "годовая ценность при этой ёмкости", "річна цінність за цієї ємності")}</span></div>
         <div className="bsp-m"><b>{dec(battKwh, 1, lang)} kWh</b><span>{t3(lang, "baterie aleasă acum", "battery picked now", "выбрано сейчас", "вибрано зараз")}</span></div>
         <div className={"bsp-m" + (curDelta < 0 ? " bad" : "")}>
           <b>{money(curDelta)}</b><span>{t3(lang, "valoare anuală la alegerea actuală", "annual value at the current pick", "годовая ценность сейчас", "річна цінність зараз")}</span>
@@ -115,7 +119,16 @@ export default function BatterySizingPanel({ lang, base, E, battKwh, onApply, mo
       {/* When storage never pays, saying so is the useful answer — the old panel
           fell through to "fit the biggest battery swept" and recommended one
           that lost money every year. */}
-      {!sweep.paysOff && (
+      {sweep.earns && !sweep.paysOff && (
+        <div className="bsp-verdict">
+          {t3(lang,
+            `Bateria aduce bani în fiecare an, dar își întoarce prețul în ${dec(sweep.kneeYears, 0, lang)} ani, mai mult decât garanția ei obișnuită de ${BATTERY_WORTH_YEARS} ani. Are sens pentru curent la pene, nu ca investiție.`,
+            `The battery earns something every year, but takes ${dec(sweep.kneeYears, 0, lang)} years to return its price, longer than its usual ${BATTERY_WORTH_YEARS}-year guarantee. It makes sense for power during outages, not as an investment.`,
+            `Батарея приносит деньги каждый год, но возвращает свою цену за ${dec(sweep.kneeYears, 0, lang)} лет, дольше обычной гарантии в ${BATTERY_WORTH_YEARS} лет. Она нужна ради света при отключениях, а не как вложение.`,
+            `Батарея приносить гроші щороку, але повертає свою ціну за ${dec(sweep.kneeYears, 0, lang)} р., довше за звичну гарантію ${BATTERY_WORTH_YEARS} р. Вона має сенс заради світла під час відключень, а не як інвестиція.`)}
+        </div>
+      )}
+      {!sweep.earns && (
         <div className="bsp-verdict">
           {t3(lang,
             `Pe acest client bateria nu se amortizează la nicio capacitate: fiecare kWh de stocare costă mai mult decât economisește${netMetering ? ", pentru că la contorizare netă 1:1 exportul se creditează deja la prețul din factură" : ""}. ${battKwh > 0 ? `Capacitatea aleasă acum (${dec(battKwh, 1, lang)} kWh) scade economia anuală cu ${money(Math.abs(curDelta))}.` : ""}`,
@@ -126,7 +139,7 @@ export default function BatterySizingPanel({ lang, base, E, battKwh, onApply, mo
 
       {onApply && gap > 0.4 && (
         <button type="button" className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => onApply(sweep.knee)}>
-          {sweep.paysOff
+          {sweep.earns
             ? t3(lang, `Aplică ${dec(sweep.knee, 1, lang)} kWh`, `Apply ${dec(sweep.knee, 1, lang)} kWh`, `Применить ${dec(sweep.knee, 1, lang)} кВт·ч`, `Застосувати ${dec(sweep.knee, 1, lang)} кВт·год`)
             : t3(lang, "Scoate bateria din ofertă", "Remove the battery from the offer", "Убрать батарею из предложения", "Прибрати батарею з пропозиції")}
         </button>
@@ -139,13 +152,13 @@ export default function BatterySizingPanel({ lang, base, E, battKwh, onApply, mo
         /* four tiles: 4-up wide, 2x2 narrow: never 3 + a lonely one */
         .bsp-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
         @media(max-width:900px){.bsp-metrics{grid-template-columns:1fr 1fr}}
-        .bsp-m{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 13px}
+        .bsp-m{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:11px 13px}
         .bsp-m b{display:block;font-family:var(--font-d,inherit);font-size:18px;font-weight:700;letter-spacing:-.01em;
           font-variant-numeric:tabular-nums;color:var(--ink)}
         .bsp-m.good b{color:var(--green)}
-        .bsp-m.bad b{color:#B4472F}
+        .bsp-m.bad b{color:var(--red)}
         .bsp-m span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.35}
-        .bsp-verdict{margin-top:12px;padding:11px 13px;background:var(--amber-tint);border-radius:6px;
+        .bsp-verdict{margin-top:12px;padding:11px 13px;background:var(--amber-tint);border-radius:0;
           font-size:12.5px;line-height:1.55;color:var(--ink)}
       ` }} />
     </section>

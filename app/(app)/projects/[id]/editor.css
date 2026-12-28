@@ -1,0 +1,243 @@
+/* app/(app)/projects/[id]/editor.css — the offer editor's frame (2026-12-28): the band with the house and the figures (steps/OfferBand.jsx),
+ * the five steps (steps/EditorSteps.jsx) over one form card, and the client's own page on a phone beside them (steps/ClientPhone.jsx).
+ * What the steps hold is in builder.css; the house's picture and the buttons on it are in ../../leads/contacts.css. Up to 1023 px the
+ * phone waits behind "See as the client" and the foot takes the place of the menu at the bottom.
+ * Corners as on the dashboard: cards 8 px, tags 4 px; the drawn phone keeps a phone's round corners. */
+.app .qb {
+  --db-card: 8px; --db-in: 6px; --db-tag: 4px;
+  --ct-deep: #12291F; --ct-2: #1A3529; --ct-ink: #F1EFE8; --ct-soft: rgba(241, 239, 232, .76); --ct-line: rgba(241, 239, 232, .17); --ct-leaf: #3FAE6A; --ct-go: cubic-bezier(.22, .8, .2, 1);
+  --eb-full: calc(100vh / var(--app-zoom, 1));
+}
+html[data-theme="dark"] .app .qb { --ct-deep: #0E1D16; --ct-2: #15291F; }
+.app .main:has(.qb) .view { max-width: none; padding: 0; animation: none; }
+@media (min-width: 769px) { .app .main:has(.qb) .demo-chip { margin-bottom: 14px; } }
+
+/* ---------------------------------------------------------------- the band */
+.app .eb-band { position: relative; z-index: 15; display: grid; grid-template-columns: minmax(300px, 30%) minmax(0, 1fr); min-height: 238px; background: var(--ct-deep); color: var(--ct-ink); }
+.app .eb-band :focus-visible { outline-color: #fff; }
+/* the leaf-green edge is the picture's own ground, showing 4 px past the slanted cut */
+.app .eb-pic { position: relative; background: var(--ct-leaf); clip-path: polygon(0 0, 100% 0, calc(100% - 54px) 100%, 0 100%); }
+.app .eb-cut { position: absolute; inset: 0; overflow: hidden; background: var(--ct-2); clip-path: polygon(0 0, calc(100% - 4px) 0, calc(100% - 58px) 100%, 0 100%); }
+.app .eb-pic.none .eb-cut { display: grid; place-items: center; color: rgba(241, 239, 232, .5); background: repeating-linear-gradient(-72deg, var(--ct-2) 0 26px, transparent 26px 52px), var(--ct-deep); }
+.app .eb-pic small { position: absolute; z-index: 2; left: 10px; bottom: 8px; font-size: 10.5px; color: rgba(255, 255, 255, .88); text-shadow: 0 1px 3px #000; }
+.app .eb-pic .ct-where { left: 12px; bottom: 30px; max-width: calc(100% - 84px); }
+.app .eb-in { min-width: 0; display: flex; flex-direction: column; padding: 12px 26px 22px 14px; }
+.app .eb-bar { display: flex; align-items: center; gap: 12px; }
+.app .qb .eb-b { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; margin: 0; padding: 0 12px 0 6px; border: 0; border-radius: var(--btn-r,6px);
+  background: none; color: #fff; font: 600 15px/1 var(--font-b); text-decoration: none; cursor: pointer; transition: background-color .16s; }
+.app .qb .eb-b:hover { background: rgba(241, 239, 232, .13); color: #fff; }
+.app .qb .eb-b.eb-dots { padding: 0; }
+.app .qb-saved { margin-right: auto; min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--ct-soft); }
+.app .qb-saved:is(.s-error, .s-db) { color: #FFC2B3; font-weight: 600; }
+.app .qb-saved.s-device { color: #F5C67C; font-weight: 600; }
+.app .qb-saved a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.app .qb-saved button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .eb-tabs { flex: none; display: flex; gap: 3px; padding: 3px; border: 1px solid rgba(241, 239, 232, .28); border-radius: calc(var(--btn-r,6px) + 2px); }
+.app .eb-tabs [role="tab"] { min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--btn-r,6px); background: none; color: var(--ct-ink); font: 600 14px/1 var(--font-b); cursor: pointer; transition: background-color .16s; }
+.app .eb-tabs [role="tab"]:hover { background: rgba(241, 239, 232, .13); }
+.app .eb-tabs [role="tab"][aria-selected="true"] { background: var(--ct-ink); color: #12291F; }
+.app .qb-tpl { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 0 6px; }
+.app .qb-tpl .input { flex: 0 1 240px; min-width: 0; height: 42px; }
+.app .qb-tpl .btn { height: 42px; }
+
+/* the title is a field that looks like a title: a hidden copy gives it its size */
+.app .qb-title-wrap { display: grid; justify-self: start; align-self: flex-start; max-width: 100%; min-width: 0; margin: 6px 0 0 -3px; }
+.app .qb-title-wrap::after, .app .qb .qb-title { grid-area: 1 / 1; min-width: 8ch; padding: 2px 8px; border: 1px solid transparent; font: 700 33px/1.12 var(--dx-d); letter-spacing: -.026em; overflow-wrap: anywhere; }
+/* two fields larger than 16 px: the rule that keeps iPhones from zooming into a field (AppTheme.jsx) would make them smaller */
+.app .qb .qb-title { font-size: 33px !important; }
+.app .qb .eb-form .qs-kw .input { font-size: 26px !important; }
+.app .qb-title-wrap::after { content: attr(data-value) " "; visibility: hidden; white-space: pre-wrap; }
+.app .qb .qb-title { width: 100%; height: 100%; resize: none; overflow: hidden; border-radius: var(--btn-r,6px); background: none; color: #fff; transition: border-color .16s, background-color .16s; }
+.app .qb .qb-title:hover { border-color: rgba(241, 239, 232, .34); }
+.app .qb .qb-title:focus { border-color: #fff; background: rgba(0, 0, 0, .18); outline: none; }
+.app .eb-sub { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 5px 0 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ct-soft); }
+.app .eb-sub > span { min-width: 0; overflow-wrap: anywhere; }
+.app .eb-sub .eb-stage { color: #fff; font-weight: 600; }
+.app .eb-sub .eb-over { color: #F5C67C; font-weight: 600; }
+.app .eb-sub .eb-small { display: none; }
+.app .qb-tel { color: #fff; font-weight: 600; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+.app .qb-tel:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.app .eb-fig { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 12px 24px; margin: auto 0 0 6px; padding-top: 18px; }
+.app .eb-fig > div { min-width: 0; }
+.app .eb-fig dt { font-size: 13px; color: var(--ct-soft); white-space: nowrap; }
+.app .eb-fig dd { margin-top: 3px; font: 700 21px/1.2 var(--dx-d); letter-spacing: -.014em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app .eb-fig [data-k="price"] dd:not(.no, .s) { color: var(--amber); }
+.app .eb-fig dd.neg { color: #FFC2B3; }
+.app .eb-fig dd.no { font: 500 15px/1.6 var(--font-b); letter-spacing: 0; color: var(--ct-soft); }
+.app .eb-fig dd.no button { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: #fff; font: 600 15px/1.3 var(--font-b); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .eb-fig dd.s button { min-height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.app .eb-fig dd.s { margin-top: 1px; font: 400 13px/1.4 var(--font-b); letter-spacing: 0; color: var(--ct-soft); white-space: normal; text-wrap: pretty; }
+.app .eb-all { display: none; }
+
+/* ---------------------------------------------------------------- the page under it */
+.app .eb-notes, .app .qb #q-job { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 26px; }
+.app .eb-notes { display: grid; gap: 10px; padding-top: 18px; }
+.app .eb-notes:not(:has(> *)) { display: none; }
+.app .eb-notes > .qs-mm, .app .eb-notes > .qb-flow-msg { margin: 0; }
+.app .qb #q-job { padding-top: 22px; padding-bottom: 48px; }
+.app .qb .eb-two { grid-template-columns: minmax(0, 1fr) 372px; gap: 30px; width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 26px 10px; scroll-margin-top: 0; }
+.app .qb .q-pane.eb-two[hidden] { display: none; }
+
+/* the five steps; under each name what it holds, where there is room for it */
+.app .qs-bar > [role="tablist"] { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; }
+.app .qs-tab { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--btn-r,6px); background: none; color: var(--ink); font: 650 14.5px/1.25 var(--font-b); text-align: left; cursor: pointer; transition: background-color .16s; }
+.app .qs-tab:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app .qs-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--hair); border-radius: 50%; background: var(--paper-2); color: var(--ink-soft); font: 650 13px/1 var(--font-b); font-variant-numeric: tabular-nums; }
+.app .qs-tab.is-done .qs-n { border-color: transparent; background: var(--green-tint); color: var(--green); }
+/* a step still on a starting value: "to check" in its tooltip and for a screen reader */
+.app .qs-tab.is-check .qs-n { border-color: var(--amber); }
+.app .qs-tab[aria-selected="true"] { border-color: var(--green); background: var(--paper-2); }
+.app .qs-tab[aria-selected="true"] .qs-n { border-color: var(--green); background: var(--green); color: var(--dx-on-green); }
+.app .qs-l { min-width: 0; display: grid; gap: 1px; }
+.app .qs-l small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.app .qs-short { display: none; }
+
+/* one form card: its parts are divided by lines, not by gaps */
+.app .eb-form { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--db-card); background: var(--paper-2); }
+.app .qb .eb-form .qs-cards { gap: 0; }
+.app .qb .eb-form .qs-cards > * { margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.app .qb .eb-form .qs-cards > :last-child { border-bottom: 0; }
+.app .qb .eb-form .qs-cards > .card { padding: 20px 22px 22px; }
+.app .qb .eb-form .card h3 { font: 650 16px/1.3 var(--font-b); letter-spacing: 0; }
+.app .qb .eb-form .card h3 > label { font: inherit; color: inherit; margin: 0; }
+.app .qb .eb-form .qs-after { padding: 20px 22px 22px; }
+/* what opens to more is one row of the card, like the others */
+.app .qb .eb-form .qs-cards > .ds-closed { padding: 0; }
+.app .qb .eb-form .qs-cards .btn.qb-expand { min-height: 62px; padding: 12px 22px; border: 0; background: none; box-shadow: none; font: 650 15px/1.35 var(--font-b); }
+.app .qb .eb-form .qs-cards .btn.qb-expand:hover, .app .qb .eb-form .qgroup-h:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.app .qb .eb-form .qgroup-b .sp-head .sp-src { max-width: none; text-align: left; font-size: 12.5px; }
+.app .qb .eb-form .qs-choose { margin-right: 8px; }
+.app .qb .eb-form .qs-price-own .btn { display: flex; width: fit-content; margin-top: 8px; }
+.app .qb .eb-form .qgroup-t { font: 650 15px/1.35 var(--font-b); letter-spacing: 0; }
+.app .qb .eb-form .qs-cards > .dc-card.is-fold { padding-block: 14px; }
+.app .qb .eb-form .field > :is(input.input, select.input), .app .qb .eb-form .field .af-inputrow > input { min-height: 46px; border-color: var(--hair); font-size: 15.5px; }
+.app .qb .eb-form textarea.input { border-color: var(--hair); font-size: 15.5px; line-height: 1.5; resize: vertical; }
+.app .qs-kw { display: grid; grid-template-columns: 52px minmax(0, 190px) 52px; gap: 8px; }
+.app .qs-kw button { display: grid; place-items: center; height: 56px; border: 1px solid var(--hair); border-radius: var(--btn-r,6px); background: var(--paper-2); color: var(--green); cursor: pointer; transition: background-color .16s, transform .12s; }
+.app .qs-kw button:hover:not(:disabled) { background: var(--green-tint); }
+.app .qs-kw button:active:not(:disabled) { transform: scale(.96); }
+.app .qs-kw button:disabled { opacity: .45; cursor: default; }
+.app .qb .eb-form .qs-kw .input { height: 56px; padding: 0 10px; border-color: var(--hair); font: 700 26px/1 var(--dx-d); text-align: center; font-variant-numeric: tabular-nums; }
+.app .qs-prod { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 24px; margin: 0 0 16px; }
+.app .qs-prod dt { font-size: 13px; color: var(--muted); }
+.app .qs-prod dd { margin: 2px 0 0; font: 700 21px/1.25 var(--dx-d); letter-spacing: -.014em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.app .qs-prod dd.s { margin-top: 1px; font: 400 13px/1.45 var(--font-b); letter-spacing: 0; color: var(--muted); }
+/* one amber button on the page, at its foot: what the checks and the tools offer is outlined */
+.app .qb :is(.dc-fix, .dc-pick-btn) { background: var(--paper-2); border: 1px solid var(--hair); color: var(--ink); }
+.app .qb :is(.dc-fix, .dc-pick-btn):hover { border-color: var(--green); }
+
+/* no small print in the form: what the older cards wrote at 10 and 11 px */
+.app .qb .eb-form :is(.bom-desc span, .bp-spec, .bp-meta, .bom-sum-note, .dc-detail, .dc-in-v, .sp-src, .sp-m span, .bsp-m span, .fin-metrics .fm span, .sl-cpe-hint, .sl-fill-btn, .sl-stat span, .mo-cell label, .wfr-pill, .wfr-ph-n, .dc-card i, .dc-card em) { font-size: 12.5px; }
+.app .qb .eb-form .dc-dot { font-size: 12px; }
+.app .qb .eb-form .af-mode { font-size: 12px; }
+
+/* a part of the client's page was pressed: the field it comes from lights up for a moment */
+@keyframes ebLit { 0%, 45% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 38%, transparent); } to { box-shadow: 0 0 0 4px transparent; } }
+.app .qb .eb-lit { animation: ebLit 1.6s ease-out; }
+
+/* the foot */
+.app .eb-foot { position: sticky; z-index: 6; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 0; background: var(--ground, var(--paper)); }
+.app .eb-foot > .qb-flow-msg { flex: 1 0 100%; margin: 0; }
+.app .eb-foot > button { height: 48px; padding: 0 20px; font-size: 15px; }
+.app .eb-foot .dx-btn { background: var(--paper-2); }
+.app .eb-foot .eb-see { display: none; }
+.app .eb-foot .eb-prev { margin-right: auto; }
+.app .eb-go.is-main { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--amber); border-radius: var(--btn-r,6px); background: var(--amber); color: #1B1305; font: 650 15px/1.2 var(--font-b); cursor: pointer; transition: background-color .16s, transform .12s; }
+.app .eb-go.is-main:hover:not(:disabled) { background: #F0A945; }
+.app .eb-go.is-main:active:not(:disabled) { transform: scale(.98); }
+.app .eb-go:disabled { opacity: .65; cursor: progress; }
+
+/* ---------------------------------------------------------------- the client's phone */
+.app .eb-side { position: sticky; top: 16px; display: flex; flex-direction: column; min-width: 0; height: calc(var(--eb-full) - 290px); min-height: 560px; max-height: 800px; }
+.app .eb-says { min-height: 62px; padding: 0 4px 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.app .eb-says b { color: var(--ink); font-weight: 650; }
+.app .eb-says .ct-link { padding: 4px 0; }
+.app .eb-old { display: block; margin-top: 4px; color: var(--amber-ink); }
+.app .eb-phone { flex: 1; min-height: 0; padding: 9px; border-radius: 34px; background: #0F1D16; box-shadow: 0 24px 50px -28px rgba(10, 22, 16, .55); }
+.app .eb-screen { position: relative; height: 100%; overflow: hidden; border-radius: 26px; background: #F6F4EE; }
+.app .eb-screen iframe { display: block; border: 0; transform-origin: 0 0; background: #F6F4EE; }
+.app .eb-blank { height: 100%; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 24px; color: #34473C; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.app .eb-blank .dx-btn { height: 44px; background: #fff; border-color: #CBC7B6; color: #10281D; }
+
+@media (max-width: 1399px) { .app .qs-l small { display: none; } .app .qs-tab { min-height: 48px; } }
+@media (max-width: 1279px) {
+  .app .eb-fig { grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 34px; }
+  .app .qb .eb-two { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
+}
+@media (max-width: 1160px) and (min-width: 1024px) { .app .qs-tab { flex-direction: column; gap: 5px; text-align: center; } }
+@media (max-width: 1023px) {
+  html.eb-lock, html.eb-lock body { overflow: hidden; }
+  .app .eb-band { display: block; min-height: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+  .app .eb-pic { height: 128px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 0 100%); }
+  .app .eb-cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), 0 calc(100% - 4px)); }
+  .app .eb-pic.none .eb-cut svg { display: none; }
+  .app .eb-pic small { left: auto; right: 10px; top: 7px; bottom: auto; }
+  .app .eb-pic .ct-where { left: 12px; bottom: 34px; max-width: calc(100% - 24px); }
+  .app .eb-in { padding: 0 18px 20px; }
+  .app .eb-bar { position: absolute; z-index: 3; left: 0; right: 0; top: 0; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 6px 6px; background: var(--ct-deep); }
+  .app .eb-tabs [role="tab"] { min-height: 40px; padding: 0 12px; font-size: 13.5px; }
+  .app .qb-title-wrap { margin: 6px 0 0 -9px; }
+  .app .qb-title-wrap::after, .app .qb .qb-title { font-size: 27px !important; }
+  .app .qb-tpl { margin: 10px 0 0; }
+  .app .eb-sub { margin: 4px 0 0; }
+  .app .eb-sub .eb-small { display: inline; }
+  .app .qb-tel { padding: 12px 0; margin: -12px 0; }
+  .app .eb-fig { grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); justify-content: stretch; gap: 12px 18px; margin: 0; padding-top: 16px; }
+  .app .eb-fig :is(dt, dd.s, dd.no) { white-space: normal; }
+
+  .app .qb .eb-two { display: block; padding: 0 0 86px; }
+  .app .eb-notes { padding: 14px 18px; }
+  .app .qb #q-job { padding: 18px 18px 32px; }
+  /* the steps stay on screen while a long one scrolls */
+  .app .qs-bar { position: sticky; top: 0; z-index: 12; padding: 0 6px; border-bottom: 1px solid var(--line); background: var(--paper-2); }
+  .app .qs-bar > [role="tablist"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .app .qs-tab { flex-direction: column; justify-content: center; gap: 4px; min-height: 62px; padding: 7px 2px; border: 0; font-size: 12.5px; text-align: center; }
+  .app .qs-tab, .app .qs-tab:hover, .app .qs-tab[aria-selected="true"] { background: none; }
+  .app .qs-tab { position: relative; }
+  .app .qs-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--green); }
+  .app .qs-tab:focus-visible { outline-offset: -3px; }
+  .app .qs-n { width: 26px; height: 26px; }
+  .app .qs-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .app .qs-short { display: block; white-space: nowrap; }
+  .app .eb-form { margin: 0; border: 0; border-radius: 0; }
+  .app .qb .eb-form .qs-cards > .card:not(.ds-closed), .app .qb .eb-form .qs-after { padding: 18px; }
+  .app .qb .eb-form .qs-cards .btn.qb-expand, .app .qb .eb-form .qs-cards > .qgroup > .qgroup-h { padding-inline: 18px; }
+
+  /* what a thumb presses */
+  .app .qb .eb-form :is(.bom-qty, .bom-price, .slider-num) { min-height: 44px; }
+  .app .qb .eb-form .bom-del, .app .qb .eb-form .qs-opt .btn { min-width: 44px; min-height: 44px; }
+  .app .qb :is(.eb-form, .eb-notes, #q-job) :is(.btn:not(.qb-expand), .seg2 button) { min-height: 44px; }
+  /* the slider's bar stays thin: the clear border around it is what a thumb can hit */
+  .app .qb .eb-form input[type="range"] { box-sizing: content-box; border: 0 solid transparent; border-width: 17px 0; margin-block: -17px; background-clip: padding-box; }
+  /* a link in a line of text keeps the line's height: the room for the thumb is around it */
+  .app .qb .eb-form :is(.qsum-link, .oh-open) { position: relative; }
+  .app .qb .eb-form :is(.qsum-link, .oh-open)::after { content: ""; position: absolute; inset: -14px -8px; }
+
+  /* the foot covers Studio's own menu: the way out is Back, at the top */
+  .app .eb-foot { position: fixed; z-index: 62; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px); border-top: 1px solid var(--line); background: var(--paper-2); }
+  .app .eb-foot .eb-prev { display: none; }
+  .app .eb-foot .eb-see { display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; font-size: 14.5px; }
+  .app .eb-foot .eb-go { flex: 1; min-width: 0; padding: 0 10px; }
+
+  .app .eb-side { display: none; }
+  .app .eb-side[role="dialog"] { display: flex; position: fixed; z-index: 70; inset: 0; height: auto; min-height: 0; max-height: none; background: var(--ct-deep); }
+  .app .eb-close { flex: none; display: flex; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 0; }
+  .app .eb-side :focus-visible { outline-color: #fff; }
+  .app .eb-says { min-height: 0; padding: 2px 20px 14px; color: var(--ct-soft); }
+  .app .eb-says b { color: #fff; }
+  .app .eb-says .ct-link { padding: 12px 0; margin: -12px 0; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .app .eb-old { color: #F5C67C; }
+  .app .eb-phone { padding: 0; border-radius: 0; box-shadow: none; }
+  .app .eb-screen { border-radius: 0; }
+}
+/* a tablet keeps the menu at its side */
+@media (min-width: 769px) and (max-width: 1023px) { .app .eb-foot { left: 236px; } }
+@media (max-width: 699px) {
+  .app .eb-fig:not(.all) > :is([data-k="system"], [data-k="save"], [data-k="margin"]) { display: none; }
+  .app .eb-all { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin: 4px 0 -14px; padding: 0; border: 0; background: none; color: #fff; font: 600 14px/1.3 var(--font-b); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+}
+/* the Russian word is longer than the room between Back and the tabs */
+@media (max-width: 429px) { .app .qb-saved.s-saved:lang(ru) { visibility: hidden; width: 0; } }
+@media (max-width: 379px) { .app .qb-saved.s-saved { display: none; } .app .eb-bar .eb-tabs { margin-left: auto; } .app .eb-foot .eb-see svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { .app .qb .eb-lit { animation: none; outline: 2px solid var(--green); outline-offset: 3px; } .app .qs-kw button, .app .eb-go.is-main { transition: none; } }

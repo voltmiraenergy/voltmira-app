@@ -9,11 +9,11 @@ const LOC = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 
 export default function ProdBars({ rows, lang, nf, best = null, compact = false }) {
   const loc = LOC[lang] || LOC.en;
-  const month = (m) => fmtDate(`${m}-15T12:00:00Z`, loc, { month: "short" });
+  const month = (m, style = "short") => fmtDate(`${m}-15T12:00:00Z`, loc, { month: style });
   const top = Math.max(1, ...rows.map((r) => Math.max(r.kwh, r.expected || 0)));
   const anyExp = rows.some((r) => r.expected != null);
   return (
-    <figure className={"pp-bars-fig" + (compact ? " compact" : "")}>
+    <figure className={"pp-bars-fig" + (compact ? " compact" : "") + (rows.length > 7 ? " many" : "")}>
       <div className="pp-bars" role="img" aria-label={rows.map((r) => `${month(r.month)} ${nf(r.kwh, 0)} ${kwhUnit(lang)}`).join(", ")}>
         {rows.map((r) => (
           <div key={r.month} className={"pp-bar" + (best && r.month === best.month ? " best" : "")} title={`${month(r.month)}: ${nf(r.kwh, 0)} ${kwhUnit(lang)}`}>
@@ -23,7 +23,7 @@ export default function ProdBars({ rows, lang, nf, best = null, compact = false 
                 <span className="pp-bar-v">{nf(r.kwh, 0)}</span>
               </span>
             </div>
-            <span className="pp-bar-m">{month(r.month)}</span>
+            <span className="pp-bar-m"><span className="m-s">{month(r.month)}</span><span className="m-n">{month(r.month, "narrow")}</span></span>
           </div>
         ))}
       </div>

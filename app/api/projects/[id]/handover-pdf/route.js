@@ -9,7 +9,7 @@ import { currentUser, currentCompany } from "../../../../../lib/session.js";
 import { isDemoEmail } from "../../../../../lib/demo.js";
 import { projectVisibility } from "../../../../../lib/projectAccess.js";
 import { jobGate, feeParam } from "../../../../../lib/jobFeeServer.js";
-import { cleanRecord, FIELD_ITEMS, SERIAL_KINDS, PHOTO_SLOTS } from "../../../../../lib/siteRecord.js";
+import { cleanRecord, measureText, FIELD_ITEMS, SERIAL_KINDS, PHOTO_SLOTS, MEASURES, MEASURE_OK } from "../../../../../lib/siteRecord.js";
 import { jt } from "../../../../../lib/jobText.js";
 import { bomLineText } from "../../../../../lib/quoteAnalysis.js";
 import { escapeHtml } from "../../../../../lib/safe.js";
@@ -75,6 +75,11 @@ export async function GET(req, props) {
   const serialRows = SERIAL_KINDS.filter((k) => rec.serials[k].length).map((k) => `<tr><th>${e(J("s_" + k))}</th><td class="mono">${rec.serials[k].map(e).join(", ")}</td></tr>`).join("");
   const checks = FIELD_ITEMS.filter((k) => rec.checklist[k]).map((k) => `<li>${e(J("f_" + k))}<small>${e(day(rec.checklist[k].at))}</small></li>`).join("");
 
+  const measured = [
+    ...MEASURES.filter((k) => rec.measures[k]).map((k) => `<tr><th>${e(J("m_" + k))}</th><td>${e(measureText(k, rec.measures[k], lang))}</td><td class="note">${e(J("m_" + k + "_ref"))}</td></tr>`),
+    ...MEASURE_OK.filter((k) => rec.measures[k]).map((k) => `<tr><th>${e(J("m_" + k))}</th><td colspan="2">${e(J("ho_done"))}</td></tr>`),
+  ].join("");
+
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${e(J("ho_title"))}</title><style>
   @page{size:A4;margin:16mm 15mm}
   body{font-family:Inter,system-ui,sans-serif;color:#142A21;font-size:11.5px;line-height:1.5;margin:0}
@@ -84,6 +89,8 @@ export async function GET(req, props) {
   table{width:100%;border-collapse:collapse}
   th,td{text-align:left;vertical-align:top;padding:5px 6px;border-bottom:1px solid #EFEEE7}
   th{width:30%;color:#5D6B62;font-weight:600}
+  .meas th{width:46%}
+  tr{break-inside:avoid}
   .mono{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;word-break:break-all}
   ul{margin:0;padding-left:18px}
   li small{color:#5D6B62;margin-left:6px}
@@ -106,6 +113,7 @@ export async function GET(req, props) {
   ${bom.length ? `<tr><th>${e(J("ho_equipment"))}</th><td>${bom.map((l) => e(bomLineText(l, lang))).join("<br>")}</td></tr>` : ""}</table>
   ${serialRows ? `<h2>${e(J("ho_serials"))}</h2><table>${serialRows}</table>` : ""}
   ${checks ? `<h2>${e(J("ho_checks"))}</h2><ul>${checks}</ul>` : ""}
+  ${measured ? `<h2>${e(J("ho_measures"))}</h2><table class="meas">${measured}</table>` : ""}
   ${imgs.length ? `<h2>${e(J("ho_photos"))}</h2><div class="photos">${imgs.map((p) => `<figure><img src="${p.src}" alt=""><figcaption>${e(J("p_" + p.slot))}</figcaption></figure>`).join("")}</div>` : ""}
   ${co.install_warranty_years ? `<p class="note">${e(J("ho_warranty", { n: co.install_warranty_years }))}</p>` : ""}
   ${service ? `<div class="svc"><div class="qr">${service.svg}</div><div><b>${e(J("ho_service_h"))}</b><br>${e(J("ho_service_p", { company }))}<br><span class="note">${e(service.url)}</span></div></div>` : ""}

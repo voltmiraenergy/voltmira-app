@@ -6,7 +6,7 @@
 // Mock leads and stats; the maths is the real @voltmira/engine.
 import { useEffect, useMemo, useState } from "react";
 import {
-  useLang, tx, PreviewHeader, MockNote, CopyButton, engineSettings, useFmt,
+  useLang, tx, PreviewHeader, MockNote, CopyButton, engineSettings, useFmt, jobPriceEur, workspace, fmtNUM,
 } from "../studio-kit.jsx";
 import { quote, FX, OPTIMAL_YIELD } from "../_engine.js";
 import AddressField from "../address-field.jsx";
@@ -14,10 +14,10 @@ import AddressField from "../address-field.jsx";
 const TX = {
   title: { en: "Public calculator widget", ro: "Widget calculator public", ru: "Публичный калькулятор", uk: "Публічний калькулятор" },
   sub: {
-    en: "The homeowner calculator you embed on your own site, in Romanian, Ukrainian or Russian. Every estimate becomes a lead in your VoltMira pipeline.",
-    ro: "Calculatorul pentru proprietari pe care îl pui pe site-ul tău, în română, ucraineană sau rusă. Fiecare estimare devine un lead în fluxul tău VoltMira.",
-    ru: "Калькулятор для домовладельцев, который вы встраиваете на свой сайт, на румынском, украинском или русском. Каждая оценка становится лидом в вашей воронке VoltMira.",
-    uk: "Калькулятор для власників будинків, який ви вбудовуєте на свій сайт, румунською, українською або російською. Кожна оцінка стає лідом у вашій воронці VoltMira.",
+    en: "The homeowner calculator you embed on your own site, in Romanian or Russian. Every estimate becomes a lead in your VoltMira pipeline.",
+    ro: "Calculatorul pentru proprietari pe care îl pui pe site-ul tău, în română sau rusă. Fiecare estimare devine un lead în fluxul tău VoltMira.",
+    ru: "Калькулятор для домовладельцев, который вы встраиваете на свой сайт, на румынском или русском. Каждая оценка становится лидом в вашей воронке VoltMira.",
+    uk: "Калькулятор для власників будинків, який ви вбудовуєте на свій сайт, румунською або російською. Кожна оцінка стає лідом у вашій воронці VoltMira.",
   },
   note: {
     en: "The panel on the left is the embedded widget as a visitor sees it. Try it: the range and price come from the engine, and a submitted request lands in your Leads.",
@@ -36,7 +36,7 @@ const TX = {
   justNow: { en: "just now", ro: "acum", ru: "только что", uk: "щойно" },
 };
 
-// Widget-facing copy in the languages homeowners read: Romanian, Ukrainian, Russian.
+// Widget-facing copy in the languages homeowners read: Romanian and Russian.
 const W = {
   ro: {
     brand: "Calculator solar", headline: "Cât economisești cu panouri solare?",
@@ -81,7 +81,8 @@ const SEED_LEADS = [
 
 export default function LeadWidgetPreview() {
   const { NUM } = useFmt();
-  const MDL = (eur) => NUM(Math.round(eur * FX.MDL)) + " MDL";
+  const rate = Number(workspace().engine?.fx?.MDL) || FX.MDL;
+  const MDL = (eur) => NUM(Math.round(eur * rate)) + " MDL";
   const lang = useLang();
   const T = (o) => tx(o, lang);
   useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
@@ -103,8 +104,8 @@ export default function LeadWidgetPreview() {
 
   const est = useMemo(() => {
     const E = engineSettings();
-    const price = 0.185;
-    const annualCostEur = (Math.max(200, +bill || 0) * 12) / FX.MDL;
+    const price = jobPriceEur({ market: "MD", address: addr });
+    const annualCostEur = (Math.max(200, +bill || 0) * 12) / rate;
     const annualKwh = annualCostEur / price;
     const rawKw = annualKwh / 1180;
     const kw = Math.min(10, Math.max(2, Math.round(rawKw * 2) / 2));
@@ -121,7 +122,7 @@ export default function LeadWidgetPreview() {
       paybackLo: q.e.payback, paybackHi: q.p.payback,
       life,
     };
-  }, [bill, roof]);
+  }, [bill, roof, addr, rate]);
 
   function submit(e) {
     e.preventDefault();
@@ -131,7 +132,7 @@ export default function LeadWidgetPreview() {
     setTimeout(() => setSent(false), 3200);
   }
 
-  const pb = (v) => (v == null ? "25+" : v.toFixed(1));
+  const pb = (v) => (v == null ? "25+" : fmtNUM(v, 1, wl));
 
   return (
     <>
@@ -171,7 +172,7 @@ export default function LeadWidgetPreview() {
 
             {shown && (
               <div className="lw-out">
-                <div className="lw-out-row"><span>{w.sys}</span><b>{est.kw.toFixed(1)} kW</b></div>
+                <div className="lw-out-row"><span>{w.sys}</span><b>{fmtNUM(est.kw, 1, wl)} kW</b></div>
                 <div className="lw-out-row"><span>{w.prod}</span><b>{NUM(est.prodLo)}–{NUM(est.prodHi)} kWh</b></div>
                 <div className="lw-out-row"><span>{w.price}</span><b>{MDL(est.priceLo)} – {MDL(est.priceHi)}</b></div>
                 <div className="lw-out-row"><span>{w.payback}</span><b>{pb(est.paybackLo)}–{pb(est.paybackHi)} {w.years}</b></div>
@@ -201,7 +202,7 @@ export default function LeadWidgetPreview() {
               {leads.map((l, i) => (
                 <li key={i} className={l.fresh ? "fresh" : ""}>
                   <div className="lw-lead-t"><b>{l.name}</b><span>{tx(l.ago, lang)}</span></div>
-                  <div className="lw-lead-m">{l.loc}, {(+l.kw).toFixed(1)} kW, {T(TX.source)}</div>
+                  <div className="lw-lead-m">{l.loc}, {NUM(l.kw, 1)} kW, {T(TX.source)}</div>
                 </li>
               ))}
             </ul>
@@ -236,7 +237,7 @@ export default function LeadWidgetPreview() {
       <style dangerouslySetInnerHTML={{ __html: `
         .lw-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
         @media(max-width:900px){.lw-grid{grid-template-columns:minmax(0,1fr)}}
-        .lw-frame{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+        .lw-frame{border:1px solid var(--line);border-radius:0;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
         .lw-fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;
           background:var(--paper);border-bottom:1px solid var(--line)}
         .lw-brand{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
@@ -251,7 +252,7 @@ export default function LeadWidgetPreview() {
         .lw-out-row b{color:var(--ink);font-weight:700;font-family:var(--font-d);text-align:right}
         .lw-out-row.hl{border-top:1px solid var(--line);margin-top:5px;padding-top:12px}
         .lw-out-row.hl b{color:var(--green);font-size:15px}
-        .lw-cta{margin-top:16px;background:var(--green-tint);border-radius:6px;padding:14px}
+        .lw-cta{margin-top:16px;background:var(--green-tint);border-radius:0;padding:14px}
         .lw-cta-t{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px}
         .lw-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
         @media(max-width:460px){.lw-cta-row{grid-template-columns:1fr}}
@@ -260,7 +261,7 @@ export default function LeadWidgetPreview() {
         .lw-disc{margin:12px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
         .lw-aside{display:grid;gap:16px}
         .lw-aside .pv-panel + .pv-panel{margin-top:0}
-        .lw-leads{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+        .lw-leads{list-style:none;margin:0;padding:0;display:grid;gap:calc(1px / var(--app-zoom,1));background:var(--line);border:1px solid var(--line);border-radius:0;overflow:hidden}
         .lw-leads li{background:var(--paper-2);padding:11px 13px}
         .lw-leads li.fresh{background:var(--green-tint)}
         .lw-lead-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}

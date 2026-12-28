@@ -24,7 +24,7 @@ import { caseLabel, caseNote, riskRows } from "../../../../lib/portfolioExport.j
 import { sortTornado } from "../../../../lib/portfolioSensitivity.js";
 import { DEFAULT_SIZING } from "../../../../lib/debtSizing.js";
 import { pt } from "../../../../lib/portfolioText.js";
-import { pct, dscr, num as fnum, mwhUnit, kwpUnit, dscrTone, moneyFmt, capacity, DISPLAY_CURRENCIES } from "../../../../lib/portfolioFormat.js";
+import { rateSteps, stepsLine, pct, dscr, num as fnum, mwhUnit, kwpUnit, dscrTone, moneyFmt, capacity, DISPLAY_CURRENCIES } from "../../../../lib/portfolioFormat.js";
 import { fxNote, structureName, termsLine } from "../../../../lib/portfolioDisplay.js";
 import CashflowChart from "../../../../components/CashflowChart.jsx";
 import { cashflowEvents } from "../../../../lib/cashflowEvents.js";
@@ -99,7 +99,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
   });
   const [saved, setSaved] = useState("saved");            // saved | saving | error
   const [open, setOpen] = useState(null);                  // the asset row being edited
-  const [stepsText, setStepsText] = useState(Array.isArray(portfolio.finance?.rateSteps) ? portfolio.finance.rateSteps.join(", ") : "");
+  const [stepsText, setStepsText] = useState(stepsLine(portfolio.finance?.rateSteps, lang));
   const [docLang, setDocLang] = useState("en");
   const [metric, setMetric] = useState("dscrMin");
   const [flash, setFlash] = useState("");
@@ -216,10 +216,23 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
     latest.current = next;
     setP(next); setSaved("saving");
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => persist(next), SAVE_DEBOUNCE_MS);
+    timer.current = setTimeout(() => { timer.current = null; persist(next); }, SAVE_DEBOUNCE_MS);
   }
   const retry = () => { if (latest.current) { setSaved("saving"); persist(latest.current); } };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // leaving the page, or closing the tab, inside the wait: the last change is sent at once instead of being dropped
+  const persistNow = useRef(null);
+  useEffect(() => { persistNow.current = persist; });
+  useEffect(() => {
+    const flush = () => {
+      if (!timer.current) return;
+      clearTimeout(timer.current); timer.current = null;
+      persistNow.current?.(latest.current);
+    };
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onHide); flush(); };
+  }, []);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(""), 4000); return () => clearTimeout(t); }, [flash]);
 
   const setFin = (k, v) => update({ finance: { ...p.finance, [k]: v } });
@@ -239,7 +252,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
   const setImpact = (k, v) => update({ es: { ...p.es, impact: { ...(p.es.impact || {}), [k]: v } } });
   const keep = () => Object.fromEntries(KEEP_KEYS.filter((k) => p.finance[k] !== undefined).map((k) => [k, p.finance[k]]));
   const setTerms = (f) => {
-    setStepsText(Array.isArray(f.rateSteps) ? f.rateSteps.join(", ") : "");
+    setStepsText(stepsLine(f.rateSteps, lang));
     update({ finance: { ...f, ...keep() } });
   };
 
@@ -264,7 +277,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
   const preset = FINANCING_PRESETS.find((x) => x.id === p.finance.preset);
   const parseSteps = (txt) => {
     setStepsText(txt);
-    const arr = txt.split(/[,;\s]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+    const arr = rateSteps(txt, lang);
     setFin("rateSteps", arr.length ? arr : null);
   };
 
@@ -289,7 +302,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
   // ---- duplicate
   async function onDuplicate() {
     setDup("busy");
-    clearTimeout(timer.current);
+    clearTimeout(timer.current); timer.current = null;
     if (latest.current) await persist(latest.current);
     const r = await duplicatePortfolio(portfolio.id, pt("duplicate_name", lang, { name: p.name || "Portfolio" })).catch(() => ({ error: "failed" }));
     if (r?.id) router.push(`/portfolios/${r.id}`);
@@ -561,7 +574,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
                 <Num id="fGear" label={pt("f_gearing", lang)} value={p.finance.gearingPct ?? fin.gearingPct} onChange={(v) => setFin("gearingPct", v)} min="0" max="95" />
                 <Num id="fRate" label={pt("f_rate", lang)} value={p.finance.ratePct ?? fin.ratePct} onChange={(v) => setFin("ratePct", v)} min="0" max="40" step="0.1" />
                 <div className="field"><label htmlFor="fSteps">{pt("f_steps", lang)}</label>
-                  <input id="fSteps" className="input" value={stepsText} onChange={(e) => parseSteps(e.target.value)} placeholder="0, 5, 7" />
+                  <input id="fSteps" className="input" value={stepsText} onChange={(e) => parseSteps(e.target.value)} placeholder={lang === "en" ? "0, 5, 7" : "0; 5,5; 7"} />
                   <small className="pf-hint">{pt("f_steps_h", lang)}</small></div>
                 <Num id="fTenor" label={pt("f_tenor", lang)} value={p.finance.tenorYears ?? fin.tenorYears} onChange={(v) => setFin("tenorYears", v)} min="1" max="25" step="1" />
                 <div className="field">
@@ -913,7 +926,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
         <div className="pf-foot">
           <button type="button" className="btn danger sm" onClick={async () => {
             if (!window.confirm(pt("delete_ask", lang))) return;
-            clearTimeout(timer.current);
+            clearTimeout(timer.current); timer.current = null;
             await deletePortfolio(portfolio.id);
             router.push("/portfolios");
           }}>{pt("delete", lang)}</button>
