@@ -7,11 +7,13 @@
 // mode, like paper: the ink is dark and the saved image must print.
 import { useEffect, useRef, useState } from "react";
 import { Eraser } from "lucide-react";
+import "./signature.css";
 
 export default function SignaturePad({ initialValue, onChange, height = 150, placeholder, clearLabel }) {
   const canvasRef = useRef(null);
   const ctxRef = useRef(null);
   const drawing = useRef(false);
+  const stroke = useRef(false);
   const last = useRef(null);
   const [empty, setEmpty] = useState(!initialValue);
 
@@ -43,6 +45,7 @@ export default function SignaturePad({ initialValue, onChange, height = 150, pla
   function start(e) {
     e.preventDefault();
     drawing.current = true;
+    stroke.current = false;
     last.current = posFromEvent(e);
     canvasRef.current.setPointerCapture(e.pointerId);
   }
@@ -55,11 +58,14 @@ export default function SignaturePad({ initialValue, onChange, height = 150, pla
     ctx.lineTo(pos.x, pos.y);
     ctx.stroke();
     last.current = pos;
+    stroke.current = true;
     if (empty) setEmpty(false);
   }
   function end() {
     if (!drawing.current) return;
     drawing.current = false;
+    // a touch that drew nothing is not a signature: it used to mark the handover signed with a blank picture
+    if (!stroke.current) return;
     onChange(canvasRef.current.toDataURL("image/png"));
   }
   function clear() {
@@ -70,14 +76,14 @@ export default function SignaturePad({ initialValue, onChange, height = 150, pla
   }
 
   return (
-    <div className="ws-sec">
+    <div className="ws-pad">
       <div className="ws-sign">
         <canvas ref={canvasRef} style={{ height, touchAction: "none" }}
           onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerLeave={end} />
         {empty && <div className="ws-sign-ph">{placeholder}</div>}
       </div>
       {!empty && (
-        <button type="button" onClick={clear} className="ws-link"><Eraser size={14} aria-hidden="true" /> {clearLabel}</button>
+        <button type="button" onClick={clear} className="ws-sign-clear"><Eraser size={14} aria-hidden="true" /> {clearLabel}</button>
       )}
     </div>
   );

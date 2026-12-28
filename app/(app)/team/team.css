@@ -5,7 +5,7 @@
  */
 
 .app .tmx .team-hero {
-  border-radius:8px; padding: 18px 4px; margin-bottom: 0; box-shadow: var(--shadow);
+  border-radius:0; padding: 18px 4px; margin-bottom: 0; box-shadow: var(--shadow);
 }
 .app .tmx .th-item { padding: 0 22px; }
 .app .tmx .th-lbl { font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
@@ -18,9 +18,9 @@
 .app .tmx .ch-row h3 { margin: 0; }
 .app .tmx .ch-count {
   font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-  padding: 2px 8px; border-radius:4px; background: var(--paper); border: 1px solid var(--line); color: var(--muted);
+  padding: 2px 8px; border-radius:0; background: var(--paper); border: 1px solid var(--line); color: var(--muted);
 }
-.app .tmx .member-wrap.open { border-radius:8px; }
+.app .tmx .member-wrap.open { border-radius:var(--btn-r,6px); }
 .app .tmx .m-name { font-family: var(--dx-d); font-weight: 700; letter-spacing: -.005em; }
 .app .tmx .invite-card { position: sticky; top: 18px; }
 
@@ -30,4 +30,8 @@
 @media (max-width: 768px) {
   .app .tmx .th-item { padding: 0 16px; }
   .app .tmx .th-val { font-size: 24px; }
+}
+/* a phone keeps the four figures two by two; the amount is the long one, so it is set smaller and stays on one line */
+@media (max-width: 520px) {
+  .app .tmx .th-val.th-money { font-size: 20px; line-height: 1.32; }
 }

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:my": "node scripts/dev-my.mjs",
+    "dev:all": "node scripts/dev-my.mjs --all",
     "vendor:verify": "node scripts/vendor-verify.mjs",
     "regression:update": "node scripts/regression-update.mjs",
     "review:pack": "node scripts/review-pack.mjs",

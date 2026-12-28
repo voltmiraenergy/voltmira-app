@@ -1,8 +1,11 @@
 /* The offer label ("Eticheta ofertei", lib/offerLabel.js): one drawing on the offer check, in the PDF report and on the homepage.
    A nutrition-label structure (heavy rules between groups, tight rows, the big number first) in the brand's own colours. The promises sit on
    number lines against the range the check computed. Colours are written out so the label looks the same in all three places. */
+/* Square corners on screen (2026-12-24). Each corner below reads var(--screen-radius, its old value): --screen-radius is 0 on a
+   screen only, so the page is square while a printed or PDF copy keeps the document's own corners. */
+@media screen{:root{--screen-radius:0}}
 .lb{--lb-ink:#10281D;--lb-2:#3D4A43;--lb-mut:#5C6A61;--lb-line:#D9DED6;--lb-green:#1E6B4E;--lb-band:#BFD8C6;--lb-sun:#E89B2D;--lb-warn:#9A5B00;
-  display:block;box-sizing:border-box;width:100%;max-width:480px;padding:18px 20px 14px;border:2px solid var(--lb-ink);border-radius:8px;background:#fff;color:var(--lb-ink);
+  display:block;box-sizing:border-box;width:100%;max-width:480px;padding:18px 20px 14px;border:2px solid var(--lb-ink);border-radius:var(--screen-radius,8px);background:#fff;color:var(--lb-ink);
   font:400 .92rem/1.4 Inter,"Inter Tight",Arial,sans-serif;text-align:left}
 .lb *{box-sizing:border-box}
 .lb p{margin:0}
@@ -31,11 +34,11 @@
 .lb-foot{margin-top:6px!important;font-size:.72rem;line-height:1.4;color:var(--lb-mut);text-wrap:pretty}
 /* the number line: the check's range as a band, its middle as a thin line, the offer's promise as a tall marker with its name */
 .rb{position:relative;margin:24px 0 2px}
-.rb-track{position:relative;height:10px;border-radius:3px;background:#EEF1EC}
-.rb-band{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--lb-band)}
+.rb-track{position:relative;height:10px;border-radius:var(--screen-radius,3px);background:#EEF1EC}
+.rb-band{position:absolute;top:0;bottom:0;border-radius:var(--screen-radius,3px);background:var(--lb-band)}
 .rb-open{border-top-right-radius:0;border-bottom-right-radius:0;border-right:2px dashed var(--lb-green)}
 .rb-mid{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--lb-green)}
-.rb-claim{position:absolute;top:-9px;height:28px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--lb-ink)}
+.rb-claim{position:absolute;top:-9px;height:28px;width:3px;margin-left:-1.5px;border-radius:var(--screen-radius,2px);background:var(--lb-ink)}
 .rb-in{background:var(--lb-green)}
 .rb-warn{background:var(--lb-sun)}
 .rb-safe{background:var(--lb-2)}
@@ -60,7 +63,12 @@
 .lb-key-i{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:start}
 .lk{position:relative;display:block;height:16px;margin-top:1px}
 .lk::before,.lk::after{content:"";position:absolute}
-.lk::before{left:0;right:0;top:4px;height:8px;border-radius:2px;background:#EEF1EC}
+.lk::before{left:0;right:0;top:4px;height:8px;border-radius:var(--screen-radius,2px);background:#EEF1EC}
 .lk-band::before{background:#BFD8C6}
 .lk-mid::after{left:15px;top:1px;width:2px;height:14px;background:#1E6B4E}
-.lk-claim::after{left:14px;top:-2px;width:3px;height:20px;border-radius:2px;background:#10281D}
+.lk-claim::after{left:14px;top:-2px;width:3px;height:20px;border-radius:var(--screen-radius,2px);background:#10281D}
+/* on a phone screen the small print of the label reads at 12 px or more; the PDF (print) keeps its own sizes */
+@media screen and (max-width:640px),screen and (pointer:coarse){
+  .lb-foot{font-size:.78rem}
+  .rb-tag,.rb-ticks{font-size:.75rem}
+}

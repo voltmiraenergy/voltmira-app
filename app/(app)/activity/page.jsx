@@ -8,14 +8,17 @@
 import "../dx.css";
 import "./activity.css";
 import Link from "next/link";
-import { FileText, Send, Eye, UserPlus, Trophy, Settings2, Link2, Landmark, ChevronRight, ChevronLeft, Search } from "lucide-react";
+import { Settings2, ChevronRight, ChevronLeft, Search } from "lucide-react";
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
-import { currentCompany } from "../../../lib/session.js";
+import { currentCompany, currentUser } from "../../../lib/session.js";
+import { projectVisibility, seesAll } from "../../../lib/projectAccess.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime } from "../../../lib/tz.js";
 import { initials } from "../../../lib/Avatar.jsx";
 import ActivityFilters from "./ActivityFilters.jsx";
+import NumbersView from "./NumbersView.jsx";
+import { kindOf } from "./kind.js";
 import { appTitle } from "../../../lib/pageTitle.js";
 
 export const dynamic = "force-dynamic";
@@ -27,18 +30,6 @@ const TYPES = ["all", "quote", "proposal", "bank", "lead", "won", "sys"];
 // or they vanish the moment a filter is applied.
 const TYPE_KINDS = { quote: ["quote"], proposal: ["proposal", "open", "sent"], bank: ["bank"], lead: ["lead"], sys: ["sys"], won: ["won"] };
 const TYPE_LABEL = { all: "act_type_all", quote: "act_type_quote", proposal: "act_type_proposal", bank: "act_type_bank", lead: "act_type_lead", sys: "act_type_settings", won: "act_type_won" };
-// One icon and one colour per kind of row; the side panel groups them by type.
-const KIND = {
-  quote: { Icon: FileText, c: "blue", type: "quote" },
-  proposal: { Icon: Link2, c: "blue", type: "proposal" },
-  sent: { Icon: Send, c: "blue", type: "proposal" },
-  open: { Icon: Eye, c: "amber", type: "proposal" },
-  // a bank on its deal room link (lib/dealNotify.js)
-  bank: { Icon: Landmark, c: "green", type: "bank" },
-  lead: { Icon: UserPlus, c: "amber", type: "lead" },
-  won: { Icon: Trophy, c: "green", type: "won" },
-  sys: { Icon: Settings2, c: "muted", type: "sys" },
-};
 const TYPE_COLOR = { quote: "blue", proposal: "blue", bank: "green", lead: "amber", won: "green", sys: "muted" };
 
 export default async function ActivityPage(props) {
@@ -46,6 +37,27 @@ export default async function ActivityPage(props) {
   const sb = await supabaseServer();
   const co = await currentCompany();
   const lang = normLang(co?.lang);
+  // the two tabs: the log, and the book in figures (NumbersView.jsx)
+  const tabs = (on) => (
+    <nav className="dx-tabs" aria-label={t("activity_title", lang)}>
+      <Link href="/activity" className={on === "log" ? "on" : ""} aria-current={on === "log" ? "page" : undefined}>{t("act_tab_log", lang)}</Link>
+      <Link href="/activity?view=numbers" className={on === "numbers" ? "on" : ""} aria-current={on === "numbers" ? "page" : undefined}>{t("act_tab_numbers", lang)}</Link>
+    </nav>
+  );
+  if (searchParams?.view === "numbers") {
+    return (
+      <div className="dx ax">
+        <header className="dx-head">
+          <div className="dx-hello"><h1>{t("activity_title", lang)}</h1><p className="dx-summary">{t("act_numbers_sub", lang)}</p></div>
+          <div className="dx-head-tools">{tabs("numbers")}</div>
+        </header>
+        <NumbersView co={co} lang={lang} />
+      </div>
+    );
+  }
+  // access control: a Sales member reads what they did, not the names of colleagues' clients (lib/projectAccess.js)
+  const me = await currentUser();
+  const own = seesAll(await projectVisibility(me, co)) ? null : me?.id;
   const q = (searchParams?.q || "").slice(0, 80);
   const who = searchParams?.who || "all";
   const type = TYPES.includes(searchParams?.type) ? searchParams.type : "all";
@@ -55,6 +67,7 @@ export default async function ActivityPage(props) {
   // and the count is real. A supabase-js builder is single-use, hence a factory.
   const buildQuery = () => {
     let qb = sb.from("activity").select("*", { count: "exact" }).order("created_at", { ascending: false });
+    if (own) qb = qb.eq("actor_id", own);
     if (type !== "all") qb = qb.in("kind", TYPE_KINDS[type] || []);
     if (who !== "all") qb = qb.eq("actor_id", who);
     if (q) {
@@ -69,7 +82,7 @@ export default async function ActivityPage(props) {
   const [{ count: matched }, { data: members }, { data: week }] = await Promise.all([
     buildQuery().range(0, 0),
     co ? supabaseAdmin().from("profiles").select("id, name, email").eq("company_id", co.id).order("created_at") : Promise.resolve({ data: [] }),
-    sb.from("activity").select("kind, actor_id, actor_name").gte("created_at", weekAgo).limit(3000),
+    (own ? sb.from("activity").select("kind, actor_id, actor_name").eq("actor_id", own) : sb.from("activity").select("kind, actor_id, actor_name")).gte("created_at", weekAgo).limit(3000),
   ]);
 
   const total = matched || 0;
@@ -91,7 +104,7 @@ export default async function ActivityPage(props) {
   }
   const people = [...byPerson.values()].sort((a, b) => b.n - a.n);
   const byType = { quote: 0, proposal: 0, bank: 0, lead: 0, won: 0, sys: 0 };
-  for (const r of weekRows) byType[(KIND[r.kind] || KIND.quote).type]++;
+  for (const r of weekRows) byType[kindOf(r).type]++;
   const typeMax = Math.max(1, ...Object.values(byType));
   const nPeople = Math.max(1, people.length);
   const summary = weekRows.length
@@ -107,7 +120,7 @@ export default async function ActivityPage(props) {
     const k = mdDayKey(iso);
     if (k === todayK) return t("day_today", lang);
     if (k === yestK) return t("day_yesterday", lang);
-    return fmtDate(iso, locale, { weekday: "long", day: "numeric", month: "long" });
+    return fmtDate(iso, locale, { weekday: "long", day: "numeric", month: "long", ...(k.slice(0, 4) === todayK.slice(0, 4) ? {} : { year: "numeric" }) });
   };
 
   const href = (o = {}) => {
@@ -137,11 +150,12 @@ export default async function ActivityPage(props) {
           <p className="dx-summary">{summary}</p>
         </div>
         <div className="dx-head-tools">
+          {tabs("log")}
           <form action="/activity" className="dx-find ax-search" role="search">
             {who !== "all" && <input type="hidden" name="who" value={who} />}
             {type !== "all" && <input type="hidden" name="type" value={type} />}
             <Search size={16} aria-hidden="true" />
-            <input name="q" defaultValue={q} placeholder={t("act_search", lang)} aria-label={t("act_search", lang)} />
+            <input name="q" defaultValue={q} placeholder={t("dx_search_short", lang)} aria-label={t("act_search", lang)} />
           </form>
           <ActivityFilters q={q} who={who} type={type} members={members || []} lang={lang} />
         </div>
@@ -173,7 +187,7 @@ export default async function ActivityPage(props) {
                   <h2 className="ax-day-h">{g.d}<span>{g.rows.length}</span></h2>
                   <ol className="dx-card ax-list">
                     {g.rows.map((r) => {
-                      const k = KIND[r.kind] || KIND.quote;
+                      const k = kindOf(r);
                       const inner = (
                         <>
                           <span className={"ax-ic c-" + k.c} aria-hidden="true"><k.Icon size={17} strokeWidth={2} /></span>

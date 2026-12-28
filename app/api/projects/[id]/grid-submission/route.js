@@ -13,6 +13,7 @@ import { OPERATORS } from "../../../../../lib/mdGrid.js";
 import { gridApplicant, gridMissing } from "../../../../../lib/gridDetails.js";
 import { productionPower } from "../../../../../lib/gridPower.js";
 import { checkPackage, gridAdapterFor } from "../../../../../lib/gridSubmission.js";
+import { logActivity } from "../../../../../lib/activity.js";
 import { submitGrid, updateGridStatus, resendGrid } from "../../../../../lib/gridFlow.js";
 import { buildGridPackage, gridNotifier } from "../../../../../lib/gridServer.js";
 import { sendEmail, emailConfigured } from "../../../../../lib/email.js";
@@ -21,6 +22,7 @@ import { mdDayKey } from "../../../../../lib/tz.js";
 import { jobGate, gateStatus } from "../../../../../lib/jobFeeServer.js";
 import { gridRulesFor } from "../../../../../lib/gridRulesStore.js";
 import { canOverrideGrid } from "../../../../../lib/rbac.js";
+import { issuedFor } from "../../../../../lib/changeServer.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,8 +43,10 @@ export async function POST(req, props) {
   const actor = { id: user.id, email: user.email };
   const today = mdDayKey(Date.now());
   const { data: owner } = await db.from("profiles").select("email").eq("company_id", co.id).eq("role", "owner").not("email", "eq", "").limit(1).maybeSingle();
-  const notifier = gridNotifier({ db, co, ownerEmail: owner?.email || "", source: "installer" });
-  const answer = (r) => NextResponse.json(r, { status: r.ok ? 200 : STATUS_CODE[r.error] || 502 });
+  // a step the operator confirms can issue the client's invoice: the Activity says so
+  const io = { ...gridNotifier({ db, co, ownerEmail: owner?.email || "", source: "installer" }), logActivity };
+  // with what the screen needs to send each new invoice's payment link (components/ChangeHost.jsx)
+  const answer = async (r) => NextResponse.json(r.issued?.length ? { ...r, issued: await issuedFor(db, r.issued, [project]) } : r, { status: r.ok ? 200 : STATUS_CODE[r.error] || 502 });
 
   // the language the client's messages go out in (null: the workspace's)
   if (body.action === "client_lang") {
@@ -57,7 +61,7 @@ export async function POST(req, props) {
     return answer(await updateGridStatus(db, {
       companyId: co.id, project, submissionId: String(body.submissionId || ""), to, note: body.note, source: "installer",
       // one tap is one change: the browser sends a key per click, a repeat is answered, not applied twice
-      eventId: `installer-${String(body.eventId || "").slice(0, 80) || Date.now()}`, actor, today, io: notifier,
+      eventId: `installer-${String(body.eventId || "").slice(0, 80) || Date.now()}`, actor, today, io,
     }));
   }
 
@@ -75,7 +79,7 @@ export async function POST(req, props) {
     if (!sub) return answer({ ok: false, error: "not_found" });
     const adapter = gridAdapterFor(sub.operator, { sendEmail, emailConfigured });
     return answer(await resendGrid(db, {
-      companyId: co.id, project, submissionId: String(body.submissionId), adapter, actor, today, io: notifier,
+      companyId: co.id, project, submissionId: String(body.submissionId), adapter, actor, today, io,
       buildPackage: (reference) => buildGridPackage({ project, co, operator: sub.operator, reference, checklist: sub.checklist, replyTo: user.email }),
     }));
   }
@@ -104,7 +108,7 @@ export async function POST(req, props) {
 
   const adapter = gridAdapterFor(operator, { sendEmail, emailConfigured });
   const r = await submitGrid(db, {
-    project, operator, ...check, rules, docDates, override, canOverride: canOverrideGrid(me), missingDetails, attached, representative, note: body.note, adapter, actor, today, io: notifier,
+    project, operator, ...check, rules, docDates, override, canOverride: canOverrideGrid(me), missingDetails, attached, representative, note: body.note, adapter, actor, today, io,
     buildPackage: (reference) => buildGridPackage({ project, co, operator, reference, checklist: checkPackage({ operator, ...pkgCheck, missingDetails, attached, representative }).checklist, note: body.note, replyTo: user.email }),
   });
   return answer(r);

@@ -31,7 +31,7 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
   const supForRows = sup && sup.warrantyVerified === false
     ? { ...sup, warrantyYears: null, warrantyNote: null } : sup;
   const rows = sup ? compareRows(sup.kind, lang) : [];
-  const fmt = (n) => "€" + Math.round(Number(n) || 0).toLocaleString({ ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-IE");
+  const fmt = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return "€" + v.toLocaleString({ ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-IE", Number.isInteger(v) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   const img = p.image_url || (sup ? productImage(sup) : placeholderImage({ kind: p.kind }));
 
   return (
@@ -61,7 +61,7 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
             ))}
             {sup.productUrl && (
               <tr><td>{t("cat_det_datasheet", lang)}</td>
-                <td><a href={sup.productUrl} target="_blank" rel="noopener noreferrer">↗ {sup.brand}</a></td></tr>
+                <td><a href={sup.productUrl} target="_blank" rel="noopener noreferrer">{sup.brand}</a></td></tr>
             )}
           </tbody></table>
         ) : (
@@ -81,15 +81,15 @@ function MyProductDetailModalSheet({ p, lang, onClose, onEdit }) {
       <style dangerouslySetInnerHTML={{ __html: `
         .cat-det-modal{width:min(560px,100%)}
         .cat-det-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
-        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line);
+        .cat-det-img{width:120px;height:90px;object-fit:cover;border-radius:0;border:1px solid var(--line);
           background:var(--paper);flex:none}
         .cat-det-table{width:100%;border-collapse:collapse;font-size:13px}
         .cat-det-table td{padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink)}
-        .cat-det-table td:first-child{color:var(--muted);width:56%}
+        .cat-det-table td:first-child{color:var(--muted);width:56%;padding-right:14px}
         .cat-det-table tr:last-child td{border-bottom:none}
         .cat-det-table a{color:var(--green);font-weight:600;text-decoration:none}
         .cat-det-nomatch{font-size:12.5px;color:var(--muted);line-height:1.5;background:var(--paper);
-          border:1px dashed var(--line);border-radius:6px;padding:12px}
+          border:1px dashed var(--line);border-radius:0;padding:12px}
         .cat-det-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
       ` }} />
     </div>

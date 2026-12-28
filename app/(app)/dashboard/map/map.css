@@ -1,0 +1,291 @@
+/* app/(app)/dashboard/map/map.css — the client map: the satellite over the whole page, and what lies on it. At the left the
+ * list of clients, at the top right the figures and the two buttons, at the right the open client's card; on a phone the map
+ * stands on top, the list scrolls under it and the card is a sheet. Same `.app` prefix rule as dx.css.
+ *
+ * The map is a dark picture in both themes, so what lies straight on it (names, figures, tools, the card's top) has colours of
+ * its own; the list and the card's lower part follow the theme. Corners as on the dashboard, whose page this is: the three
+ * sizes below for boxes, the buttons' corner for what is pressed (lib/squareCorners.test.js).
+ */
+.app .cm {
+  --db-card: 8px; --db-in: 6px; --db-tag: 4px;
+  --cm-deep: #12291F; --cm-ink: #F1EFE8; --cm-soft: rgba(241, 239, 232, .78); --cm-line: rgba(241, 239, 232, .17); --cm-leaf: #3FAE6A; --cm-open: #FFD54A;
+  --cm-go: cubic-bezier(.22, .8, .2, 1); --cm-lift: 0 24px 50px -22px rgba(0, 0, 0, .65);
+  position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; background: #0C1812; color: var(--ink);
+}
+html[data-theme="dark"] .app .cm { --cm-on: #1F4232; }
+.app .cm .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app .cm [hidden] { display: none; }
+.app .cm ul, .app .cm ol { list-style: none; }
+
+/* the page is the map: no margins round it, and one screen high on a computer */
+.app .main:has(.cm) .view { max-width: none; padding: 0; }
+@media (min-width: 1024px) {
+  .app .main:has(.cm) { height: calc(100vh / var(--app-zoom, 1)); }
+  .app .main:has(.cm) .view { flex: 1; min-height: 0; display: flex; }
+}
+@media (min-width: 769px) { .app .main:has(.cm) .demo-chip { margin-bottom: 14px; } }
+
+/* ---------------------------------------------------------------- the map */
+.app .cm-stage { position: absolute; inset: 0; z-index: 0; }
+/* the app is drawn at 90% on a computer; the map keeps its own pixels, or it would misjudge every press */
+.app .cm-map { position: absolute; inset: 0; zoom: calc(1 / var(--app-zoom, 1)); background: #0C1812; font-family: var(--font-b); }
+.app .cm-map:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.app .cm-map .cm-streets { opacity: .9; }
+.app .cm-map .leaflet-control-attribution { background: none; color: rgba(255, 255, 255, .85); font-size: 10.5px; line-height: 1.4; text-shadow: 0 1px 2px #000; padding: 0 12px 5px; }
+.app .cm-map .leaflet-left { left: 330px; }
+
+/* a client, or a town with its clients: a point, and its name beside it */
+.app .cm-ic { width: 0; height: 0; }
+.app .cm-ic:focus-visible { outline: none; }
+.app .cm-dot {
+  position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: #2A7A55; color: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .65); cursor: pointer; display: grid; place-items: center; font: 700 12px/1 var(--font-b); font-variant-numeric: tabular-nums;
+}
+.app .cm-dot::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+.app .cm-mk.w .cm-dot { background: #E89B2D; color: #1B1305; }
+.app .cm-mk.many .cm-dot { left: -13px; top: -13px; width: 26px; height: 26px; }
+.app .cm-mk.many .cm-dot::after { inset: -8px; }
+.app .cm-mk.area .cm-dot { background: rgba(12, 24, 18, .55); border-style: dashed; }
+.app .cm-mk.on .cm-dot { background: var(--cm-open); color: var(--cm-deep); border-color: var(--cm-deep); }
+.app .cm-stem { position: absolute; left: 0; top: -.75px; height: 1.5px; background: rgba(255, 255, 255, .8); transform-origin: 0 50%; }
+.app .cm-lab {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: 220px; padding: 4px 8px 5px; border-radius: var(--btn-r,6px); cursor: pointer;
+  background: rgba(16, 36, 27, .93); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 2px 8px -1px rgba(0, 0, 0, .55); transition: opacity .16s;
+}
+.app .cm-lab b { display: block; font: 600 13px/1.25 var(--font-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .cm-lab small { display: block; font: 500 12px/1.3 var(--font-b); color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.app .cm-lab.w { background: #fff; color: #10281D; box-shadow: 0 2px 8px -1px rgba(0, 0, 0, .6); }
+.app .cm-lab.w small { color: #4B5B51; }
+.app .cm-lab.on { background: var(--cm-open); color: #12291F; box-shadow: 0 2px 8px -1px rgba(0, 0, 0, .6); }
+.app .cm-lab.on small { color: #3B3A1E; }
+@media (hover: hover) { .app .cm-ic:hover .cm-lab { box-shadow: 0 0 0 2px #fff, 0 2px 8px -1px rgba(0, 0, 0, .6); } }
+.app .cm-ic:focus-visible .cm-lab, .app .cm-ic:focus-visible .cm-dot { outline: 3px solid #fff; outline-offset: 2px; }
+/* a town's own name, where no client stands */
+.app .cm-tw { position: absolute; left: 0; top: 0; width: max-content; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .85); transition: opacity .16s; }
+.app .cm-tw b { display: block; font: 600 12.5px/1.2 var(--font-b); white-space: nowrap; }
+.app .cm-tw.big b { font-size: 14.5px; font-weight: 700; }
+/* while the map flies or zooms the names wait: their places are worked out where it stops */
+.app .cm-map.moving :is(.cm-lab, .cm-stem, .cm-tw) { opacity: 0; transition-duration: .08s; }
+.app .cm-ruler { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+.app .cm-pin svg { display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.app .cm-pin path { fill: var(--cm-open); stroke: rgba(16, 40, 29, .7); stroke-width: 1.2; }
+.app .cm-pin circle { fill: var(--cm-deep); }
+
+/* the map did not come: the list goes on without it */
+.app .cm-fail { position: absolute; inset: 92px 0 90px 380px; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 24px; color: var(--cm-ink); text-align: center; }
+.app .cm-fail p { max-width: 34ch; font-size: 15px; line-height: 1.5; text-wrap: balance; }
+
+/* what the colours say, closer and farther, and the way back to everybody */
+.app .cm-tools { position: absolute; left: 380px; bottom: 32px; z-index: 1; display: flex; align-items: stretch; gap: 8px; }
+.app .cm-tools > * { min-height: 40px; background: rgba(10, 21, 16, .88); color: var(--cm-ink); font-size: 13px; font-weight: 600; border-radius: var(--btn-r,6px); }
+.app .cm-legend { display: flex; align-items: center; gap: 14px; padding: 0 14px; font-weight: 500; border-radius: var(--db-in); white-space: nowrap; }
+.app .cm-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.app .cm-legend span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: #2A7A55; }
+.app .cm-legend .w::before { background: #E89B2D; }
+.app .cm-zoom { display: flex; overflow: hidden; }
+.app .cm-zoom button { width: 40px; display: grid; place-items: center; color: inherit; }
+.app .cm-zoom button + button { border-left: 1px solid var(--cm-line); }
+.app .cm-whole { padding: 0 14px; white-space: nowrap; transition: background-color .16s, color .16s; }
+.app .cm-whole:disabled { color: rgba(241, 239, 232, .55); cursor: default; }
+.app .cm-zoom button:hover, .app .cm-whole:not(:disabled):hover { background: #24493A; }
+.app .cm-tools :focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.app .cm-home { display: none; }
+
+/* ---------------------------------------------------------------- the list */
+.app .cm-side {
+  position: absolute; left: 16px; top: 16px; bottom: 16px; width: 348px; z-index: 2; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper-2); border-radius: var(--db-card); box-shadow: var(--cm-lift);
+}
+.app .cm-hi { padding: 10px 20px 13px; }
+.app .cm-back { margin: 0 0 0 -8px; padding: 7px 8px; }
+.app .cm-hi h1 { font: 700 21px/1.2 var(--dx-d); letter-spacing: -.02em; text-wrap: balance; }
+.app .cm-hi p { margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+.app .cm-tabs { display: flex; gap: 2px; margin: 0 14px 8px; padding: 2px; background: var(--paper); border-radius: calc(var(--btn-r,6px) + 2px); }
+.app .cm-tabs button {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 9px; border-radius: var(--btn-r,6px);
+  color: var(--ink-soft); font-size: 13px; font-weight: 600; white-space: nowrap; transition: background-color .16s, color .16s;
+}
+.app .cm-tabs span { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .cm-tabs button:not([aria-pressed="true"]):hover { background: var(--dx-hover); }
+.app .cm-tabs button[aria-pressed="true"] { background: var(--cm-on, var(--cm-deep)); color: #fff; }
+.app .cm-tabs button[aria-pressed="true"] span { color: rgba(255, 255, 255, .78); }
+.app .cm-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px 10px 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.app .cm-in span { min-width: 0; }
+.app .cm-in b { display: block; font: 650 15px/1.3 var(--dx-d); }
+.app .cm-in b:focus { outline: none; }
+.app .cm-in small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); }
+.app .cm-in .dx-btn { flex: none; height: 36px; }
+
+.app .cm-rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.app .cm-row {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; align-content: center; align-items: baseline; width: 100%; min-height: 58px; padding: 9px 18px 9px 20px;
+  color: var(--ink); text-align: left; transition: background-color .16s, color .16s;
+}
+.app .cm-ini { grid-row: 1 / span 2; align-self: start; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--db-in); background: var(--green-tint); color: var(--green); font: 650 13px/1 var(--font-b); overflow: hidden; }
+.app .cm-row.w .cm-ini { background: var(--amber-tint); color: var(--amber-ink); }
+/* the name with the days beside it, and under both, as wide as the row, what it is about: long ones take a second line */
+.app .cm-tx { display: contents; }
+.app .cm-tx :is(b, small) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: pretty; }
+.app .cm-tx b { grid-area: 1 / 2; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.app .cm-tx small { grid-area: 2 / 2 / auto / -1; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.app .cm-row time { grid-area: 1 / 3; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .cm-row:not([aria-current]):hover { background: var(--dx-hover); }
+.app .cm-row[aria-current] { background: var(--cm-on, var(--cm-deep)); color: #fff; }
+.app .cm-row[aria-current] :is(small, time) { color: var(--cm-soft); }
+.app .cm-row[aria-current] .cm-ini { background: rgba(241, 239, 232, .15); color: #fff; }
+.app .cm-row:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
+.app .cm-row[aria-current]:focus-visible { outline-color: #fff; }
+.app .cm-day h2 { padding: 14px 20px 6px; font: 650 13.5px/1.35 var(--font-b); color: var(--ink); }
+.app .cm-day h2 small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.app .cm-rows > ul + .cm-day { margin-top: 6px; border-top: 1px solid var(--line); }
+.app .cm-more { margin: 4px 20px 6px; min-height: 36px; font-size: 13px; }
+.app .cm-away { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; padding: 12px 20px 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.app .cm-none { padding: 12px 20px 20px; }
+.app .cm-none b { font: 650 15px/1.35 var(--dx-d); }
+.app .cm-none p { margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.app .cm-first { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.app .cm-first .dx-btn { height: 40px; padding: 0 14px; font-size: 13.5px; }
+
+/* ---------------------------------------------------------------- the figures and the two buttons */
+/* one line beside the list: a figure that has no room on it wraps to a second one, which is cut off whole */
+.app .cm-top { position: absolute; left: 380px; right: 16px; top: 16px; z-index: 2; display: flex; justify-content: flex-end; align-items: stretch; gap: 10px; pointer-events: none; }
+.app .cm-top :is(a, button) { pointer-events: auto; }
+.app .cm-figs { flex: 0 1 auto; min-width: 0; height: 60px; display: flex; flex-wrap: wrap; justify-content: flex-end; color: var(--cm-ink); border-radius: var(--db-card); overflow: hidden; }
+.app .cm-figs a { height: 60px; padding: 10px 18px 11px; background: rgba(10, 21, 16, .88); color: inherit; text-decoration: none; white-space: nowrap; transition: background-color .16s; }
+.app .cm-figs a:first-child { border-radius: var(--db-card) 0 0 var(--db-card); }
+.app .cm-figs a + a { border-left: 1px solid var(--cm-line); }
+.app .cm-figs a:hover { background: #24493A; }
+.app .cm-figs a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.app .cm-figs span { display: block; font-size: 12.5px; color: var(--cm-soft); }
+.app .cm-figs b { display: block; margin-top: 2px; font: 700 17px/1.2 var(--dx-d); letter-spacing: -.01em; color: #fff; font-variant-numeric: tabular-nums; }
+.app .cm-add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border-radius: var(--btn-r,6px); background: var(--paper-2); color: var(--ink);
+  font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; transition: color .16s, transform .12s;
+}
+.app .cm-add svg { flex: none; color: var(--green); }
+.app .cm-add:hover { color: var(--green); }
+.app .cm-add:active { transform: scale(.97); }
+.app .cm-add:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- the open client */
+.app .cm-card {
+  position: absolute; right: 16px; top: 92px; bottom: 16px; width: 384px; z-index: 3; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper-2); border-radius: var(--db-card); box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .7);
+  transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform .4s var(--cm-go), visibility 0s .4s;
+}
+.app .cm-card.open { transform: none; visibility: visible; transition: transform .4s var(--cm-go), visibility 0s; }
+.app .cm-slot { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.app .cm-x { position: absolute; right: 8px; top: 8px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--btn-r,6px); color: #fff; transition: background-color .16s; }
+.app .cm-x:hover { background: rgba(241, 239, 232, .14); }
+.app .cm-hero { background: var(--cm-deep); color: var(--cm-ink); }
+.app .cm-card :is(.cm-hero, .cm-x):focus-visible, .app .cm-hero :focus-visible { outline: 2px solid var(--cm-ink); outline-offset: 2px; }
+.app .cm-hero h2:focus-visible { outline: none; }
+.app .cm-where { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 56px 6px 18px; background: rgba(0, 0, 0, .25); font-size: 13px; line-height: 1.35; font-weight: 500; }
+.app .cm-where a { flex: none; margin-left: auto; display: inline-flex; align-items: center; min-height: 40px; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.app .cm-say { padding: 20px 18px; }
+.app .cm-where + .cm-say { padding-top: 16px; }
+.app .cm-stage-l { display: flex; align-items: center; gap: 9px; padding-right: 40px; font-size: 13.5px; font-weight: 500; color: var(--cm-soft); }
+.app .cm-where + .cm-say .cm-stage-l { padding-right: 0; }
+.app .cm-stage-l::before { content: ""; flex: none; width: 5px; height: 14px; background: var(--cm-leaf); transform: skewX(-18deg); }
+.app .cm-hero h2 { margin-top: 9px; font: 700 26px/1.14 var(--dx-d); letter-spacing: -.02em; color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.app .cm-why { margin-top: 9px; font-size: 15.5px; line-height: 1.5; color: var(--cm-soft); text-wrap: pretty; }
+.app .cm-why b { color: #fff; font-weight: 600; }
+.app .cm-why .db-whole { white-space: nowrap; }
+.app .cm-note { margin-top: 10px; padding-left: 11px; border-left: 2px solid var(--cm-line); font-size: 14px; line-height: 1.5; color: var(--cm-soft); overflow-wrap: anywhere; }
+.app .cm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.app .cm-acts .mm { flex: 1 1 auto; display: flex; }
+.app .cm-do {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: var(--btn-r,6px);
+  border: 1px solid rgba(241, 239, 232, .42); color: var(--cm-ink); font-size: 14.5px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color .16s, border-color .16s, transform .12s;
+}
+.app .cm-do svg { flex: none; }
+.app .cm-do:hover { background: rgba(241, 239, 232, .1); border-color: rgba(241, 239, 232, .7); }
+.app .cm-do:active { transform: scale(.98); }
+.app .cm-do.quiet { border-style: dashed; }
+.app .cm-do.primary, .app .cm-acts .mm:has(> .primary) { flex: 1 1 100%; }
+.app .cm-do.primary { min-height: 50px; background: var(--amber); border-color: var(--amber); color: #1B1305; font-size: 16px; }
+.app .cm-do.primary:hover { background: #F0A945; border-color: #F0A945; }
+.app .cm-do:disabled { opacity: .6; cursor: default; }
+.app .cm-do[aria-busy="true"] { cursor: progress; }
+.app .cm-hero .dx-acts-msg { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: #fff; overflow-wrap: anywhere; }
+.app .cm-hero .dx-acts-msg.bad { color: #FFB9A8; }
+.app .cm-hero .dx-acts-msg span { display: block; margin-top: 3px; color: var(--cm-soft); font-size: 12.5px; }
+.app .cm-who { margin-top: 14px; font-size: 13.5px; line-height: 1.45; color: var(--cm-soft); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.app .cm-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.app .cm-facts > div { padding: 13px 18px 12px; border-top: 1px solid var(--line); }
+.app .cm-facts > div:nth-child(-n+2) { border-top: 0; }
+.app .cm-facts > div:nth-child(even) { border-left: 1px solid var(--line); }
+.app .cm-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.app .cm-facts dt { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.app .cm-facts dd { margin-top: 3px; font: 650 16.5px/1.25 var(--dx-d); letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.app .cm-facts small { display: block; margin-top: 3px; font: 400 12.5px/1.35 var(--font-b); letter-spacing: 0; color: var(--muted); }
+.app .cm-more-of { padding: 16px 18px 18px; }
+.app .cm-more-of + .cm-more-of { border-top: 1px solid var(--line); }
+.app .cm-more-of h3 { margin-bottom: 9px; font: 650 14.5px/1.3 var(--font-b); }
+.app .cm-steps li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 7px 0 7px 14px; font-size: 14px; line-height: 1.35; }
+.app .cm-steps li::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; background: var(--line); }
+.app .cm-steps .done::before { background: var(--green); }
+.app .cm-steps :is(.current, .missed)::before { background: var(--amber); }
+.app .cm-steps b { font-weight: 600; }
+.app .cm-steps .todo b { font-weight: 500; color: var(--muted); }
+.app .cm-steps small { font-size: 13px; color: var(--muted); text-align: right; }
+.app .cm-steps :is(.current, .missed) small { color: var(--amber-ink); font-weight: 600; }
+.app .cm-wrote { font-size: 15px; line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+.app .cm-foot { display: flex; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.app .cm-foot .dx-btn { flex: 1; height: 42px; font-size: 13.5px; }
+
+/* what the card says comes in after it, once per client */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cm-in { from { opacity: 0; transform: translateY(8px); } }
+  .app .cm-card.open .cm-slot > * { animation: cm-in .38s var(--cm-go) backwards; }
+  .app .cm-card.open .cm-slot > * + * { animation-delay: .06s; }
+}
+@media (prefers-reduced-motion: reduce) { .app .cm-card, .app .cm-card.open { transition: none; } }
+
+/* ---------------------------------------------------------------- a smaller computer */
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .app .cm-side { width: 300px; }
+  .app .cm-tools { left: 332px; }
+  .app .cm-map .leaflet-left { left: 287px; }
+  .app .cm-top { left: 332px; }
+  .app .cm-legend { display: none; }
+  .app .cm-card { width: 350px; }
+}
+@media (max-width: 1440px) { .app .cm.open .cm-legend { display: none; } }
+
+/* ---------------------------------------------------------------- a phone or a tablet: the map on top, the list under it */
+@media (max-width: 1023px) {
+  .app .cm { display: flex; flex-direction: column; overflow: visible; min-height: 100dvh; background: var(--paper-2); }
+  .app .cm-stage { order: -1; flex: none; position: sticky; inset: 0 auto auto; height: 46dvh; }
+  .app .cm-map { zoom: 1; }
+  .app .cm.open .cm-stage { z-index: 3; }
+  .app .cm-map .leaflet-left { left: 0; }
+  .app .cm-map .leaflet-bottom { bottom: 14px; }
+  .app .cm.open .cm-map .leaflet-bottom { bottom: calc(6dvh + 2px); }
+  .app .cm-top, .app .cm-back, .app .cm-legend, .app .cm-zoom { display: none; }
+  .app .cm-fail { inset: 60px 0 20px; }
+  .app .cm-home { display: inline-flex; position: absolute; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 1; min-height: 44px; padding: 0 14px; background: rgba(10, 21, 16, .88); color: #fff; font-weight: 600; }
+  .app .cm-home:hover { background: #24493A; color: #fff; }
+  .app .cm-tools { left: auto; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; }
+  .app .cm-tools > * { min-height: 44px; }
+  .app .cm-whole:disabled { display: none; }
+  .app .cm-side { position: relative; inset: auto; width: auto; margin-top: -14px; min-height: calc(54dvh + 14px); overflow: visible; border-radius: var(--db-card) var(--db-card) 0 0; box-shadow: 0 -16px 34px -20px rgba(0, 0, 0, .6); padding-bottom: calc(var(--mnav-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px); }
+  .app .cm-hi { padding: 18px 18px 12px; }
+  .app .cm-tabs { margin: 0 18px 8px; }
+  .app .cm-tabs button { min-height: 44px; }
+  .app .cm-rows { overflow: visible; }
+  /* reached by keyboard, a row stops between the map above and the menu below, never under them */
+  .app .cm-row { min-height: 62px; padding: 9px 18px; scroll-margin: calc(46dvh + 8px) 0 calc(var(--mnav-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px); }
+  .app .cm-in { padding-left: 18px; padding-right: 18px; }
+  .app .cm-in .dx-btn, .app .cm-first :is(.dx-btn, .dx-new) { height: 44px; }
+  .app .cm-more, .app .cm-away .dx-link { min-height: 44px; }
+  .app .cm-day h2, .app .cm-none, .app .cm-away { padding-left: 18px; padding-right: 18px; }
+  .app .cm-card { position: fixed; inset: 40dvh 0 0; width: auto; z-index: 70; border-radius: var(--db-card) var(--db-card) 0 0; box-shadow: 0 -18px 40px -18px rgba(0, 0, 0, .7); transform: translateY(calc(100% + 24px)); }
+  .app .cm-x { width: 44px; height: 44px; right: 6px; top: 6px; }
+  .app .cm-where a { min-height: 44px; }
+  .app .cm-foot { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .app .cm-foot .dx-btn { height: 48px; font-size: 14.5px; }
+}
+@media (min-width: 769px) and (max-width: 1023px) { .app .cm-card { left: 236px; } }

@@ -1,39 +1,35 @@
 "use client";
 // Studio · Payments & cashflow.
-// Every job's money on one screen — deposit + balance with amount and date, an
-// overdue flag, a month cashflow view, and the fiscal invoice (+ SFS e-Factura
-// XML for a company client). Mock ledger; the active client's contract value and
-// the XML are derived from the engine + the client bar.
+// Every job's deposit and balance on one screen, at the price of its linked quote or, without one, of its size at the workspace's own
+// settings, and what is received and still owed over all of them. The invoice itself is the linked quote's.
 import { useEffect, useMemo, useState } from "react";
 import {
-  useLang, tx, PreviewHeader, MockNote, downloadStudioDoc,
-  useStudioClient, useStudioJobs, ClientBar, useToast, DocReveal,
-  jobMoneySummary, setPayRecord, useFmt,
+  useLang, tx, PreviewHeader, MockNote,
+  useStudioClient, useStudioJobs, ClientBar, useToast,
+  jobMoneySummary, setPayRecord, useFmt, jobName,
 } from "../studio-kit.jsx";
-import { FX } from "../_engine.js";
 
 const TX = {
   title: { en: "Payments & cashflow", ro: "Încasări & flux de numerar", ru: "Оплаты и денежный поток", uk: "Оплати й грошовий потік" },
   sub: {
-    en: "Deposit, balance, due dates and overdue flags per job, plus the month's in / owed / committed, and the fiscal invoice generated from the quote.",
-    ro: "Avans, rest, termene și marcaje de întârziere per lucrare, plus încasat / de încasat / angajat pe lună, și factura fiscală generată din ofertă.",
-    ru: "Аванс, остаток, сроки и флаги просрочки по объекту, плюс за месяц получено / к получению / законтрактовано и налоговая накладная из расчёта.",
-    uk: "Аванс, залишок, строки й позначки прострочення за об’єктом, а також за місяць отримано / до отримання / законтрактовано і податкова накладна з розрахунку.",
+    en: "Deposit and balance per job, and what you have received and still have to collect.",
+    ro: "Avans și rest per lucrare, și cât ai încasat și mai ai de încasat.",
+    ru: "Аванс и остаток по каждому объекту, сколько получено и сколько ещё получить.",
+    uk: "Аванс і залишок за кожним об’єктом, скільки отримано і скільки ще отримати.",
   },
   note: {
-    en: "Every job from the Workshop, with its real deposit/balance worked out from the quote. Mark a deposit paid or a job settled here, and the Workshop's money badge updates too. The month's cashflow adds them all up live.",
-    ro: "Toate lucrările din Atelier, cu avans/rest calculate real din ofertă. Marchează aici avansul plătit sau lucrarea achitată, și eticheta de bani din Atelier se actualizează la fel. Fluxul lunii le însumează live.",
-    ru: "Все объекты из Мастерской, с реальным авансом/остатком по расчёту. Отметьте здесь оплату аванса или закрытие объекта, и денежный значок в Мастерской обновится так же. Денежный поток месяца суммирует их вживую.",
-    uk: "Усі об’єкти з Майстерні, з реальним авансом/залишком за розрахунком. Позначте тут оплату авансу або закриття об’єкта, і грошовий значок у Майстерні оновиться так само. Грошовий потік місяця підсумовує їх наживо.",
+    en: "Amounts come from the linked quote or, without one, from the job's size at your prices in Settings. What you mark here shows on the job in the Workshop too.",
+    ro: "Sumele vin din oferta legată sau, fără ofertă, din mărimea sistemului la prețurile tale din Setări. Ce marchezi aici apare și la lucrare, în Atelier.",
+    ru: "Суммы берутся из связанного КП или, без него, из мощности объекта по вашим ценам в настройках. Отмеченное здесь видно и в Мастерской.",
+    uk: "Суми беруться з пов’язаної пропозиції або, без неї, з потужності об’єкта за вашими цінами в налаштуваннях. Позначене тут видно і в Майстерні.",
   },
   addJobLink: { en: "Add a job in the Workshop", ro: "Adaugă o lucrare în Atelier", ru: "Добавить объект в Мастерской", uk: "Додати об’єкт у Майстерні" },
   markPaidDep: { en: "deposit paid", ro: "avans plătit", ru: "аванс оплачен", uk: "аванс оплачено" },
   markDone: { en: "settled", ro: "achitat", ru: "закрыт", uk: "закрито" },
-  month: { en: "This month", ro: "Luna aceasta", ru: "Этот месяц", uk: "Цей місяць" },
+  month: { en: "All jobs", ro: "Toate lucrările", ru: "Все объекты", uk: "Усі об’єкти" },
   received: { en: "Received", ro: "Încasat", ru: "Получено", uk: "Отримано" },
   owed: { en: "Clients owe you (incoming)", ro: "Îți datorează clienții (de încasat)", ru: "Вам должны клиенты (поступления)", uk: "Вам винні клієнти (надходження)" },
-  committed: { en: "You owe suppliers (outgoing)", ro: "Datorezi furnizorilor (de plătit)", ru: "Вы должны поставщикам (платежи)", uk: "Ви винні постачальникам (платежі)" },
-  net: { en: "Net position", ro: "Poziție netă", ru: "Чистая позиция", uk: "Чиста позиція" },
+  total: { en: "Contract value", ro: "Valoare contracte", ru: "Сумма договоров", uk: "Сума договорів" },
   jobs: { en: "Jobs", ro: "Lucrări", ru: "Объекты", uk: "Об’єкти" },
   c_client: { en: "Client", ro: "Client", ru: "Клиент", uk: "Клієнт" },
   c_value: { en: "Contract", ro: "Contract", ru: "Контракт", uk: "Контракт" },
@@ -41,29 +37,21 @@ const TX = {
   c_bal: { en: "Balance", ro: "Rest", ru: "Остаток", uk: "Залишок" },
   c_state: { en: "State", ro: "Stare", ru: "Статус", uk: "Статус" },
   paid: { en: "paid", ro: "plătit", ru: "оплачен", uk: "оплачено" },
-  due: { en: "due", ro: "scadent", ru: "к оплате", uk: "до оплати" },
-  overdue: { en: "overdue", ro: "întârziat", ru: "просрочен", uk: "прострочено" },
   awaiting: { en: "awaiting deposit", ro: "așteaptă avansul", ru: "ждём аванс", uk: "чекаємо аванс" },
   done: { en: "settled", ro: "achitat", ru: "закрыт", uk: "закрито" },
-  invoice: { en: "Fiscal invoice", ro: "Factură fiscală", ru: "Налоговая накладная", uk: "Податкова накладна" },
-  invNo: { en: "Invoice no.", ro: "Nr. factură", ru: "№ накладной", uk: "№ накладної" },
-  invClient: { en: "Buyer", ro: "Cumpărător", ru: "Покупатель", uk: "Покупець" },
-  invLine: { en: "PV system, turnkey", ro: "Sistem fotovoltaic, la cheie", ru: "ФЭ-система, под ключ", uk: "ФЕ-система, під ключ" },
-  invNet: { en: "Net", ro: "Fără TVA", ru: "Без НДС", uk: "Без ПДВ" },
-  invVat: { en: "VAT 20%", ro: "TVA 20%", ru: "НДС 20%", uk: "ПДВ 20%" },
-  invTot: { en: "Total", ro: "Total", ru: "Итого", uk: "Разом" },
-  print: { en: "Print / PDF", ro: "Printează / PDF", ru: "Печать / PDF", uk: "Друк / PDF" },
-  t_added: { en: "Job added", ro: "Lucrare adăugată", ru: "Объект добавлен", uk: "Об’єкт додано" },
-  t_removed: { en: "Job removed", ro: "Lucrare ștearsă", ru: "Объект удалён", uk: "Об’єкт видалено" },
+  invoice: { en: "Invoice", ro: "Factura", ru: "Счёт", uk: "Рахунок" },
+  invLinked: { en: "The invoice for {name} is made from its quote, with your firm's details, number and VAT.", ro: "Factura pentru {name} se face din oferta ei, cu datele firmei, numărul și TVA-ul tău.", ru: "Счёт для «{name}» делается из его КП, с реквизитами, номером и НДС вашей фирмы.", uk: "Рахунок для «{name}» робиться з його пропозиції, з реквізитами, номером і ПДВ вашої фірми." },
+  invNone: { en: "{name} has no quote yet. Link one or make it from the job, and the invoice comes from there.", ro: "{name} nu are încă o ofertă. Leagă una sau creeaz-o din lucrare, iar factura se face de acolo.", ru: "У «{name}» ещё нет КП. Свяжите его или создайте из объекта, и счёт будет оттуда.", uk: "У «{name}» ще немає пропозиції. Зв’яжіть її або створіть з об’єкта, і рахунок буде звідти." },
+  invOpen: { en: "Open the invoice", ro: "Deschide factura", ru: "Открыть счёт", uk: "Відкрити рахунок" },
+  invLink: { en: "Open the job", ro: "Deschide lucrarea", ru: "Открыть объект", uk: "Відкрити об’єкт" },
   t_depOn: { en: "Marked deposit paid", ro: "Marcat avans plătit", ru: "Отмечен аванс оплачен", uk: "Позначено: аванс оплачено" },
   t_depOff: { en: "Marked deposit unpaid", ro: "Marcat avans neplătit", ru: "Отмечено: аванс не оплачен", uk: "Позначено: аванс не оплачено" },
   t_doneOn: { en: "Marked settled", ro: "Marcat achitat", ru: "Отмечено: закрыт", uk: "Позначено: закрито" },
   t_doneOff: { en: "Marked not settled", ro: "Marcat neachitat", ru: "Отмечено: не закрыт", uk: "Позначено: не закрито" },
-  t_sample: { en: "Sample jobs loaded", ro: "Lucrări exemplu încărcate", ru: "Примеры загружены", uk: "Приклади завантажено" },
 };
 
 export default function PaymentsPreview() {
-  const { NUM } = useFmt();
+  const { MONEY } = useFmt();
   const lang = useLang();
   const T = (o) => tx(o, lang);
   const { client } = useStudioClient();
@@ -76,7 +64,6 @@ export default function PaymentsPreview() {
   const [tick, bump] = useState(0);
   useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
 
-  const activeEur = useMemo(() => jobMoneySummary(client).eur, [client]);
   const rows = useMemo(
     () => allJobs.map((j) => ({ job: j, money: jobMoneySummary(j) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,13 +72,9 @@ export default function PaymentsPreview() {
 
   const patchPay = (jobId, patch) => { setPayRecord(jobId, patch); bump((n) => n + 1); };
 
-  const lei = (e) => NUM(e * FX.MDL) + " lei";
-  let received = 0, owed = 0;
-  for (const { money } of rows) {
-    if (money.depPaid) received += money.dep; else owed += money.dep;
-    if (money.done) received += money.bal; else if (money.depPaid) owed += money.bal;
-  }
-  const committed = 61800; // mock supplier POs outstanding
+  // as on the Workshop's first page: what is not collected yet is still to collect, deposit and balance alike
+  let received = 0, total = 0;
+  for (const { money } of rows) { total += money.eur; received += money.done ? money.eur : money.depPaid ? money.dep : 0; }
 
   function stateOf(money) {
     if (money.done) return ["done", "done"];
@@ -99,14 +82,11 @@ export default function PaymentsPreview() {
     return ["paid", "ok"];      // deposit paid, balance not yet settled
   }
 
-  const gross = activeEur * FX.MDL;
-  const netMdl = gross / 1.2, vatMdl = gross - netMdl;
 
   return (
     <>
       {toast}
-      <PreviewHeader slug="payments" lang={lang} title={T(TX.title)} sub={T(TX.sub)}
-        right={<button className="btn ghost sm" onClick={() => downloadStudioDoc("factura")}>{T(TX.print)}</button>} />
+      <PreviewHeader slug="payments" lang={lang} title={T(TX.title)} sub={T(TX.sub)} />
       <MockNote>{T(TX.note)}</MockNote>
 
       <ClientBar lang={lang} />
@@ -115,10 +95,9 @@ export default function PaymentsPreview() {
       <div className="pv-panel pv-noprint">
         <h3>{T(TX.month)}</h3>
         <div className="pv-metrics">
-          <div className="pv-metric good"><b>{lei(received)}</b><span>{T(TX.received)}</span></div>
-          <div className="pv-metric"><b>{lei(owed)}</b><span>{T(TX.owed)}</span></div>
-          <div className="pv-metric warn"><b>{NUM(committed * FX.MDL)} lei</b><span>{T(TX.committed)}</span></div>
-          <div className="pv-metric"><b>{lei(received + owed - committed)}</b><span>{T(TX.net)}</span></div>
+          <div className="pv-metric good"><b>{MONEY(received)}</b><span>{T(TX.received)}</span></div>
+          <div className="pv-metric"><b>{MONEY(total - received)}</b><span>{T(TX.owed)}</span></div>
+          <div className="pv-metric"><b>{MONEY(total)}</b><span>{T(TX.total)}</span></div>
         </div>
       </div>
 
@@ -129,8 +108,8 @@ export default function PaymentsPreview() {
           <a className="btn ghost sm" href="/studio">{T(TX.addJobLink)}</a>
         </div>
 
-        <div className="pv-tbl-wrap">
-          <table className="pv-tbl">
+        <div className="pv-tbl-wrap pmt-wrap">
+          <table className="pv-tbl pmt-tbl">
             <thead><tr>
               <th>{T(TX.c_client)}</th><th className="th-r">{T(TX.c_value)}</th>
               <th className="th-r">{T(TX.c_dep)}</th><th className="th-r">{T(TX.c_bal)}</th><th>{T(TX.c_state)}</th><th></th>
@@ -141,11 +120,11 @@ export default function PaymentsPreview() {
                 const isActive = job.id === activeId;
                 return (
                   <tr key={job.id} style={isActive ? { background: "var(--green-tint)" } : undefined}>
-                    <td><b>{job.name}</b><div style={{ color: "var(--muted)", fontSize: 11.5 }}>{String(job.address || "").split(",")[0]}</div></td>
-                    <td className="num">{lei(money.eur)}</td>
-                    <td className="num">{lei(money.dep)}<div style={{ fontSize: 10.5, color: money.depPaid ? "var(--green)" : "var(--muted)" }}>{money.depPaid ? T(TX.paid) : T(TX.awaiting)}</div></td>
-                    <td className="num">{money.done ? <span style={{ color: "var(--muted)" }}>{lei(0)}</span> : lei(money.bal)}</td>
-                    <td><span className={"vm-tag " + ({ ok: "ok", done: "ok", due: "warn", bad: "bad" }[cls] || "")}>{T(TX[lbl])}</span></td>
+                    <td><b>{jobName(job, lang)}</b><div style={{ color: "var(--muted)", fontSize: 11.5 }}>{String(job.address || "").split(",")[0]}</div></td>
+                    <td className="num">{MONEY(money.eur)}</td>
+                    <td className="num" data-l={T(TX.c_dep)}>{MONEY(money.dep)}<div style={{ fontSize: 10.5, color: money.depPaid ? "var(--green)" : "var(--muted)" }}>{money.depPaid ? T(TX.paid) : T(TX.awaiting)}</div></td>
+                    <td className="num" data-l={T(TX.c_bal)}>{money.done ? <span style={{ color: "var(--muted)" }}>{MONEY(0)}</span> : MONEY(money.bal)}</td>
+                    <td><span className={"vm-tag " + ({ ok: "ok", done: "ok", await: "warn" }[cls] || "")}>{T(TX[lbl])}</span></td>
                     <td>
                       <div className="pmt-acts">
                         <button className={"pmt-mini" + (money.depPaid ? " on" : "")} title={T(TX.markPaidDep)}
@@ -162,46 +141,43 @@ export default function PaymentsPreview() {
         </div>
       </div>
 
-      {/* fiscal invoice */}
-      <DocReveal lang={lang}>
-        <div className="pv-doc">
-          <div className="doc-co">VoltMira, {new Date().toLocaleDateString(({ ru: "ru-RU", uk: "uk-UA", en: "en-GB" }[lang] || "ro-RO"))}, {tx({ ro: "factură, verifică cu contabilul", en: "invoice, verify with your accountant", ru: "проверьте с бухгалтером", uk: "перевірте з бухгалтером" }, lang)}</div>
-          <h1>{T(TX.invoice).toUpperCase()}</h1>
-          <div className="doc-grid">
-            <div className="doc-kv"><span>{T(TX.invNo)}</span><b>FF-2026-0148</b></div>
-            <div className="doc-kv"><span>{T(TX.invClient)}</span><b>{client.name}</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Adresă", en: "Address", ru: "Адрес", uk: "Адреса" }, lang)}</span><b>{client.address}</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Nr. contract", en: "Contract no.", ru: "№ договора", uk: "№ договору" }, lang)}</span><b>{client.contractNo}</b></div>
-          </div>
-          <table>
-            <thead><tr><th>{tx({ ro: "Denumire", en: "Description", ru: "Наименование", uk: "Найменування" }, lang)}</th><th style={{ width: 60 }}>{tx({ ro: "Cant.", en: "Qty", ru: "Кол.", uk: "К-сть" }, lang)}</th><th style={{ width: 150 }}>{tx({ ro: "Valoare", en: "Amount", ru: "Сумма", uk: "Сума" }, lang)}</th></tr></thead>
-            <tbody>
-              <tr><td>{T(TX.invLine)}, {(+client.kw || 0).toFixed(1)} kW{+client.batteryKwh > 0 ? ` + ${client.batteryKwh} kWh` : ""}</td><td>1</td><td>{NUM(netMdl)} lei</td></tr>
-            </tbody>
-          </table>
-          <div className="doc-grid" style={{ maxWidth: 320, marginLeft: "auto" }}>
-            <div className="doc-kv"><span>{T(TX.invNet)}</span><b>{NUM(netMdl)} lei</b></div>
-            <div className="doc-kv"><span>{T(TX.invVat)}</span><b>{NUM(vatMdl)} lei</b></div>
-            <div className="doc-kv"><span>{T(TX.invTot)}</span><b>{NUM(gross)} lei</b></div>
-          </div>
-          <p className="doc-note">{tx({ ro: `Echivalent €${NUM(activeEur)} la cursul BNM. Plata prin transfer în contul din antet, ref. FF-2026-0148.`, en: `€${NUM(activeEur)} equivalent at the BNM rate. Payment by transfer to the account in the header, ref. FF-2026-0148.`, ru: `Эквивалент €${NUM(activeEur)} по курсу BNM. Оплата переводом на счёт в шапке, реф. FF-2026-0148.`, uk: `Еквівалент €${NUM(activeEur)} за курсом BNM. Оплата переказом на рахунок у шапці, реф. FF-2026-0148.` }, lang)}</p>
-        </div>
-      </DocReveal>
+      {/* The invoice is the quote's: numbered by the workspace, with the firm's details and its VAT. What stood here printed one made-up
+          number, FF-2026-0148, "VoltMira" as the seller and 20% VAT for every installer. */}
+      <div className="pv-panel pv-noprint">
+        <h3>{T(TX.invoice)}</h3>
+        <p style={{ margin: "0 0 10px" }}>{T(client.projectId ? TX.invLinked : TX.invNone).replace("{name}", jobName(client, lang))}</p>
+        {client.projectId
+          ? <a className="btn primary sm" href={`/projects/${client.projectId}/invoice`}>{T(TX.invOpen)}</a>
+          : <a className="btn ghost sm" href={`/studio/jobs/${client.id}`}>{T(TX.invLink)}</a>}
+      </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .qt-flag{border-radius:6px;padding:10px 13px;font-size:12.5px;font-weight:600}
+        .qt-flag{border-radius:0;padding:10px 13px;font-size:12.5px;font-weight:600}
         .qt-flag.ok{background:var(--green-tint);color:var(--green)}
         .pmt-form{display:grid;grid-template-columns:2fr 1.4fr 1.2fr .8fr auto;gap:10px;align-items:end;
-          background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:13px;margin-bottom:14px}
+          background:var(--paper);border:1px solid var(--line);border-radius:0;padding:13px;margin-bottom:14px}
         @media(max-width:720px){.pmt-form{grid-template-columns:1fr 1fr}}
         .pmt-form label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted)}
         .pmt-acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+        /* in a narrow card each job is a block: the client and the value first, then the deposit, the balance and the buttons */
+        .pmt-wrap{container:pmt / inline-size}
+        @container pmt (max-width:640px){
+          .pmt-tbl,.pmt-tbl tbody{display:block}
+          .pmt-tbl thead{display:none}
+          .pmt-tbl tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;align-items:start;padding:14px 10px;border-bottom:1px solid var(--line)}
+          .pmt-tbl tr:last-child{border-bottom:0}
+          .pmt-tbl td{display:block;min-width:0;padding:0;border:0}
+          .pmt-tbl td:nth-child(2){font-weight:700}
+          .pmt-tbl td[data-l]{text-align:left}
+          .pmt-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+          .pmt-tbl td:nth-child(6){justify-self:end}
+        }
         .pmt-mini{font-family:inherit;font-size:10.5px;font-weight:600;border:1px solid var(--line);background:var(--paper-2);
-          color:var(--muted);border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap;transition:all .14s}
+          color:var(--muted);border-radius:var(--btn-r,6px);padding:4px 8px;cursor:pointer;white-space:nowrap;transition:all .14s}
         .pmt-mini:hover{border-color:var(--green);color:var(--green)}
         .pmt-mini.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
         .pmt-mini.del{color:var(--red);font-size:13px;line-height:1;padding:4px 9px}
-        .pmt-mini.del:hover{border-color:var(--red);background:var(--red);color:#fff}
+        .pmt-mini.del:hover{border-color:var(--red);background:var(--red);color:var(--paper-2)}
       ` }} />
     </>
   );

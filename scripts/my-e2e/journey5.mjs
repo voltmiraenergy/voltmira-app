@@ -1,7 +1,7 @@
 // Journey 5: Settings. Language switch (ro, ru, en), delete saved data (account stays), delete account (typed e-mail, confirm, signed out, nothing left,
 // the old ids find nothing, signing in again with the same address starts empty).
 import fs from "node:fs";
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, signUp, shot, click, type, ok, text, waitText, cspViolations, noOverflow, DEMO_DATA, settled } from "./lib.mjs";
 
 const demos = JSON.parse(fs.readFileSync(DEMO_DATA, "utf8"));
 const email = `journey5.${Date.now() % 100000}@example.test`;
@@ -12,16 +12,9 @@ async function clickText(sel, re, root = "document") {
   await page.waitForFunction((s, src) => [...document.querySelectorAll(s)].some((n) => !n.disabled && n.getClientRects().length > 0 && new RegExp(src, "i").test(n.textContent)), { timeout: 20000 }, sel, re.source);
   await page.$$eval(sel, (nodes, src) => { const v = nodes.find((n) => !n.disabled && n.getClientRects().length > 0 && new RegExp(src, "i").test(n.textContent)); v.click(); }, re.source);
 }
+// (since 2026-12-24 an account is an e-mail and a password, confirmed once by a link; after "delete account" the same address makes a new one)
 async function signIn(addr) {
-  await page.goto(BASE + "/my/login?next=%2Fmy%2Fsettings", { waitUntil: "networkidle2" });
-  await type(page, "input[type=email]", addr);
-  await click(page, "form button[type=submit]");
-  await page.waitForSelector("input[name=code]", { visible: true, timeout: 30000 });
-  await sleep(700);
-  await type(page, "input[name=code]", mailCode(addr));
-  await click(page, "form button[type=submit]");
-  await page.waitForFunction(() => location.pathname === "/my/settings", { timeout: 30000 });
-  await settled(page);
+  await signUp(page, addr, { next: "/my/settings" });
   await page.waitForSelector("h1", { visible: true });   // the address changes before the new page has streamed in
 }
 const api = (method, url, body) => page.evaluate(async (m, u, b) => {

@@ -1,5 +1,5 @@
 "use client";
-// app/(app)/projects/[id]/LegalDocsModal.jsx — four documents:
+// app/(app)/projects/[id]/LegalDocsModal.jsx — five documents:
 //   "contract"      — a VoltMira-authored service-contract template (editable
 //                      text), exported as a CLEAN server-rendered PDF — see
 //                      downloadCleanPdf() below.
@@ -18,6 +18,9 @@
 //                      (components/SingleLineDiagram.jsx), drawn from the
 //                      SAME designCheck()/stringInputs() numbers the editor's
 //                      own design-check card already shows.
+//   "annex"          — the technical annex an operator may ask for beside the
+//                      application (components/TechnicalAnnex.jsx), from the
+//                      offer's own equipment and the grid file's details.
 //
 // Export: contract/commissioning/diagram all used window.print() until a
 // client asked why a downloaded contract carried a browser-stamped header
@@ -39,7 +42,13 @@ import { openPaperwork } from "../../../../lib/feeActions.js";
 import { dec } from "../../../../lib/decimals.js";
 import { kwUnit, kwhUnit } from "../../../p/[code]/text.js";
 import SingleLineDiagram from "../../../../components/SingleLineDiagram.jsx";
+import TechnicalAnnex, { annexReady } from "../../../../components/TechnicalAnnex.jsx";
+import PaperText from "../../../../components/PaperText.jsx";
+import { paperCss } from "../../../../lib/paperText.js";
 import { OPERATORS, suggestOperator } from "../../../../lib/mdGrid.js";
+import { gridFor } from "../../../../lib/gridFile.js";
+import { clientDocState } from "../../../../lib/clientDocActions.js";
+import ClientDocShare from "./ClientDocShare.jsx";
 
 // Renders its children into a node directly under <body>, isolated from the
 // rest of the app — this is also the exact node downloadCleanPdf() reads
@@ -62,14 +71,14 @@ function PrintPortal({ children }) {
 async function downloadCleanPdf(nodeRef, filename, title, { kind = null, project = null } = {}) {
   const node = nodeRef.current;
   if (!node) { window.print(); return false; }
-  // .ld-print-doc styles the contract/commissioning <pre>; .sld- is
+  // .ld-print-doc styles the contract and the act (lib/paperText.js paperCss); .sld- is
   // SingleLineDiagram's own scoped styling (components/SingleLineDiagram.jsx)
   // — either may be what's actually inside the node, depending on docType.
   let css = "";
   for (const ss of document.styleSheets) {
     let rules; try { rules = ss.cssRules; } catch { continue; }
     for (const r of rules) {
-      if (r.selectorText && /\.ld-print-doc|\.sld-/.test(r.selectorText)) css += r.cssText + "\n";
+      if (r.selectorText && /\.ld-print-doc|\.sld-|\.annex-/.test(r.selectorText)) css += r.cssText + "\n";
     }
   }
   try {
@@ -109,21 +118,41 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
   const uk = locale === "uk";
   // initialTab lets the Documents page deep-link straight to one document.
   const [docType, setDocType] = useState(() =>
-    ["contract", "commissioning", "diagram"].includes(initialTab) || (initialTab === "racordare" && isMd) ? initialTab : "contract"); // "contract" | "racordare" | "commissioning" | "diagram"
-  const [contractText, setContractText] = useState(() => buildServiceContract({
+    ["contract", "commissioning", "diagram", "annex"].includes(initialTab) || (initialTab === "racordare" && isMd) ? initialTab : "contract"); // "contract" | "racordare" | "commissioning" | "diagram" | "annex"
+  const contractTemplate = () => buildServiceContract({
     companyLegalName: company.legal_name || company.name, companyRegNo: company.reg_no,
     companyAddress: company.legal_address, companyIban: company.iban,
     clientName: project.clientName, clientAddress: project.address,
     systemKw: project.kw, price: project.price, currency: project.currency || "EUR",
     templateOverride: company.contract_template_override, locale,
-  }));
-  const [commissioningText, setCommissioningText] = useState(() => buildCommissioningAct({
+  });
+  const commissioningTemplate = () => buildCommissioningAct({
     companyLegalName: company.legal_name || company.name, companyRegNo: company.reg_no,
     clientName: project.clientName, clientAddress: project.address,
     systemKw: project.kw, hasBattery: !!project.batt, battKwh: project.battKwh,
     warrantyYears: company.install_warranty_years,
     templateOverride: company.commissioning_template_override, locale,
-  }));
+  });
+  const [contractText, setContractText] = useState(contractTemplate);
+  const [commissioningText, setCommissioningText] = useState(commissioningTemplate);
+
+  // what is on the client's own page (lib/clientDocActions.js): a document put there opens as the client has it, so
+  // an update starts from that text and never from a fresh template; unless the installer already typed here
+  const [shared, setShared] = useState(null);
+  const typed = useRef({ contract: false, commissioning: false });
+  useEffect(() => {
+    if (!project.id) return;
+    let live = true;
+    clientDocState(project.id).then((r) => {
+      if (!live || !r?.ok) return;
+      setShared(r);
+      if (r.docs.contract && !typed.current.contract) setContractText(r.docs.contract.text);
+      if (r.docs.commissioning && !typed.current.commissioning) setCommissioningText(r.docs.commissioning.text);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [project.id]);
+  const shareFor = (kind) => (shared ? { migrated: shared.migrated, doc: shared.docs?.[kind] || null } : null);
+  const onShared = (kind) => (doc) => setShared((s) => (s ? { ...s, docs: { ...s.docs, [kind]: doc } } : s));
 
   // Two operators, two real forms: RED Nord for Bălți and the north, Premier
   // Energy elsewhere. Starts on the one the quote's grid file chose, else the
@@ -147,7 +176,7 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
   // each document opened is recorded on the job's fee: the first one decides that the client giving up no longer
   // cancels it (lib/jobFees.js feeOnLost)
   useEffect(() => {
-    if (lockedAtOpen || signAtOpen || !project.id || !["contract", "commissioning", "diagram"].includes(docType)) return;
+    if (lockedAtOpen || signAtOpen || !project.id || !["contract", "commissioning", "diagram", "annex"].includes(docType)) return;
     let live = true;
     openPaperwork(project.id, docType).then((r) => { if (live && r && !r.ok && ["not_signed", "job_fee_due", "needs_idno", "needs_kw"].includes(r.error)) setServerLock(r.error); }).catch(() => {});
     return () => { live = false; };
@@ -158,7 +187,12 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
     { id: "racordare", label: t("ld_tab_racordare", lang), show: isMd },
     { id: "commissioning", label: t("ld_tab_commissioning", lang), show: true },
     { id: "diagram", label: t("ld_tab_diagram", lang), show: true },
+    { id: "annex", label: t("ld_tab_annex", lang), show: true },
   ];
+  // the annex is addressed to the operator the grid file chose, else the one the address suggests
+  const grid = gridFor(project.market);
+  const gridOp = grid?.operators?.[project.gridOperator] || grid?.operators?.[grid.suggest([project.address, project.title].filter(Boolean).join(", "))];
+  const annex = docType === "annex" && <TechnicalAnnex locale={locale} company={company.legal_name || company.name || ""} operator={gridOp?.name || ""} project={project} />;
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -193,7 +227,9 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
           <>
             <div className="ld-warn"><b>{t("ld_warn_title", lang)}</b> {t("ld_warn_body", lang)}</div>
             <label className="ld-label" htmlFor="ld-text">{t("ld_preview_label", lang)}</label>
-            <textarea id="ld-text" className="ld-textarea" value={contractText} onChange={(e) => setContractText(e.target.value)} spellCheck={false} />
+            <textarea id="ld-text" className="ld-textarea" value={contractText} onChange={(e) => { typed.current.contract = true; setContractText(e.target.value); }} spellCheck={false} />
+            <ClientDocShare projectId={project.id} kind="contract" text={contractText} lang={lang} shared={shareFor("contract")}
+              onShared={onShared("contract")} onTemplate={() => { typed.current.contract = true; setContractText(contractTemplate()); }} />
             <div className="ld-foot">
               <button type="button" className="btn ghost" onClick={onClose}>{t("cat_det_close", lang)}</button>
               <button type="button" className="btn primary" disabled={exporting}
@@ -236,7 +272,9 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
           <>
             <div className="ld-warn"><b>{t("ld_warn_title", lang)}</b> {t("ld_commissioning_note", lang)}</div>
             <label className="ld-label" htmlFor="ld-text">{t("ld_preview_label", lang)}</label>
-            <textarea id="ld-text" className="ld-textarea" value={commissioningText} onChange={(e) => setCommissioningText(e.target.value)} spellCheck={false} />
+            <textarea id="ld-text" className="ld-textarea" value={commissioningText} onChange={(e) => { typed.current.commissioning = true; setCommissioningText(e.target.value); }} spellCheck={false} />
+            <ClientDocShare projectId={project.id} kind="commissioning" text={commissioningText} lang={lang} shared={shareFor("commissioning")}
+              onShared={onShared("commissioning")} onTemplate={() => { typed.current.commissioning = true; setCommissioningText(commissioningTemplate()); }} />
             <div className="ld-foot">
               <button type="button" className="btn ghost" onClick={onClose}>{t("cat_det_close", lang)}</button>
               <button type="button" className="btn primary" disabled={exporting}
@@ -262,6 +300,20 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
             </div>
           </>
         )}
+
+        {!feeLocked && docType === "annex" && (
+          <>
+            <div className="ld-warn"><b>{t("ld_warn_title", lang)}</b> {t("ld_annex_note", lang)}{!annexReady(project.bom) && ` ${t("ld_annex_missing", lang)}`}</div>
+            <div className="ld-sheet" tabIndex={0} role="group" aria-label={t("ld_tab_annex", lang)}>{annex}</div>
+            <div className="ld-foot">
+              <button type="button" className="btn ghost" onClick={onClose}>{t("cat_det_close", lang)}</button>
+              <button type="button" className="btn primary" disabled={exporting}
+                onClick={() => handleExport(`${uk ? "tekhnichnyi-dodatok" : "anexa-tehnica"}-${clientSlug}`, t("ld_tab_annex", lang))}>
+                {exporting ? t("ld_exporting", lang) : t("ld_export", lang)}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Printed/exported exactly once, regardless of what's behind the
@@ -271,8 +323,9 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
           at a time. */}
       <PrintPortal>
         <div ref={printRef} className="ld-doc">
-          {docType === "contract" && <pre className="ld-print-doc">{contractText}</pre>}
-          {docType === "commissioning" && <pre className="ld-print-doc">{commissioningText}</pre>}
+          {docType === "contract" && <div className="ld-print-doc"><PaperText text={contractText} /></div>}
+          {docType === "commissioning" && <div className="ld-print-doc"><PaperText text={commissioningText} /></div>}
+          {annex}
           {docType === "diagram" && (
             <SingleLineDiagram lang={lang} bom={project.bom} kw={project.kw} battKwh={project.battKwh}
               hasBattery={!!project.batt} phases={undefined} market={project.market} roof={project.roof || null}
@@ -283,27 +336,36 @@ export default function LegalDocsModal({ lang, onClose, company, project, initia
 
       <style dangerouslySetInnerHTML={{ __html: `
         .ld-modal{width:min(760px,100%)}
-        .ld-tabs{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px;margin:12px 0;flex-wrap:wrap}
-        .ld-op{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px;margin:0 0 12px;max-width:380px}
+        .ld-tabs{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--btn-r,6px) + 2px);padding:3px;margin:12px 0;flex-wrap:wrap}
+        .ld-op{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--btn-r,6px) + 2px);padding:3px;margin:0 0 12px;max-width:380px}
         .ld-tab{flex:1;min-width:120px;padding:9px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);
-          background:none;border:none;border-radius:8px;cursor:pointer;transition:background .14s,color .14s}
+          background:none;border:none;border-radius:var(--btn-r,6px);cursor:pointer;transition:background .14s,color .14s}
         .ld-tab.on{background:var(--paper-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
         .ld-warn{display:flex;gap:9px;font-size:12.5px;line-height:1.5;color:var(--amber-ink);background:var(--amber-tint,#FBF0DC);
-          border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:6px;padding:11px 13px;margin-bottom:14px}
+          border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:var(--screen-radius,6px);padding:11px 13px;margin-bottom:14px}
+        /* the warning's own words are one sentence with a bold start, not two columns */
+        .ld-warn:not(.ld-locked){display:block}
         .ld-label{display:block;font-size:12.5px;font-weight:700;letter-spacing:0;
           color:var(--muted);margin-bottom:6px}
-        .ld-textarea{width:100%;height:340px;padding:14px;border:1px solid var(--line);border-radius:6px;
+        .app .ld-textarea{width:100%;height:340px;padding:14px;border:1px solid var(--line);border-radius:var(--btn-r,6px);
           font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.55;color:var(--ink);
           background:var(--paper-2);resize:vertical}
-        .ld-rec-card{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+        .ld-rec-card{border:1px solid var(--line);border-radius:var(--screen-radius,6px);overflow:hidden;margin-bottom:10px}
         .ld-rec-row{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line)}
         .ld-rec-row:last-child{border-bottom:none}
         .ld-rec-row span{color:var(--muted)}
         .ld-rec-note{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 16px}
         .ld-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+        .ld-share{display:grid;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--screen-radius,6px);background:var(--paper)}
+        .ld-share-t{display:grid;gap:2px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+        .ld-share-t b{font-size:13px;color:var(--ink)}
+        .ld-share-b{display:flex;gap:8px;flex-wrap:wrap}
+        .ld-share-msg{margin:0;font-size:12.5px;font-weight:600}
+        .ld-share-msg.ok{color:var(--green)}
+        .ld-share-msg.bad{color:var(--amber-ink)}
         .ld-foot a.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
         .ld-print-portal{display:none}
-        .ld-print-doc{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.55;color:#000;margin:0}
+        ${paperCss(".ld-print-doc")}
         @media print{
           body > *:not(.ld-print-portal){display:none !important}
           .ld-print-portal{display:block !important;padding:24px}

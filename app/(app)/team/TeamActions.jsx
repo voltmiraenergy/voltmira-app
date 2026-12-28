@@ -30,10 +30,14 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
   const [rbacBusy, setRbacBusy] = useState(false);
   const [titleBusy, setTitleBusy] = useState(null); // member id currently saving
 
+  // what failed in the members list, said under it (a title, the access switch or a removal that did not save used to say nothing)
+  const [listErr, setListErr] = useState("");
+
   async function toggleRbac(checked) {
     if (rbacBusy) return;
-    setRbacBusy(true);
+    setRbacBusy(true); setListErr("");
     try { await saveCompany({ rbac_enabled: checked }); router.refresh(); }
+    catch { setListErr(t("act_failed", lang)); }
     finally { setRbacBusy(false); }
   }
 
@@ -42,14 +46,14 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
   // removing and re-inviting them.
   async function changeTitle(id, newTitle) {
     if (titleBusy) return;
-    setTitleBusy(id);
+    setTitleBusy(id); setListErr("");
     try {
-      await fetch("/api/team", {
+      const res = await fetch("/api/team", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, title: newTitle }),
       });
-      router.refresh();
-    } finally { setTitleBusy(null); }
+      if (res.ok) router.refresh(); else setListErr(t("act_failed", lang));
+    } catch { setListErr(t("act_failed", lang)); } finally { setTitleBusy(null); }
   }
 
   const isPending = (id) => pending.includes(id);
@@ -83,12 +87,13 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
         setAsk({ ...body, detail: j.detail });
         return false;
       }
-      const ERR = { seats: "tm_err_seats", already_member: "tm_err_already",
+      if (j.error === "seats" && cap != null) { setMsg({ ok: false, text: t("tm_seats_full", lang, { cap }) }); return false; }
+      const ERR = { demo: "tm_err_demo", bad_email: "tm_err_mail", rate: "tm_err_rate", already_member: "tm_err_already",
                     other_team: "tm_err_other_team", exists: "tm_err_exists",
                     owner_only: "tm_owner_only" };
       setMsg({ ok: false, text: t(ERR[j.error] || "tm_err", lang) });
       return false;
-    } finally { setBusy(false); }
+    } catch { setMsg({ ok: false, text: t("act_failed", lang) }); return false; } finally { setBusy(false); }
   }
 
   async function invite(e) {
@@ -108,14 +113,16 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
 
   async function remove(id) {
     if (busy) return;
-    setBusy(true);
+    const m = members.find((x) => x.id === id);
+    if (!window.confirm(t("tm_remove_q", lang, { n: m?.name || m?.email || "" }))) return;
+    setBusy(true); setListErr("");
     try {
       const res = await fetch("/api/team", {
         method: "DELETE", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      if (res.ok) router.refresh();
-    } finally { setBusy(false); }
+      if (res.ok) router.refresh(); else setListErr(t("act_failed", lang));
+    } catch { setListErr(t("act_failed", lang)); } finally { setBusy(false); }
   }
 
   // Owner always shows "Owner"; other members show their job title (Sales /
@@ -263,6 +270,7 @@ export default function TeamActions({ lang, meId, me, members, counts = {}, pend
             )}
           </div>
         ); })}
+        {listErr && <p role="alert" style={{ fontSize: 13, fontWeight: 600, margin: "12px 0 0", color: "var(--red)" }}>{listErr}</p>}
         <div className="seat-note"><b>{cap == null ? t("seats_used_unl", lang, { n: members.length }) : t("seats_used", lang, { n: members.length, cap })}.</b> {t("team_plan_note", lang)}</div>
       </section>
 

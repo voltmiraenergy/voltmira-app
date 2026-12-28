@@ -60,6 +60,8 @@ export default function ClientAudit({ inputs, assumptions: E, lang, currency = "
     costOverride: Number(inputs.costOverride) || 0,
     // the export price of the tariff rule the offer was issued under (lib/offerInput.js)
     ...(Number(inputs.feedOverride) > 0 ? { feedOverride: Number(inputs.feedOverride) } : {}),
+    ...(Array.isArray(inputs.feedMonthly) ? { feedMonthly: inputs.feedMonthly } : {}),
+    clientKind: inputs.clientKind,
     bomHasBattery: !!inputs.bomHasBattery,
   }), [inputs]);
 

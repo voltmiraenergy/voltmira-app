@@ -1,11 +1,11 @@
 // app/(app)/studio/catalog-data.js — Studio's view onto the shared supplier
 // database (lib/supplierCatalog.js), so a Studio demo never disagrees with the
-// real Catalog. Everything product/supplier-shaped lives there; this file adds
+// real Catalog. Everything product-shaped lives there; this file adds
 // only the Studio-specific layer: resolving a mock client's panelId/inverterId/
 // batteryId/mountId into the actual system it's quoted on.
 export {
-  SUPPLIERS, PANELS, INVERTERS, BATTERIES, MOUNTS, DEFAULT_IDS, ALL_SUPPLIER_PRODUCTS,
-  findSupplier, findPanel, findInverter, findBattery, findMount,
+  PANELS, INVERTERS, BATTERIES, MOUNTS, DEFAULT_IDS, ALL_SUPPLIER_PRODUCTS,
+  findPanel, findInverter, findBattery, findMount,
   recommendInverter, recommendBattery, recommendPanel,
 } from "../../../lib/supplierCatalog.js";
 
@@ -18,10 +18,11 @@ import {
 // reading a shared constant, so changing the pick in the Catalog surface (or
 // the inline picker in the offer) ripples into the quote, the annex and the
 // install schedule together.
+export const ONE_PHASE_INVERTER = "deye-sun5k-sg04lp1";   // what a single-phase job starts from while nothing is picked
 export function systemFor(client) {
   return {
     panel: findPanel(client?.panelId),
-    inverter: findInverter(client?.inverterId),
+    inverter: findInverter(client?.inverterId || (client?.phases === 1 ? ONE_PHASE_INVERTER : undefined)),
     battery: findBattery(client?.batteryId),
     mount: findMount(client?.mountId),
   };
@@ -33,16 +34,3 @@ export const ALL_PRODUCTS = [
   ..._BATTERIES.map((p) => ({ ...p, kind: "baterie" })),
   ..._MOUNTS.map((p) => ({ ...p, kind: "structura" })),
 ];
-
-// Module count → string layout → cold-morning string Voc, for a given system
-// size and panel. Shared by the technical annex (which needs it for the
-// equipment schedule) and the Configuration Workspace (which needs it to
-// warn when a string's Voc would exceed the chosen inverter's maxDcV).
-export function stringSizing(kw, panel) {
-  const modules = Math.max(1, Math.ceil((kw * 1000) / panel.watt));
-  const dcKw = (modules * panel.watt) / 1000;
-  const strings = dcKw > 5.2 ? Math.max(2, Math.ceil(dcKw / 5.5)) : 1;
-  const perString = Math.ceil(modules / strings);
-  const vocCold = perString * panel.voc * 1.13;   // ~ −10 °C correction
-  return { modules, dcKw, strings, perString, vocCold };
-}

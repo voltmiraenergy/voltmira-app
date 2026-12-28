@@ -19,7 +19,8 @@ export default function NumInput({ value, min, max, onValue, onFocus, onBlur, ..
         if (valid(t) && Number(t) >= lo && Number(t) <= hi) onValue(Number(t));
       }}
       onBlur={(e) => {
-        if (draft != null && valid(draft)) onValue(Math.min(hi, Math.max(lo, Number(draft))));
+        // only a number that was typed goes out: passing through the field used to send its rounded value back as if the person had chosen it
+        if (draft != null && draft !== String(value ?? "") && valid(draft)) onValue(Math.min(hi, Math.max(lo, Number(draft))));
         setDraft(null);
         onBlur?.(e);
       }} />

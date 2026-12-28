@@ -1,6 +1,7 @@
 /* app/(app)/projects/[id]/builder.css — the quote builder in the shared
- * workspace look: header, the five steps and the summary beside them (Batch 14), tool buttons,
- * expandable section rows, and a polish pass over the editor's cards. Base editor styles
+ * workspace look: the cards, tool buttons,
+ * the steps' contents (Batch 14); the band on top, the step bar, the client's phone and the foot are in
+ * editor.css. Expandable section rows, and a polish pass over the editor's cards. Base editor styles
  * (.editor, .band, .fin-box …) live in AppTheme; same `.app` prefix rule as
  * app/(app)/dx.css. The root is deliberately NOT `.dx`: the editor's modals are
  * position:fixed children, and .dx's entrance animation would pin them.
@@ -19,86 +20,42 @@ html[data-theme="dark"] .app .qb { --amber-ink: #EBA542; --dx-on-green: #07130D;
 .app .qb { --pc-pess: #A8432E; --pc-expc: #B8780F; --pc-opti: #3D8F6A; }
 html[data-theme="dark"] .app .qb { --pc-pess: #E0725A; --pc-expc: #EBA542; --pc-opti: #5FC79A; }
 
-/* ---------------------------------------------------------------- header */
-.app .qb-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.app .qb-head-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
-.app .qb-id { min-width: 0; flex: 1 1 420px; }
-.app .qb-title-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.app .qb-title-wrap { display: inline-grid; max-width: 100%; min-width: 0; margin-left: -9px; }
-.app .qb-title-wrap::after, .app .qb .qb-title {
-  grid-area: 1 / 1; font-family: var(--dx-d); font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15;
-  padding: 2px 8px; border: 1px solid transparent; min-width: 8ch;
-}
-.app .qb-title-wrap::after { content: attr(data-value) " "; visibility: hidden; white-space: pre; overflow: hidden; }
-.app .qb .qb-title { width: 100%; border-radius:6px; }
-.app .qb-title-row .chip { flex: none; }
-.app .qb-saved { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-.app .qb-saved.s-error { color: var(--red); font-weight: 650; }
-/* no signal: the edit is kept on the device (lib/offline.js) */
-.app .qb-saved.s-db { color: var(--red); font-weight: 650; white-space: normal; }
-.app .qb-saved.s-device { color: var(--amber-deep, #8A5A0F); font-weight: 650; }
-.app .qb-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; color: var(--muted); margin-top: 4px; min-height: 22px; }
-.app .qb-valid {
-  font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius:4px;
-  background: var(--paper-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
-}
-.app .qb-valid.stale { background: var(--red-tint); border-color: transparent; color: var(--red); }
-.app .qb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.app .qb-actions .btn { height: 40px; }
-.app .qb-actions .btn svg, .app .qb-actions .dx-new svg { flex: none; }
-.app .qb-actions .mm-text { gap: 7px; }
 /* Viber and WhatsApp in the Offer step: each messenger in its own colour so it is found at a glance */
 .app .qb .qb-send-viber { font-weight: 700; color: #5B47E0; border-color: rgba(115, 96, 242, .45); }
 .app .qb .qb-send-wa { font-weight: 700; color: #17763F; border-color: rgba(31, 138, 76, .45); }
 html[data-theme="dark"] .app .qb .qb-send-viber { color: #A99CFF; border-color: rgba(169, 156, 255, .45); }
 html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgba(95, 213, 146, .45); }
-.app .qb-tpl { display: inline-flex; align-items: center; gap: 6px; }
-.app .qb-tpl .input { width: 170px; padding: 8px 11px; }
-
-/* ---------------------------------------------------------------- the Quote / Job switch */
-/* A signed job only: the switch stays on screen while either page scrolls. */
-.app .qb-pin { position: sticky; top: 8px; z-index: 20; margin: 0 0 14px; display: grid; gap: 8px; }
-.app .qb-switch {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius:8px;
-  background: var(--paper-2); border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(20, 42, 33, .05), 0 10px 30px -18px rgba(20, 42, 33, .28);
-}
-.app .qb-switch [role="tab"] {
-  height: 42px; border: 0; border-radius:6px; background: none; font: inherit; font-size: 15px; font-weight: 700;
-  color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s;
-}
-.app .qb-switch [role="tab"]:hover { background: var(--paper); color: var(--ink); }
-.app .qb-switch [role="tab"][aria-selected="true"] { background: var(--green); color: var(--on-green); }
-.app .qb-switch [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-/* a switched-to tab starts below the pinned block */
-.app .qb #workflow { scroll-margin-top: 150px; }
+/* a link to where the job is starts a little under the top */
+.app .qb #workflow { scroll-margin-top: 16px; }
 
 /* ---------------------------------------------------------------- cards */
 .app .qb .editor { gap: 18px; }
-.app .qb .card { border-radius:8px; padding: 20px 22px; }
+.app .qb .card { border-radius:0; padding: 20px 22px; }
 .app .qb .card h3 {
   font-family: var(--dx-d); font-size: 16px; font-weight: 700; letter-spacing: -.01em;
   text-transform: none; color: var(--ink); margin-bottom: 14px;
 }
-.app .qb .band { border-radius:8px; }
+/* a title that shares its line with a button or a count: the line sets the space under it */
+.app .qb .card :is(.wfr-head, .site-head, .gf-head) h3 { margin-bottom: 0; }
+.app .qb .band { border-radius:0; }
 .app .qb .band .yrs { font-family: var(--dx-d); }
-.app .qb .fin-metrics .fm { border-radius:6px; }
+.app .qb .fin-metrics .fm { border-radius:0; }
 .app .qb .fin-metrics .fm b, .app .qb .cost-line .k b, .app .qb .fin-box .big { font-family: var(--dx-d); }
 .app .qb .cost-break .cb-t { font-size: 12px; letter-spacing: 0; }
-.app .qb .verdict { border-radius:6px; }
+.app .qb .verdict { border-radius:0; }
 
 /* ---------------------------------------------------------------- tool buttons */
 .app .qb-tools { display: flex; flex-direction: column; gap: 8px; }
 .app .qb-tool {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left;
-  border: 1px solid var(--line); border-radius:6px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius:var(--btn-r,6px); background: var(--paper); color: var(--ink);
   transition: border-color .16s, background .16s;
 }
 .app .qb-tool:hover:not(:disabled) { border-color: var(--green); }
 .app .qb-tool:disabled { opacity: .6; cursor: not-allowed; }
 .app .qb-tool[aria-busy="true"] { cursor: progress; }
 .app .qb-tool > svg { flex: none; color: var(--muted); }
-.app .qb-tool-ic { flex: none; width: 36px; height: 36px; border-radius:6px; display: grid; place-items: center; background: var(--green-tint); color: var(--green); }
+.app .qb-tool-ic { flex: none; width: 36px; height: 36px; border-radius:0; display: grid; place-items: center; background: var(--green-tint); color: var(--green); }
 .app .qb-tool-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .app .qb-tool-tx b { font-size: 13.5px; font-weight: 650; color: var(--ink); }
 .app .qb-tool-tx small { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -108,7 +65,7 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 
 /* ---------------------------------------------------------------- expandable section rows */
 .app .qb .btn.qb-expand {
-  width: 100%; justify-content: space-between; padding: 15px 18px; border-radius:8px;
+  width: 100%; justify-content: space-between; padding: 15px 22px; border-radius:var(--btn-r,6px);
   background: var(--paper-2); border: 1px solid var(--line); box-shadow: var(--shadow);
   font-size: 14px; font-weight: 650; color: var(--ink); white-space: normal; text-align: left;
 }
@@ -119,24 +76,11 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 }
 .app .qb .btn.qb-expand:hover { border-color: var(--green); color: var(--ink); }
 .app .qb .btn.qb-expand:hover::after { border-color: var(--green); }
-.app .qb .ds-closed { padding: 0; background: none; border: none; box-shadow: none; }
-
-/* the Offer step has its own Send button: the header's would be a second one on the same screen */
-.app .qb-actions .qb-go.is-here { display: none; }
+.app .qb .card.ds-closed { padding: 0; background: none; border: none; box-shadow: none; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 768px) {
-  .app .qb-title-wrap { width: 100%; }
-  .app .qb-title-wrap::after, .app .qb .qb-title { font-size: 23px; }
-  /* on a phone: Preview and More side by side; Send waits in the Offer step, after the steps (a review, 2026-12-20: the biggest
-     button on the page was Send, above the steps, before anything was filled in) */
-  .app .qb-actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  .app .qb-actions .qb-tpl { grid-column: 1 / -1; }
-  .app .qb-actions .qb-go { display: none; }
-  .app .qb-actions .qb-prev, .app .qb-actions .mm-text { height: 44px; justify-content: center; }
-  .app .qb-pin { top: 6px; gap: 6px; }
-  .app .qb #workflow { scroll-margin-top: 130px; }
-  .app .qb .card { padding: 16px; border-radius:8px; }
+  .app .qb .card { padding: 16px; border-radius:0; }
 }
 /* Narrow phone: three payback columns would clip "PESSIMISTIC"; each band
    becomes a row, the label and return on the left, the years on the right. */
@@ -150,61 +94,42 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
   .app .qb .band .yrs { grid-area: yrs; }
   .app .qb .band .roi { grid-area: roi; margin-top: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .app .qb-saved.s-saving i { animation: none; }
-}
-
 /* the roof photo tool (RoofPhoto.jsx): a tool row with its own buttons */
 .app .qb-photo { cursor: default; flex-wrap: wrap; }
-.app .qb-photo-img { width: 44px; height: 44px; object-fit: cover; border-radius:6px; flex: none; }
+.app .qb-photo-img { width: 44px; height: 44px; object-fit: cover; border-radius:0; flex: none; }
 .app .qb-photo .qb-tool-tx { flex: 1; min-width: 0; }
-.app .qb-photo-acts { display: flex; gap: 6px; flex-basis: 100%; padding-left: 56px; }
+.app .qb-photo-acts { display: flex; gap: 6px; flex-basis: 100%; padding-left: 48px; }
+.app .qb-photo.done .qb-photo-acts { padding-left: 56px; }
 
 /* the linked Studio job (StudioJobLine.jsx) */
 .app .sj-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
 .app .sj-line small { display: block; color: var(--amber); font-size: 12px; margin-top: 2px; }
 
-/* the client's loan applications on the quote (docs/FINANCING.md) */
-.app .qb-loans { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
-.app .qb-loan { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius:4px; background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
-.app .qb-loan.s-approved, .app .qb-loan.s-funded { background: var(--green-tint); color: var(--green); border-color: transparent; }
-.app .qb-loan.s-rejected, .app .qb-loan.s-failed { background: var(--red-tint); color: var(--red); border-color: transparent; }
-
-/* the tools still to use stand out in amber; a used one turns calm green (.done above) */
-.app .qb-tool:not(.done):not(:disabled) { border: 1.5px solid var(--amber); background: var(--amber-tint); }
-.app .qb-tool:not(.done):not(:disabled) .qb-tool-ic { background: var(--amber); color: var(--on-amber); }
-.app .qb-tool:not(.done):not(:disabled):hover { border-color: var(--amber-ink); }
-
 /* ---------------------------------------------------------------- quote and job tabs */
 /* a signed job's two pages (editor.jsx viewTabs): the quote, and the job laid out like it (2026-12-08): where the job is across the top,
    then its cards in the wide column and its summary beside them (steps/JobSummary.jsx) */
 .app .qb .q-pane[hidden] { display: none; }
-.app .qb .q-job-wrap { display: grid; gap: 18px; }
-.app .qb .q-job-flow .qsum { top: 70px; }
-.app .qb .qj-sec { scroll-margin-top: 80px; min-width: 0; }
+.app .qb .q-job-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.app .qb .q-job-flow .qsum { top: 16px; }
+.app .qb .qj-sec { scroll-margin-top: 16px; min-width: 0; }
 .app .qb .qj-sec > .card { margin: 0; }
 .app .qb .qsum-text { font-size: 16px; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .app .qb .qj-addr { font-size: 13px; color: var(--ink-2); }
 .app .qb .qj-mail { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .app .qb .qj-mail:hover { color: var(--ink); text-decoration-color: currentColor; }
-.app .qj-nav { margin: 6px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); }
-.app .qj-nav-h { margin: 0 0 4px; font-size: 12.5px; font-weight: 650; color: var(--muted); }
-.app .qj-nav ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
-.app .qj-nav a { display: block; margin: 0 -8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
-.app .qj-nav a:hover { background: var(--paper); color: var(--ink); }
-.app .qj-nav a:focus-visible { outline: 2px solid var(--amber); outline-offset: 0; }
 
-/* what went wrong with sending, the PDF or the sun data: one line under the action buttons, with the way to try again */
-.app .qb-flow-msg { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 6px;
+/* what went wrong with sending, the PDF or the sun data: said where the button was pressed, with the way to try again */
+.app .qb-flow-msg { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 0;
   background: var(--amber-tint); color: var(--amber-ink); font-size: 14px; font-weight: 500; line-height: 1.45; }
 .app .qb-flow-msg span { flex: 1 1 260px; min-width: 0; }
-.app .qb-flow-x { width: 32px; height: 32px; border-radius: 6px; color: inherit; font-size: 14px; }
+.app .qb-flow-x { width: 32px; height: 32px; border-radius: var(--btn-r,6px); color: inherit; font-size: 14px; }
 .app .qb-flow-x:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 
 /* a group of optional panels (components/EditorGroup.jsx): one line with its name and what is inside; open, its panels follow */
-.app .qgroup { border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); }
+.app .qgroup { border: 1px solid var(--line); border-radius: 0; background: var(--paper-2); }
 .app .qgroup-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t c" "s c"; gap: 3px 12px; align-items: center;
-  width: 100%; padding: 14px 16px; text-align: left; border-radius: 8px; cursor: pointer; }
+  width: 100%; padding: 14px 22px; text-align: left; border-radius: 0; cursor: pointer; }
+.app .card .qgroup-h { padding: 14px 16px; }
 .app .qgroup-h:hover { background: var(--paper); }
 .app .qgroup-t { grid-area: t; font-family: var(--font-d); font-size: 15.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
 .app .qgroup-s { grid-area: s; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -213,101 +138,74 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 .app .qgroup-b { padding: 0 12px 12px; }
 /* a folded group stays folded: .stack's display would otherwise show it */
 .app .qgroup-b[hidden] { display: none; }
-.app .qgroup.open .qgroup-h { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 12px; }
+.app .qgroup.open .qgroup-h { border-bottom: 1px solid var(--line); border-radius: 0; margin-bottom: 12px; }
+@media (max-width: 768px) { .app .qb .btn.qb-expand { padding: 15px 16px; } .app .qgroup-h { padding: 14px 16px; } }
 @media (prefers-reduced-motion: reduce) { .app .qgroup-c { transition: none; } }
 
-/* ================================================================ the five steps and the summary (Batch 14, 2026-12-07) */
-/* steps/EditorSteps.jsx, steps/*Step.jsx, steps/SummaryPanel.jsx. Flat, radius 8 at most, 4 px number tiles, no ticks: a filled
-   step's number turns green. The summary sits beside the steps on a computer and is a bar at the bottom below 1100 px. */
+/* ================================================================ what the five steps hold (Batch 14, 2026-12-07) */
+/* steps/*Step.jsx. The bar with the steps is in editor.css. .qsum is the job's own summary (steps/JobSummary.jsx). */
 .app .qb .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .app .qb-flow { display: grid; grid-template-columns: minmax(0, 1fr) 318px; gap: 20px; align-items: start; }
 .app .qb-main { min-width: 0; }
 
-/* the step bar: stays on screen while a long step scrolls */
-.app .qs-bar {
-  position: sticky; top: 8px; z-index: 18; margin: 0 0 16px; padding: 4px; border-radius: 8px;
-  background: var(--paper-2); border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(20, 42, 33, .05), 0 10px 30px -18px rgba(20, 42, 33, .28);
-}
-.app .qb-pin.has-switch ~ .qb-flow .qs-bar { top: 70px; }
-.app .qs-bar [role="tablist"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.app .qs-tab {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 44px; padding: 0 10px;
-  border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2); cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.app .qs-tab:hover { background: var(--paper); color: var(--ink); }
-.app .qs-tab:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-.app .qs-tab[aria-selected="true"] { background: var(--green-tint); color: var(--ink); }
-.app .qs-n {
-  flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px;
-  border: 1.5px solid var(--line); background: var(--paper); color: var(--muted);
-  font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-}
-.app .qs-tab[aria-selected="true"] .qs-n { border-color: var(--green); color: var(--green); }
-.app .qs-tab.is-done .qs-n { background: var(--green); border-color: var(--green); color: var(--dx-on-green); }
-/* a step still on a starting value: its number on amber, "to check" in its tooltip and for a screen reader */
-.app .qs-tab.is-check .qs-n { border-color: var(--amber); color: var(--ink); background: var(--amber-tint); }
-/* a quote with no system yet (lib/newQuote.js BLANK_QUOTE): one line in the System step and one in the summary, never zeros */
-.app .qs-empty-sys { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: var(--amber-tint); color: var(--ink); font-size: 13.5px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* a quote with no system yet (lib/newQuote.js BLANK_QUOTE): one line in the System step, never zeros */
+.app .qs-empty-sys { margin: 0 0 12px; padding: 10px 12px; border-radius: 0; background: var(--amber-tint); color: var(--ink); font-size: 13.5px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .app .qb .qsum-empty { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.app .qs-default-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 6px; background: var(--amber-tint); color: var(--ink); font-size: 13px; line-height: 1.45; max-width: 60ch; }
-.app .qs-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* a step: its cards, then Back and Continue */
+.app .qs-default-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 0; background: var(--amber-tint); color: var(--ink); font-size: 13px; line-height: 1.45; max-width: 60ch; }
+/* a step: its cards */
 .app .qb .qs-pane[hidden] { display: none; }
-.app .qb .qs-pane { scroll-margin-top: 70px; }
-.app .qs-cards { display: grid; gap: 16px; }
+.app .qb .qs-pane { scroll-margin-top: 70px; outline: none; }
+/* one column that never grows past the page: a card with a wide table inside scrolls the table, not the page */
+.app .qs-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .app .qs-cards > .card { margin: 0; }
 .app .qs-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); column-gap: 12px; }
+.app .qs-2:not(:last-child) > .field:last-child { margin-bottom: 15px; }
 .app .qs-narrow { max-width: 280px; }
 .app .qs-total { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: right; }
-.app .qs-ref { padding: 8px 11px; border-radius: 6px; background: var(--green-tint); color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.app .qs-ref { padding: 8px 11px; border-radius: 0; background: var(--green-tint); color: var(--ink); font-size: 13.5px; font-weight: 600; }
 .app .qb .qs-lead { margin: 0 0 12px; max-width: 70ch; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
 .app .qb .qs-hint { margin: 8px 0 0; max-width: 70ch; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.app .qs-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.app .qs-foot-r { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.app .qb .btn.qs-next { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
-.app .qb .btn.qs-next:hover { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); }
-
 /* step 3: the battery's one control and its suggestion */
 .app .qs-batt { margin: 12px 0 0; }
 .app .qs-batt-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .app .qs-batt-row .qs-hint { margin: 0; }
 .app .qs-rec { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
 /* a panel inside a fold: no second card around it; the fold's own title already names it */
-.app .qb .qs-sub { padding: 2px 4px 4px; }
+.app .qb .qs-sub { padding: 2px 8px 8px; }
+@media (max-width: 699px) { .app .qb .qs-sub { padding-inline: 6px; } }
 .app .qb .qgroup-b .qs-sub .sp-head > h3 { display: none; }
 .app .qb .card .qgroup { margin-top: 4px; }
 
 /* step 4: a variant's row */
-.app .qs-opt { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.app .qs-opt { display: grid; grid-template-columns: minmax(0, 1fr) 84px 104px auto; align-items: end; gap: 8px; margin-bottom: 12px; }
+.app .qs-opt .field { margin: 0; min-width: 0; }
+.app .qs-opt .btn { min-width: 42px; min-height: 42px; padding: 0; justify-content: center; }
+@media (max-width: 560px) { .app .qs-opt { grid-template-columns: 1fr 1fr auto; } .app .qs-opt .field:first-child { grid-column: 1 / -1; } }
 .app .qb .band .roi { margin-top: 6px; }
 
 /* step 5: preview and send, and what comes after */
 .app .qs-offer-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .app .qs-offer-acts .btn { height: 42px; }
 .app .qs-offer-acts .btn svg { flex: none; }
-.app .qs-after { display: grid; gap: 12px; }
+.app .qs-after { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .app .qs-after-h { margin: 6px 0 0; font-family: var(--dx-d); font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 
 /* an older quote whose power and panels disagree */
 .app .qs-mm {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; padding: 12px 14px;
-  border-radius: 8px; background: var(--amber-tint); border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 0; background: var(--amber-tint); border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
 }
+.app .qs-mm.is-note { background: var(--paper-2); border-color: var(--line); }
 .app .qs-mm b { font-size: 14.5px; color: var(--ink); }
 .app .qs-mm p { margin: 4px 0 0; max-width: 72ch; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 .app .qs-mm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* the summary: the offer's figures, once */
+/* the job's summary, beside its cards */
 .app .qsum {
-  position: sticky; top: 8px; align-self: start; min-width: 0; padding: 18px 18px 12px; border-radius: 8px;
+  position: sticky; top: 8px; align-self: start; min-width: 0; padding: 18px 18px 12px; border-radius: 0;
   background: var(--paper-2); border: 1px solid var(--line);
   box-shadow: 0 1px 2px rgba(20, 42, 33, .05), 0 10px 30px -18px rgba(20, 42, 33, .28);
 }
-.app .qb-pin.has-switch ~ .qb-flow .qsum { top: 70px; }
-.app .qsum-peek { display: none; }
 .app .qsum-h { margin: 0 0 10px; font-family: var(--dx-d); font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .app .qsum-list { margin: 0; display: grid; }
 .app .qsum-row { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
@@ -321,79 +219,42 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 .app .qsum-s { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .app .qsum-row.is-key .qsum-v { font-size: 26px; }
 .app .qsum-row.is-pay .qsum-v { color: var(--amber-ink); }
-.app .qsum-margin.pos .qsum-v { color: var(--green); }
-.app .qsum-margin.neg .qsum-v { color: var(--red); }
-.app .qb .qsum-link {
-  padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer;
-  color: var(--amber-ink); text-decoration: underline; text-underline-offset: 3px;
-}
-
-/* below 1100 px: the steps take the width, the summary is a bar at the bottom with the price and the payback */
+/* below 1100 px the job's summary stands over its cards */
 @media (max-width: 1100px) {
-  .app .qb-flow { grid-template-columns: minmax(0, 1fr); padding-bottom: 76px; }
-  .app .qsum, .app .qb-pin.has-switch ~ .qb-flow .qsum {
-    position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 50; display: flex; flex-direction: column-reverse;
-    max-height: 78vh; padding: 0; border-radius: 8px 8px 0 0; border-width: 1px 0 0;
-    box-shadow: 0 -12px 30px -18px rgba(20, 42, 33, .4);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .app .qsum-peek {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 60px;
-    padding: 8px 16px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
-  }
-  .app .qsum-peek-v { display: flex; flex-direction: column; min-width: 0; }
-  .app .qsum-peek-v small { font-size: 12px; font-weight: 650; color: var(--muted); }
-  .app .qsum-peek-v b { font-family: var(--dx-d); font-size: 18px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .app .qsum-peek-a { font-size: 13px; font-weight: 700; color: var(--amber-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-  .app .qsum-peek:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
-  .app .qsum-body { display: none; overflow: auto; padding: 16px 16px 4px; border-bottom: 1px solid var(--line); }
-  .app .qsum.open .qsum-body { display: block; }
-  /* open, the sheet holds the price and the payback: the bar under it keeps only "close" */
-  .app .qsum.open .qsum-peek { grid-template-columns: auto; justify-content: end; min-height: 48px; }
-  .app .qsum.open .qsum-peek-v { display: none; }
+  .app .qb-flow { grid-template-columns: minmax(0, 1fr); }
+  .app .qb .q-job-flow .qsum { position: static; order: -1; padding: 16px 16px 8px; box-shadow: none; }
   .app .qsum-list { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 16px; }
   .app .qsum-row:nth-child(2) { padding-top: 10px; }
-  /* the job's summary has no bar: it sits above the job's cards, open */
-  .app .qb .q-job-flow { padding-bottom: 0; }
-  .app .qb .q-job-flow .qsum { position: static; order: -1; display: block; max-height: none; padding: 16px 16px 8px; border-radius: 8px; border-width: 1px; box-shadow: none; }
-  .app .qb .q-job-flow .qsum-body { display: block; overflow: visible; padding: 0; border: 0; }
 }
-/* a phone: the bar sits above the app's own bottom navigation */
 @media (max-width: 768px) {
-  .app .qsum, .app .qb-pin.has-switch ~ .qb-flow .qsum { bottom: calc(var(--mnav-h, 66px) + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; }
-  .app .qs-bar { top: 6px; }
-  .app .qs-bar [role="tablist"] { display: flex; }
-  /* five steps across a phone: the open one shows its name, the others their number */
-  .app .qs-tab { flex: 0 0 46px; padding: 0; }
-  .app .qs-tab[aria-selected="true"] { flex: 1 1 auto; padding: 0 10px; justify-content: flex-start; }
-  .app .qs-tab:not([aria-selected="true"]) .qs-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .app .qs-foot .btn { flex: 1 1 auto; justify-content: center; }
-  .app .qs-foot-r { flex: 1 1 100%; }
   .app .qs-offer-acts .btn { flex: 1 1 auto; justify-content: center; }
   .app .qs-narrow { max-width: none; }
 }
-@media (prefers-reduced-motion: reduce) { .app .qs-tab { transition: none; } }
-
+/* a narrow phone: the preview on its own line, Viber and WhatsApp side by side, all with the same edges */
+@media (max-width: 560px) {
+  .app .qs-offer-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .qs-offer-acts .btn:first-child { grid-column: 1 / -1; }
+}
 /* ---------------------------------------------------------------- the payback chart (2026-12-08) */
 .app .qb .pc-cases { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.app .qb .pc-case { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.app .qb .pc-case { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 11px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); }
 .app .qb .pc-case.is-key { border-color: var(--pc-expc); }
-.app .qb .pc-case-n { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.app .qb .pc-case-n { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .app .qb .pc-case b { margin-top: 4px; font-family: var(--dx-d); font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .app .qb .pc-case b.neg { color: var(--red); }
-.app .qb .pc-case-s { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.app .qb .pc-sw { flex: none; width: 28px; height: 10px; overflow: visible; }
+.app .qb .pc-case-s { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.app .qb .pc-sw { flex: 0 1 28px; min-width: 15px; width: 28px; height: 10px; overflow: visible; }
 .app .qb .pc-l { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .app .qb .pc-l.pess { stroke: var(--pc-pess); stroke-dasharray: 7 5; }
 .app .qb .pc-l.expc { stroke: var(--pc-expc); stroke-width: 3; }
 .app .qb .pc-l.opti { stroke: var(--pc-opti); stroke-dasharray: .5 5.5; stroke-width: 3; }
 .app .qb .pc { position: relative; }
-.app .qb .pc-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; border-radius: 4px; }
+.app .qb .pc-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; border-radius: 0; }
 .app .qb .pc-svg:focus { outline: none; }
 .app .qb .pc-svg:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 4px; }
 .app .qb .pc-grid { stroke: var(--line); stroke-width: 1; }
 .app .qb .pc-zero { stroke: var(--muted); stroke-width: 1.25; }
-.app .qb .pc-t { fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.app .qb .pc-t { fill: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .app .qb .pc-n { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .app .qb .pc-be circle { fill: var(--paper-2); stroke: var(--pc-expc); stroke-width: 2.5; }
 .app .qb .pc-be text { fill: var(--ink); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--paper-2); stroke-width: 4px; stroke-linejoin: round; }
@@ -404,15 +265,15 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
 .app .qb .pc-dot.opti { fill: var(--pc-opti); }
 .app .qb .pc-tip, .app .qb .pc-read { display: grid; gap: 4px; font-size: 12px; color: var(--ink); }
 .app .qb .pc-tip { position: absolute; top: 6px; z-index: 2; width: 210px; margin-left: 14px; padding: 9px 11px; pointer-events: none;
-  background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); }
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: 0; box-shadow: var(--shadow); }
 .app .qb .pc-tip.is-left { margin-left: -224px; }
 .app .qb .pc-tip b, .app .qb .pc-read b { font-size: 12.5px; font-weight: 700; }
 .app .qb .pc-tip span, .app .qb .pc-read > span:not(.pc-hint) { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .app .qb .pc-tip .pc-sw, .app .qb .pc-read .pc-sw { width: 20px; }
 .app .qb .pc-tip i, .app .qb .pc-read i { font-style: normal; color: var(--muted); }
 .app .qb .pc-tip em, .app .qb .pc-read em { margin-left: auto; padding-left: 10px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.app .qb .pc-read { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); align-content: start; }
-.app .qb .pc-hint { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.app .qb .pc-read { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); align-content: start; }
+.app .qb .pc-hint { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
 @media (max-width: 720px) {
   .app .qb .pc-cases { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .app .qb .pc-case { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; padding: 9px 12px; }
@@ -420,3 +281,16 @@ html[data-theme="dark"] .app .qb .qb-send-wa { color: #5FD592; border-color: rgb
   .app .qb .pc-case-n { grid-column: 1; }
   .app .qb .pc-case-s { grid-column: 1; }
 }
+
+/* "Stock for this job" (JobStock.jsx): the job's products whose stock is tracked, what each holds until the
+   installation, or what left the stock at it. A job section with nothing to draw takes no room. */
+.app .qb .qj-sec:empty { display: none; }
+.app .qb .jst-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.app .qb .jst-head h3 { margin: 0; font-size: 16px; }
+.app .qb .jst-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-wrap: pretty; }
+.app .qb .jst-lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.app .qb .jst-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: baseline;
+  padding: 10px 2px; border-top: 1px solid var(--line); }
+.app .qb .jst-name { min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; color: var(--ink); }
+.app .qb .jst-qty { font-family: var(--font-m, monospace); font-size: 12.5px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .qb .jst-warn { grid-column: 1 / -1; font-size: 12.5px; color: var(--amber-ink); }

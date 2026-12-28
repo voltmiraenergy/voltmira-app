@@ -21,13 +21,13 @@ export default async function Loading() {
     if (saved) lang = normLang(saved);
   } catch { /* no cookie to read: the words stay Romanian, the site's first language */ }
   const bar = (w, h = 14) => ({
-    width: w, height: h, borderRadius: 7,
+    width: w, height: h, borderRadius: 0,
     background: "linear-gradient(90deg, var(--line) 25%, var(--paper-2) 50%, var(--line) 75%)",
     backgroundSize: "200% 100%", animation: "vm-shimmer 1.2s ease-in-out infinite",
   });
   const card = {
     background: "var(--paper-2)", border: "1px solid var(--line)",
-    borderRadius: 8, padding: 18,
+    borderRadius: 0, padding: 18,
   };
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto" }} aria-busy="true">

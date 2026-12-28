@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { st } from "./text.js";
 
-export default function SummaryPanel({ lang, yearsWord, fmt, num, nf, yrs, q, kwp, panels, batt, battKwh, consEff, coverage, perW, grants, materials, margin, marginPct, yieldFromPvgis, onAddCosts, empty = false, onChoose }) {
+export default function SummaryPanel({ lang, yearsWord, fmt, num, nf, yrs, q, kwp, panels, batt, battKwh, consEff, coverage, perW, grants, materials, margin, marginPct, marginVat = 0, marginLabour = true, yieldFromPvgis, onAddCosts, empty = false, onChoose }) {
   const [open, setOpen] = useState(false);
   // the sheet closes with Escape, and on growing past the phone layout
   useEffect(() => {
@@ -79,7 +79,8 @@ export default function SummaryPanel({ lang, yearsWord, fmt, num, nf, yrs, q, kw
             {materials > 0 ? (
               <>
                 <dd className="qsum-v">{fmt(margin)}</dd>
-                <dd className="qsum-s">{st("sum_margin_of", lang, { p: marginPct, v: fmt(materials) })}</dd>
+                <dd className="qsum-s">{st("sum_margin_of", lang, { p: marginPct, v: fmt(materials) })}{marginVat > 0 ? "; " + st("sum_margin_vat", lang, { n: nf(marginVat, 0) }) : ""}
+                  {!marginLabour && <>{"; "}<button type="button" className="qsum-link" onClick={() => { setOpen(false); onAddCosts(); }}>{st("sum_margin_nolabour", lang)}</button></>}</dd>
               </>
             ) : (
               <dd className="qsum-s"><button type="button" className="qsum-link" onClick={() => { setOpen(false); onAddCosts(); }}>{st("sum_margin_add", lang)}</button></dd>

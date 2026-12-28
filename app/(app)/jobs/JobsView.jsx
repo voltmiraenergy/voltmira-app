@@ -1,19 +1,21 @@
 "use client";
-// app/(app)/jobs/JobsView.jsx — the jobs board and the crews' week. The board's columns are the install steps
-// (lib/jobBoard.js): a card is dragged to another step on a computer, or moved with "Move to" anywhere, and the
-// quote's install checklist follows. The week shows each crew's visits by day; a visit is planned or moved in a
+// app/(app)/jobs/JobsView.jsx — the jobs board and the crews' week. A card stands at the step being worked on
+// (lib/jobBoard.js, the same steps as the job's own page): dragged on a computer, or moved with "Move to" anywhere, and
+// the steps before it are recorded. The week shows each crew's visits by day; a visit is planned or moved in a
 // dialog that warns of a double booking and emails the client unless its switch is off (lib/jobActions.js).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, KanbanSquare, Wallet, Plus, ChevronLeft, ChevronRight, Users, Mail, PenLine, Hourglass } from "lucide-react";
 import { BOARD_COLUMNS, boardOf, moveTo } from "../../../lib/jobBoard.js";
-import { VISIT_KINDS, visitsByDay, mondayOf } from "../../../lib/crewVisits.js";
+import { visitsByDay, mondayOf } from "../../../lib/crewVisits.js";
 import { jt } from "../../../lib/jobText.js";
-import { dayKeyOf, fmtDate, fmtTime } from "../../../lib/tz.js";
-import { moveJob, saveVisit, deleteVisit, saveCrew } from "../../../lib/jobActions.js";
+import { fmtDate, fmtTime } from "../../../lib/tz.js";
+import { saveCrew } from "../../../lib/jobActions.js";
+import { requestChange } from "../../../lib/changeClient.js";
 import { pt } from "../../../lib/payText.js";
 import CashView from "./CashView.jsx";
+import VisitDialog, { visitForm } from "./VisitDialog.jsx";
 
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 const DAY = 864e5;
@@ -32,7 +34,13 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
   const [visit, setVisit] = useState(null);     // the visit in the dialog
   const [crewEdit, setCrewEdit] = useState(null);
 
-  const crewById = useMemo(() => new Map((data?.crews || []).map((c) => [c.id, c])), [data]);
+  // on a phone the week is wider than the screen: it opens on today, not on a Monday that is often empty
+  const weekRef = useRef(null);
+  useEffect(() => {
+    const w = weekRef.current, on = w?.querySelector("thead .is-today");
+    if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.querySelector("thead th").offsetWidth;
+  }, [tab, data?.monday]);
+
   const board = useMemo(() => boardOf(projects, data?.upcoming || [], data?.today || null), [projects, data]);
   const day = (iso) => fmtDate(iso, loc, { weekday: "short", day: "numeric", month: "short" });
 
@@ -41,9 +49,12 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
   async function move(id, column) {
     const before = projects;
     setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: moveTo(p.install_progress, column, data.today, p.market) } : p)));
-    const r = await moveJob(id, column).catch(() => ({ ok: false }));
-    if (!r.ok) { setProjects(before); setMsg(J("e_move")); }
-    else setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: r.install_progress } : p)));
+    setMsg("");
+    // it asks first when a step passed on the way issues an invoice; a "no" puts the card back
+    const r = await requestChange({ kind: "column", ids: [id], column }).catch(() => ({ ok: false, lost: true }));
+    if (!r.ok) { setProjects(before); if (r.lost) setMsg(J("e_move")); return; }
+    if (r.progress) setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: r.progress } : p)));
+    router.refresh();
   }
   const goWeek = (monday) => { router.push(`/jobs?view=week&week=${monday}`); };
   const pick = (t) => { setTab(t); window.history.replaceState(null, "", t === "week" ? `/jobs?view=week&week=${data.monday}` : t === "cash" ? "/jobs?view=cash" : "/jobs"); };
@@ -65,7 +76,7 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
             <button type="button" className={tab === "week" ? "on" : ""} aria-pressed={tab === "week"} onClick={() => pick("week")}><CalendarDays size={14} aria-hidden="true" />{J("tab_week")}</button>
             <button type="button" className={tab === "cash" ? "on" : ""} aria-pressed={tab === "cash"} onClick={() => pick("cash")}><Wallet size={14} aria-hidden="true" />{pt("tab_cash", lang)}</button>
           </nav>
-          {!data?.needsDb && tab !== "cash" && <button type="button" className="btn amber" onClick={() => setVisit(blankVisit(data))}><Plus size={15} aria-hidden="true" />{J("add_visit")}</button>}
+          {!data?.needsDb && tab !== "cash" && <button type="button" className="btn amber" onClick={() => setVisit(visitForm(null, data))}><Plus size={15} aria-hidden="true" />{J("add_visit")}</button>}
         </div>
       </header>
 
@@ -78,7 +89,7 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
             <p className="jb-hint">{J("move_hint")}</p>
             <div className="jb-board" role="list">
               {BOARD_COLUMNS.map((col) => (
-                <section key={col} className={"jb-col" + (drag && drag.from !== col ? " is-target" : "")} role="listitem" aria-labelledby={`jb-h-${col}`}
+                <section key={col} className={"jb-col" + (board[col].length ? "" : " is-empty") + (drag && drag.from !== col ? " is-target" : "")} role="listitem" aria-labelledby={`jb-h-${col}`}
                   onDragOver={(e) => { if (drag) e.preventDefault(); }}
                   onDrop={(e) => { e.preventDefault(); if (drag && drag.from !== col) move(drag.id, col); setDrag(null); }}>
                   <h2 id={`jb-h-${col}`}>{J("col_" + col)}<span className="dx-count">{board[col].length}</span></h2>
@@ -109,6 +120,7 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
                       </article>
                     );
                   })}
+                  {col === "done" && board.older > 0 && <p className="jb-none"><Link href="/service">{J("older", { n: board.older })}</Link></p>}
                 </section>
               ))}
             </div>
@@ -125,7 +137,7 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
             </div>
           </header>
           {crewRows.length === 0 ? <p className="dx-muted-note">{J("crews_empty")}</p> : (
-            <div className="jb-grid-wrap">
+            <div className="jb-grid-wrap" ref={weekRef}>
               <table className="jb-grid">
                 <thead>
                   <tr><th scope="col">{J("crews_h")}</th>{data.days.map((d) => <th key={d} scope="col" className={d === data.today ? "is-today" : ""}>{fmtDate(d + "T12:00:00Z", loc, { weekday: "short", day: "numeric" })}</th>)}</tr>
@@ -137,7 +149,7 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
                       {data.days.map((d) => (
                         <td key={d} className={d === data.today ? "is-today" : ""}>
                           {byDay[d].filter((v) => (v.crew_id || null) === c.id).map((v) => (
-                            <button key={v.id} type="button" className={"jb-visit k-" + v.kind} style={{ borderColor: c.color }} onClick={() => setVisit(toForm(v))}>
+                            <button key={v.id} type="button" className={"jb-visit k-" + v.kind} style={{ borderColor: c.color }} onClick={() => setVisit(visitForm(v))}>
                               <b>{fmtTime(v.starts_at, loc)} {fmtTime(v.ends_at, loc)}</b>
                               <span>{jobName.get(v.project_id) || ""}</span>
                               <small>{J("k_" + v.kind)}{v.notified_at ? <> <Mail size={11} aria-label={J("v_told", { d: day(v.notified_at) })} /></> : null}</small>
@@ -167,90 +179,8 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
         </section>
       )}
 
-      {visit && <VisitDialog lang={lang} form={visit} data={data} crewById={crewById} onClose={() => setVisit(null)} onSaved={() => { setVisit(null); router.refresh(); }} />}
+      {visit && <VisitDialog lang={lang} form={visit} crews={data?.crews || []} jobs={data?.visitJobs || []} onClose={() => setVisit(null)} onSaved={() => { setVisit(null); router.refresh(); }} />}
       {crewEdit && <CrewDialog lang={lang} crew={crewEdit} onClose={() => setCrewEdit(null)} onSaved={() => { setCrewEdit(null); router.refresh(); }} />}
-    </div>
-  );
-}
-
-function blankVisit(data) {
-  return { id: null, project_id: data?.visitJobs?.[0]?.id || "", crew_id: (data?.crews || []).find((c) => c.active)?.id || "", kind: "install", day: data?.today || "", from: "08:00", to: "16:00", note: "", notify_client: true };
-}
-function toForm(v) {
-  const hm = (iso) => fmtTime(iso, "ro-RO");
-  return { id: v.id, project_id: v.project_id, crew_id: v.crew_id || "", kind: v.kind, day: dayKeyOf(v.starts_at), from: hm(v.starts_at), to: hm(v.ends_at), note: v.note || "", notify_client: v.notify_client !== false, notified_at: v.notified_at };
-}
-
-function VisitDialog({ lang, form: f0, data, crewById, onClose, onSaved }) {
-  const J = (k, v) => jt(k, lang, v);
-  const loc = LOCS[lang] || "ro-RO";
-  const [f, setF] = useState(f0);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [clash, setClash] = useState(null);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
-  const jobs = data?.visitJobs || [];
-
-  async function save(force = false) {
-    setBusy(true); setErr("");
-    const r = await saveVisit(f, { force }).catch(() => ({ ok: false, error: "save_failed" }));
-    setBusy(false);
-    if (r.ok) return onSaved();
-    if (r.error === "clash") {
-      const list = r.clashes.map((c) => `${fmtTime(c.starts_at, loc)} ${fmtTime(c.ends_at, loc)}`).join(", ");
-      setClash(J("clash", { crew: crewById.get(f.crew_id)?.name || "", list }));
-      return;
-    }
-    const field = (r.fields || [])[0];
-    setErr(field === "project" ? J("e_project") : field === "crew" ? J("e_crew") : field === "time" || field === "day" ? J("e_time") : r.error === "needs_db" ? J("needs_db") : r.error === "not_signed" ? J("e_not_signed") : J("e_save"));
-  }
-  async function remove() {
-    setBusy(true);
-    await deleteVisit(f.id).catch(() => null);
-    setBusy(false);
-    onSaved();
-  }
-
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="modal jb-dialog" role="dialog" aria-modal="true" aria-labelledby="jb-v-h" onClick={(e) => e.stopPropagation()}>
-        <h4 id="jb-v-h">{J("visit_h")}</h4>
-        <div className="jb-form">
-          <label className="field"><span>{J("v_job")}</span>
-            <select className="input" value={f.project_id} onChange={set("project_id")}>
-              <option value="">{J("pick")}</option>
-              {jobs.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}
-            </select>
-          </label>
-          <label className="field"><span>{J("v_crew")}</span>
-            <select className="input" value={f.crew_id} onChange={set("crew_id")}>
-              <option value="">{J("pick")}</option>
-              {(data?.crews || []).filter((c) => c.active || c.id === f.crew_id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          <label className="field"><span>{J("v_kind")}</span>
-            <select className="input" value={f.kind} onChange={set("kind")}>{VISIT_KINDS.map((k) => <option key={k} value={k}>{J("k_" + k)}</option>)}</select>
-          </label>
-          <div className="jb-when">
-            <label className="field"><span>{J("v_day")}</span><input className="input" type="date" value={f.day} onChange={set("day")} /></label>
-            <label className="field"><span>{J("v_from")}</span><input className="input" type="time" step="900" value={f.from} onChange={set("from")} /></label>
-            <label className="field"><span>{J("v_to")}</span><input className="input" type="time" step="900" value={f.to} onChange={set("to")} /></label>
-          </div>
-          <label className="field"><span>{J("v_note")}</span><textarea className="input" rows={2} maxLength={500} value={f.note} onChange={set("note")} /></label>
-          <label className="check"><input type="checkbox" checked={f.notify_client} onChange={set("notify_client")} /><span className="txt">{J("v_notify")}</span></label>
-          {f.notified_at && <p className="set-note">{J("v_told", { d: fmtDate(f.notified_at, loc, { day: "numeric", month: "short" }) })}</p>}
-        </div>
-        {err && <p className="jb-err" role="alert">{err}</p>}
-        {clash && <p className="jb-warn" role="alert">{clash}</p>}
-        <div className="jb-acts">
-          {f.id && <button type="button" className="btn ghost" disabled={busy} onClick={remove}>{J("delete")}</button>}
-          <span className="jb-sp" />
-          <button type="button" className="btn ghost" onClick={onClose}>{J("cancel")}</button>
-          {clash
-            ? <button type="button" className="btn amber" disabled={busy} onClick={() => save(true)}>{J("save_anyway")}</button>
-            : <button type="button" className="btn primary" disabled={busy} onClick={() => save(false)}>{J("save")}</button>}
-        </div>
-      </div>
     </div>
   );
 }
@@ -274,7 +204,7 @@ function CrewDialog({ lang, crew, onClose, onSaved }) {
           <label className="field"><span>{J("crew_name")}</span><input className="input" maxLength={60} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></label>
           <label className="field"><span>{J("crew_members")}</span><input className="input" maxLength={200} value={c.members} onChange={(e) => setC({ ...c, members: e.target.value })} /></label>
           <label className="field jb-color"><span>{J("crew_color")}</span><input type="color" value={c.color} onChange={(e) => setC({ ...c, color: e.target.value })} /></label>
-          {c.id && <label className="check"><input type="checkbox" checked={!c.active} onChange={(e) => setC({ ...c, active: !e.target.checked })} /><span className="txt">{J("crew_off")}</span></label>}
+          {c.id && <label className="check"><input type="checkbox" checked={!c.active} onChange={(e) => setC({ ...c, active: !e.target.checked })} /><span className="toggle-pill" aria-hidden="true" /><span className="txt">{J("crew_off")}</span></label>}
         </div>
         {err && <p className="jb-err" role="alert">{err}</p>}
         <div className="jb-acts"><span className="jb-sp" /><button type="button" className="btn ghost" onClick={onClose}>{J("cancel")}</button><button type="button" className="btn primary" disabled={busy || !c.name.trim()} onClick={save}>{J("save")}</button></div>

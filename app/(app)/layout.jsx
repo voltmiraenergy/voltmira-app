@@ -15,11 +15,17 @@ import KeepSignedIn from "../../components/KeepSignedIn.jsx";
 import SignupSeen from "../../components/SignupSeen.jsx";
 import Logo from "../../lib/Logo.jsx";
 import HtmlLang from "../../lib/HtmlLang.jsx";
+import "./rows.css";
 import { t, normLang } from "../../lib/i18n.js";
+import { dt } from "../../lib/dashText.js";
 import { pt } from "../../lib/portfolioText.js";
 import { et } from "../../lib/energyText.js";
+import { oft } from "../../lib/offersText.js";
+import { dec } from "../../lib/decimals.js";
+import { kwUnit } from "../p/[code]/text.js";
 import { currentUser, currentCompany } from "../../lib/session.js";
-import { supabaseAdmin } from "../../lib/supabase.js";
+import { supabaseAdmin, supabaseServer } from "../../lib/supabase.js";
+import { menuGroups } from "../../lib/studioMenu.js";
 import { isDemoEmail } from "../../lib/demo.js";
 import { isPlatformAdmin } from "../../lib/platformAdmin.js";
 import { holdFor } from "../../lib/feeHold.js";
@@ -29,7 +35,9 @@ import FeeHoldBanner from "../../components/FeeHoldBanner.jsx";
 import DemoChip from "../../components/DemoChip.jsx";
 import CommandPalette from "../../components/CommandPalette.jsx";
 import SearchButton from "../../components/SearchButton.jsx";
-import { createProject } from "../../lib/actions.js";
+import ChangeHost from "../../components/ChangeHost.jsx";
+import NewOfferHost from "../../components/NewOfferHost.jsx";
+import { catalogOn } from "../../lib/stockFollow.js";
 
 
 // Initials for the profile avatar — first letters of the first two words, or the
@@ -40,13 +48,6 @@ function initialsOf(name) {
   if (s.includes("@")) return s.slice(0, 2).toUpperCase();
   const parts = s.split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || s.slice(0, 2).toUpperCase();
-}
-
-// "New quote" from the Ctrl+K search, on any page
-async function newQuoteFromSearch() {
-  "use server";
-  const id = await createProject();
-  redirect(`/projects/${id}`);
 }
 
 export default async function AppLayout({ children }) {
@@ -66,41 +67,36 @@ export default async function AppLayout({ children }) {
   const hold = await holdFor(supabaseAdmin(), co?.id).catch(() => ({ level: 0 }));
 
 
-  const items = [
-    { href: "/dashboard", label: t("nav_dashboard", lang) },
-    { href: "/leads", label: t("nav_leads", lang) },
-    { href: "/projects", label: t("nav_projects", lang) },
-    // the signed jobs: the board by install step and the crews' week (Phase 3)
-    { href: "/jobs", label: t("nav_jobs", lang) },
-    // after the handover: systems, requests, yearly checks, warranties (Phase 5)
-    { href: "/service", label: t("nav_service", lang) },
-    // the grid connections overview: Moldova's operators only (Phase 2)
-    ...((co?.default_market || "MD") === "MD" ? [{ href: "/grid", label: t("nav_grid", lang) }] : []),
-    { href: "/portfolios", label: pt("nav", lang) },
-    { href: "/documents", label: t("nav_documents", lang) },
-    { href: "/activity", label: t("nav_activity", lang) },
-    { href: "/studio", label: t("nav_studio", lang) },
-    { href: "/team", label: t("nav_team", lang) },
-    { href: "/settings", label: t("nav_settings", lang) },
-    { href: "/guide", label: t("nav_guide", lang) },
-  ];
+  // Portfolios are for larger plants and lenders: the page shows in the menu once the workspace has one (lib/studioMenu.js);
+  // before that it opens from the search and from Settings. No table yet reads as none.
+  const { data: anyPortfolio } = await (await supabaseServer()).from("portfolios").select("id").limit(1);
+  // the menu in the order of the work: the dashboard, Selling, After signing, Company
+  const groups = menuGroups({ lang, market: co?.default_market || "MD", portfolios: !!anyPortfolio?.length, catalog: catalogOn() });
+  const items = groups.flatMap((g) => g.items);
 
   // the Ctrl+K search on every page (components/CommandPalette.jsx): every page, including the ones
   // that live only in Settings or the profile, and the labels it needs
-  const searchPages = [...items, { href: "/energy", label: et("nav", lang) }, { href: "/profile", label: t("pf_title", lang) },
-    // the catalog page only exists while CATALOG_PAGE is on
-    ...(String(process.env.CATALOG_PAGE || "").toLowerCase() === "on" ? [{ href: "/catalog", label: t("nav_catalog", lang) }] : [])].filter((p, i, a) => a.findIndex((x) => x.href === p.href) === i);
+  const searchPages = [...items, { href: "/dashboard/map", label: dt("map_btn", lang) }, { href: "/portfolios", label: pt("nav", lang) }, { href: "/energy", label: et("nav", lang) }, { href: "/profile", label: t("pf_title", lang) }].filter((p, i, a) => a.findIndex((x) => x.href === p.href) === i);
   const searchLabels = {
     trigger: t("dx_search", lang), placeholder: t("dx_pal_ph", lang), actions: t("dx_pal_actions", lang),
     quotes: t("nav_projects", lang), jobs: t("nav_jobs", lang), leads: t("nav_leads", lang), pages: t("dx_pal_pages", lang),
-    none: t("dx_pal_none", lang), hint: t("dx_pal_hint", lang), newQuote: t("btn_new_quote", lang), untitled: t("untitled", lang),
+    none: t("dx_pal_none", lang), hint: t("dx_pal_hint", lang), close: t("close", lang), newQuote: t("btn_new_quote", lang), untitled: t("untitled", lang),
   };
+  // the saved templates ("Save as template" in the editor), a list in the "New offer" window
+  const templates = (Array.isArray(co?.quote_templates) ? co.quote_templates : []).map((x) => ({
+    id: x.id, name: x.name,
+    sys: [`${dec(Number(x.kw), Number.isInteger(Number(x.kw)) ? 0 : 1, lang)}\u00a0${kwUnit(lang)}`, x.batt && oft("batt", lang), x.market !== (co.default_market || "MD") && x.market].filter(Boolean).join(", "),
+  }));
   const statusLabels = Object.fromEntries(["draft", "sent", "won", "lost"].map((s) => [s, t("st_" + s, lang)]));
 
   return (
     <div className="app">
       <AppTheme />
-      <CommandPalette pages={searchPages} labels={searchLabels} statusLabels={statusLabels} newQuoteAction={newQuoteFromSearch} />
+      <CommandPalette pages={searchPages} labels={searchLabels} statusLabels={statusLabels} />
+      {/* the question before a change with consequences, and the payment link after it (lib/changeClient.js) */}
+      <ChangeHost lang={lang} />
+      {/* "New offer", the short window every button opens (components/NewOfferHost.jsx) */}
+      <NewOfferHost lang={lang} market={co?.default_market || "MD"} templates={templates} />
       {/* also keeps the workspace language on the device, for the error page and /login (lib/HtmlLang.jsx) */}
       <HtmlLang lang={lang} persist />
       <a className="skip-link" href="#main">{lang === "ro" ? "Sari la conținut" : lang === "ru" ? "К содержимому" : lang === "uk" ? "До вмісту" : "Skip to content"}</a>
@@ -108,7 +104,7 @@ export default async function AppLayout({ children }) {
         {/* the one VoltMira logo, and the product's name beside it as plain text (lib/brand.js) */}
         <Link className="logo" href="/dashboard" aria-label={PRO_BRAND}><Logo size={32} /><span className="logo-sub" aria-hidden="true">{PRO_NAME}</span></Link>
         <SearchButton className="side-search side-search-desk" label={t("dx_search_short", lang)} />
-        <SideNav items={items} moreLabel={t("nav_more", lang)}
+        <SideNav groups={groups} moreLabel={t("nav_more", lang)}
           sheetSearch={<SearchButton className="side-search" label={t("dx_search_short", lang)} kbd={false} />}
           sheetFooter={
             <>
@@ -167,7 +163,7 @@ export default async function AppLayout({ children }) {
         {/* the first visit puts the person's country on their sign-up (app/api/signup-seen) */}
         {!isDemoEmail(user.email) && <SignupSeen />}
         {isDemoEmail(user.email) && (
-          <DemoChip badge={t("demo_badge", lang)} note={t("demo_note", lang)} cta={t("demo_cta", lang)} closeLabel={t("close", lang)} />
+          <DemoChip badge={t("demo_badge", lang)} note={t("demo_note", lang)} cta={t("demo_cta", lang)} />
         )}
         <FeeHoldBanner lang={lang} level={hold.level} daysLate={hold.daysLate || 0} month={monthName(hold.month, lang)}
           href={hold.invoiceId ? `/fees/invoice/${hold.invoiceId}` : "/settings?tab=fees"} />

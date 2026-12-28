@@ -105,7 +105,7 @@ export default function StartPlantForm({ lang = "en" }) {
       <section className="card">
         <div className="pl-sec-h"><h2>{t("st_rev_h")}</h2></div>
         <div className="pl-grid">
-          <div className="field">
+          <div className="field st-wide">
             <label htmlFor="st-revKind">{t("rev_kind")}</label>
             <select id="st-revKind" name="revKind" className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
               {["auction", "ppa", "merchant"].map((k) => <option key={k} value={k}>{t("rk_" + k)}</option>)}

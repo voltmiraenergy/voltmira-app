@@ -200,9 +200,11 @@ function css({ headL, headR, footL, pageParts }) {
   .q-spec b{font-size:11px;text-align:right}
   .q-spec b.t{font-family:Inter,system-ui,sans-serif;font-weight:600}
   .q-spec i{font-style:normal;color:${MUTED};font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:10px}
-  .q-eq > div{display:grid;grid-template-columns:11mm minmax(0,1fr) 34mm 13mm;gap:3.5mm;align-items:center;padding:1.1mm 0;border-bottom:1px solid ${LINE};break-inside:avoid}
+  /* the last column holds "× 13" or, over two short lines, "1 set, pentru 13 panouri". Nothing on the sheet may be wider
+     than the paper: Chrome would shrink the whole document to fit it */
+  .q-eq > div{display:grid;grid-template-columns:11mm minmax(0,1fr) 27mm 24mm;gap:3.5mm;align-items:center;padding:1.1mm 0;border-bottom:1px solid ${LINE};break-inside:avoid}
   .q-eq.compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7mm}
-  .q-eq.compact > div{grid-template-columns:minmax(0,1fr) 10mm;gap:2.5mm;padding:.8mm 0}
+  .q-eq.compact > div{grid-template-columns:minmax(0,1fr) fit-content(24mm);gap:2.5mm;padding:.8mm 0}
   .q-eq.compact small{display:inline;margin-right:1.6mm}
   .q-eq.compact strong{display:inline;font-size:10.5px}
   /* no white tile behind a product: the maker's photo (most are shot on white) is multiplied into the white page */
@@ -214,7 +216,7 @@ function css({ headL, headR, footL, pageParts }) {
   .q-eq .src{font-family:Inter,system-ui,sans-serif;font-weight:400;color:${MUTED};font-size:9px}
   .q-eq .w{font-size:9.5px;color:#454A44}
   .q-eq .w span{display:block;font-size:8.5px;color:${MUTED}}
-  .q-eq .qty{text-align:right;font-size:11.5px;white-space:nowrap}
+  .q-eq .qty{text-align:right;font-size:11.5px;line-height:1.3}
   .q-prod{display:grid;grid-template-columns:minmax(0,1fr) 50mm;gap:6mm;align-items:start}
   .q-prod svg{display:block}
   /* on the offer page the chart has the page's width; its three figures sit in a row under it */
@@ -231,12 +233,14 @@ function css({ headL, headR, footL, pageParts }) {
   .q-inv b{display:block;font-family:${D};font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
   .q-inv span{display:block;font-size:10px;color:${MUTED}}
   .q-inv p{font-size:10px;color:#454A44}
-  .q-kpi{display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));border-bottom:1px solid ${LINE}}
-  .q-kpi > div{padding:0 2.5mm 2mm 0}
-  .q-kpi > div + div{padding-left:3mm;border-left:1px solid ${LINE}}
+  /* three to a row: in a row of six a long name wrapped and its figure sat lower than the others, and "100.650 kWh" ran into the next */
+  .q-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:3mm;padding-bottom:2mm;border-bottom:1px solid ${LINE}}
+  .q-kpi > div{padding:0 2.5mm 0 3mm;border-left:1px solid ${LINE}}
+  .q-kpi > div:nth-child(3n+1){padding-left:0;border-left:0}
   .q-kpi span{display:block;font-size:9.5px;color:${MUTED};line-height:1.3}
   .q-kpi b{display:block;margin-top:1mm;font-family:${D};font-weight:700;font-size:14px;white-space:nowrap}
   .q-kpi b.m{font-family:${D};font-weight:700;font-size:14px}
+  .q-kpi b i{font-style:normal;font-weight:400;color:${MUTED}}
   .q-kpi em{display:block;font-style:normal;font-size:9px;color:${MUTED}}
   .q-stmt td{font-size:10.5px}
   .q-stmt td small{display:block;font-size:9px;color:${MUTED}}
@@ -311,7 +315,7 @@ function css({ headL, headR, footL, pageParts }) {
   .p-page.fit-big .q-site{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5mm}
   /* and its equipment rows get more air and larger photographs of the products, not larger type */
   .p-page.fit-big .q-spec > div{padding:1.8mm 0}
-  .p-page.fit-big .q-eq:not(.compact) > div{grid-template-columns:14mm minmax(0,1fr) 26mm 11mm;padding:1.7mm 0}
+  .p-page.fit-big .q-eq:not(.compact) > div{grid-template-columns:14mm minmax(0,1fr) 19mm 23mm;padding:1.7mm 0}
   .p-page.fit-big .q-eq:not(.compact) .q-img{width:14mm;height:14mm}
   @media print{
     .print-sheet{padding:0;width:auto}
@@ -337,12 +341,12 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
   // every figure comes from offerFigures.js, which the web offer reads too: the PDF and the page cannot disagree
   const F = offerFigures({ code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, photos, fx });
   const { loc, fmt, nf, E, hz, bands, lifeNet, loan, kwU, kwp, kwh, consEff, priceY, inflPct, degrPct, lines, battKwh, items, many,
-    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, coverPct, expKwh, impKwh,
+    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, coverPct, expKwh, expPct, impKwh,
     selfKwh, parts, isMD, expPrice, validUntil, issuedOn, headline, ref, vatRate, vatEur, sched, stageAmts, scope, wRows, opts } = F;
   const net = F.loanNet;
   const tr = (k, v) => t(k, lang, v);
   const p = (k, v) => ppt(k, lang, v);
-  const yrsF = (n) => n === null ? p("q4_not_paid", { y: yearsN(Number(hz) || 25, lang) }) : n === 0 ? t("pp_immediate", lang) : `${nf(n, 1)} ${tr("years_w")}`;
+  const yrsF = (n) => n === null ? p("q4_not_paid", { y: yearsN(Number(hz) || 25, lang) }) : n === 0 ? t("pp_immediate", lang) : `${nf(n, 1)}\u00a0${tr("years_w")}`;
   const tbc = <i>{p("q4_tbc")}</i>;
   const SC = F.SC.map((x) => ({ ...x, color: CHART[x.k] }));
   const hasLogo = company.logoUrl && /^(https?:\/\/|data:image\/)/i.test(company.logoUrl);
@@ -492,7 +496,7 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
             <MonthlySVG prod={prodMonthly} cons={consMonthly} lang={lang} loc={loc} axisUnit={kwhUnit(lang)} />
             <div className="q-side">
               <div><span>{p("q4_prod")}</span><b className="m">{kwh(q.prod0)}</b></div>
-              <div><span>{p("q4_yield")}</span><b className="m">{tr("as_yield_v", { n: yieldUsed })}</b></div>
+              <div><span>{p("q4_yield")}</span><b className="m">{tr("as_yield_v", { n: nf(yieldUsed, 0) })}</b></div>
               {consEff > 0 && <div><span>{p("q4_selfc")}</span><b className="m">{selfPct}%</b></div>}
               <p className="q-note">{p(pvgis ? "q4_src_pvgis" : "q4_src_std")} {p("q4_prod_note")}</p>
             </div>
@@ -569,7 +573,7 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
             <div><span>{p("q4_total")}</span><b>{fmt(q.cost)}</b><em>{vatRate > 0 ? p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) }) : p("q4_inv_h")}</em></div>
             <div><span>{p("q4_mo")}</span><b>{fmt(q.year1 / 12)}</b><em>{fmt(q.year1)} / {p("q4_y1")}</em></div>
             <div><span>{p("q4_selfc")}</span><b className="m">{kwh(selfKwh)}</b><em>{p("q4_of_prod", { p: selfPct })}</em></div>
-            <div><span>{p("q4_exp")}</span><b className="m">{kwh(expKwh)}</b><em>{p("q4_of_prod", { p: 100 - selfPct })}</em></div>
+            <div><span>{p("q4_exp")}</span><b className="m">{kwh(expKwh)}</b><em>{p("q4_of_prod", { p: expPct })}</em></div>
             <div><span>{p("q4_imp")}</span><b className="m">{consEff > 0 ? kwh(impKwh) : tbc}</b>{consEff > 0 && <em>{p("q4_of_use", { p: 100 - coverPct })}</em>}</div>
             <div><span>{p("q4_payback")}</span><b>{yrsF(bands.expc.payback)}</b><em>{p("q4_expc")}</em></div>
           </div>
@@ -654,8 +658,8 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
             {[
               [p("as_price_now"), fmt.perKwh(priceY)],
               [tr("as_export_scheme"), t("market_" + (inputs.market || "RO").toLowerCase(), lang)],
-              ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: E.mdDayRateMdl, n: E.mdNightRateMdl })]] : []),
-              [tr("as_yield_exp"), tr("as_yield_v", { n: yieldUsed })],
+              ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: nf(E.mdDayRateMdl, 2), n: nf(E.mdNightRateMdl, 2) })]] : []),
+              [tr("as_yield_exp"), tr("as_yield_v", { n: nf(yieldUsed, 0) })],
               [p("pv_opex"), p("q4_pyr", { n: nf(Number(E.opexPct) || 0, 1) })],
               [tr("pdf_horizon"), tr("as_horizon_v", { n: hz })],
             ].map(([k, v], i, all) => <span key={k}>{k}: <b>{v}</b>{i < all.length - 1 ? "; " : "."}</span>)}

@@ -1,15 +1,12 @@
 // app/(app)/studio/features.js — plain data for the Studio section (no JSX, so a
 // server component could import it too). Per-slug icons live in studio-kit.jsx.
 //
-// Every surface is a PREVIEW: it renders from local mock data and the shared
-// @voltmira/engine. Nothing writes to Supabase, calls an external API, or touches
-// the live product. The order below is the installer's own workflow, front to back.
+// The order below is the installer's own workflow, front to back.
 //
 //   name  — full title (Studio landing rows)
 //   nav   — short label (tab pills on a surface page)
 //   short — 1–2 sentence description (Studio landing rows)
 
-import { aiOn } from "../../../lib/featureFlags.js";
 
 export const PREVIEW_FEATURES = [
   {
@@ -35,17 +32,17 @@ export const PREVIEW_FEATURES = [
   },
   {
     slug: "lead-widget",
-    en: { name: "Public calculator widget", nav: "Widget", short: "The control panel for VoltMira's real embeddable widget: the live frame, the exact embed snippet for this workspace, and the sized leads it drops into Leads. Address + bill → real PVGIS + the engine → an honest estimate, in Romanian, Ukrainian or Russian." },
-    ro: { name: "Widget calculator public", nav: "Widget", short: "Panoul de control al widgetului real VoltMira: cadrul live, codul de încorporare exact pentru acest cont și lead-urile dimensionate pe care le trimite în Contacte. Adresă + factură → PVGIS real + motorul → o estimare onestă, în română, ucraineană sau rusă." },
-    ru: { name: "Публичный калькулятор", nav: "Виджет", short: "Панель управления реальным виджетом VoltMira: живой фрейм, готовый код для вставки и лиды с размером, которые попадают в Заявки. Адрес + счёт → реальный PVGIS + движок → честная оценка, на румынском, украинском или русском." },
-    uk: { name: "Публічний калькулятор", nav: "Віджет", short: "Панель керування справжнім віджетом VoltMira: живий фрейм, готовий код для вставлення й ліди з розміром системи, які потрапляють у Заявки. Адреса + рахунок → реальний PVGIS + рушій → чесна оцінка румунською, українською або російською." },
+    en: { name: "Public calculator widget", nav: "Widget", short: "The control panel for VoltMira's real embeddable widget: the live frame, the exact embed snippet for this workspace, and the sized leads it drops into Leads. Address + bill → real PVGIS + the engine → an honest estimate, in Romanian or Russian." },
+    ro: { name: "Widget calculator public", nav: "Widget", short: "Panoul de control al widgetului real VoltMira: cadrul live, codul de încorporare exact pentru acest cont și lead-urile dimensionate pe care le trimite în Contacte. Adresă + factură → PVGIS real + motorul → o estimare onestă, în română sau rusă." },
+    ru: { name: "Публичный калькулятор", nav: "Виджет", short: "Панель управления реальным виджетом VoltMira: живой фрейм, готовый код для вставки и лиды с размером, которые попадают в Заявки. Адрес + счёт → реальный PVGIS + движок → честная оценка, на румынском или русском." },
+    uk: { name: "Публічний калькулятор", nav: "Віджет", short: "Панель керування справжнім віджетом VoltMira: живий фрейм, готовий код для вставлення й ліди з розміром системи, які потрапляють у Заявки. Адреса + рахунок → реальний PVGIS + рушій → чесна оцінка румунською або російською." },
   },
 ];
 
 export const PREVIEW_BASE = "/studio";
 
-/** The Studio tools shown now: the widget page is hidden until AI is switched on. */
-export const visibleFeatures = () => PREVIEW_FEATURES.filter((f) => f.slug !== "lead-widget" || aiOn());
+/** The Studio tools shown now. The widget page shows example contacts, so it is linked nowhere (2026-12-26). */
+export const visibleFeatures = () => PREVIEW_FEATURES.filter((f) => f.slug !== "lead-widget");
 
 export function featureBySlug(slug) {
   return PREVIEW_FEATURES.find((f) => f.slug === slug) || null;

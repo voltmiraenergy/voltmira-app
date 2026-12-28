@@ -15,16 +15,22 @@ import { currentCompany, currentUser } from "../../../lib/session.js";
 import { canViewAllProjects } from "../../../lib/rbac.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { xt } from "../../../lib/integrationText.js";
-import { fmtDate } from "../../../lib/tz.js";
+import { fmtDate, mdDayKey } from "../../../lib/tz.js";
 import { LOCALE } from "../../../lib/relTime.js";
 import { paperworkFor, paperworkTotals } from "../../../lib/paperwork.js";
 import Avatar from "../../../lib/Avatar.jsx";
+import { stagesFor } from "../../../lib/milestoneServer.js";
+import { withPay } from "../../../lib/milestones.js";
+import { pt } from "../../../lib/payText.js";
+import { jt } from "../../../lib/jobText.js";
+import { tagClass, OFFER_TONE } from "../../../components/ui/tagClass.js";
 import { appTitle } from "../../../lib/pageTitle.js";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = appTitle("nav_documents");
 
 const VIEWS = ["all", "todo", "won", "signed"];
+const ROWS = 50, TODO_ROWS = 10;
 
 const I = {
   file: <><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></>,
@@ -45,7 +51,7 @@ const Svg = ({ d, size = 14, w = 2 }) => (
 
 export default async function DocumentsPage(props0) {
   const searchParams = await props0.searchParams;
-  const view = VIEWS.includes(searchParams?.view) ? searchParams.view : "all";
+  const view = VIEWS.includes(searchParams?.view) ? searchParams.view : searchParams?.view === "signed" ? "won" : "all";
   const q = (searchParams?.q || "").trim().slice(0, 80);
   const sb = await supabaseServer();
   const co = await currentCompany();
@@ -58,12 +64,14 @@ export default async function DocumentsPage(props0) {
     if (r.error) r = await sb.from("proposals").select("project_id, code, created_at, accepted_at");
     return r;
   };
-  const [{ data: rowsRaw }, { data: props }, { data: team }, user] = await Promise.all([
+  const [{ data: rowsRead }, { data: props }, { data: team }, user, stages] = await Promise.all([
     sb.from("projects").select("*").order("updated_at", { ascending: false }),
     propSel(),
     co ? supabaseAdmin().from("profiles").select("id, title, role").eq("company_id", co.id) : Promise.resolve({ data: [] }),
     currentUser(),
+    stagesFor(sb),
   ]);
+  const rowsRaw = withPay(rowsRead, stages);
   // Same visibility rule as the Quotes list (lib/rbac.js).
   const me = (team || []).find((m) => m.id === user?.id) || null;
   const rows = (canViewAllProjects(me, co?.rbac_enabled) ? rowsRaw : (rowsRaw || []).filter((p) => p.owner_id === user?.id)) || [];
@@ -78,7 +86,13 @@ export default async function DocumentsPage(props0) {
   const live = rows.filter((p) => p.status !== "lost");
   const all = live.map((p) => ({ p, ...paperworkFor(p, byProject.get(p.id) || null) }));
   const totals = paperworkTotals(live, byProject);
-  const date = (iso) => (iso ? fmtDate(String(iso).length === 10 ? iso + "T12:00:00Z" : iso, locale, { day: "numeric", month: "short" }) : "");
+  // the year too, once it is not this one: "14 oct." on a paper signed last year reads as this October
+  const thisYear = mdDayKey(Date.now()).slice(0, 4);
+  const date = (iso) => {
+    if (!iso) return "";
+    const at = String(iso).length === 10 ? iso + "T12:00:00Z" : iso;
+    return fmtDate(at, locale, { day: "numeric", month: "short", ...(mdDayKey(Date.parse(at)).slice(0, 4) === thisYear ? {} : { year: "numeric" }) });
+  };
 
   // Won first (that is where paperwork is owed), then sent, then drafts.
   const rank = { won: 0, sent: 1, draft: 2 };
@@ -87,18 +101,21 @@ export default async function DocumentsPage(props0) {
   const todo = all.filter((x) => x.missing.length);
   let shown = view === "todo" ? todo
     : view === "won" ? all.filter((x) => x.p.status === "won")
-    : view === "signed" ? all.filter((x) => x.docs.signed.state === "done")
     : all;
   if (q) {
     const qq = q.toLowerCase();
-    shown = shown.filter(({ p }) => [p.title, p.client_name, p.address, p.invoice_no].some((v) => String(v || "").toLowerCase().includes(qq)));
+    shown = shown.filter(({ p }) => [p.title, p.client_name, p.address, p.invoice_no, ...(p.pay?.issued || []).map((m) => m.invoice_no)].some((v) => String(v || "").toLowerCase().includes(qq)));
   }
-  const counts = { all: all.length, todo: todo.length, won: all.filter((x) => x.p.status === "won").length, signed: all.filter((x) => x.docs.signed.state === "done").length };
+  const counts = { all: all.length, todo: todo.length, won: all.filter((x) => x.p.status === "won").length };
+  // a page of rows at a time: with 600 quotes the page weighed 3.3 MB
+  const upTo = Math.min(5000, Math.max(ROWS, Math.round(Number(searchParams?.n)) || ROWS));
+  const more = Math.min(ROWS, shown.length - upTo);
   const href = (o = {}) => {
     const s = { view, q, ...o };
     const parts = [];
     if (s.view && s.view !== "all") parts.push("view=" + s.view);
     if (s.q) parts.push("q=" + encodeURIComponent(s.q));
+    if (s.n > ROWS) parts.push("n=" + s.n);
     return "/documents" + (parts.length ? "?" + parts.join("&") : "");
   };
 
@@ -108,11 +125,9 @@ export default async function DocumentsPage(props0) {
     const id = p.id;
     if (k === "signed") return <Link className="doc-todo-act" href={`/projects/${id}?docs=contract`}><Svg d="pen" />{t("doc_act_sign", lang)}</Link>;
     if (k === "invoice") return <a className="doc-todo-act" href={`/projects/${id}/invoice`}><Svg d="receipt" />{t("doc_act_invoice", lang)}</a>;
-    if (k === "permit") return <Link className="doc-todo-act" href={`/projects/${id}`}><Svg d="badge" />{t("inst_permit", lang)}</Link>;
-    if (k === "grid") return p.market === "MD"
-      ? <a className="doc-todo-act" href={`/api/projects/${id}/racordare-pdf`} target="_blank" rel="noopener noreferrer"><Svg d="plug" />{t("doc_act_grid_md", lang)}</a>
-      : <Link className="doc-todo-act" href={`/projects/${id}`}><Svg d="plug" />{t("inst_grid", lang)}</Link>;
-    if (k === "commissioning") return <Link className="doc-todo-act" href={`/projects/${id}?docs=commissioning`}><Svg d="stamp" />{t("doc_act_commission", lang)}</Link>;
+    if (k === "permit") return <Link className="doc-todo-act" href={`/projects/${id}#workflow`}><Svg d="badge" />{jt("col_permit", lang)}</Link>;
+    if (k === "grid") return <Link className="doc-todo-act" href={`/projects/${id}#workflow`}><Svg d="plug" />{jt("col_grid", lang)}</Link>;
+    if (k === "commissioning") return <Link className="doc-todo-act" href={`/projects/${id}?docs=commissioning`}><Svg d="stamp" />{jt("col_commission", lang)}</Link>;
     return null;
   }
 
@@ -124,11 +139,13 @@ export default async function DocumentsPage(props0) {
         <Svg d="file" />{t("doc_proposal_pdf", lang)}</a>);
     if (docs.signed.state === "done") out.push(
       <Link key="sig" className="doc-pill done" href={`/projects/${id}`}>
-        <Svg d="check" w={2.6} />{t("doc_signed_on", lang, { date: date(docs.signed.at) })}{docs.signed.by ? <em>{docs.signed.by}</em> : null}</Link>);
+        <Svg d="check" w={2.6} />{docs.signed.at ? t("doc_signed_on", lang, { date: date(docs.signed.at) }) : t("st_won", lang)}{docs.signed.by ? <em>{docs.signed.by}</em> : null}</Link>);
     else if (docs.signed.state === "waiting") out.push(
       <span key="sig" className="doc-pill wait"><Svg d="clock" />{t("doc_awaiting", lang)}</span>);
     out.push(<Link key="con" className="doc-pill" href={`/projects/${id}?docs=contract`}><Svg d="pen" />{t("ld_tab_contract", lang)}</Link>);
-    if (docs.invoice.state === "done") out.push(
+    if (p.pay) out.push(
+      <Link key="inv" className={"doc-pill" + (docs.invoice.state === "done" ? " done" : "")} href={`/projects/${id}/billing`}><Svg d="receipt" />{docs.invoice.no || pt("sch_h", lang)}</Link>);
+    else if (docs.invoice.state === "done") out.push(
       <a key="inv" className="doc-pill done" href={`/projects/${id}/invoice`}><Svg d="receipt" />{docs.invoice.no}</a>);
     else if (won) out.push(<a key="inv" className="doc-pill" href={`/projects/${id}/invoice`}><Svg d="receipt" />{t("doc_issue_invoice", lang)}</a>);
     if (p.market === "MD") out.push(
@@ -162,8 +179,8 @@ export default async function DocumentsPage(props0) {
       <dl className="doc-strip">
         <div><dt>{t("doc_st_signed", lang)}</dt><dd>{totals.signed}</dd><dd className="doc-sub">{t("doc_st_signed_sub", lang)}</dd></div>
         <div><dt>{t("doc_st_invoiced", lang)}</dt><dd>{totals.invoiced}</dd><dd className="doc-sub">{t("doc_st_invoiced_sub", lang)}</dd></div>
-        <div><dt>{t("inst_grid", lang)}</dt><dd>{totals.connected}<small>/ {totals.won}</small></dd><dd className="doc-sub">{t("doc_of_won", lang)}</dd></div>
-        <div><dt>{t("doc_st_commissioned", lang)}</dt><dd>{totals.commissioned}<small>/ {totals.won}</small></dd><dd className="doc-sub">{t("doc_of_won", lang)}</dd></div>
+        <div><dt>{jt("col_grid", lang)}</dt><dd>{totals.connected}<small>/ {totals.won}</small></dd><dd className="doc-sub">{t("doc_of_won", lang)}</dd></div>
+        <div><dt>{jt("col_commission", lang)}</dt><dd>{totals.commissioned}<small>/ {totals.won}</small></dd><dd className="doc-sub">{t("doc_of_won", lang)}</dd></div>
       </dl>
 
       {todo.length > 0 && view === "all" && !q && (
@@ -175,7 +192,7 @@ export default async function DocumentsPage(props0) {
             </div>
           </header>
           <ul className="doc-todo-list">
-            {todo.map(({ p, missing }) => (
+            {todo.slice(0, TODO_ROWS).map(({ p, missing }) => (
               <li key={p.id}>
                 <Link href={`/projects/${p.id}`} className="doc-who">
                   <Avatar name={p.title || p.client_name} size={34} title={p.title || ""} />
@@ -185,6 +202,7 @@ export default async function DocumentsPage(props0) {
               </li>
             ))}
           </ul>
+          {todo.length > TODO_ROWS && <Link className="dx-btn" href="/documents?view=todo">{t("dx_moves_more", lang, { n: todo.length - TODO_ROWS })}</Link>}
         </section>
       )}
 
@@ -209,18 +227,19 @@ export default async function DocumentsPage(props0) {
 
         {shown.length ? (
           <ul className="doc-rows">
-            {shown.map((x) => (
+            {shown.slice(0, upTo).map((x) => (
               <li key={x.p.id} className={"doc-row s-" + x.p.status}>
                 <Link href={`/projects/${x.p.id}`} className="doc-who">
                   <Avatar name={x.p.title || x.p.client_name} size={34} title={x.p.title || ""} />
                   <span className="doc-who-tx">
                     <b>{x.p.title || t("untitled", lang)}</b>
-                    <small>{x.p.client_name || emptyName(lang)}<i className={"chip static " + x.p.status}>{t("st_" + x.p.status, lang)}</i></small>
+                    <small>{x.p.client_name || emptyName(lang)}<i className={tagClass(OFFER_TONE[x.p.status])}>{t("st_" + x.p.status, lang)}</i></small>
                   </span>
                 </Link>
                 <div className="doc-pills">{pills(x)}</div>
               </li>
             ))}
+            {more > 0 && <li className="doc-more"><Link className="dx-btn" scroll={false} href={href({ n: upTo + ROWS })}>{t("dx_moves_more", lang, { n: more })}</Link></li>}
           </ul>
         ) : (
           <div className="dx-empty">

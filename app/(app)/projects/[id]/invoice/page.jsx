@@ -68,12 +68,16 @@ export default async function InvoicePage(props) {
   const docDate = issued && p.invoiced_at ? new Date(p.invoiced_at) : new Date();
   // the invoice's e-Factura status (billing page, docs/INTEGRATIONS.md): once
   // SFS has accepted it, its fiscal number prints on the proforma
-  const { data: ef } = await sb.from("efactura_submissions").select("status, fiscal_number, provider").eq("project_id", p.id).order("attempt", { ascending: false }).limit(1).maybeSingle();
+  const { data: ef } = await sb.from("efactura_submissions").select("status, fiscal_number, provider").eq("project_id", p.id).eq("invoice_no", p.invoice_no || "").order("attempt", { ascending: false }).limit(1).maybeSingle();
+  // billed in stages already (lib/milestones.js): a number drawn here is a second invoice for the same job, so the draft says so
+  const { data: stageRows } = issued ? { data: [] } : await sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at").eq("project_id", p.id);
+  const stageNos = (stageRows || []).filter((r) => r.invoice_no && (r.status === "issued" || r.status === "paid")).sort((a, b) => a.seq - b.seq).map((r) => r.invoice_no);
   // Decimals the way the client writes them ("6,0 kW" in Romanian), like the
   // amounts below: toFixed() printed "6.0" on a Romanian invoice.
   const dec = (n, d) => Number(n).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d });
   const kw = dec(inv.line.kw, 1);
-  const lineDesc = t("inv_line", lang, { kw }) + (inv.line.battKwh ? t("inv_line_batt", lang, { n: Number(inv.line.battKwh).toLocaleString(locale, { maximumFractionDigits: 1 }) }) : "");
+  const lineDesc = (t("inv_line", lang, { kw }) + (inv.line.battKwh ? t("inv_line_batt", lang, { n: Number(inv.line.battKwh).toLocaleString(locale, { maximumFractionDigits: 1 }) }) : ""))
+    .replace(/(\d) (?=kW|кВт)/g, "$1\u00a0");   // "8,0 kW" and "10 kWh" stay in one piece on a phone
   const legalName = co.legal_name || co.name || emptyName(lang);
 
   const S = {
@@ -101,7 +105,7 @@ export default async function InvoicePage(props) {
           .no-print { display: none !important; }
           body { background: #fff !important; }
         }
-        .inv-issue { max-width: 820px; margin: 12px auto 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--amber-tint); color: var(--ink); border-radius:6px; }
+        .inv-issue { max-width: 820px; margin: 12px auto 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--amber-tint); color: var(--ink); border-radius:var(--screen-radius,6px); }
         .inv-issue p { margin: 0; font-size: 13.5px; line-height: 1.5; max-width: 560px; }
         .inv-actions { max-width: 820px; margin: 12px auto 0; padding: 0 40px; display: flex; gap: 10px; }
         .inv-back-row { max-width: 820px; margin: 0 auto; padding: 16px 40px 0; }
@@ -138,7 +142,7 @@ export default async function InvoicePage(props) {
         {issued
           ? <p>{t("inv_issued_note", lang, { d: fmtDate(docDate.toISOString(), locale, { day: "numeric", month: "long", year: "numeric" }) })}</p>
           : <>
-              <p>{t("inv_issue_note", lang)}</p>
+              <p>{stageNos.length > 0 && <b style={{ display: "block", marginBottom: 4 }}>{t("inv_stages_note", lang, { n: stageNos.join(", ") })}</b>}{t("inv_issue_note", lang)}</p>
               <IssueInvoice projectId={params.id} deposit={depPct} lang={lang} />
             </>}
       </div>
@@ -216,7 +220,7 @@ export default async function InvoicePage(props) {
             )}
             {deposit > 0 && (
               <>
-                <div style={{ ...S.tot, marginTop: 8, padding: "12px 14px", background: "#FBF0DD", borderRadius: 6, fontWeight: 700 }}>
+                <div style={{ ...S.tot, marginTop: 8, padding: "12px 14px", background: "#FBF0DD", borderRadius: "var(--screen-radius,6px)", fontWeight: 700 }}>
                   <span>{t("inv_deposit", lang, { p: depPct })}</span><span>{money(deposit)}</span>
                 </div>
                 {/* State the remainder explicitly. A deposit line on its own
@@ -231,7 +235,7 @@ export default async function InvoicePage(props) {
 
         {/* payment */}
         {co.iban && (
-          <div style={{ marginTop: 34, padding: "16px 18px", border: "1px solid #E3E1D6", borderRadius: 8 }}>
+          <div style={{ marginTop: 34, padding: "16px 18px", border: "1px solid #E3E1D6", borderRadius: "var(--screen-radius,8px)" }}>
             <div style={S.label}>{t("inv_pay", lang)}</div>
             <div style={{ fontSize: 14 }}>{t("inv_iban", lang)}: <b>{co.iban}</b></div>
             <div style={S.muted}>{t("inv_ref", lang)}: {invNo}</div>
@@ -253,7 +257,7 @@ export default async function InvoicePage(props) {
                   another number the client has to take on trust. */}
               {fxInfo.live && fxInfo.source
                 ? " " + t("inv_fx_src", lang, { s: fxInfo.source, d: fxInfo.asOf || "" })
-                : " " + t("inv_fx_static", lang)}
+                : " " + t(fxInfo.signed ? "inv_fx_signed" : "inv_fx_static", lang)}
             </div>
           )}
         </div>

@@ -171,18 +171,18 @@ export default function FeesPanel({ lang }) {
 
       <style>{`
         .app .fp-hero{display:grid;gap:10px}
-        .app .fp-kicker{justify-self:start;padding:4px 11px;border-radius:4px;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700}
+        .app .fp-kicker{justify-self:start;padding:4px 11px;border-radius:0;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700}
         .app .fp-hero h3{margin:0;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:clamp(21px,2.4vw,27px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
         .app .fp-lead{margin:0;max-width:64ch;color:var(--muted);line-height:1.55}
         .app .fp-rules{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-        .app .fp-rules li{display:grid;gap:3px;align-content:start;padding:14px;border-radius:8px;background:var(--paper);border:1px solid var(--line);min-width:0}
-        .app .fp-rule-i{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--green-tint);color:var(--green);margin-bottom:4px}
+        .app .fp-rules li{display:grid;gap:3px;align-content:start;padding:14px;border-radius:0;background:var(--paper);border:1px solid var(--line);min-width:0}
+        .app .fp-rule-i{display:grid;place-items:center;width:30px;height:30px;border-radius:0;background:var(--green-tint);color:var(--green);margin-bottom:4px}
         .app .fp-rules b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
         .app .fp-rules li>span:last-child{font-size:12.5px;line-height:1.4;color:var(--muted)}
         .app .fp-inc{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-        .app .fp-inc li{padding:5px 11px;border-radius:4px;background:var(--green-tint);color:var(--green);font-size:12.5px;font-weight:650}
-        .app .fp-calc{display:grid;grid-template-columns:auto auto 96px minmax(100px,1fr) auto;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
-        .app .fp-calc-i{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--paper-2);color:var(--green);border:1px solid var(--line);flex:none}
+        .app .fp-inc li{padding:5px 11px;border-radius:0;background:var(--green-tint);color:var(--green);font-size:12.5px;font-weight:650}
+        .app .fp-calc{display:grid;grid-template-columns:auto auto 96px minmax(100px,1fr) auto;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:0;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
+        .app .fp-calc-i{display:grid;place-items:center;width:30px;height:30px;border-radius:0;background:var(--paper-2);color:var(--green);border:1px solid var(--line);flex:none}
         .app .fp-calc label{font-size:13.5px;font-weight:650;color:var(--ink)}
         .app .fp-range{width:100%;margin:0}
         .app .fp-calc-out{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
@@ -192,13 +192,13 @@ export default function FeesPanel({ lang }) {
         .app .fp-month>h3{margin:6px 0 0;font-size:16px;font-weight:750}
         .app .fp-month>h3::first-letter,.app .fp-cap::first-letter{}
         .app .fp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
-        .app .fp-tiles>div{padding:14px 15px;border-radius:8px;background:var(--paper-2);border:1px solid var(--line);min-width:0}
+        .app .fp-tiles>div{padding:14px 15px;border-radius:0;background:var(--paper-2);border:1px solid var(--line);min-width:0}
         .app .fp-tiles dt{font-size:12.5px;font-weight:650;color:var(--muted)}
         .app .fp-tiles dd{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
         .app .fp-tiles dd.fp-big{margin:4px 0 2px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
         .app .fp-tiles .fp-pay{background:var(--green);border-color:transparent}
-        .app .fp-tiles .fp-pay dt,.app .fp-tiles .fp-pay dd{color:color-mix(in srgb,#fff 82%,var(--green))}
-        .app .fp-tiles .fp-pay dd.fp-big{color:#fff}
+        .app .fp-tiles .fp-pay dt,.app .fp-tiles .fp-pay dd{color:color-mix(in srgb,var(--on-green) 82%,var(--green))}
+        .app .fp-tiles .fp-pay dd.fp-big{color:var(--on-green)}
         .app .fp-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:12.5px;color:var(--muted)}
         .app .fp-tcard{padding:6px 10px}
         .app .fp-idno{display:flex;gap:10px;flex-wrap:wrap;max-width:460px}

@@ -284,3 +284,13 @@ html[lang="ru"] .dc-h,html[lang="uk"] .dc-h{font-size:clamp(1.95rem,3.8vw,3.1rem
 .estimate{padding-top:clamp(20px,3vw,44px)}
 .es-note{margin:0 0 16px;font-size:.95rem;color:var(--ink-2);max-width:46rem;text-wrap:balance}
 @media (max-width:999px){.dc-fig{justify-self:start}}
+
+/* ---------- touch screens: the country switch and the "details" toggle are 44 px tall, and no word on the result is under 12 px */
+@media (max-width:640px),(pointer:coarse){
+  .seg button{min-height:44px;padding:0 16px}
+  .more summary{min-height:44px;padding-top:12px}
+  .scale-tick{font-size:.75rem}
+  .peek-tag,.sheet-tag{font-size:.75rem;letter-spacing:.05em}
+  .opt-r em,.opt-r small{font-size:.78rem}
+  .ev dt{font-size:.75rem}
+}

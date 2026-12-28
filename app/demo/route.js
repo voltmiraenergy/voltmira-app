@@ -77,7 +77,7 @@ function page(title, body, status = 200) {
   .box{max-width:460px;text-align:center}
   h1{font-size:22px;margin:0 0 10px;letter-spacing:-.01em}
   p{margin:0 0 22px;opacity:.72}
-  a{display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600;margin:0 5px}
+  a{display:inline-block;padding:12px 20px;border-radius:var(--btn-r,6px);text-decoration:none;font-weight:600;margin:0 5px}
   .go{background:#1E6B4E;color:#fff}
   .alt{border:1px solid rgba(128,128,128,.35);color:inherit}
 </style>

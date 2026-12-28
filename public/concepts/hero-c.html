@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Concept C: Tot VoltMira</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="/verify/label.css?v=5">
+<style>
+/* Concept C: the whole product as the hero. The headline stays the one already on the site; under it, the four tools as
+   they look today (real screens of this build), each a door into the tool. On a phone they become a row you swipe. */
+body{background:var(--bg);padding-bottom:72px}
+.c-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:end;padding-block:clamp(24px,5vw,64px) clamp(28px,3.4vw,44px)}
+.c-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.92rem;font-weight:600;color:var(--green)}
+.c-eyebrow::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--amber)}
+.c-top h1{margin-top:18px;font:700 clamp(2.5rem,5.6vw,5rem)/1 var(--fd);letter-spacing:-.04em;text-wrap:balance;color:var(--ink)}
+.c-top h1 span{color:var(--green)}
+.c-lede{max-width:32rem;font-size:clamp(1.02rem,1.3vw,1.12rem);line-height:1.62;color:var(--ink-2);text-wrap:pretty}
+.c-form{display:flex;gap:8px;margin-top:22px;padding:6px;border-radius:8px;background:#fff;border:1px solid var(--line-2);box-shadow:0 24px 48px -32px rgba(13,33,24,.35)}
+.c-form input{flex:1 1 auto;min-width:0;min-height:52px;padding:0 14px;border:0;background:transparent;font:500 1.0625rem/1.2 var(--f);color:var(--ink)}
+.c-form input::placeholder{color:var(--faint)}
+.c-form input:focus{outline:none}
+.c-form:focus-within{border-color:var(--green-2);box-shadow:0 0 0 3px rgba(46,154,94,.18)}
+
+/* the four tools: big screen left, smaller right, then the other way round */
+.c-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding-bottom:14px}
+.c-tile{position:relative;display:flex;flex-direction:column;gap:14px;padding:clamp(16px,1.8vw,22px);border-radius:8px;background:var(--bg-2);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s}
+.c-tile:hover{border-color:var(--line-2)}
+.c-tile:hover .c-go{text-decoration-color:var(--ink)}
+.c-w7{grid-column:span 7}.c-w5{grid-column:span 5}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.c-head b{font:700 1.2rem/1.2 var(--fd);letter-spacing:-.015em}
+.c-go{flex:none;font-size:.92rem;font-weight:600;color:var(--green);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.c-tile p{font-size:.95rem;line-height:1.5;color:var(--muted);max-width:36rem}
+.c-shot{position:relative;flex:1 1 auto;min-height:0;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.c-shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.c-disc .c-shot{aspect-ratio:1280/766}
+.c-ver{background:var(--green-tint);border-color:transparent}
+.c-ver .c-shot{display:grid;place-items:center;background:transparent;border:0;padding:4px 0 0}
+/* the real label (the short form), not a picture of it: crisp at any size, scaled down to fit the tile */
+.c-lb .lb{zoom:.86;max-width:400px;box-shadow:0 24px 40px -24px rgba(13,33,24,.45)}
+.c-sun{background:var(--forest);border-color:transparent;color:var(--on-forest)}
+.c-sun p{color:var(--on-forest-2)}
+.c-sun .c-go{color:var(--amber-2);text-decoration-color:rgba(240,169,69,.4)}
+.c-sun .c-shot{border-color:rgba(237,242,236,.12);background:#0B1A13;aspect-ratio:1184/893;flex:none}
+.c-stu .c-shot{aspect-ratio:900/562}
+.c-my{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;background:#fff}
+.c-my div{display:grid;gap:4px}
+.c-my-t{font:700 1.2rem/1.2 var(--fd)}
+.c-my .btn{flex:none}
+.c-tag{display:inline-block;margin-left:8px;font:500 .82rem/1 var(--f);color:var(--muted)}
+
+@media (max-width:1000px){
+  .c-top{grid-template-columns:minmax(0,1fr);align-items:start}
+}
+/* a phone: the tools become a row of cards that snaps as you swipe, the next one peeking in */
+@media (max-width:760px){
+  .c-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none}
+  .c-grid::-webkit-scrollbar{display:none}
+  .c-tile{scroll-snap-align:start}
+  .c-w7,.c-w5{grid-column:auto}
+  .c-disc .c-shot,.c-stu .c-shot,.c-sun .c-shot{aspect-ratio:4/3}
+  .c-lb .lb{zoom:.78}
+  .c-my{display:none}
+  .c-my-m{display:flex!important}
+}
+.c-my-m{display:none;flex-direction:column;align-items:stretch;gap:12px;margin-top:6px;padding:18px;border-radius:8px;border:1px solid var(--line)}
+.c-my-m b{font:700 1.1rem/1.2 var(--fd)}
+.c-my-m p{font-size:.95rem;color:var(--muted)}
+.c-dots{display:none}
+@media (max-width:560px){.c-form{flex-direction:column}.c-form .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="wrap cn-nav">
+  <a class="cn-logo" href="/" aria-label="VoltMira">
+    <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#142A21"/><path d="M8 25 L14 12" stroke="#C4543B" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 25 L20.5 9" stroke="#E89B2D" stroke-width="2.6" stroke-linecap="round"/><path d="M21 25 L27 6.5" stroke="#3FAE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="20.5" cy="9" r="2.1" fill="#E89B2D"/></svg>
+    <span class="wm"><b>Volt</b><span>Mira</span></span>
+  </a>
+  <nav class="cn-links" aria-label="Principal">
+    <a href="/discover">Descoperă</a><a href="/verify">Verifică o ofertă</a><a href="/sun">Soarele</a><a href="/login">Pentru instalatori</a>
+  </nav>
+  <a class="cn-me" href="/my/login"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>My VoltMira</span></a>
+  <button class="cn-burger" type="button" aria-label="Meniu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section class="c-top" aria-labelledby="h1">
+    <div>
+      <p class="c-eyebrow">Consilier solar independent, în Moldova</p>
+      <h1 id="h1">Soarele e gratuit, <span>VoltMira la fel.</span></h1>
+    </div>
+    <div>
+      <p class="c-lede">Aceleași cifre pentru oricine: ce poate face acoperișul tău, dacă o ofertă primită ține, cum se mișcă soarele oră cu oră. Iar instalatorii fac oferte pe care clientul le poate citi.</p>
+      <form class="c-form" action="/discover" method="get">
+        <label class="sr" for="addr">Adresa casei</label>
+        <input id="addr" name="addr" type="text" autocomplete="street-address" placeholder="Adresa casei tale">
+        <button class="btn btn-amber" type="submit">Începe aici</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="c-grid" aria-label="Uneltele VoltMira">
+    <a class="c-tile c-w7 c-disc" href="/discover">
+      <span class="c-head"><b>Descoperă</b><span class="c-go">Deschide</span></span>
+      <p>Datele solare pentru adresa ta exactă: ce sistem ți se potrivește, cât produce și când se întoarce banul.</p>
+      <span class="c-shot"><img src="img/discover.webp" alt="Pagina Descoperă: formularul cu adresa și estimarea pentru un acoperiș exemplu" width="1280" height="766" loading="lazy"></span>
+    </a>
+    <a class="c-tile c-w5 c-ver" href="/verify">
+      <span class="c-head"><b>Verifică o ofertă</b><span class="c-go">Deschide</span></span>
+      <p>Oferta instalatorului pe o etichetă: prețul, promisiunile puse pe interval și întrebările de trimis.</p>
+      <span class="c-shot c-lb"><div class="lb lb-mini lb-example" role="figure" aria-label="Eticheta ofertei"><div class="lb-head"><p class="lb-title">Eticheta ofertei</p><p class="lb-sub">Oferta nu numește instalatorul</p></div><div class="lb-rule lb-rule-xl"></div><div class="lb-row lb-big"><span class="lb-k">Prețul total</span><span class="lb-v">72.967 MDL</span></div><div class="lb-rule lb-rule-s"></div><div class="lb-range"><div class="lb-row lb-rh"><span class="lb-k">Producția pe an</span><span class="lb-v"><span>Oferta: 8.300 kWh</span><span class="lb-rel lb-rel-in">în intervalul nostru</span></span></div><div class="rb" aria-hidden="true"><div class="rb-track"><span class="rb-band" style="left:15.3%;width:69.4%"></span><span class="rb-mid" style="left:50%"></span><span class="rb-claim rb-in" style="left:62.5%"><span class="rb-tag">Oferta</span></span></div><div class="rb-ticks"><span class="rb-t rb-t-lo" style="left:15.3%">7.422</span><span class="rb-t rb-t-hi" style="left:84.7%">8.713</span></div></div><p class="lb-note">Datele solare pentru acest acoperiș: 7.422 până la 8.713 kWh</p></div><div class="lb-range"><div class="lb-row lb-rh"><span class="lb-k">Amortizarea</span><span class="lb-v"><span>Oferta: 4,9 ani</span><span class="lb-rel lb-rel-safe">mai lentă decât scenariile noastre</span></span></div><div class="rb" aria-hidden="true"><div class="rb-track"><span class="rb-band" style="left:15.3%;width:28.9%"></span><span class="rb-mid" style="left:29.7%"></span><span class="rb-claim rb-safe rb-flip" style="left:84.7%"><span class="rb-tag">Oferta</span></span></div><div class="rb-ticks"><span class="rb-t rb-t-lo" style="left:15.3%">2,5</span><span class="rb-t rb-t-hi" style="left:44.2%">3,5</span></div></div><p class="lb-note">Scenariile noastre: 2,5 până la 3,5 ani</p></div><div class="lb-row"><span class="lb-k">Întrebări de lămurit</span><span class="lb-v">7 de trimis întâi (15 în total)</span></div><p class="lb-foot">O ofertă de demonstrație inventată, verificată de motorul real.</p></div></span>
+    </a>
+    <a class="c-tile c-w5 c-sun" href="/sun">
+      <span class="c-head"><b>Soarele deasupra Moldovei</b><span class="c-go">Deschide</span></span>
+      <p>Soarele de azi, oră cu oră, și cât produce un panou de 1 kWp. Medii PVGIS 2005 până în 2020.</p>
+      <span class="c-shot"><img src="img/sun.webp" alt="Cadranul soarelui: drumul soarelui pe cer și producția pe ore" width="1184" height="893" loading="lazy"></span>
+    </a>
+    <a class="c-tile c-w7 c-stu" href="/login">
+      <span class="c-head"><b>VoltMira Studio <span class="c-tag">pentru instalatori</span></b><span class="c-go">Deschide</span></span>
+      <p>Cereri, oferte, lucrări și service într-un singur loc. Gratuit, în română și rusă.</p>
+      <span class="c-shot"><img src="/landing/v17/studio-ro-900.webp" alt="Panoul VoltMira Studio cu cererile și ofertele zilei" width="900" height="562" loading="lazy"></span>
+    </a>
+    <div class="c-tile c-my">
+      <div><b class="c-my-t">My VoltMira</b><p>Un cont gratuit în care îți păstrezi analizele, casele și ofertele verificate.</p></div>
+      <a class="btn btn-line" href="/my/login">Intră în cont</a>
+    </div>
+  </section>
+  <div class="c-my-m"><b>My VoltMira</b><p>Un cont gratuit în care îți păstrezi analizele, casele și ofertele verificate.</p><a class="btn btn-line" href="/my/login">Intră în cont</a></div>
+</main>
+
+<nav class="cx-bar" aria-label="Concepte"><span>Concepte</span><a href="hero-a.html">A</a><a href="hero-b.html">B</a><a href="hero-c.html" aria-current="page">C</a><a href="doors.html">D</a></nav>
+</body>
+</html>

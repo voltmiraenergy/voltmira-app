@@ -1,4 +1,4 @@
-// app/my/settings/page.jsx: the account, kept simple: the e-mail address (read only), the language, signing out, what is kept and where it lives,
+// app/my/settings/page.jsx: the account, kept simple: the e-mail address (read only), the language, the password (its own page), signing out, what is kept and where it lives,
 // and the two ways to delete, with the limits of deletion stated plainly. No avatar, no profile score, no preferences beyond the language.
 import { requireMy, myContext } from "../../../lib/my/server.js";
 import { tFor, pick } from "../../../lib/my/copy.js";
@@ -27,6 +27,13 @@ export default async function SettingsPage() {
             <div><dt>{t("st_email")}</dt><dd>{user.email}<small>{t("st_email_note")}</small></dd></div>
           </dl>
           <LangSetting copy={c} lang={lang} />
+        </section>
+
+        {/* the password (2026-12-24, sign-in with e-mail and password): changed on its own page, which the e-mailed link also opens */}
+        <section className="card stack" aria-labelledby="pw-h">
+          <h2 className="h3" id="pw-h">{t("st_pw_h")}</h2>
+          <p className="muted">{t("st_pw_p")}</p>
+          <p><a className="btn btn-ghost" href={PATHS.password}>{t("st_pw_btn")}</a></p>
         </section>
 
         <section className="card stack" aria-labelledby="ses-h">

@@ -4,8 +4,10 @@
    - It shows nothing unless the server says saving works in this environment (GET /api/my/session: available and canSave) AND the result carries a
      signature (the engine's answer has `attest`). A page where saving cannot work never offers it.
    - The analysis stays in this page's memory until the person presses Save. Nothing is written to localStorage, sessionStorage, IndexedDB or a URL.
-   - Not signed in: an e-mail address, a code, and the analysis is saved by the same page that is showing it, right after the code is accepted. If the
-     person opens the e-mailed link in this browser instead, the page notices the new session and saves. No account is needed to get a result.
+   - Not signed in: the same account form as My VoltMira's sign-in page (2026-12-24): "Intră în cont" with an e-mail and a password, or "Cont nou",
+     confirmed once by an e-mailed link. Signed in on this page: the analysis is saved at once by the page showing it. A new account (or a new password
+     chosen from the e-mailed link) signs in whichever browser opens the link: when that is this one, the page notices the session and saves. No account
+     is needed to get a result.
    - What is sent is the engine's own result and its signature, which the server checks; it cannot be edited on the way. The browser never gets a token
      (the session cookie is HttpOnly) and never talks to the database.
    Everything from the server goes in with textContent. */
@@ -15,14 +17,22 @@ const STR = {
     saves_h: "Ce se salvează", saves_1: "Datele pe care le-ai confirmat și rezultatul, așa cum le-a calculat VoltMira, cu ipotezele și sursele lui.",
     saves_2: "Fragmente scurte din ofertă, lângă fiecare valoare (nu fișierul).", saves_3: "Fișierul original nu se salvează.", saves_4: "Poți șterge analiza oricând din cont.",
     privacy: "Politica de confidențialitate", btn_save: "Salvează analiza", btn_save_as: "Salvează în contul {email}",
-    property_l: "Leag-o de o proprietate (opțional)", property_none: "Fără proprietate", email_l: "Adresa ta de e-mail", send: "Trimite codul",
-    how: "Îți trimitem un cod pe e-mail. Nu ai nevoie de parolă.", code_l: "Codul din e-mail", verify_save: "Intră în cont și salvează",
-    sent: "Am trimis un cod la {email}. Dacă deschizi linkul din e-mail pe acest dispozitiv, salvăm automat.", working: "Se lucrează",
+    property_l: "Leag-o de o proprietate (opțional)", property_none: "Fără proprietate", email_l: "Adresa ta de e-mail", working: "Se lucrează",
+    tab_in: "Intră în cont", tab_up: "Cont nou", pw_l: "Parola", pw_show: "Arată", pw_hide: "Ascunde", pw_show_l: "Arată parola", pw_hide_l: "Ascunde parola",
+    pw_rule: "Cel puțin 8 caractere. Mai lungă e mai sigură.", in_save: "Intră în cont și salvează", up_send: "Creează contul", how: "Contul e gratuit. Doar tu îți vezi analizele.",
+    forgot: "Ai uitat parola?", forgot_need: "Scrie mai întâi adresa ta de e-mail, apoi apasă din nou pe „Ai uitat parola?”.",
+    forgot_sent: "Dacă există un cont pentru {email}, i-am trimis un link pentru o parolă nouă. Deschide-l în acest browser și analiza se salvează aici.",
+    up_sent: "Ți-am trimis un link la {email}. Apasă-l în acest browser și analiza se salvează aici, automat. Dacă îl deschizi în alt browser, revino și intră în cont.",
+    resend: "Trimite linkul din nou", resent: "Am trimis linkul din nou.", open_login: "Deschide My VoltMira",
     saved: "Analiza este salvată în contul tău.", saved_again: "Această analiză era deja salvată.", open: "Deschide în My VoltMira",
-    e_email: "Introdu o adresă de e-mail validă.", e_code_format: "Codul are cel puțin 6 cifre. Verifică e-mailul.", e_code: "Codul nu este valid sau a expirat. Cere un cod nou.",
+    e_email: "Introdu o adresă de e-mail validă.", e_invalid: "E-mailul sau parola nu se potrivesc.", e_pw_empty: "Scrie parola.",
+    e_pw_short: "Parola are nevoie de cel puțin 8 caractere.", e_pw_long: "Parola e prea lungă: cel mult 72 de caractere.", e_weak: "Alege o parolă mai greu de ghicit.",
+    e_not_confirmed: "Adresa nu este confirmată încă. Deschide linkul din e-mailul nostru, sau cere-l din nou.",
+    e_exists: "Există deja un cont pentru această adresă. Intră în cont, sau alege o parolă nouă.",
+    e_captcha: "Aici intrarea cere o verificare. Intră în cont pe pagina My VoltMira, care se deschide alături, apoi revino: analiza se salvează aici.",
     e_send: "Nu am putut trimite e-mailul. Încearcă din nou peste câteva minute.", e_rate: "Prea multe încercări. Așteaptă puțin și încearcă din nou.", e_network: "Nu s-a putut contacta serverul. Verifică conexiunea.",
     e_expired: "Rezultatul este prea vechi ca să fie salvat. Rulează din nou analiza.", e_bad: "Nu am putut verifica acest rezultat. Rulează din nou analiza.", e_limit: "Ai atins limita de analize salvate.",
-    e_unavailable: "Salvarea nu este disponibilă momentan.", e_generic: "Ceva nu a mers. Încearcă din nou.", e_rate_email: "Am trimis deja un cod acum câteva momente. Așteaptă un minut.",
+    e_unavailable: "Salvarea nu este disponibilă momentan.", e_generic: "Ceva nu a mers. Încearcă din nou.", e_rate_email: "Am trimis deja un e-mail acum câteva momente. Așteaptă un minut.",
     using_property: "Folosim proprietatea ta salvată: {name}.",
   },
   en: {
@@ -30,14 +40,22 @@ const STR = {
     saves_h: "What is saved", saves_1: "The data you confirmed and the result, as VoltMira calculated it, with its assumptions and sources.",
     saves_2: "Short excerpts of the proposal next to each value (not the file).", saves_3: "The original file is not saved.", saves_4: "You can delete the analysis at any time from your account.",
     privacy: "Privacy policy", btn_save: "Save the analysis", btn_save_as: "Save to the account {email}",
-    property_l: "Link it to a property (optional)", property_none: "No property", email_l: "Your email address", send: "Send the code",
-    how: "We email you a code. No password needed.", code_l: "Code from the email", verify_save: "Sign in and save",
-    sent: "We sent a code to {email}. If you open the link in the email on this device, we save automatically.", working: "Working",
+    property_l: "Link it to a property (optional)", property_none: "No property", email_l: "Your email address", working: "Working",
+    tab_in: "Sign in", tab_up: "New account", pw_l: "Password", pw_show: "Show", pw_hide: "Hide", pw_show_l: "Show the password", pw_hide_l: "Hide the password",
+    pw_rule: "At least 8 characters. Longer is safer.", in_save: "Sign in and save", up_send: "Create account", how: "The account is free. Only you see your analyses.",
+    forgot: "Forgot your password?", forgot_need: "Type your email address first, then press \"Forgot your password?\" again.",
+    forgot_sent: "If there is an account for {email}, we sent it a link to choose a new password. Open it in this browser and the analysis is saved here.",
+    up_sent: "We sent a link to {email}. Press it in this browser and the analysis is saved here, automatically. If you open it in another browser, come back and sign in.",
+    resend: "Send the link again", resent: "We sent the link again.", open_login: "Open My VoltMira",
     saved: "The analysis is saved in your account.", saved_again: "This analysis was already saved.", open: "Open in My VoltMira",
-    e_email: "Enter a valid email address.", e_code_format: "The code has at least 6 digits. Check your email.", e_code: "This code is not valid or has expired. Request a new one.",
+    e_email: "Enter a valid email address.", e_invalid: "The email or the password is not right.", e_pw_empty: "Type your password.",
+    e_pw_short: "The password needs at least 8 characters.", e_pw_long: "The password is too long: 72 characters at most.", e_weak: "Choose a password that is harder to guess.",
+    e_not_confirmed: "This address is not confirmed yet. Open the link in our email, or ask for it again.",
+    e_exists: "There is already an account for this address. Sign in, or choose a new password.",
+    e_captcha: "Signing in here needs a check. Sign in on the My VoltMira page, which opens alongside, then come back: the analysis is saved here.",
     e_send: "We could not send the email. Try again in a few minutes.", e_rate: "Too many attempts. Wait a moment and try again.", e_network: "Could not reach the server. Check your connection.",
     e_expired: "This result is too old to be saved. Run the analysis again.", e_bad: "We could not verify this result. Run the analysis again.", e_limit: "You have reached the limit of saved analyses.",
-    e_unavailable: "Saving is not available right now.", e_generic: "Something went wrong. Please try again.", e_rate_email: "We sent a code a moment ago. Wait a minute.",
+    e_unavailable: "Saving is not available right now.", e_generic: "Something went wrong. Please try again.", e_rate_email: "We sent an email a moment ago. Wait a minute.",
     using_property: "Using your saved property: {name}.",
   },
   ru: {
@@ -45,14 +63,22 @@ const STR = {
     saves_h: "Что сохраняется", saves_1: "Подтверждённые вами данные и результат в том виде, как их рассчитал VoltMira, с допущениями и источниками.",
     saves_2: "Короткие фрагменты предложения рядом с каждым значением (не сам файл).", saves_3: "Исходный файл не сохраняется.", saves_4: "Вы можете удалить анализ в любой момент в аккаунте.",
     privacy: "Политика конфиденциальности", btn_save: "Сохранить анализ", btn_save_as: "Сохранить в аккаунт {email}",
-    property_l: "Привязать к объекту (по желанию)", property_none: "Без объекта", email_l: "Ваш адрес электронной почты", send: "Отправить код",
-    how: "Мы отправим вам код по почте. Пароль не нужен.", code_l: "Код из письма", verify_save: "Войти и сохранить",
-    sent: "Мы отправили код на {email}. Если откроете ссылку из письма на этом устройстве, мы сохраним автоматически.", working: "Выполняется",
+    property_l: "Привязать к объекту (по желанию)", property_none: "Без объекта", email_l: "Ваш адрес электронной почты", working: "Выполняется",
+    tab_in: "Вход", tab_up: "Новый аккаунт", pw_l: "Пароль", pw_show: "Показать", pw_hide: "Скрыть", pw_show_l: "Показать пароль", pw_hide_l: "Скрыть пароль",
+    pw_rule: "Не менее 8 символов. Чем длиннее, тем надёжнее.", in_save: "Войти и сохранить", up_send: "Создать аккаунт", how: "Аккаунт бесплатный. Ваши анализы видите только вы.",
+    forgot: "Забыли пароль?", forgot_need: "Сначала введите адрес e-mail, затем снова нажмите «Забыли пароль?».",
+    forgot_sent: "Если для {email} есть аккаунт, мы отправили на него ссылку для нового пароля. Откройте её в этом браузере, и анализ сохранится здесь.",
+    up_sent: "Мы отправили ссылку на {email}. Нажмите её в этом браузере, и анализ сохранится здесь автоматически. Если откроете её в другом браузере, вернитесь и войдите.",
+    resend: "Отправить ссылку ещё раз", resent: "Мы отправили ссылку ещё раз.", open_login: "Открыть My VoltMira",
     saved: "Анализ сохранён в вашем аккаунте.", saved_again: "Этот анализ уже был сохранён.", open: "Открыть в My VoltMira",
-    e_email: "Введите корректный адрес электронной почты.", e_code_format: "В коде не менее 6 цифр. Проверьте письмо.", e_code: "Код недействителен или истёк. Запросите новый.",
+    e_email: "Введите корректный адрес электронной почты.", e_invalid: "Неверный e-mail или пароль.", e_pw_empty: "Введите пароль.",
+    e_pw_short: "Пароль должен содержать не менее 8 символов.", e_pw_long: "Пароль слишком длинный: не более 72 символов.", e_weak: "Выберите пароль, который сложнее угадать.",
+    e_not_confirmed: "Адрес ещё не подтверждён. Откройте ссылку из нашего письма или запросите её снова.",
+    e_exists: "Для этого адреса уже есть аккаунт. Войдите или выберите новый пароль.",
+    e_captcha: "Для входа здесь нужна проверка. Войдите на странице My VoltMira, которая откроется рядом, затем вернитесь: анализ сохранится здесь.",
     e_send: "Не удалось отправить письмо. Повторите через несколько минут.", e_rate: "Слишком много попыток. Подождите и повторите.", e_network: "Не удалось связаться с сервером. Проверьте соединение.",
     e_expired: "Этот результат слишком старый, чтобы его сохранить. Запустите анализ заново.", e_bad: "Не удалось проверить этот результат. Запустите анализ заново.", e_limit: "Достигнут лимит сохранённых анализов.",
-    e_unavailable: "Сохранение сейчас недоступно.", e_generic: "Что-то пошло не так. Попробуйте ещё раз.", e_rate_email: "Код уже отправлен совсем недавно. Подождите минуту.",
+    e_unavailable: "Сохранение сейчас недоступно.", e_generic: "Что-то пошло не так. Попробуйте ещё раз.", e_rate_email: "Мы только что отправили письмо. Подождите минуту.",
     using_property: "Используем ваш сохранённый объект: {name}.",
   },
 };
@@ -61,6 +87,11 @@ const L = STR[code] || STR.en;   // Ukrainian visitors get English: the workspac
 const t = (k, p) => String(L[k] || k).replace(/\{(\w+)\}/g, (_, n) => (p && p[n] != null ? p[n] : ""));
 const PRIVACY = "/privacy";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// the account rules of lib/my/passwordStrength.js (this file has no build step, so they are repeated; lib/my/pages.test.js keeps them equal)
+const PW_MIN = 8;
+const PW_MAX_BYTES = 72;
+const NEXT = "/my";   // where the e-mailed link goes on to, in the browser that opens it
 
 async function call(method, url, body) {
   try {
@@ -90,7 +121,7 @@ function loadCss() {
   cssLoaded = true;
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "/vm/save.css?v=1";
+  link.href = "/vm/save.css?v=4";
   document.head.appendChild(link);
 }
 
@@ -179,70 +210,137 @@ async function mount(container, payload) {
     });
   }
 
+  // Not signed in: "Salvează analiza" opens the account form, as on My VoltMira's sign-in page.
+  let watching = null;
+  // a session that appears in this browser (the e-mailed link pressed in another tab, a password chosen there): saved at once
+  function watchForSession() {
+    if (watching) return;
+    watching = setInterval(async () => {
+      if (!root.isConnected) { clearInterval(watching); watching = null; return; }   // a newer result replaced this panel
+      dropSession();
+      const cur = await getSession();
+      if (cur && cur.signedIn && watching) { clearInterval(watching); watching = null; signedInThenSave(); }
+    }, 4000);
+  }
+  const note = (text) => { live.textContent = text; live.classList.remove("vms-err"); };
+  const busy = (btn, on, label) => { btn.disabled = on; btn.textContent = on ? t("working") : label; };
+
   function emailView() {
     body.textContent = "";
     const first = el("button", "vms-btn vms-amber", body, t("btn_save"));
     first.type = "button";
-    first.addEventListener("click", () => {
-      body.textContent = "";
-      const form = el("form", "vms-form", body);
-      form.noValidate = true;
-      const lab = el("label", "vms-field", form);
-      el("span", "", lab, t("email_l"));
-      const email = el("input", "vms-inp", lab);
-      email.type = "email"; email.name = "email"; email.autocomplete = "email"; email.inputMode = "email"; email.spellcheck = false;
-      const go = el("button", "vms-btn vms-amber", form, t("send")); go.type = "submit";
-      el("p", "vms-fine", form, t("how"));
-      email.focus();
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        clearMsg();
-        const addr = email.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) { fail(t("e_email")); email.focus(); return; }
-        go.disabled = true; go.textContent = t("working");
-        const r = await call("POST", "/api/my/auth/start", { email: addr });
-        if (!r.ok) {
-          go.disabled = false; go.textContent = t("send");
-          const e2 = r.body && r.body.error;
-          fail(e2 === "bad_email" ? t("e_email") : e2 === "send_failed" ? t("e_send") : errText(r));
-          return;
-        }
-        codeView(addr);
-      });
+    first.addEventListener("click", () => accountForm("signin"));
+  }
+
+  // the confirmation e-mail again (an account not confirmed yet), at most once a minute from here
+  function resendButton(parent, addr) {
+    const b = el("button", "vms-btn vms-ghost", parent, t("resend"));
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      clearMsg();
+      busy(b, true, t("resend"));
+      const r = await call("POST", "/api/my/auth/resend", { email: addr, next: NEXT });
+      busy(b, false, t("resend"));
+      if (r.ok) { note(t("resent")); b.disabled = true; setTimeout(() => { b.disabled = false; }, 60000); watchForSession(); return; }
+      fail((r.body && r.body.error) === "captcha" ? t("e_captcha") : errText(r));
+    });
+    return b;
+  }
+
+  // the sign-in needs a CAPTCHA here (MY_CAPTCHA on): this panel draws none, so the person signs in on My VoltMira's page beside this one
+  function captchaFallback(parent) {
+    fail(t("e_captcha"));
+    const a = el("a", "vms-btn vms-ghost", parent, t("open_login"));
+    a.href = `/my/login?lang=${code}`; a.target = "_blank"; a.rel = "noopener";
+    watchForSession();
+  }
+
+  function accountForm(mode, keep = "") {
+    body.textContent = "";
+    clearMsg();
+    const isUp = mode === "signup";
+    const tabs = el("div", "vms-tabs", body);
+    const tIn = el("button", "vms-tab", tabs, t("tab_in")); tIn.type = "button"; tIn.setAttribute("aria-pressed", String(!isUp));
+    const tUp = el("button", "vms-tab", tabs, t("tab_up")); tUp.type = "button"; tUp.setAttribute("aria-pressed", String(isUp));
+    const form = el("form", "vms-form", body);
+    form.noValidate = true;
+    const ef = el("div", "vms-field", form);
+    const elab = el("label", "", ef, t("email_l")); elab.htmlFor = "vms-email";
+    const email = el("input", "vms-inp", ef);
+    email.id = "vms-email"; email.type = "email"; email.name = "email"; email.autocomplete = isUp ? "email" : "username"; email.inputMode = "email";
+    email.spellcheck = false; email.setAttribute("autocapitalize", "none"); email.value = keep;
+    const pf = el("div", "vms-field", form);
+    const plab = el("label", "", pf, t("pw_l")); plab.htmlFor = "vms-pw";
+    const wrap = el("div", "vms-pw", pf);
+    const pw = el("input", "vms-inp", wrap);
+    pw.id = "vms-pw"; pw.type = "password"; pw.name = "password"; pw.autocomplete = isUp ? "new-password" : "current-password";
+    pw.spellcheck = false; pw.setAttribute("autocapitalize", "none");
+    const eye = el("button", "vms-pw-t", wrap, t("pw_show"));
+    eye.type = "button"; eye.setAttribute("aria-pressed", "false"); eye.setAttribute("aria-label", t("pw_show_l")); eye.setAttribute("aria-controls", "vms-pw");
+    eye.addEventListener("click", () => {
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      eye.textContent = show ? t("pw_hide") : t("pw_show");
+      eye.setAttribute("aria-pressed", String(show));
+      eye.setAttribute("aria-label", show ? t("pw_hide_l") : t("pw_show_l"));
+    });
+    if (isUp) el("p", "vms-fine vms-rule", pf, t("pw_rule"));
+    else { const fg = el("button", "vms-link", pf, t("forgot")); fg.type = "button"; fg.addEventListener("click", forgot); }
+    const label = isUp ? t("up_send") : t("in_save");
+    const go = el("button", "vms-btn " + (isUp ? "vms-amber" : "vms-green"), form, label); go.type = "submit";
+    const extra = el("div", "vms-row", form);
+    el("p", "vms-fine", form, t("how"));
+    tIn.addEventListener("click", () => { if (isUp) accountForm("signin", email.value.trim()); });
+    tUp.addEventListener("click", () => { if (!isUp) accountForm("signup", email.value.trim()); });
+    (keep ? pw : email).focus();
+
+    async function forgot() {
+      clearMsg(); extra.textContent = "";
+      const addr = email.value.trim();
+      if (!EMAIL.test(addr)) { fail(t("forgot_need")); email.focus(); return; }
+      const r = await call("POST", "/api/my/auth/forgot", { email: addr });
+      if (r.ok) { note(t("forgot_sent", { email: addr })); watchForSession(); return; }
+      if ((r.body && r.body.error) === "captcha") { captchaFallback(extra); return; }
+      fail(errText(r));
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg(); extra.textContent = "";
+      const addr = email.value.trim();
+      const pass = pw.value;
+      if (!EMAIL.test(addr)) { fail(t("e_email")); email.focus(); return; }
+      if (!pass) { fail(t("e_pw_empty")); pw.focus(); return; }
+      if (isUp && [...pass].length < PW_MIN) { fail(t("e_pw_short")); pw.focus(); return; }
+      if (new TextEncoder().encode(pass).length > PW_MAX_BYTES) { fail(t("e_pw_long")); pw.focus(); return; }
+      busy(go, true, label);
+      const r = await call("POST", isUp ? "/api/my/auth/signup" : "/api/my/auth/signin", { email: addr, password: pass, next: NEXT });
+      const err = r.body && r.body.error;
+      if (r.ok && r.body && (r.body.signedIn || !isUp)) { dropSession(); signedInThenSave(); return; }
+      if (r.ok) { sentView(addr); return; }
+      busy(go, false, label);
+      if (err === "invalid") { pw.value = ""; fail(t("e_invalid")); pw.focus(); return; }
+      if (err === "not_confirmed") { fail(t("e_not_confirmed")); resendButton(extra, addr); watchForSession(); return; }
+      if (err === "bad_password") { fail(t("e_pw_short")); pw.focus(); return; }
+      if (err === "weak_password") { fail(t("e_weak")); pw.focus(); return; }
+      if (err === "exists") { fail(t("e_exists")); return; }
+      if (err === "bad_email") { fail(t("e_email")); email.focus(); return; }
+      if (err === "captcha") { captchaFallback(extra); return; }
+      if (err === "send_failed") { fail(t("e_send")); return; }
+      fail(errText(r));
     });
   }
 
-  function codeView(addr) {
+  // after "Creează contul": the link is on its way; pressing it in this browser saves here (watchForSession)
+  function sentView(addr) {
     body.textContent = "";
-    el("p", "vms-sent", body, t("sent", { email: addr }));
-    const form = el("form", "vms-form", body);
-    form.noValidate = true;
-    const lab = el("label", "vms-field", form);
-    el("span", "", lab, t("code_l"));
-    const input = el("input", "vms-inp vms-code", lab);
-    input.name = "code"; input.inputMode = "numeric"; input.autocomplete = "one-time-code"; input.maxLength = 14; input.placeholder = "000000";
-    const go = el("button", "vms-btn vms-green", form, t("verify_save")); go.type = "submit";
-    input.focus();
-    let done = false;
-    // the e-mailed link opened in THIS browser signs it in: notice, and save
-    const timer = setInterval(async () => {
-      if (done) return;
-      dropSession();
-      const cur = await getSession();
-      if (cur && cur.signedIn && !done) { done = true; clearInterval(timer); signedInThenSave(); }
-    }, 4000);
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearMsg();
-      const digits = input.value.replace(/[\s-]/g, "");
-      if (!/^\d{6,10}$/.test(digits)) { fail(t("e_code_format")); input.focus(); return; }
-      go.disabled = true; go.textContent = t("working");
-      const r = await call("POST", "/api/my/auth/verify", { email: addr, code: digits });
-      if (r.ok) { done = true; clearInterval(timer); dropSession(); signedInThenSave(); return; }
-      go.disabled = false; go.textContent = t("verify_save");
-      const e2 = r.body && r.body.error;
-      fail(e2 === "invalid_code" ? t("e_code") : e2 === "bad_code" ? t("e_code_format") : errText(r));
-    });
+    el("p", "vms-sent", body, t("up_sent", { email: addr }));
+    const row = el("div", "vms-row", body);
+    resendButton(row, addr);
+    const back = el("button", "vms-btn vms-ghost", row, t("tab_in"));
+    back.type = "button";
+    back.addEventListener("click", () => accountForm("signin", addr));
+    watchForSession();
   }
 
   async function signedInThenSave() {

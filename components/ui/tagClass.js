@@ -6,6 +6,8 @@
 // sits on a coloured row.
 export const TAG_TONES = Object.freeze(["ok", "warn", "bad", "info"]);
 const TONES = new Set(TAG_TONES);
+/** The tone of an offer's status: a draft is quiet. */
+export const OFFER_TONE = Object.freeze({ sent: "info", won: "ok", lost: "bad" });
 
 /** The class list for a tag, for markup that cannot use the component (a string built in a loop, a table cell). */
 export function tagClass(tone, { outline = false, className = "" } = {}) {

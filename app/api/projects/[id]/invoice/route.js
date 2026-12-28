@@ -137,7 +137,7 @@ export async function POST(req, props) {
     if (!full) return NextResponse.json({ error: "not_found" }, { status: 404 });
     const inv = await projectInvoice(full, auth.co, { depositPct: dep });
     const r = await issueInvoiceFor({ sb, co: auth.co, project: full, inv, webhook: (ev, payload) => sendCrmWebhook(auth.co.id, ev, payload) });
-    if (!r.ok) return NextResponse.json({ error: "issue_failed" }, { status: 500 });
+    if (!r.ok) return NextResponse.json({ error: r.error === "staged" ? "staged" : "issue_failed" }, { status: r.error === "staged" ? 409 : 500 });
     invoiceNo = r.invoiceNo;
   }
 

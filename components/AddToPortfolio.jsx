@@ -48,6 +48,9 @@ function PortfolioCard({ projectId, lang, market, status, onAdded }) {
 
   useEffect(() => { load(); }, [load, status, market]);
 
+  // a home is not asked about a lender: the card shows once the workspace keeps a portfolio (Portfolios opens from the search and Settings)
+  if (!state?.portfolios?.length) return null;
+
   const marketName = wt(market === "UA" ? "ap_market_ua" : "ap_market_md", lang);
 
   async function done(res) {

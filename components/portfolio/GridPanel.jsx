@@ -25,9 +25,10 @@ import { namesList } from "../../lib/portfolioDisplay.js";
 import { num as fnum, dscr, pct } from "../../lib/portfolioFormat.js";
 import NumInput from "../NumInput.jsx";
 import { raionName } from "../../lib/mdRaions.js";
+import { mdDayKey } from "../../lib/tz.js";
 
 const GridMap = dynamic(() => import("./GridMap.jsx"), { ssr: false, loading: () => <div className="gr-map" /> });
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => mdDayKey(Date.now());
 
 export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin, scenario, groups = null, onRaw }) {
   const [busy, setBusy] = useState(null);           // null | "grid" | "cross"

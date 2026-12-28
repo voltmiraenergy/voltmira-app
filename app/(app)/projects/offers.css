@@ -1,0 +1,173 @@
+/* app/(app)/projects/offers.css — the Oferte page. The ground, the cards, the panel and the line at the bottom are the ones of
+ * Contacte (app/(app)/leads/contacts.css, loaded with it); here is what offers add: the band with the four stages, the price on a
+ * card, the send question, the offer in figures, its story, and the page of a firm with no offer yet. Everything stands under
+ * .ofs, the page's root: which of the two files a browser reads last changes from one visit to the next.
+ * Corners as on Contacte: cards and the band 8 px, tags 4 px. */
+.app .ofs { --db-card: 8px; --db-in: 6px; --db-tag: 4px; --of-band: #12291F; --of-on: #24493A; }
+html[data-theme="dark"] .app .ofs { --of-band: #1A3428; --of-on: #2B5744; }
+.app .ofs .of-page { container: ofp / inline-size; }
+.app .ofs .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ the stages with their sums */
+.app .ofs .of-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; border-radius: var(--db-card); overflow: hidden; background: var(--of-band); color: var(--ct-ink); }
+.app .ofs .of-st { position: relative; z-index: 0; display: grid; gap: 4px; align-content: center; min-width: 0; padding: 16px 12px 17px 34px; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.app .ofs .of-st:first-child { padding-left: 24px; }
+.app .ofs .of-st > span { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ct-soft); }
+.app .ofs .of-st > b { font: 700 23px/1.15 var(--font-d); letter-spacing: -.02em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app .ofs .of-st > small { font-size: 13.5px; line-height: 1.3; color: var(--ct-soft); font-variant-numeric: tabular-nums; }
+.app .ofs .of-st[data-stage="lost"] > b { color: var(--ct-soft); }
+/* the brand's slant between the stages: an offer moves from one to the next */
+.app .ofs .of-st + .of-st::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ct-line); transform: skewX(-18deg); }
+.app .ofs .of-st::after { content: ""; position: absolute; z-index: -1; inset: 0; transform: skewX(-18deg); background: transparent; transition: background-color .16s; }
+.app .ofs .of-st:first-child::after { left: -40px; }
+.app .ofs .of-st:last-child::after { right: -40px; }
+.app .ofs .of-st:hover::after { background: rgba(241, 239, 232, .07); }
+.app .ofs .of-st[aria-pressed="true"]::after { background: var(--of-on); border-bottom: 4px solid var(--ct-leaf); }
+.app .ofs .of-st[aria-pressed="true"] > :is(span, small) { color: #fff; }
+.app .ofs .of-st:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: var(--db-card); }
+@container ofp (max-width: 860px) { .app .ofs .of-st { padding: 14px 8px 15px 27px; } .app .ofs .of-st:first-child { padding-left: 18px; } .app .ofs .of-st > b { font-size: 18px; } }
+/* no room for four beside each other: two and two, straight */
+@container ofp (max-width: 640px) {
+  .app .ofs .of-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .ofs .of-st, .app .ofs .of-st:first-child { padding: 12px 10px 13px 16px; gap: 2px; }
+  .app .ofs .of-st::after, .app .ofs .of-st + .of-st::before { transform: none; }
+  .app .ofs .of-st:first-child::after { left: 0; } .app .ofs .of-st:last-child::after { right: 0; }
+  .app .ofs .of-st:nth-child(3)::before { display: none; } .app .ofs .of-st:nth-child(-n+2) { box-shadow: 0 1px 0 var(--ct-line); }
+}
+
+/* ------------------------------------------------------------------ above the cards */
+.app .ofs .of-map { height: 42px; padding: 0 16px; font-size: 14px; background: var(--paper-2) !important; }
+/* with an offer open on a small laptop the words above the list keep their place, and the map goes by its picture */
+@container ofp (max-width: 760px) { .app .ofs .of-map { width: 42px; padding: 0; justify-content: center; } .app .ofs .of-map span { display: none; } .app .ofs .cts-tools .cts-find { width: 214px; } }
+/* one amber on the screen: with an offer open it is that offer's next step, and the button up here steps back */
+.app .ofs .of-new { gap: 7px; height: 42px; padding: 0 16px; border: 1px solid transparent; font-size: 14px; white-space: nowrap; transition: background-color .25s, border-color .25s, color .25s, transform .14s; }
+.app .ofs.open .of-new { background: var(--paper-2) !important; border-color: var(--line); color: var(--ink) !important; }
+.app .ofs.open .of-new:hover { border-color: var(--green); color: var(--green) !important; }
+.app .ofs .of-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; min-height: 40px; padding: 20px 0 8px; }
+.app .ofs section:first-of-type > .of-cap { padding-top: 16px; }
+.app .ofs .cts-body .of-cap h2 { padding: 0; }
+.app .ofs .of-tools { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+.app .ofs .of-tools .ct-link { padding-block: 10px; }
+.app .ofs .of-sort { position: relative; display: inline-flex; align-items: center; color: var(--ink-soft); }
+.app .ofs .of-sort select { appearance: none; height: 40px; padding: 0 24px 0 8px; margin-right: -4px; border: 0; border-radius: var(--btn-r,6px); background: none; color: inherit; font: 500 14px/1 var(--font-b); text-align: right; text-align-last: right; cursor: pointer; }
+.app .ofs .of-sort select:hover { color: var(--ink); }
+.app .ofs .of-sort option { color: var(--ink); background: var(--paper-2); }
+.app .ofs .of-sort svg { position: absolute; right: 0; pointer-events: none; }
+/* several at once: the bar stays on the screen while the list is gone through */
+.app .ofs .of-many { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 16px; padding: 11px 0; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+.app .ofs .of-many > b { margin-right: 8px; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.app .ofs .of-many .dx-btn { height: 40px; padding: 0 15px; font-size: 14px; }
+.app .ofs .of-many .ct-link { margin-left: auto; padding-inline: 6px; }
+
+/* ------------------------------------------------------------------ the cards */
+.app .ofs .cc-grid > li { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+/* the picture, the client, and what it is worth at the right */
+.app .ofs .cc-top { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 2px 13px; }
+.app .ofs .cc-top > :first-child { grid-row: auto; }
+.app .ofs .cc-top > div { display: block; }
+.app .ofs .cc-top p { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a very long name ends in "…" here; the offer's page has it whole */
+.app .ofs .cc h3 { overflow-wrap: anywhere; }
+.app .ofs .cc h3 button { display: inline-block; max-width: 100%; vertical-align: top; }
+.app .ofs .cc h3 button span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .ofs .oc-roof { display: block; border-radius: var(--db-card); background: #24493A; }
+.app .ofs .oc-roof path { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.app .ofs .oc-roof .ring { fill: rgba(255, 255, 255, .1); stroke: #FFD54A; stroke-width: 1.5; }
+.app .ofs .oc-roof .pv { fill: #1E3A5F; stroke: #CFE3FF; stroke-width: .35; }
+.app .ofs .oc-market { padding: 1px 6px; border-radius: var(--db-tag); background: var(--paper); color: var(--ink-soft); font: 600 12px/1.4 var(--font-b); letter-spacing: 0; vertical-align: 2px; }
+.app .ofs .oc-sum { text-align: right; white-space: nowrap; }
+.app .ofs .oc-sum b { display: block; font: 700 17.5px/1.25 var(--font-d); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.app .ofs .oc-sum small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.app .ofs .oc-mid { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 10px 0 0 53px; min-height: 28px; }
+.app .ofs .oc.now:not(.choosing) .oc-mid { margin-bottom: 13px; }
+/* what the client did with it, who has it */
+.app .ofs .of-line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.app .ofs .of-line svg { margin-top: 2.5px; color: var(--muted); }
+.app .ofs .of-line b { font-weight: 650; color: var(--ink); }
+.app .ofs .of-line:is(.k-live, .k-hot, .k-asked, .k-call) :is(b, svg) { color: var(--amber-ink); }
+.app .ofs .of-line.k-no :is(b, svg) { color: var(--red); }
+.app .ofs .of-line.k-won :is(b, svg) { color: var(--green); }
+.app .ofs .of-line:is(.k-again, .k-fresh) :is(b, svg) { color: var(--blue); }
+.app .ofs .of-by { flex: none; display: grid; place-items: center; }
+.app .ofs .of-by i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green-tint); color: var(--green); font: normal 650 12px/1 var(--font-b); letter-spacing: -.02em; }
+.app .ofs .cc-acts { align-items: center; flex-wrap: wrap; }
+/* the initials give their place up to the buttons, whole: where the circle does not fit it falls to a second line, out of sight */
+.app .ofs .cc-acts .of-by { display: flex; flex-wrap: wrap; justify-content: flex-end; flex: 1 1 0; min-width: 0; max-width: 29px; height: 28px; margin-left: auto; overflow: hidden; }
+.app .ofs .cc-acts .of-by::before { content: ""; flex: none; width: 1px; height: 28px; }
+.app .ofs .cc-acts .of-by + .cc-dots { margin-left: 0; }
+.app .ofs .oc-tick { display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; }
+.app .ofs .oc-tick input { width: 21px; height: 21px; accent-color: var(--green); cursor: pointer; }
+@container cards (max-width: 940px) { .app .ofs .cc-acts { gap: 6px; } .app .ofs .cc-acts .dx-btn:not(.cc-dots) { padding: 0 10px; } .app .ofs .cc-acts .dx-btn:not(.cc-dots, .primary) svg { display: none; } }
+
+/* ------------------------------------------------------------------ the offer's page */
+.app .ofs a.ct-n { text-decoration: none; }
+.app .ofs :is(.of-ask, .of-story) > p { margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.app .ofs .of-ask > .ct-link { min-width: 44px; margin: 4px 0 -12px; text-align: left; }
+.app .ofs .of-ask h3 { font: 700 18px/1.25 var(--font-d); letter-spacing: -.012em; }
+.app .ofs .of-later .ct-pick { margin-top: 0; }
+.app .ofs .of-later .ct-pick p { font: 700 18px/1.25 var(--font-d); letter-spacing: -.012em; }
+.app .ofs .of-off dd { font-size: 19px; }
+.app .ofs .of-off dd small { display: block; margin-top: 3px; font: 400 13.5px/1.4 var(--font-b); letter-spacing: 0; color: var(--muted); }
+.app .ofs .of-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.app .ofs .of-links .dx-btn { height: 42px; padding: 0 14px; font-size: 14px; }
+.app .ofs .of-links .dx-btn.icon { width: 42px; padding: 0; }
+.app .ofs .of-story ol { list-style: none; margin-top: 7px; }
+.app .ofs .of-story li { display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 14px; padding: 7px 0; font-size: 14.5px; line-height: 1.4; }
+.app .ofs .of-story time { font-size: 13.5px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .ofs .of-note { white-space: pre-line; font-weight: 400; }
+
+/* ------------------------------------------------------------------ a firm with no offer yet */
+.app .ofs .of-none { padding: 22px 0 40px; }
+.app .ofs .of-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); border-radius: var(--db-card); overflow: hidden; background: var(--of-band); color: var(--ct-ink); }
+.app .ofs .of-first > div { align-self: center; padding: 44px 24px 48px 44px; }
+.app .ofs .of-first h2 { max-width: 14ch; font: 700 40px/1.08 var(--font-d); letter-spacing: -.032em; color: #fff; text-wrap: balance; }
+.app .ofs .of-first p { margin-top: 14px; max-width: 36ch; font-size: 17px; line-height: 1.5; color: var(--ct-soft); text-wrap: pretty; }
+.app .ofs .of-first .dx-new { height: 48px; margin-top: 26px; padding: 0 20px; font-size: 15.5px; }
+/* the phone stands behind the lower edge, on the brand's slant */
+.app .ofs .of-first figure { position: relative; height: 430px; overflow: hidden; }
+.app .ofs .of-first figure::before { content: ""; position: absolute; inset: 0 -40% 0 74px; background: var(--of-on); border-left: 3px solid var(--ct-leaf); transform: skewX(-18deg); }
+.app .ofs .of-first img { position: absolute; left: 50%; top: 44px; width: 282px; max-width: none; height: auto; transform: translateX(-50%); filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .42)); }
+.app .ofs .of-none ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding: 26px 0 0; counter-reset: s; }
+.app .ofs .of-none li { position: relative; padding-left: 40px; counter-increment: s; }
+.app .ofs .of-none li::before { content: counter(s); position: absolute; left: 0; top: 0; font: 700 26px/1 var(--font-d); color: var(--green); font-variant-numeric: tabular-nums; }
+.app .ofs .of-none li b { display: block; font: 700 17.5px/1.3 var(--font-d); letter-spacing: -.012em; }
+.app .ofs .of-none li span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.app .ofs .of-none > small { display: block; margin-top: 24px; font-size: 13.5px; color: var(--muted); }
+
+/* ------------------------------------------------------------------ a phone or a tablet */
+@media (max-width: 1023px) {
+  .app .ofs :is(.of-map, .of-new) { flex: none; width: 46px; height: 46px; padding: 0; justify-content: center; }
+  .app .ofs :is(.of-map, .of-new) span { display: none; }
+  .app .ofs .of-band { margin-top: 14px; }
+  .app .ofs :is(.of-sort select, .of-tools .ct-link, .of-links .dx-btn, .of-many .dx-btn) { height: 44px; }
+  .app .ofs .of-links .dx-btn.icon { width: 46px; }
+  .app .ofs .cts-tools .cts-find { width: auto; }
+  .app .ofs .oc-tick { width: 44px; height: 44px; margin: -2px; }
+}
+@media (max-width: 767px) {
+  .app .ofs .of-first { grid-template-columns: minmax(0, 1fr); }
+  .app .ofs .of-first > div { padding: 26px 20px 4px; }
+  .app .ofs .of-first h2 { font-size: 25px; }
+  .app .ofs .of-first p { font-size: 16px; }
+  .app .ofs .of-first .dx-new { width: 100%; justify-content: center; }
+  .app .ofs .of-first figure { height: 300px; }
+  .app .ofs .of-first figure::before { display: none; }
+  .app .ofs .of-first img { top: 30px; width: 240px; }
+  .app .ofs .of-none ol { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 20px; }
+}
+@media (max-width: 767px) {
+  /* four of them: two and two, the last beside the PDF */
+  .app .ofs .of-links:has(> :nth-child(4)) > .dx-btn { flex: 1 1 auto; padding: 0 10px; }
+  .app .ofs .of-links:has(> :nth-child(4)) > .dx-btn:nth-child(-n+2) { flex-basis: calc(50% - 4px); }
+}
+@media (max-width: 420px) {
+  .app .ofs .cc-acts .of-by { display: none; }
+  .app .ofs .cc-acts .of-by + .cc-dots { margin-left: auto; }
+  .app .ofs .oc-mid { margin: 12px 0 0; }
+  .app .ofs .cc-top { gap: 2px 12px; }
+  .app .ofs .oc-sum b { font-size: 16.5px; }
+  .app .ofs .oc-sum small { font-size: 13px; }
+}
+/* the narrowest phones: three buttons still keep one row */
+@media (max-width: 380px) { .app .ofs .cc-acts { gap: 6px; } .app .ofs .cc-acts .dx-btn:not(.cc-dots) { padding: 0 7px; font-size: 13px; } .app .ofs .cc-acts .dx-btn:not(.cc-dots) svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { .app .ofs :is(.of-st::after, .of-new) { transition: none !important; } }

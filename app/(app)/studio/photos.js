@@ -9,12 +9,12 @@
 // sends it to the workspace like the rest of Studio (studio-sync.js), so a
 // photo taken on a roof with no signal is kept and reaches the office later.
 import { readJSON, writeJSON } from "./jobs-data.js";
-import { queueWrite, PHOTO_PREFIX } from "./studio-sync.js";
-import { idbGet, idbSet } from "../../../lib/idbStore.js";
+import { queueWrite, queueDelete, PHOTO_PREFIX } from "./studio-sync.js";
+import { idbGet, idbSet, idbDel } from "../../../lib/idbStore.js";
 
 export const photoKey = (jobId, group) => `${PHOTO_PREFIX}${jobId}_${group}`;
 
-export function readImageAsDataUrl(file, maxDim = 480) {
+export function readImageAsDataUrl(file, maxDim = 800) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type?.startsWith("image/")) { reject(new Error("not_an_image")); return; }
     const reader = new FileReader();
@@ -59,4 +59,14 @@ export function savePhotos(jobId, group, list) {
     try { localStorage.removeItem(key); } catch { /* storage disabled */ }
     queueWrite(key, list);
   });
+}
+
+/** Every photo of a job, on the device and in the workspace: the job is deleted. */
+export function clearJobPhotos(jobId) {
+  for (const group of ["site-roof", "site-board", "site-meter", "site-access", "install"]) {
+    const key = photoKey(jobId, group);
+    idbDel(key).catch(() => {});
+    try { localStorage.removeItem(key); } catch { /* storage disabled */ }
+    queueDelete(key);
+  }
 }

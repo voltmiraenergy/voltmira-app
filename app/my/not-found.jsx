@@ -21,7 +21,7 @@ export default async function MyNotFound() {
             <Link className="btn btn-amber" href={PATHS.home}>{t("nf_home")}</Link>
             <Link className="btn btn-ghost" href={PATHS.analyses}>{t("nav_analyses")}</Link>
           </>
-        ) : <Link className="btn btn-amber" href={PATHS.login}>{t("login_verify")}</Link>}
+        ) : <Link className="btn btn-amber" href={PATHS.login}>{t("login_in_btn")}</Link>}
       </div>
     </div>
   );

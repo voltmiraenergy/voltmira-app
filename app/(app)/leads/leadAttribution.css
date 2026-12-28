@@ -1,0 +1,17 @@
+/* app/(app)/leads/leadAttribution.css — where the contacts come from (LeadAttribution.jsx), in Activity under Figures */
+.app .ld-attr { padding: 22px 22px 16px; }
+.app .ld-attr-h { font-family: var(--dx-d); font-size: 15px; font-weight: 700; color: var(--ink); }
+.app .ld-attr-sum { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.app .ld-attr-mix { display: flex; gap: 2px; height: 6px; margin: 12px 0 6px; border-radius: 0; overflow: hidden; }
+.app .ld-attr-mix i { display: block; min-width: 4px; }
+.app .ld-attr-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.app .ld-attr-t thead th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; padding: 6px 0 4px; }
+.app .ld-attr-t thead th:first-child { text-align: left; }
+.app .ld-attr-t tbody tr + tr { border-top: 1px solid var(--line); }
+.app .ld-attr-t tbody th { text-align: left; font-weight: 600; color: var(--ink); padding: 7px 0; display: flex; align-items: center; gap: 8px; }
+.app .ld-attr-t tbody th i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.app .ld-attr-t td { text-align: right; padding: 7px 0 7px 12px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; width: 1%; }
+.app .ld-attr-t td:nth-child(2) { color: var(--ink); font-weight: 700; }
+.app .ld-attr-t td.on { color: var(--green); font-weight: 650; }
+.app .ld-attr .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) { .app .ld-attr { padding: 16px 16px 12px; } }

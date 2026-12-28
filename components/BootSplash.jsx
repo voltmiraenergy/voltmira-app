@@ -26,7 +26,7 @@ html.is-standalone .vm-boot{display:flex}
   opacity:0;transform:translateY(6px);animation:vm-boot-up .4s ease-out .5s forwards}
 .vm-boot-name b{color:${LOGO_GREEN};font-weight:800}
 .vm-boot-band{display:flex;gap:4px;width:120px;height:4px}
-.vm-boot-band i{flex:1;border-radius:99px;background:rgba(20,42,33,.1);overflow:hidden;position:relative}
+.vm-boot-band i{flex:1;border-radius:0;background:rgba(20,42,33,.1);overflow:hidden;position:relative}
 .vm-boot-band i::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;animation:vm-boot-fill .3s ease-out forwards}
 .vm-boot-band i:nth-child(1)::after{background:#C4543B;animation-delay:.6s}
 .vm-boot-band i:nth-child(2)::after{background:#E89B2D;animation-delay:.8s}

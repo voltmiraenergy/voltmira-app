@@ -151,19 +151,19 @@ export default function FeeSimulator({ lang, month }) {
         .app .fs-kw b{font-variant-numeric:tabular-nums;min-width:48px}
         .app .fs-check{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer}
         .app .fs-check input{width:17px;height:17px;accent-color:var(--green)}
-        .app .fs-time{display:grid;gap:10px;padding:14px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+        .app .fs-time{display:grid;gap:10px;padding:14px;border-radius:0;background:var(--paper);border:1px solid var(--line)}
         .app .fs-now{display:flex;align-items:baseline;gap:10px}
         .app .fs-now span{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0}
         .app .fs-now b{font-size:18px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
         .app .fs-slider{width:100%}
         .app .fs-marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-        .app .fs-mark{display:grid;gap:2px;text-align:left;padding:7px 9px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.25;cursor:pointer}
+        .app .fs-mark{display:grid;gap:2px;text-align:left;padding:7px 9px;border-radius:0;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.25;cursor:pointer}
         .app .fs-mark small{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
         .app .fs-mark.past{color:var(--ink)}
         .app .fs-mark.on{border-color:var(--amber);background:var(--amber-tint);color:var(--ink)}
         .app .fs-mark:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
         .app .fs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px}
-        .app .fs-box{display:grid;align-content:start;gap:8px;padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--card);min-width:0}
+        .app .fs-box{display:grid;align-content:start;gap:8px;padding:14px;border-radius:0;border:1px solid var(--line);background:var(--card);min-width:0}
         .app .fs-box h3{margin:0;font-size:13px;font-weight:700;color:var(--muted);text-transform:none}
         .app .fs-amt{margin:0;display:flex;align-items:baseline;gap:8px}
         .app .fs-amt b{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -171,7 +171,7 @@ export default function FeeSimulator({ lang, month }) {
         .app .fs-chip{justify-self:start}
         .app .fs-why{margin:0;font-size:13px;line-height:1.5;color:var(--ink)}
         .app .fs-can{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-        .app .fs-can li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding:7px 9px;border-radius:6px;background:var(--paper)}
+        .app .fs-can li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding:7px 9px;border-radius:0;background:var(--paper)}
         .app .fs-can li svg{color:var(--green)}
         .app .fs-can li b{font-size:12px;color:var(--green)}
         .app .fs-can li.shut{background:color-mix(in srgb,var(--red) 8%,var(--card))}
@@ -180,10 +180,10 @@ export default function FeeSimulator({ lang, month }) {
         .app .fs-mails li{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
         .app .fs-mails li svg{margin-top:2px;color:var(--muted)}
         .app .fs-mails small{display:block;font-size:11px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
-        .app .fs-st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
-        .app .fs-st-i{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--paper-2);color:var(--green);border:1px solid var(--line)}
+        .app .fs-st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:0;border:1.5px dashed color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-tint) 45%,transparent)}
+        .app .fs-st-i{display:grid;place-items:center;width:30px;height:30px;border-radius:0;background:var(--paper-2);color:var(--green);border:1px solid var(--line)}
         .app .fs-st-tx{display:grid;gap:2px;font-size:13px;line-height:1.45;color:var(--ink)}
-        .app .fs-st-tx code{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--paper-2)}
+        .app .fs-st-tx code{font-size:12px;font-weight:700;padding:1px 6px;border-radius:0;background:var(--paper-2)}
         .app .fs-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
         .app .fs-acts .btn{display:inline-flex;align-items:center;gap:6px}
         .app .fs-note{margin:-6px 0 0;font-size:12.5px;color:var(--muted)}

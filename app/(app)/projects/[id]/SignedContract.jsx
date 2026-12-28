@@ -19,11 +19,11 @@ export default function SignedContract({ signed, lang = "en" }) {
   const device = String(signed.signedUa || "").replace(/^Mozilla\/[\d.]+ \(/, "").split(")")[0].slice(0, 60);
 
   return (
-    <section className="card" style={{ marginTop: 16, borderColor: "var(--green)" }}>
+    <section className="card" style={{ borderColor: "var(--green)" }}>
       <h3 style={{ marginTop: 0 }}>{t("sc_signed_title", lang)}</h3>
 
       {signed.signature ? (
-        <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "#fff",
+        <div style={{ border: "1px solid var(--line)", borderRadius: 0, background: "#fff",
           padding: 12, display: "grid", placeItems: "center", minHeight: 90 }}>
           <img src={signed.signature} alt="" style={{ maxWidth: "100%", maxHeight: 160 }} />
         </div>
@@ -39,7 +39,7 @@ export default function SignedContract({ signed, lang = "en" }) {
           {t("sc_audit", lang, { ip: signed.signedIp || emptyText(lang) })}{device ? `, ${device}` : ""}
         </div>
       )}
-      <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: signed.qualified?.simulated ? "var(--amber-ink, #8A5A0F)" : "var(--text)" }}>
+      <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: signed.qualified?.simulated ? "var(--amber-ink, #8A5A0F)" : "var(--ink)" }}>
         {t(signed.level === "qualified" ? (signed.qualified?.simulated !== false ? "sc_level_simulated" : "sc_level_qualified") : "sc_level_simple", lang)}
       </div>
       {signed.qualified && (

@@ -1,0 +1,184 @@
+/* public/landing/v20/app.css: VoltMira's public pages in the homepage's look (design v20, public/landing/v20/home20.css), 2026-12-23.
+   Brought from the backup voltmira-backup-2026-12duet (its app.css of 2026-12-22), the look only: its calculation and wording changes were
+   not taken, and the logo keeps its one exact drawing (lib/Logo.jsx; on the dark footer: Volt #EDF2EC, Mira #3FAE6A).
+   Loaded LAST on every page with the site's header (Discover, Verify, Sun, Insights, FAQ, Methodology, About, Site map), after site.css,
+   brand.css, tools.css and verify.css, so it changes how things look and never what they do: no markup, id or script depends on it, except
+   the one line under Verify's buttons (.vx-alt).
+   Warm paper behind, white cards with a hairline and square corners (since 2026-12-24), deep teal ink, orange for the one key action, buttons and
+   fields with a small corner, var(--btn-r,6px) (since 2026-12-26), a
+   frosted paper bar, the deep forest footer, and the first screen of each page on a photograph under the sign-in pages' shade. */
+:root{
+  --paper:#FFFFFF; --paper-2:#F4F3EE; --sand:#F4F3EE; --vfill:#F4F3EE;
+  --ink:#16272A; --ink-2:#2A3734; --muted:#5E6A66; --faint:#7F8B84;
+  --forest:#133026; --forest-2:#1A3D31; --green:#2E7D5B; --green-tint:#E7EFEA;
+  --amber:#E88B42; --amber-2:#EE9A57; --amber-ink:#1E1307; --amber-tint:#FBEBDD;
+  --line:#DEDBD1; --line-2:#CBC7BA;
+  --r-ctl:var(--btn-r,6px); --r-card:0; --r-big:0;
+  --v20-shadow:0 1px 0 rgba(22,39,42,.04),0 24px 48px -32px rgba(22,39,42,.35);
+  --v20-shade:linear-gradient(90deg,rgba(6,18,20,.78) 0,rgba(6,18,20,.5) 48%,rgba(6,18,20,.2) 82%),linear-gradient(180deg,rgba(6,18,20,.3) 0,rgba(6,18,20,0) 35%,rgba(6,18,20,.45) 100%);
+  /* the homepage's page width (home20.css), so the bar, the footer and the page under them stand in the same place on every page:
+     with the site's own 1200px the logo moved 20px each time a visitor went from the homepage to another page (2026-12-23) */
+  --max:1240px; --pad:clamp(20px,5vw,72px);
+}
+body,.vp{background:var(--paper-2);color:var(--ink-2)}
+::selection{background:var(--amber);color:var(--amber-ink)}
+h1,h2,h3,.d2,.d3,.dc-h,.vh1,.vh2{color:var(--ink)}
+
+/* ---------- the bar: the homepage's, frosted paper */
+.nav{background:rgba(244,243,238,.9) !important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(22,39,42,.08);box-shadow:none !important}
+.nav-links>a,.nv-btn{color:var(--ink-2)}
+.nav-links>a::after,.nv-btn::after{background:var(--amber)}
+.nv-me,.lang-btn,.burger{border-radius:var(--btn-r,6px) !important;background:rgba(255,255,255,.7);border-color:rgba(22,39,42,.16) !important}
+.nv-panel{border-radius:0;border:1px solid var(--line);box-shadow:var(--v20-shadow)}
+.lang-menu{border-radius:0}
+.nav-cta{color:var(--amber-ink) !important}
+@media (max-width:1019px){.nav.open .nav-links{background:var(--paper-2)}}
+/* the frost makes the bar the box that anything fixed inside it is placed in, and the phone's menu sheet is fixed inside it: with the frost on,
+   the open sheet was a 33px strip (found 2026-12-23). While the menu is open the bar is solid paper, which the sheet covers the page with anyway */
+.nav.open{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--paper-2) !important}
+
+/* ---------- buttons and fields: one small corner for all of them; orange is the one key action */
+.btn{border-radius:var(--btn-r,6px) !important}
+/* a button the page has hidden stays hidden: .btn's own display beat the browser's [hidden], so Verify's "Choose files" showed (and in
+   orange, beside "Type the numbers") where reading files is not switched on (found 2026-12-23) */
+.btn[hidden]{display:none !important}
+.btn-amber{background:var(--amber);color:var(--amber-ink);box-shadow:0 10px 22px -12px rgba(232,139,66,.95) !important}
+.btn-amber:hover{background:#DB7A30;color:var(--amber-ink)}
+.btn-ghost,.btn-light{background:rgba(255,255,255,.75);color:var(--ink);border:1px solid rgba(22,39,42,.24)}
+.btn-ghost:hover,.btn-light:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#0F1E21}
+.inp,select.inp,textarea.inp{border-radius:var(--btn-r,6px) !important;border-color:var(--line-2);background:#fff}
+.inp:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(46,125,91,.14)}
+.seg{border-radius:calc(var(--btn-r,6px) + 2px) !important;background:var(--green-tint)}
+.seg button{border-radius:var(--btn-r,6px) !important}
+.seg button:focus-visible{outline-offset:-3px} /* the ring inside its own half: outside it ran over the other one */
+
+/* ---------- cards and panels: white on paper, soft corners, one soft shadow for what you work in */
+/* (not the Sun page's instrument, .dial: that page is a night sky of its own and keeps its dark panel) */
+.est,.sheet,.receipt,.dates,.vstep{border-radius:0 !important;background:#fff;border:1px solid var(--line);box-shadow:var(--v20-shadow) !important}
+/* on a phone a step of the offer check has no frame of its own: verify.css takes it away there together with the space at its sides, and
+   the frame above, put back at every width, stood right on the words (found 2026-12-24) */
+@media screen and (max-width:480px){
+  .vstep{background:transparent;border:0;box-shadow:none !important}
+  /* its note and its compass are filled with the page's own colour: on the bare page they need white to be seen as boxes */
+  .vstep .vnote:not(.vnote-warn),.vstep .compass{background:#fff}
+}
+.dial{border-radius:0 !important}
+.roof,.vx-fig picture,.hero-photo{border-radius:0 !important;overflow:hidden}
+.peek{border-radius:0 !important}
+.way,.pvp,.pv-doc,.rv-more,.ln,.cktech,.cmx-box,.scope,.kc,.rs-tile{border-radius:0 !important;border-color:var(--line)}
+/* two boxes that are buttons: a choice in the offer check, an example offer to open */
+.demo-card,.pk{border-radius:var(--btn-r,6px) !important;border-color:var(--line)}
+.drop{border-radius:0 !important;background:var(--paper-2);border-color:var(--line-2)}
+.way-quick,.sendbox,.rbox,.rs-panel,.compass{border-radius:0 !important}
+/* the estimate's four figures are cells divided by hairlines, not cards: they keep square corners */
+.opt-r.is-rec{border-radius:0}
+.sheet-tag,.st,.pill{border-radius:0 !important}
+.dc-have a,.lnk{color:var(--green)}
+/* the brand's type rule everywhere: no capitals, no tracking on small labels */
+.sheet-tag,.peek-tag,.opt-head,.opt-head [role="columnheader"],.st,.pill,.tag,.badge{text-transform:none !important;letter-spacing:0 !important}
+/* ...the Sun instrument's small labels too (sun.css sets them in mono capitals); it stays dark, only the type changes */
+.dial-per,.dial-clock span,.dial-facts dt,.dial-pw .label,.dial-time label,.dial-months .label{font-family:var(--f, Inter, system-ui, sans-serif);font-weight:600;text-transform:none;letter-spacing:0}
+.dial-per{font-size:.84rem}
+.dial-clock span{font-size:.86rem}
+.dial-facts dt{font-size:.78rem}
+.dial-pw .label{font-size:.76rem}
+.dial-time label{font-size:.84rem}
+.dial-months .label{font-size:.86rem}
+/* the month initials under the bars: "Jan", "ian", "янв" become "Jan", "Ian", "Янв" (the browser's short month names) */
+.mb{font-family:var(--f, Inter, system-ui, sans-serif);font-weight:600;font-size:.7rem;letter-spacing:0;text-transform:capitalize}
+.mb u{text-decoration:none}
+/* on a phone twelve short names do not fit side by side ("Февр", "Март" and "Апр" ran into each other): the first letter alone, and
+   figures small enough to keep apart */
+@media (max-width:480px){.mb{font-size:.74rem}.mb u{display:none}.mb b{font-size:.64rem;letter-spacing:-.01em}}
+/* the page-wide green label would sit on the night sky at about 3:1; on the instrument the small labels stay light */
+.dial .label{color:var(--on-night-2, rgba(236,242,236,.74)) !important}
+
+/* ---------- Verify's steps */
+.steps li{border-radius:0}
+.steps [aria-current="step"],.steps .is-on{color:var(--ink)}
+
+/* ---------- the small line above a heading: the leaning orange stroke, as on the homepage and the sign-in pages */
+.kicker,.vx-kicker{display:inline-flex !important;align-items:center;gap:10px;font:600 1rem/1.2 var(--fd) !important;color:var(--ink) !important}
+.kicker::before,.vx-kicker::before{content:"" !important;display:block !important;flex:none;width:4px;height:18px;border-radius:0;background:var(--amber) !important;transform:skewX(-18deg);position:static !important}
+.label{color:var(--green) !important}
+/* on a dark ground (the Sun page's night sky) the small line is white */
+.kicker.on-dark{color:#fff !important}
+
+/* ---------- the first screen of a page, on a photograph under the shade (a plain picture first, for browsers without image-set) */
+.vx-hero{background:transparent !important}
+.ph,main .dc,.vx-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:#0C201A !important}
+.ph::before,main .dc::before,.vx-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--v20-shade)}
+.ph::after,main .dc::after,.vx-hero::after{content:"";position:absolute;inset:0;z-index:-2;background:#0C201A url(/landing/v17/photo/canopy-1800.webp) 72% 45% / cover no-repeat;background:#0C201A image-set(url(/landing/v17/photo/canopy-1800.avif) type("image/avif"),url(/landing/v17/photo/canopy-1800.webp) type("image/webp")) 72% 45% / cover no-repeat}
+main .dc::after{background-image:url(/landing/v15/photo/array-1800.webp);background-image:image-set(url(/landing/v15/photo/array-1800.avif) type("image/avif"),url(/landing/v15/photo/array-1800.webp) type("image/webp"));background-position:60% 50%}
+.vx-hero::after{background-image:url(/landing/v15/photo/bldg-1800.webp);background-image:image-set(url(/landing/v15/photo/bldg-1800.avif) type("image/avif"),url(/landing/v15/photo/bldg-1800.webp) type("image/webp"));background-position:50% 55%}
+.ph{padding:calc(68px + clamp(70px,9vw,140px)) 0 clamp(64px,7vw,110px) !important}
+.ph .kicker,.dc .kicker,.vx-kicker{color:#fff !important}
+.ph-h,.dc-h,.vh1{color:#fff !important;letter-spacing:-.03em !important}
+.ph .lead,.dc .lead,.vx-hero .lead,.vx-facts li{color:rgba(255,255,255,.9) !important}
+.ph a:not(.btn){color:#fff}
+/* a page with a photograph of its own in its first screen (Insights: Orheiul Vechi) shows that one, under the same shade, with its credit
+   in a corner above the shade */
+.ph .ph-pic{position:absolute;inset:0;z-index:-2;height:auto;margin:0}
+.ph:has(.ph-pic)::after{display:none}
+.ph .ph-credit{position:absolute;right:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)));bottom:14px;z-index:1;margin:0;padding:5px 9px;border-radius:0;background:rgba(8,14,11,.5);font-family:var(--f);letter-spacing:0}
+/* the questions start a breath below the photograph, not on its edge */
+.ph + .rd,.ph + .sm-body{padding-top:clamp(28px,3.6vw,52px)}
+.page-insights .ph + .europe{padding-top:clamp(44px,5.6vw,84px)}
+
+/* Discover: the form stays white on the photograph; the example photograph beside it gives way to it */
+main .dc{padding-bottom:clamp(56px,7vw,100px) !important}
+.dc .dc-grid{grid-template-columns:minmax(0,44rem) !important}
+.dc .dc-fig{display:none !important}
+.dc .est{box-shadow:0 30px 60px -30px rgba(0,0,0,.55) !important;border:0}
+.dc .dc-have{color:rgba(255,255,255,.88)}
+.dc .dc-have a{color:#fff;border-color:rgba(255,255,255,.6)}
+
+/* Verify: the offer label stands on the photograph by itself */
+.vx-hero{padding-bottom:clamp(56px,7vw,100px) !important}
+.vx-fig picture{display:none !important}
+.vx-fig{display:block !important;max-width:460px}
+.vx-peek{position:static !important;width:100% !important;transform:none !important;margin:0 !important;box-shadow:0 30px 60px -30px rgba(0,0,0,.6) !important}
+.vx-facts li::before{color:var(--amber) !important}
+.vx-hero .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.62)}
+.vx-hero .btn-ghost:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+/* the way to Discover for someone with no offer yet */
+.vx-alt{margin:18px 0 0;font-size:1rem;line-height:1.5;color:rgba(255,255,255,.82)}
+.vx-alt a{margin-left:4px;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:4px;transition:text-decoration-color .2s}
+.vx-alt a:hover{text-decoration-color:var(--amber)}
+
+/* ---------- the footer: the homepage's deepest forest, the logo in its one drawing for dark grounds, small headings without capitals */
+footer{background:#0C201A !important}
+footer .logo b{color:#EDF2EC}
+footer .logo .wm-2{color:#3FAE6A}
+footer .ft-col h4{font:600 .86rem/1.3 var(--f, Inter, system-ui, sans-serif);letter-spacing:0;text-transform:none}
+/* on a tablet the three groups of links stand side by side under the brand, instead of one long column (2026-12-23); the contact group is
+   the widest (the e-mail address cannot wrap). Up to 1139px: the site's four columns (from 860px) left the address 47px past its column at
+   860px, and past it until about 1135px, which also pushed the page sideways */
+@media (min-width:600px) and (max-width:1139px){
+  footer .ft-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:32px clamp(16px,3vw,28px)}
+  footer .ft-brand{grid-column:1/-1}
+}
+
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* corners for the older stylesheets these pages still load before this one (v12 site, tools, pages, insights, sun and addrpick; v14
+   brand). Their var(--r-*) corners follow the tokens above; these are the ones written out in pixels, set again with the same selector
+   later in the cascade. What only holds something is square (2026-12-24); what is pressed or typed into has the button corner, and the
+   sun slider's track is round like its knob (2026-12-26). */
+.vm,.pill,.st,.nav-links>a::after,.nv-btn::after,.nv-panel,.burger i,.lf,.lang-menu,.nav-in,
+.nav.open .nav-links,.credit-on-photo,.est,.sheet,.receipt,.dates,.roof,.peek,.dial,
+.pv-list li::before,.hero-cap::before,.sheet-tag,.scale-track,.scale-range,.lg .sw,.opt-r.is-rec,.meter i,
+.sheet.loading .sk,.bcard,.bq,.bflags li.ok::before,.sel-cur,.eu-photo .credit,.eu-b,.eu-b i,.mb i,.ac-list,.ac-map{border-radius:0}
+:focus-visible,.nv-item,.lang-opt,.lang-btn,.burger,.btn,.inp,.seg button,.dial-chips button,#dialT:focus-visible,.sun-back:focus-visible,
+.ac-list li{border-radius:var(--btn-r,6px)}
+.seg{border-radius:calc(var(--btn-r,6px) + 2px)}
+#dialT::-webkit-slider-runnable-track{border-radius:999px}
+#dialT::-moz-range-track{border-radius:999px}
+#dialT::-moz-range-progress{border-radius:999px}
+/* the address map: Leaflet's own stylesheet loads after this one, so body outranks it */
+body .leaflet-bar a,body .leaflet-bar a:first-child,body .leaflet-bar a:last-child,
+body .leaflet-touch .leaflet-bar a:first-child,body .leaflet-touch .leaflet-bar a:last-child,
+body .leaflet-control-layers,body .leaflet-popup-content-wrapper,body .leaflet-tooltip{border-radius:0}
+body .leaflet-bar{border-radius:var(--btn-r,6px);overflow:hidden}

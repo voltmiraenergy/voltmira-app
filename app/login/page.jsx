@@ -7,7 +7,9 @@
 //   amber; and the form, which has more to do here (two tabs, password, Google, the robot check), sits in a card that floats on the
 //   photograph instead of standing on it. On a phone the photograph is a band with the sentence on it and the card slides up over its
 //   foot; the longer line under the sentence and the line under the card's heading wait for a wider screen.
-// Flat, in the house rules (corners of 6 to 8 px, amber only on the button that signs in). Light unless the person chose dark (the moon).
+// Since 2026-12-23 in the homepage's look (design v20: buttons and tabs, a card, all square since 2026-12-24; the block near the end of the CSS), amber only
+// on the button that signs in. The kicker says who Studio is for, and the card's foot points a homeowner to My VoltMira and anyone curious
+// to the demo. ?mode=signup opens on "Create account". Light unless the person chose dark (the moon).
 //
 // Split in two. This SERVER component owns the static half: language choice, the stylesheet, the photograph and its sentence. The
 // interactive half (Supabase auth, Turnstile, Google, the theme and language controls, the toast) lives in LoginForm.jsx; its pane
@@ -17,6 +19,7 @@ import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm.jsx";
 import { supabaseServer } from "../../lib/supabase.js";
 import { PRO_BRAND } from "../../lib/brand.js";
+import { isDemoEmail } from "../../lib/demo.js";
 import { COPY, pickLoginLang } from "./copy.js";
 
 async function langFor(searchParams) {
@@ -66,7 +69,7 @@ const CSS = `
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--amber-tint)}
-:focus-visible{outline:2.5px solid var(--amber);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2.5px solid var(--amber);outline-offset:3px}
 
 /* the page: the bar across the top, then one stage. The photograph fills the stage from edge to edge; the sentence and the card stand
    on it, in two columns that line up with a 1200 px page. */
@@ -93,19 +96,19 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .fp-back:hover{text-decoration-color:var(--amber)}
 /* the language menu, as on every page of the site: the flag and the code, a list of the three with their flags */
 .lng{position:relative;flex:none}
-.lng-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:6px;border:1px solid var(--line-2);background:var(--paper-2);
+.lng-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:var(--btn-r,6px);border:1px solid var(--line-2);background:var(--paper-2);
   cursor:pointer;font:600 13.5px/1 var(--f-b);color:var(--ink-2);transition:border-color .2s}
 .lng-btn:hover,.lng.open .lng-btn{border-color:var(--ink)}
-.lf{width:19px;height:14px;border-radius:2.5px;display:block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lf{width:19px;height:14px;border-radius:0;display:block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .lng-chev{width:14px;height:14px;opacity:.55;transition:transform .25s var(--ease)}
 .lng.open .lng-chev{transform:rotate(180deg)}
 .lng-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;min-width:190px;margin:0;padding:6px;list-style:none;background:var(--paper-2);
-  border:1px solid var(--line-2);border-radius:8px;box-shadow:0 18px 36px -22px rgba(15,36,27,.45)}
+  border:1px solid var(--line-2);border-radius:0;box-shadow:0 18px 36px -22px rgba(15,36,27,.45)}
 .lng-menu[hidden]{display:none}
-.lng-menu a{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:4px;font:500 15px/1.2 var(--f-b);color:var(--ink);text-decoration:none}
+.lng-menu a{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:var(--btn-r,6px);font:500 15px/1.2 var(--f-b);color:var(--ink);text-decoration:none}
 .lng-menu a:hover,.lng-menu a:focus-visible{background:var(--paper)}
 .lng-menu a[aria-current="true"]{font-weight:700;background:var(--paper)}
-.icon-btn{width:40px;height:40px;border-radius:6px;border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink-2);
+.icon-btn{width:40px;height:40px;border-radius:var(--btn-r,6px);border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink-2);
   display:grid;place-items:center;cursor:pointer;padding:0;transition:border-color .2s,color .2s}
 .icon-btn:hover{border-color:var(--ink);color:var(--ink)}
 .icon-btn svg{width:18px;height:18px}
@@ -125,7 +128,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .lp-copy>:nth-child(3){animation-delay:.14s}
 /* the kicker: the product's name with one leaning stroke in the logo's green (My VoltMira's is amber) */
 .lp-kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font:600 16px/1 var(--f-d);letter-spacing:-.005em;color:#fff}
-.lp-kicker::before{content:"";width:4px;height:18px;border-radius:1px;background:#3FAE6A;transform:skewX(-18deg)}
+.lp-kicker::before{content:"";width:4px;height:18px;border-radius:0;background:#3FAE6A;transform:skewX(-18deg)}
 .lp-h{margin:0;font:600 clamp(40px,4.6vw,68px)/1.02 var(--f-d);letter-spacing:-.03em;text-wrap:balance}
 .lp-h .hl{color:inherit}
 .lang-ru .lp-h{font-size:clamp(34px,3.9vw,56px);letter-spacing:-.02em}
@@ -133,7 +136,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 
 /* ---------------- the form, as a card on the photograph ---------------- */
 .fp-main{grid-column:card;grid-row:stage;align-self:center;position:relative;z-index:2;display:grid;padding-block:40px}
-.form{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(24px,2.6vw,34px);background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+.form{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(24px,2.6vw,34px);background:var(--paper-2);border:1px solid var(--line);border-radius:0;
   animation:st-rise .8s var(--ease) .12s both}
 /* the heading and its line rise again when the tab changes (they are drawn anew) */
 .form-head{display:grid;gap:6px;margin-bottom:20px}
@@ -143,18 +146,19 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .form-sub{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
 
 /* sign in / create account: two flat tabs, the chosen one a white tile */
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;margin-bottom:20px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
-.seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:4px;background:var(--paper-2);border:1px solid var(--line-2);
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;margin-bottom:20px;background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--btn-r,6px) + 2px)}
+.seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--btn-r,6px);background:var(--paper-2);border:1px solid var(--line-2);
   transition:transform .3s var(--ease)}
 .seg.up .seg-thumb{transform:translateX(100%)}
 .seg button{position:relative;z-index:1;border:0;background:transparent;min-height:42px;padding:0 8px;cursor:pointer;
-  font:600 14.5px var(--f-b);color:var(--muted);border-radius:4px;transition:color .2s}
+  font:600 14.5px var(--f-b);color:var(--muted);border-radius:var(--btn-r,6px);transition:color .2s}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-selected="true"]{color:var(--ink)}
+.seg button:focus-visible{outline-offset:-3px} /* the ring inside its own half: outside it ran over the other one */
 
 .field{margin-bottom:16px}
 .field label{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
-.field input{width:100%;min-height:54px;padding:0 16px;border-radius:6px;font:400 16px var(--f-b);color:var(--ink);
+.field input{width:100%;min-height:54px;padding:0 16px;border-radius:var(--btn-r,6px);font:400 16px var(--f-b);color:var(--ink);
   border:1px solid var(--line-2);background:var(--paper-2);outline:none;transition:border-color .2s,box-shadow .2s}
 .field input::placeholder{color:var(--faint)}
 .field input:hover{border-color:var(--faint)}
@@ -166,7 +170,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 .company-slot.open{grid-template-rows:1fr;opacity:1}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:92px}
-.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;cursor:pointer;background:transparent;border-radius:4px;
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;cursor:pointer;background:transparent;border-radius:var(--btn-r,6px);
   min-height:40px;padding:0 12px;font:600 13.5px var(--f-b);color:var(--ink-2)}
 .pw-toggle:hover{color:var(--green);background:var(--green-tint)}
 .pw-row{display:flex;justify-content:flex-end;margin-top:8px}
@@ -176,12 +180,12 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 /* finger-sized targets for the small text control, without moving it */
 .link-btn::after{content:"";position:absolute;inset:-10px -8px}
 .strength{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:9px}
-.strength i{height:4px;border-radius:2px;background:var(--line);display:block;transition:background-color .25s}
+.strength i{height:4px;border-radius:0;background:var(--line);display:block;transition:background-color .25s}
 .strength.s1 i:nth-child(1){background:var(--pess)}
 .strength.s2 i:nth-child(-n+2){background:var(--expc)}
 .strength.s3 i{background:var(--opti)}
 
-.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px;border-radius:6px;
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px;border-radius:var(--btn-r,6px);
   font:600 16.5px var(--f-b);cursor:pointer;border:1px solid transparent;text-decoration:none;transition:background-color .2s,border-color .2s}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.6;cursor:default}
@@ -199,9 +203,31 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
 /* on a phone the bar has no room for "Back to the site": it sits under the card instead (the logo also leads home) */
 .fp-back-m{display:none}
 
+/* see-through until it has a message: only parked under the screen, the empty bar showed behind a phone browser's glass toolbar */
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#142A21;color:#fff;font-size:14px;font-weight:500;
-  padding:13px 18px;border-radius:6px;z-index:600;transition:transform .32s var(--ease-out);max-width:calc(100vw - 32px);width:max-content}
-.toast.show{transform:translate(-50%,0)}
+  padding:13px 18px;border-radius:0;z-index:600;transition:transform .32s var(--ease-out);max-width:calc(100vw - 32px);width:max-content;opacity:0}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------------- 2026-12-23: the homepage's look (design v20, the user's choice): warm frosted bar, the card lifted by one long shadow.
+   Every corner square since the evening of 2026-12-23 (the user: "i dont like the round edges make them square"), as on My VoltMira's
+   sign-in, its sister page ---------------- */
+:root:not([data-theme="dark"]){--paper:#F4F3EE;--amber:#E88B42;--amber-hover:#EE9A57;--on-amber:#1E1307;--green:#2E7D5B}
+.fp-bar{background:rgba(244,243,238,.9);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+:root[data-theme="dark"] .fp-bar{background:rgba(16,28,22,.9)}
+.lng-btn{padding:0 12px}
+.form{border-color:transparent;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.seg{padding:4px}
+.seg-thumb{top:4px;bottom:4px;left:4px;width:calc(50% - 4px)}
+.lf,.lng-menu,.form,.strength i,.toast,.lp-kicker::before{border-radius:0}
+/* the phone field of a new account (components/PhoneField.jsx, shared with the app, where it keeps its own corners) */
+.auth .pf-cc b,.auth .pf-pop{border-radius:0}
+/* who it is for, beside the product's name */
+.lp-for{font-weight:500;color:rgba(255,255,255,.78)}
+/* the other ways in, at the foot of the card: a homeowner's account (My VoltMira) and the demo */
+.alt{display:grid;gap:6px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:14px;line-height:1.45;color:var(--muted)}
+.alt p{margin:0}
+.alt a{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;transition:text-decoration-color .2s}
+.alt a:hover{text-decoration-color:var(--amber)}
 
 @keyframes st-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes st-settle{from{transform:scale(1.06)}to{transform:none}}
@@ -229,7 +255,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
     color:var(--ink);font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
 }
 /* a short laptop screen: the card tighter, so it fits beside the sentence */
-@media (min-width:901px) and (max-height:820px){
+@media (min-width:901px) and (max-height:960px){
   .fp-main{padding-block:24px}
   .form{padding:22px 28px}
   .form-head{margin-bottom:14px}
@@ -238,6 +264,7 @@ body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--paper);-w
   .field input{min-height:48px}
   .btn{min-height:50px}
   .lp-lead{font-size:16px}
+  .alt{margin-top:12px;padding-top:12px}
 }
 @media (max-width:420px){
   .fp-logo{font-size:18px;gap:8px}
@@ -263,10 +290,14 @@ export default async function LoginPage(props) {
   // Already signed in on this device: straight into the app. The home-screen
   // app often opens on the page it was added from, and this one used to ask
   // for the password again every time even with a valid session.
+  let leftDemo = false;
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
     let user = null;
     try { ({ data: { user } } = await (await supabaseServer()).auth.getUser()); } catch { /* no session */ }
-    if (user) redirect(dev ? "/portfolios/start" : "/dashboard");
+    // a demo visitor (lib/demo.js) who comes here wants their own account: the page is shown, the form signs the demo out and opens on
+    // "Create account" (2026-12-22: before, every way to sign up from the demo led back to the demo's dashboard)
+    if (user && isDemoEmail(user.email)) leftDemo = true;
+    else if (user) redirect(dev ? "/portfolios/start" : "/dashboard");
   }
 
   return (
@@ -285,13 +316,13 @@ export default async function LoginPage(props) {
         </picture>
 
         <section className="lp-copy" aria-label={PRO_BRAND}>
-          <p className="lp-kicker">{PRO_BRAND}</p>
+          <p className="lp-kicker"><span>{PRO_BRAND}{dev ? null : <span className="lp-for">, {c.kicker_for}</span>}</span></p>
           {/* one sentence, wrapped by the browser: the copy's line breaks were for the old centred layout */}
           <h1 className="lp-h" dangerouslySetInnerHTML={{ __html: (dev ? c.dev_h1 : c.h1).replace(/<br\s*\/?>/g, " ") }} />
           <p className="lp-lead">{dev ? c.dev_lead : c.lead}</p>
         </section>
 
-        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} />
+        <LoginForm lang={lang} c={c} error={searchParams?.error === "auth" ? "oauth" : ""} dev={dev} start={searchParams?.mode === "signup" || (leftDemo && searchParams?.mode !== "signin") ? "signup" : "signin"} leftDemo={leftDemo} />
       </main>
     </>
   );

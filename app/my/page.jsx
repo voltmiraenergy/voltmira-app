@@ -53,7 +53,7 @@ export default async function Dashboard() {
     <Shell ctx={ctx} t={t} active="home">
       {/* the offer label's look, shared with the offer check (a static file) */}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      {lastAssessment ? <link rel="stylesheet" href="/verify/label.css?v=3" precedence="default" /> : null}
+      {lastAssessment ? <link rel="stylesheet" href="/verify/label.css?v=6" precedence="default" /> : null}
       <PageHead eyebrow="My VoltMira" title={t("dash_welcome")} lead={t("dash_welcome_sub")} />
 
       {nothing ? (

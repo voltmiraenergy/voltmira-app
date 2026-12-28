@@ -10,6 +10,7 @@ import AddressField from "../../../address-field.jsx";
 import { computeRoofFactor, dirLabel } from "../../../roof.js";
 import { PhotoSlot } from "./PhotoCapture.jsx";
 import SegmentedControl from "./SegmentedControl.jsx";
+import NumInput from "../../../../../../components/NumInput.jsx";
 
 const SHADE_OPTIONS = (t) => [
   { value: "none", label: t({ en: "None", ro: "Fără", ru: "Нет", uk: "Немає" }) },
@@ -23,16 +24,13 @@ const SHADE_OPTIONS = (t) => [
 // have to drag a track to it.
 function NumberSlider({ id, label, value, min, max, step = 1, suffix, extra, onChange }) {
   const pct = ((value - min) / (max - min)) * 100;
-  const clamp = (n) => Math.min(max, Math.max(min, n));
   return (
     <div>
       <div className="ws-slider-top">
         <label htmlFor={id}>{label}</label>
         <span className="ws-slider-val">
           {extra && <span>{extra}</span>}
-          <input type="number" inputMode="numeric" min={min} max={max} step={step} value={value} className="ws-num"
-            aria-label={label}
-            onChange={(e) => { const n = +e.target.value; if (!Number.isNaN(n)) onChange(clamp(n)); }} />
+          <NumInput inputMode="numeric" min={min} max={max} step={step} value={value} className="ws-num" aria-label={label} onValue={onChange} />
           {suffix}
         </span>
       </div>
@@ -48,15 +46,19 @@ export default function SiteRoofStep({ job, patch, lang }) {
   const [az, setAz] = useState(job.roofAz ?? -70);
   const [shade, setShade] = useState(job.roofShade ?? "light");
   const touched = useRef(false);
+  const unsaved = useRef(null);
+  const flush = () => { if (unsaved.current) { const v = unsaved.current; unsaved.current = null; patch(v); } };
 
   useEffect(() => {
     if (!touched.current) return;
-    const id = setTimeout(() => {
-      patch({ roofPitch: pitch, roofAz: az, roofShade: shade, roofFactor: computeRoofFactor(pitch, az, shade) });
-    }, 350);
+    unsaved.current = { roofPitch: pitch, roofAz: az, roofShade: shade, roofFactor: computeRoofFactor(pitch, az, shade) };
+    const id = setTimeout(flush, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pitch, az, shade]);
+  // leaving the step inside those 350 ms used to lose the last change
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => flush(), []);
 
   const live = computeRoofFactor(pitch, az, shade);
   // Defaults aren't a measurement: say what this roof yields only once it's measured.
@@ -75,7 +77,7 @@ export default function SiteRoofStep({ job, patch, lang }) {
             value={pitch} min={0} max={90} suffix="°"
             onChange={(v) => { touched.current = true; setPitch(v); }} />
           <NumberSlider id="ws-az" label={t({ en: "Orientation", ro: "Orientare", ru: "Ориентация", uk: "Орієнтація" })}
-            value={az} min={-180} max={180} step={5} suffix="°" extra={dirLabel(az)}
+            value={az} min={-180} max={180} step={5} suffix="°" extra={dirLabel(az, lang)}
             onChange={(v) => { touched.current = true; setAz(v); }} />
           <div>
             <span className="ws-label">{t({ en: "Shading", ro: "Umbrire", ru: "Затенение", uk: "Затінення" })}</span>

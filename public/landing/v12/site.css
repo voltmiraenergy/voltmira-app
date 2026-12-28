@@ -297,3 +297,27 @@ html[lang="ru"] .ph-h,html[lang="uk"] .ph-h{font-size:clamp(2rem,4.2vw,3.4rem);l
 
 /* a long button label (Russian and Romanian run long) wraps inside the button on a phone instead of pushing the page wider */
 @media (max-width:640px){.btn-lg{white-space:normal;text-align:center;line-height:1.2;padding-block:10px;max-width:100%}.cta-row .btn-lg,.sm-cta .btn-lg{width:100%}}
+
+/* ---------- touch screens: every tap target at least 44 px tall (Apple's guideline, WCAG 2.5.5), without changing the desktop.
+   Height costs no width, so all header controls grow to 44 at once; the square ones grow wider only where the row still fits
+   (from 390 px, the width of most phones today). Footer links get a full-height row each instead of a 22 px line. */
+@media (max-width:1019px){
+  .nv-me,.burger,.lang-btn,.btn-sm.nav-cta{height:44px;min-height:44px}
+  .logo{min-height:44px}
+}
+@media (min-width:390px) and (max-width:1019px){.burger{width:44px}.lang-btn{min-width:44px;justify-content:center}}
+/* the My VoltMira button is a 44px square only where its label is hidden (up to 639px); wider, it keeps its words */
+@media (min-width:390px) and (max-width:639px){.nv-me{width:44px}}
+@media (min-width:390px) and (max-width:413px){.has-me .nav-tools{gap:4px}}
+@media (min-width:341px) and (max-width:389px){.nv-me,.burger,.has-me .nv-me,.has-me .burger{width:40px}.has-me .lang-btn{min-width:40px;justify-content:center}}
+/* at 340 px and under the start button leaves the bar (rule above), which frees room for full-size square buttons */
+@media (max-width:340px){.has-me .nv-me,.has-me .burger{width:44px}.has-me .lang-btn{min-width:44px;justify-content:center}}
+@media (max-width:640px),(pointer:coarse){
+  .ft-col ul{gap:0}
+  .ft-col a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  .ft-col h4{font-size:.75rem;margin-bottom:4px}
+  .ft-bottom{gap:0 20px}
+  .ft-bottom a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  .ft-trust{font-size:.82rem}
+  .credit{font-size:.75rem}
+}

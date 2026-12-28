@@ -14,8 +14,8 @@
 // Self-contained: it loads its own data through a server action
 // (getProjectWorkflow in lib/workflowActions.js, RLS-scoped) and runs its own
 // actions through the same server actions the rest of the app uses
-// (setInstallStep, setGridFile, createProposal, markProjectWon in
-// lib/actions.js). The root carries id="workflow", so a deep link
+// (requestChange in lib/changeClient.js, which asks before a step that issues
+// an invoice, and sendOffer). The root carries id="workflow", so a deep link
 // /projects/<id>#workflow (the dashboard's and the projects list's next-step
 // links) lands on it.
 //
@@ -26,7 +26,8 @@
 //                                    a change reloads the rail (e.g. after "Mark won")
 //   refreshKey  any                  bump it to reload after an edit elsewhere on the page
 //   onAction    (action) => boolean | Promise<boolean>
-//               optional; called first for every action. Return true to say
+//               optional; called first for every action. "stay" says the person
+//               said no and nothing changed. Return true to say
 //               "handled" (e.g. send -> the editor's own share modal, invoice ->
 //               its proforma modal, won -> its own status save) and the rail
 //               only reloads. Action shapes:
@@ -46,10 +47,11 @@ import "./workflow.css";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getProjectWorkflow, addReading } from "../lib/workflowActions.js";
+import { getProjectWorkflow } from "../lib/workflowActions.js";
+import ReadingForm from "./ReadingForm.jsx";
 import { queueAction } from "../lib/offlineQueue.js";
 import { isNetworkError } from "../lib/offline.js";
-import { setInstallStep, setGridFile, markProjectWon } from "../lib/actions.js";
+import { requestChange } from "../lib/changeClient.js";
 import { sendOffer } from "../lib/sendOffer.js";
 import { wt, describe, stageName, actLabel } from "../lib/workflowText.js";
 import { phaseGroups } from "../lib/workflow.js";
@@ -72,8 +74,6 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
   const [msg, setMsg] = useState(null);
   const [invOpen, setInvOpen] = useState(false);
   const [readOpen, setReadOpen] = useState(false);   // "Enter a reading" form
-  const [readMonth, setReadMonth] = useState(() => mdDayKey(Date.now()).slice(0, 7));
-  const [readKwh, setReadKwh] = useState("");
   // the step whose panel is open; null = the step that is next
   const [sel, setSel] = useState(null);
   // the phase whose steps are shown under the four phases; null = none, the card stays short
@@ -114,7 +114,9 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
     setMsg(null);
     if (onAction) {
       let handled = false;
-      try { handled = (await onAction(a)) === true; } catch { handled = false; }
+      try { handled = await onAction(a); } catch { handled = false; }
+      if (handled === "stay") return;
+      handled = handled === true;
       if (handled) { await load(); if (a.type === "won") setMsg({ ok: true, text: wt("rl_saved", lang) }); return; }
     }
     if (a.type === "invoice") { setInvOpen((v) => !v); return; }
@@ -133,15 +135,17 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
     setBusy(true);
     try {
       if (a.type === "step") {
-        const prog = await setInstallStep(projectId, a.step, a.done !== false);
-        onChange?.({ installProgress: prog || null });
+        const r = await requestChange({ kind: "step", ids: [projectId], step: a.step, done: a.done !== false });
+        if (!r.ok) return;
+        onChange?.({ installProgress: r.progress || null });
       } else if (a.type === "grid") {
-        const file = await setGridFile(projectId, a.clear
+        const r = await requestChange({ kind: "grid", ids: [projectId], patch: a.clear
           ? { stage: a.stage, date: null }
-          : { stage: a.stage, date: today(), ...(a.operator ? { operator: a.operator } : {}) });
-        onChange?.({ gridFile: file || null });
+          : { stage: a.stage, date: today(), ...(a.operator ? { operator: a.operator } : {}) } });
+        if (!r.ok) return;
+        onChange?.({ gridFile: r.progress?.gridFile || null });
       } else if (a.type === "won") {
-        await markProjectWon(projectId);
+        if (!(await requestChange({ kind: "won", ids: [projectId] })).ok) return;
       } else if (a.type === "send" || a.type === "copy_link") {
         const code = await sendOffer(projectId);
         const url = `${window.location.origin}/p/${code}`;
@@ -313,31 +317,8 @@ export default function WorkflowRail({ projectId, lang = "en", status, refreshKe
         </div>
       </div>
 
-      {readOpen && (
-        <form className="wfr-read" onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true); setMsg(null);
-          const r = await addReading(projectId, readMonth, readKwh).catch(() => ({ ok: false }));
-          setBusy(false);
-          if (!r?.ok) { setMsg({ ok: false, text: wt("rl_failed", lang) }); return; }
-          setReadOpen(false); setReadKwh("");
-          setMsg({ ok: true, text: wt("rd_saved", lang) });
-          await load(); router.refresh();
-        }}>
-          <b>{wt("rd_h", lang)}</b>
-          <label htmlFor={`rd-m-${projectId}`}>{wt("rd_month", lang)}
-            <input id={`rd-m-${projectId}`} className="input" type="month" value={readMonth} max={mdDayKey(Date.now()).slice(0, 7)} onChange={(e) => setReadMonth(e.target.value)} required />
-          </label>
-          <label htmlFor={`rd-k-${projectId}`}>{wt("rd_kwh", lang)}
-            <input id={`rd-k-${projectId}`} className="input" inputMode="decimal" value={readKwh} onChange={(e) => setReadKwh(e.target.value.replace(/[^\d.,]/g, ""))} required />
-          </label>
-          <small>{wt("rd_hint", lang)}</small>
-          <span className="wfr-read-acts">
-            <button type="submit" className="btn primary sm" disabled={busy || !readKwh}>{wt("rd_save", lang)}</button>
-            <button type="button" className="btn ghost sm" onClick={() => setReadOpen(false)}>{wt("rd_cancel", lang)}</button>
-          </span>
-        </form>
-      )}
+      {readOpen && <ReadingForm projectId={projectId} lang={lang} onClose={() => setReadOpen(false)}
+        onSaved={async () => { setReadOpen(false); setMsg({ ok: true, text: wt("rd_saved", lang) }); await load(); router.refresh(); }} />}
       {invOpen && (
         <div className="wfr-inv" role="group" aria-label={wt("rl_inv_pick", lang)}>
           <b>{wt("rl_inv_pick", lang)}</b>

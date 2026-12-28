@@ -5,7 +5,7 @@
 // Before add-proposal-versions.sql it says the history is not kept, never that it is.
 import { useEffect, useState } from "react";
 import { offerHistory } from "../../../../lib/offerPreviewActions.js";
-import { ovt } from "../../../../lib/offerVersionText.js";
+import { ovt, changeList } from "../../../../lib/offerVersionText.js";
 import { numFor } from "../../../../lib/money.js";
 
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
@@ -15,15 +15,13 @@ export default function OfferHistory({ projectId, lang, tick = 0 }) {
   useEffect(() => { offerHistory(projectId).then(setD).catch(() => setD({ error: "load" })); }, [projectId, tick]);
   if (!d || d.error || !d.code) return null;
   const nf = numFor(lang);
-  const day = (iso) => new Date(iso).toLocaleDateString(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric" });
-  const change = (c) => (c.k === "kw" || c.k === "batt" || c.k === "cons")
-    ? ovt("ch_" + c.k, lang, { a: nf(c.from ?? 0, c.k === "cons" ? 0 : 1), b: nf(c.to ?? 0, c.k === "cons" ? 0 : 1) })
-    : ovt("ch_" + c.k, lang);
+  const day = (iso) => new Date(iso).toLocaleDateString(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Chisinau" });
 
   return (
     <div className="oh">
-      <h5 className="oh-h">{ovt("hist_h", lang)}</h5>
-      {d.missing ? <p className="sub" role="note">{ovt("hist_needs_db", lang)}</p> : (
+      {/* an offer sent before the versions were kept has none: no heading over an empty place */}
+      {(d.missing || d.versions?.length > 0) && <h5 className="oh-h">{ovt("hist_h", lang)}</h5>}
+      {d.missing ? <p className="sub" role="note">{ovt("hist_needs_db", lang)}</p> : d.versions?.length > 0 && (
         <ol className="oh-list">
           {d.versions.map((v) => (
             <li key={v.version}>
@@ -36,7 +34,7 @@ export default function OfferHistory({ projectId, lang, tick = 0 }) {
               <p className="oh-what">
                 {v.changes === null ? ovt("hist_first", lang)
                   : v.changes.length === 0 ? ovt("hist_same", lang)
-                    : ovt("hist_changed", lang, { list: v.changes.map(change).join(", ") })}
+                    : ovt("hist_changed", lang, { list: changeList(v.changes, lang, nf) })}
               </p>
             </li>
           ))}

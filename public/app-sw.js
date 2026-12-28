@@ -35,7 +35,7 @@ const OFFLINE_URL = "/offline.html";
 // the offline page's script, a file because the policy runs no inline script
 const OFFLINE_JS = "/offline.js";
 const OFFLINE_FILES = [OFFLINE_URL, OFFLINE_JS];
-const APP = /^\/(dashboard|leads|projects|documents|activity|catalog|settings|team|guide|studio|profile|traction|portfolios|energy)(\/|$)/;
+const APP = /^\/(dashboard|leads|projects|documents|activity|catalog|settings|team|guide|studio|profile|traction|portfolios|energy|jobs|service|grid)(\/|$)/;
 const STATIC_RE = /^\/_next\/static\//;
 const PROJECT_LINK = /href="(\/projects\/[0-9a-f-]{36})"/g;
 const MAX_PAGES = 150;

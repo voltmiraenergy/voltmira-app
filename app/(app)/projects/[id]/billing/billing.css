@@ -3,8 +3,9 @@
  * selector starts with .app, as dx.css explains. */
 .app .bl { max-width: 860px; }
 .app .bl .dx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.app .bl-card { display: grid; gap: 14px; }
-.app .bl-note { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius:6px; }
+/* the form's columns follow the card's own width: on a tablet the menu leaves it about as wide as a phone */
+.app .bl-card { container: bl / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.app .bl-note { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius:0; }
 .app .bl-note.warn { background: var(--amber-tint); color: var(--amber-ink); font-weight: 600; }
 .app .bl-note.bad { background: var(--red-tint); color: var(--red); }
 .app .bl-status { font-size: 15px; font-weight: 700; color: var(--ink); }
@@ -12,7 +13,7 @@
 .app .bl-status.s-rejected, .app .bl-status.s-error { color: var(--red); }
 .app .bl-status.s-submitted { color: var(--amber-ink); }
 .app .bl-status.s-none { color: var(--muted); font-weight: 600; }
-.app .bl-ready { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius:6px; }
+.app .bl-ready { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius:0; }
 .app .bl-ready h3 { font-size: 13px; font-weight: 700; color: var(--ink); }
 .app .bl-ready ul { padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--ink); }
 .app .bl-ready a { color: var(--green); font-weight: 600; }
@@ -32,10 +33,18 @@
 .app .bl-list { list-style: none; display: grid; }
 .app .bl-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink); }
 .app .bl-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) {
-  .app .bl-sum { grid-template-columns: 1fr 1fr; }
-  .app .bl-form { grid-template-columns: 1fr 1fr; }
+@container bl (max-width: 660px) {
+  .app .bl-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app .bl-form .bl-wide { grid-column: 1 / -1; }
+  .app .bl-form > .btn { grid-column: 1 / -1; justify-self: start; }
+}
+@container bl (max-width: 430px) {
+  .app .bl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the date and the way it was paid each take a line: "Transfer bancar" is longer than half a phone */
+  .app .bl-pay > .bl-field:nth-child(3), .app .bl-pay > .bl-field:nth-child(4) { grid-column: 1 / -1; }
+  .app .ex-opts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
   .app .bl-list li { grid-template-columns: 1fr auto; }
   .app .bl-list li > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; color: var(--muted); }
 }
@@ -46,6 +55,19 @@
 .app .ex-check { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink); }
 .app .ex-heads { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .app .ex-heads code { font-size: 11.5px; color: var(--muted); }
-@media (max-width: 640px) { .app .ex-period .bl-wide2 { grid-column: 1 / -1; } }
-.app .bl-plan{display:grid;gap:10px;margin-top:14px}
+@container bl (max-width: 660px) { .app .ex-period .bl-wide2 { grid-column: 1 / -1; } }
+.app .bl-stages { list-style: none; display: grid; }
+.app .bl-stages li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
+.app .bl-st-what { display: grid; gap: 2px; min-width: 0; font-size: 14px; color: var(--ink); }
+.app .bl-st-what small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.app .bl-st-sum { display: grid; gap: 4px; justify-items: end; font-size: 15px; color: var(--ink); }
+.app .bl-st-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.app .bl-st-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.app .bl-h3 { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.app .bl-loose { display: block; font-style: normal; font-size: 12.5px; color: var(--amber-ink); }
+.app .bl-doc { display: grid; gap: 8px; }
+.app .bl-doc.is-stage { padding-top: 14px; border-top: 1px solid var(--line); }
+.app .bl-doc-no { font-size: 14px; color: var(--ink); }
+.app .bl-doc.is-stage .bl-status { font-size: 13.5px; }
+.app .bl-plan{display:grid;gap:10px}
 .app .bl-plan h2{margin:0;font-size:16px}

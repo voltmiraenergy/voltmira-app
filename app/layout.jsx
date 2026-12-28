@@ -50,7 +50,7 @@ const THEME_VARS = `
     --app-muted:#5A675F; --app-line:#E4E0D4; --app-brand:#123324;
     --app-ok:#1E6B4E; --app-ok-tint:#E4EFE9;
     --app-warn-ink:#8A5A0F; --app-warn-tint:#FBF0DD;
-    --app-bad:#C4543B; --app-bad-tint:#F7E6E1;
+    --app-bad:#A8432E; --app-bad-tint:#F7E6E1;
     --logo-plate:transparent;
   }
   html{color-scheme:light}
@@ -75,7 +75,7 @@ const THEME_VARS = `
   .app-side{background:var(--app-brand);color:#fff;padding:22px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
   .app-main{background:var(--app-bg);color:var(--app-text);min-width:0}
   .app-nav{display:grid;gap:4px}
-  .app-navlink{color:rgba(255,255,255,.72);text-decoration:none;padding:10px 12px;border-radius:6px;
+  .app-navlink{color:rgba(255,255,255,.72);text-decoration:none;padding:10px 12px;border-radius:var(--btn-r,6px);
     font-size:14px;font-weight:500;transition:background .15s,color .15s;display:block;white-space:nowrap}
   .app-navlink:hover{background:rgba(255,255,255,.08);color:#fff}
   .app-navlink.active{background:rgba(255,255,255,.12);color:#fff}
@@ -85,7 +85,7 @@ const THEME_VARS = `
   @media (max-width:860px){
     .editor-grid,.app-cols2{grid-template-columns:1fr}
   }
-  .status-pill{display:inline-block;padding:3px 9px;border-radius:4px;font-size:12.5px;
+  .status-pill{display:inline-block;padding:3px 9px;border-radius:0;font-size:12.5px;
     font-weight:600;white-space:nowrap}
 
   @media (max-width:760px){

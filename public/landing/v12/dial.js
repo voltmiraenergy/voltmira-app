@@ -54,7 +54,9 @@ const heightWords = (elev, key) => (Math.round(elev) >= 1 ? fill(S[key], { el: M
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", i === 0 ? "true" : "false"); b.textContent = x.label; b.dataset.id = x.id;
     b.addEventListener("click", () => select(x)); chips.appendChild(b);
   });
-  months.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="mb" data-m="' + i + '"><b></b><i></i><span>' + monthName(i) + "</span></div>").join("");
+  // the first letter apart from the rest: a phone shows the letter alone (app.css .mb u)
+  const monthParts = (i) => { const [first, ...rest] = Array.from(monthName(i)); return first + "<u>" + rest.join("") + "</u>"; };
+  months.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="mb" data-m="' + i + '"><b></b><i></i><span>' + monthParts(i) + "</span></div>").join("");
 
   function select(x) {
     const a = dayOf(cur.date), b = dayOf(x.date);

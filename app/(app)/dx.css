@@ -10,21 +10,25 @@
  * bare `.dx-card` would lose every tie to it.
  */
 
-.app .dx {
+/* Square corners on screen (2026-12-24). Each corner below reads var(--screen-radius, its old value): --screen-radius is 0 on a
+   screen only, so the page is square while a printed or PDF copy keeps the document's own corners. */
+@media screen{:root{--screen-radius:0}}
+/* set on the app, not only on .dx: a window drawn at the app's root (the lead form, the search, AppPortal) stands outside .dx */
+.app {
   --dx-d: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --amber-ink: #955F0B;
   --dx-radius: 8px; /* the brand's corner (Batch 5: was 16px, rounder than everything around it) */
   --dx-hover: color-mix(in srgb, var(--ink) 4.5%, transparent);
   --dx-soft: color-mix(in srgb, var(--ink) 80%, var(--paper-2));
   --dx-on-green: #fff;
+}
+html[data-theme="dark"] .app { --dx-on-green: #07130D; }
+.app .dx {
+  --amber-ink: #955F0B;
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
-html[data-theme="dark"] .app .dx {
-  --amber-ink: #EBA542;
-  --dx-on-green: #07130D;
-}
+html[data-theme="dark"] .app .dx { --amber-ink: #EBA542; }
 .app .dx .sample-bar { margin-bottom: 0; }
 .app .dx .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -33,7 +37,8 @@ html[data-theme="dark"] .app .dx {
 
 /* Sections settle in one after another, once, on first paint. */
 @keyframes dx-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.app .dx > * { animation: dx-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+/* "backwards", not "both": an animation that is kept after its end would frame every fixed window opened inside the section */
+.app .dx > * { animation: dx-in .5s cubic-bezier(.2, .7, .2, 1) backwards; }
 .app .dx > *:nth-child(2) { animation-delay: .04s; }
 .app .dx > *:nth-child(3) { animation-delay: .08s; }
 .app .dx > *:nth-child(4) { animation-delay: .12s; }
@@ -60,7 +65,7 @@ html[data-theme="dark"] .app .dx {
 
 .app .dx-search {
   display: inline-flex; align-items: center; gap: 9px; height: 40px; min-width: 260px;
-  padding: 0 8px 0 13px; border-radius:6px; background: var(--paper-2) !important;
+  padding: 0 8px 0 13px; border-radius:var(--btn-r,6px); background: var(--paper-2) !important;
   border: 1px solid var(--line) !important; color: var(--muted) !important; font-size: 13.5px;
   transition: border-color .18s, box-shadow .18s;
 }
@@ -70,12 +75,12 @@ html[data-theme="dark"] .app .dx {
 .app .dx-search:hover { border-color: color-mix(in srgb, var(--green) 55%, var(--line)) !important; }
 .app .dx kbd {
   font-family: var(--font-b); font-size: 11px; font-weight: 600; line-height: 1;
-  padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px;
+  padding: 4px 6px; border-radius: var(--screen-radius,6px); border: 1px solid var(--line); border-bottom-width: 2px;
   background: var(--paper); color: var(--muted); white-space: nowrap;
 }
 .app .dx-new {
   display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
-  border-radius:6px; background: var(--amber) !important; color: var(--on-amber) !important;
+  border-radius:var(--btn-r,6px); background: var(--amber) !important; color: var(--on-amber) !important;
   font-size: 14px; font-weight: 600; white-space: nowrap;
   box-shadow: none;
   transition: transform .14s, background .18s, box-shadow .18s;
@@ -85,7 +90,7 @@ html[data-theme="dark"] .app .dx {
 
 /* ---------------------------------------------------------------- cards */
 .app .dx-card, .app .dx .card {
-  background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--dx-radius);
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--screen-radius,var(--dx-radius));
   padding: 20px 22px; box-shadow: var(--shadow); min-width: 0;
 }
 .app .dx .card h3 {
@@ -100,7 +105,7 @@ html[data-theme="dark"] .app .dx {
 .app .dx-card-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
 .app .dx-count {
   font-family: var(--font-b); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-  padding: 2px 8px; border-radius:4px; background: var(--paper); border: 1px solid var(--line); color: var(--muted);
+  padding: 2px 8px; border-radius:var(--screen-radius,4px); background: var(--paper); border: 1px solid var(--line); color: var(--muted);
 }
 .app .dx-link {
   font-size: 12.5px; font-weight: 600; color: var(--green) !important; text-decoration: none;
@@ -111,13 +116,12 @@ html[data-theme="dark"] .app .dx {
 
 .app .dx-grid { display: grid; gap: 18px; align-items: start; }
 .app .dx-grid-main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-.app .dx-grid-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .app .dx-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
 /* shared small buttons */
 .app .dx-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 31px; padding: 0 12px; border-radius:6px; white-space: nowrap;
+  height: 31px; padding: 0 12px; border-radius:var(--btn-r,6px); white-space: nowrap;
   border: 1px solid var(--line) !important; background: var(--paper-2) !important; color: var(--ink) !important;
   font-size: 12.5px; font-weight: 600; text-decoration: none;
   transition: border-color .16s, color .16s, background .16s, transform .12s;
@@ -136,38 +140,42 @@ html[data-theme="dark"] .app .dx {
 .app .lead-acts[aria-busy="true"] { opacity: .7; }
 .app .dx-hot {
   font-size:12.5px; font-weight: 700; letter-spacing:0; 
-  padding: 2px 7px; border-radius:4px; background: var(--amber-tint); color: var(--amber-ink);
+  padding: 2px 7px; border-radius:var(--screen-radius,4px); background: var(--amber-tint); color: var(--amber-ink);
 }
 
 /* ---------------------------------------------------------------- find (inline search box) */
 .app .dx-find {
   display: flex; align-items: center; gap: 9px; flex: 1 1 280px; max-width: 420px; height: 40px;
-  padding: 0 10px 0 13px; border-radius:6px; background: var(--paper-2); border: 1px solid var(--line);
+  padding: 0 10px 0 13px; border-radius:var(--btn-r,6px); background: var(--paper-2); border: 1px solid var(--line);
   color: var(--muted); transition: border-color .16s, box-shadow .16s;
 }
 .app .dx-find:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent); }
 .app .dx-find svg { flex: none; }
 .app .dx-find input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-size: 14px; color: var(--ink); }
 .app .dx-find input::placeholder { color: var(--muted); }
-.app .dx-find-x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted); }
+.app .dx-find-x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--btn-r,6px); color: var(--muted); }
 .app .dx-find-x:hover { background: var(--dx-hover); color: var(--ink); }
 
 
 /* ---------------------------------------------------------------- tabs */
 .app .dx-tabs {
-  display: flex; gap: 3px; padding: 3px; margin-bottom: 6px; border-radius:6px;
+  display: flex; gap: 3px; padding: 3px; margin-bottom: 6px; border-radius:calc(var(--btn-r,6px) + 2px);
   background: var(--paper); border: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
 }
 .app .dx-tabs::-webkit-scrollbar { display: none; }
+/* in a page's header the tabs stand beside the button, level with it */
+.app .dx-head-tools > .dx-tabs { margin-bottom: 0; }
 .app .dx-tabs button, .app .dx-tabs a {
   display: inline-flex; align-items: center; gap: 7px; flex: none;
-  padding: 6px 11px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  padding: 6px 11px; border-radius: var(--btn-r,6px); font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none;
   transition: background .16s, color .16s, box-shadow .16s;
 }
-.app .dx-tabs button span, .app .dx-tabs a span { font-size: 11px; font-variant-numeric: tabular-nums; opacity: .75; }
+.app .dx-tabs button span, .app .dx-tabs a span { font-size: 11px; font-variant-numeric: tabular-nums; }
 .app .dx-tabs button:hover, .app .dx-tabs a:hover { color: var(--ink); }
 /* the tab you are on: a white tile with a hairline, flat (no lift) */
 .app .dx-tabs button.on, .app .dx-tabs a.on { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* rows that scroll sideways (the tabs on a phone, the jobs board): app/(app)/rows.css, loaded on every page */
 
 /* ---------------------------------------------------------------- empty state */
 .app .dx-empty {
@@ -176,7 +184,7 @@ html[data-theme="dark"] .app .dx {
 }
 .app .dx-empty b { font-family: var(--dx-d); font-size: 15.5px; color: var(--ink); }
 .app .dx-empty span { max-width: 42ch; }
-.app .dx-empty-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--green-tint); color: var(--green); margin-bottom: 4px; }
+.app .dx-empty-ic { width: 44px; height: 44px; border-radius: var(--screen-radius,50%); display: grid; place-items: center; background: var(--green-tint); color: var(--green); margin-bottom: 4px; }
 
 /* ---------------------------------------------------------------- numbers */
 .app .dx-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -191,7 +199,7 @@ html[data-theme="dark"] .app .dx {
   .app .dx-stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 @media (max-width: 860px) {
-  .app .dx-grid-half, .app .dx-stack { grid-template-columns: minmax(0, 1fr); }
+  .app .dx-stack { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 768px) {
   .app .dx { gap: 14px; }
@@ -204,7 +212,7 @@ html[data-theme="dark"] .app .dx {
   .app .dx-head-tools .dx-find { flex: 1 1 auto; min-width: 0; max-width: none; }
   .app .dx-search { flex: 1; min-width: 0; }
   .app .dx-search kbd { display: none; }
-  .app .dx-card, .app .dx .card { padding: 16px; border-radius:8px; }
+  .app .dx-card, .app .dx .card { padding: 16px; border-radius:var(--screen-radius,8px); }
 }
 @media (max-width: 560px) {
   /* Badge and link on one line, the sentence full width underneath. */
@@ -228,12 +236,6 @@ html[data-theme="dark"] .app .dx {
   .app .dx > *, .app .dx-pal, .app .dx-pal-wrap { animation: none !important; }
 }
 
-/* the installed base before any handover: one quiet line */
-.app .dx-base-none { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0;
-  padding: 13px 16px; border-radius:8px; border: 1px dashed var(--line); background: var(--paper-2); font-size: 13.5px; color: var(--muted); }
-.app .dx-base-none a { font-weight: 700; color: var(--green); text-decoration: none; white-space: nowrap; }
-.app .dx-base-none a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
 /* a page's tabs and its main button (Jobs, Service): on a phone the tabs take a full row, the button the next */
 @media (max-width: 768px) {
   .app .dx-head-tools:has(> .dx-tabs) { flex-wrap: wrap; }
@@ -242,3 +244,4 @@ html[data-theme="dark"] .app .dx {
   .app .dx-head-tools:has(> .dx-tabs) > .btn { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 420px) { .app .dx-head-tools > .dx-tabs svg { display: none; } }
+@media (max-width: 380px) { .app .dx-tabs button, .app .dx-tabs a { padding-inline: 9px; } }

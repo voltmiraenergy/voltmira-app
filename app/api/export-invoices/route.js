@@ -14,8 +14,9 @@
 // is the honest, low-risk option: any accounting software can import a CSV,
 // and nothing here claims to be an official interchange format it isn't.
 //
-// Scope: only projects with a real invoice_no (a proforma was actually
-// issued, lib/invoiceIssue.js) and market = MD. The figures are the ones fixed
+// Scope: every invoice issued on a market = MD job: one line per stage issued
+// (lib/milestones.js), its stage named in the last column, or the older single
+// proforma (lib/invoiceIssue.js) on a job without stages. For a proforma: the figures are the ones fixed
 // with the invoice number (lib/invoiceFreeze.js, read through projectInvoice),
 // in that invoice's own currency, so this file shows the total and currency
 // the client's document has, whatever the rate or the quote's size has since
@@ -25,9 +26,14 @@ import { NextResponse } from "next/server";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany } from "../../../lib/session.js";
 import { projectInvoice } from "../../../lib/invoiceServer.js";
-import { csvEsc } from "../../../lib/csv.js";
+import { csvEsc, csvNumbers } from "../../../lib/csv.js";
 import { projectVisibility } from "../../../lib/projectAccess.js";
-import { dayKeyOf } from "../../../lib/tz.js";
+import { stagesFor } from "../../../lib/milestoneServer.js";
+import { payOf } from "../../../lib/milestones.js";
+import { billedProjects, byProject, invoicesOf } from "../../../lib/export1c.js";
+import { pt } from "../../../lib/payText.js";
+import { normLang } from "../../../lib/i18n.js";
+import { mdDayKey } from "../../../lib/tz.js";
 
 export const dynamic = "force-dynamic";
 
@@ -38,33 +44,42 @@ export async function GET() {
   const co = await currentCompany();
   if (!co) return NextResponse.json({ error: "no_company" }, { status: 403 });
 
-  const { data: rows } = await sb.from("projects").select("*")
-    .eq("market", "MD").not("invoice_no", "is", null).order("invoice_no", { ascending: true });
+  let rows, mine;
+  try {
+    const stages = await stagesFor(sb, null, { strict: true });
+    mine = byProject(stages);
+    rows = (await billedProjects(sb, stages)).filter((p) => p.market === "MD");
+  } catch (e) {
+    console.error("[export-invoices]", e?.message);
+    return NextResponse.json({ error: "read_failed" }, { status: 502 });
+  }
 
   const sees = await projectVisibility(user, co);
   const head = [
     "Numar factura", "Data", "Client", "Adresa client",
     "Suma neta", "Cota TVA (%)", "TVA", "Suma totala", "Moneda",
-    "Denumire furnizor", "IDNO furnizor", "Cod TVA furnizor",
+    "Denumire furnizor", "IDNO furnizor", "Cod TVA furnizor", "Etapa",
   ];
-  const lines = [];
-  for (const p of (rows || []).filter(sees)) {
-    const inv = await projectInvoice(p, co);
-    const { gross, net, vat, rate } = inv.amounts;
-    const cur = inv.cur;
-    const date = dayKeyOf(p.invoiced_at);
-    lines.push([
-      p.invoice_no || "", date, p.client_name || "", p.address || "",
-      net, rate, vat, gross, cur,
-      co.legal_name || co.name || "", co.reg_no || "", co.vat_no || "",
-    ].map(csvEsc).join(","));
+  const all = [];
+  for (const p of rows.filter(sees)) {
+    const stages = mine.get(p.id);
+    const inv = p.invoice_no && !payOf(stages) ? await projectInvoice(p, co) : null;
+    for (const i of invoicesOf(p, stages, inv && { ...inv.amounts, cur: inv.cur }, co.vat_rate)) all.push({ p, i });
   }
+  all.sort((a, b) => String(a.i.number).localeCompare(String(b.i.number)));
+  const { sep, num } = csvNumbers(normLang(co.lang));
+  const lines = all.map(({ p, i }) => [
+    i.number || "", i.date, p.client_name || "", p.address || "",
+    num(i.net), num(i.rate), num(i.vat), num(i.gross), i.cur,
+    co.legal_name || co.name || "", co.reg_no || "", co.vat_no || "",
+    i.trigger ? `${pt("tr_" + i.trigger, "ro")} (${i.pct}%)` : "",
+  ].map(csvEsc).join(sep));
 
-  const csv = "﻿" + head.join(",") + "\n" + lines.join("\n");
+  const csv = "﻿" + head.join(sep) + "\n" + lines.join("\n");
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv;charset=utf-8",
-      "Content-Disposition": `attachment; filename="voltmira-facturi-md-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="voltmira-facturi-md-${mdDayKey(Date.now())}.csv"`,
     },
   });
 }

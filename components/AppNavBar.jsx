@@ -32,7 +32,7 @@ html.is-standalone .anb{display:flex}
 .anb{position:sticky;top:0;z-index:58;align-items:center;gap:2px;
   padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:#142A21;color:#F6F5F0;
   font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.anb-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:6px;
+.anb-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:var(--btn-r,6px);
   background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .anb-btn:active{background:rgba(255,255,255,.14)}
 .anb-btn:disabled{opacity:.35}
@@ -45,14 +45,14 @@ html.is-standalone .m-back{display:none!important}
 .pdfv{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#2B302D;color:#F6F5F0;
   font:500 14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .pdfv-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;background:#142A21}
-.pdfv-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:6px;
+.pdfv-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:var(--btn-r,6px);
   background:rgba(255,255,255,.1);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .pdfv-btn:disabled{opacity:.4}
 .pdfv-btn:focus-visible{outline:2px solid #E89B2D;outline-offset:1px}
 .pdfv-title{flex:1;min-width:0;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdfv-pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .pdfv-canvases{display:grid;gap:12px;justify-items:center}
-.pdfv-page{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.pdfv-page{display:block;width:100%;height:auto;background:#fff;border-radius:0;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .pdfv-msg{margin:40px auto;max-width:340px;text-align:center;color:#D9DED9}
 .pdfv-msg a{color:#F2B85F}
 `;

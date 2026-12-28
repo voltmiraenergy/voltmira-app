@@ -22,16 +22,19 @@
 import { useState, useRef, useEffect, useTransition } from "react";
 import { emptyName } from "../../../lib/emptyValue.js";
 import Link from "next/link";
-import { updateLead, setLeadChannel } from "../../../lib/actions.js";
+import { updateLead, setLeadChannel, doneLeadCallback } from "../../../lib/actions.js";
 import { t } from "../../../lib/i18n.js";
+import { ot } from "../../../lib/opsText.js";
+import { callbackOf, callbackState, addDays } from "../../../lib/leadCallback.js";
 import { CHANNEL_ORDER, CHANNEL_DOT, leadChannel } from "../../../lib/leadChannels.js";
 import { relTime, LOCALE } from "../../../lib/relTime.js";
 import Avatar from "../../../lib/Avatar.jsx";
-import { fmtDate, fmtTime } from "../../../lib/tz.js";
+import { fmtDate, fmtTime, mdDayKey } from "../../../lib/tz.js";
 import { visitIcs } from "../../../lib/ics.js";
 import { waNumber } from "../../../lib/contactLinks.js";
 import LeadActions from "./LeadActions.jsx";
 import { qft } from "../../../lib/quoteFastText.js";
+import { nt, billUnit } from "../../../lib/newOfferText.js";
 
 // The technical origin, with a small glyph. Anything unexpected falls back to
 // "manual", which is also what a hand-typed lead is.
@@ -81,8 +84,12 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   const [phone, setPhone] = useState(lead.phone || "");
   const [email, setEmail] = useState(lead.email || "");
   const [address, setAddress] = useState(lead.address || "");
+  const [bill, setBill] = useState(lead.monthly_bill ?? "");
   const [note, setNote] = useState(lead.note || "");
   const [visit, setVisit] = useState(toLocalInput(lead.visit_at));
+  // the call-back day (lib/leadCallback.js), "YYYY-MM-DD" as a date input holds it
+  const [callback, setCallback] = useState(callbackOf(lead) || "");
+  const [cbNote, setCbNote] = useState("");
   const [pending, start] = useTransition();
   // Relative times are computed after mount so the server and first client
   // render agree (they would drift by the seconds in between).
@@ -137,15 +144,32 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   function open() {
     setName(lead.name || ""); setPhone(lead.phone || "");
     setEmail(lead.email || ""); setAddress(lead.address || "");
-    setNote(lead.note || ""); setVisit(toLocalInput(lead.visit_at));
+    setBill(lead.monthly_bill ?? ""); setNote(lead.note || ""); setVisit(toLocalInput(lead.visit_at));
+    setCallback(callbackOf(lead) || ""); setCbNote("");
     setEditing(true);
   }
   function bookVisit() { focusVisit.current = true; open(); }
   function save() {
     const visit_at = visit ? new Date(visit).toISOString() : null;
-    start(() => updateLead(lead.id, { name, phone, email, address, note, visit_at }).then(() => setEditing(false)));
+    start(() => updateLead(lead.id, { name, phone, email, address, monthly_bill: bill, note, visit_at, callback_on: callback || null }).then((r) => {
+      // before add-lead-callback.sql the rest is saved and the date is not: say so instead of dropping it quietly
+      setCbNote(r?.missing?.includes("callback_on") ? ot("cb_needs_db", lang) : "");
+      setEditing(false);
+    }));
   }
   function cancel() { setEditing(false); }
+  const markCalled = () => start(() => doneLeadCallback(lead.id).then((r) => setCbNote(r?.needsDb ? ot("cb_needs_db", lang) : "")));
+
+  // The call-back line, worked out after mount: "today" is the reader's day, and the server's could differ at midnight.
+  const cbDay = callbackOf(lead);
+  const today = mounted ? mdDayKey(Date.now()) : null;
+  const cbState = today && status !== "converted" && status !== "archived" ? callbackState(cbDay, today) : null;
+  const cbWhen = !cbState ? "" : cbState === "due" ? ot("cb_today", lang)
+    : cbDay === addDays(today, 1) ? ot("cb_tomorrow", lang)
+    : (() => {
+      const d = fmtDate(cbDay + "T12:00:00Z", locale, { weekday: "long", day: "numeric", month: "long" });
+      return cbState === "late" ? ot("cb_late", lang, { date: d }) : d;
+    })();
 
   // what the estimate page showed, then when they want it and whether they asked about instalments, as one plain line
   const est = lead.estimate?.kw ? `${Number(lead.estimate.kw).toLocaleString(locale, { maximumFractionDigits: 1 })} kW, ${new Intl.NumberFormat(locale, {
@@ -189,7 +213,7 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
         </div>
       </div>
 
-      {(est || asks.length || lead.address || lead.visit_at || lead.note) ? (
+      {(est || asks.length || lead.address || lead.visit_at || lead.note || cbState || cbNote) ? (
         <div className="ld-body">
           {(est || asks.length) ? (
             <p className="ld-ask" title={est ? qft("est_seen", lang) : undefined}>
@@ -207,6 +231,17 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
               </span>
             </div>
           ) : null}
+          {cbState ? (
+            <div className={"ld-visit ld-cb" + (cbState === "planned" ? "" : " due")}>
+              <span className="ld-visit-when"><Svg size={14}>{I.phone}</Svg><b>{ot("cb_label", lang)}:</b>&nbsp;{cbWhen}</span>
+              {cbState !== "planned" ? (
+                <span className="ld-visit-acts">
+                  <button type="button" className="ld-reach" disabled={pending} onClick={markCalled}>{ot("cb_done", lang)}</button>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {cbNote ? <p className="ld-cb-note" role="status">{cbNote}</p> : null}
           {lead.note ? <p className="ld-note">{qo}{lead.note}{qc}</p> : null}
         </div>
       ) : null}
@@ -221,7 +256,8 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
         </div>
         <LeadActions id={lead.id} status={status} projectId={lead.project_id} lang={lang} fromEstimate={!!lead.estimate?.kw} moreFirst
           onEdit={editing ? cancel : open} editing={editing}
-          onVisit={!lead.visit_at && status !== "converted" && status !== "archived" && !editing ? bookVisit : null} />
+          onVisit={!lead.visit_at && status !== "converted" && status !== "archived" && !editing ? bookVisit : null}
+          canCallback={!cbDay && status !== "converted" && status !== "archived"} onCallbackNote={setCbNote} />
       </div>
 
       {/* Editor drawer — always mounted so it can animate; height is driven by
@@ -249,6 +285,10 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
               placeholder={t("lead_field_address", lang)} aria-label={t("lead_field_address", lang)}
               tabIndex={editing ? 0 : -1}
               onChange={e => setAddress(e.target.value)} onKeyDown={e => e.key === "Enter" && save()} />
+            <input className="lead-ed-input" style={{ flex: "1 1 100%" }} value={bill} maxLength={12} inputMode="decimal"
+              placeholder={nt("bill", lang, { u: billUnit(market, lang) })} aria-label={nt("bill", lang, { u: billUnit(market, lang) })}
+              tabIndex={editing ? 0 : -1}
+              onChange={e => setBill(e.target.value)} onKeyDown={e => e.key === "Enter" && save()} />
             <input className="lead-ed-input" style={{ flex: "1 1 100%" }} value={note} maxLength={500}
               placeholder={t("lead_field_note", lang)} aria-label={t("lead_field_note", lang)}
               tabIndex={editing ? 0 : -1}
@@ -258,6 +298,12 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
               <input ref={visitRef} className="lead-ed-input" type="datetime-local" step={900} value={visit}
                 tabIndex={editing ? 0 : -1} onChange={e => setVisit(e.target.value)} />
               {visit ? <button type="button" className="btn ghost sm" tabIndex={editing ? 0 : -1} onClick={() => setVisit("")}>{t("lead_visit_clear", lang)}</button> : null}
+            </label>
+            <label className="lead-ed-visit">
+              <span>{ot("cb_field", lang)}</span>
+              <input className="lead-ed-input" type="date" value={callback}
+                tabIndex={editing ? 0 : -1} onChange={e => setCallback(e.target.value)} />
+              {callback ? <button type="button" className="btn ghost sm" tabIndex={editing ? 0 : -1} onClick={() => setCallback("")}>{ot("cb_clear", lang)}</button> : null}
             </label>
             <div className="lead-ed-actions">
               <button className="btn ghost sm" disabled={pending} onClick={cancel} tabIndex={editing ? 0 : -1}>{t("lead_cancel", lang)}</button>

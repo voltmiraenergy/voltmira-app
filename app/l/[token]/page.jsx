@@ -32,7 +32,7 @@ export default async function LenderPortal(props) {
   const { data: cos } = ids.length ? await db.from("companies").select("id, name, legal_name").in("id", ids) : { data: [] };
   const coName = new Map((cos || []).map((c) => [c.id, c.legal_name || c.name]));
   const money = (minor, cur) => new Intl.NumberFormat({ en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang], { maximumFractionDigits: 0 }).format(Math.round(minor / 100)) + (cur === "MDL" ? " lei" : ` ${cur}`);
-  const when = (d) => new Intl.DateTimeFormat({ en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang], { day: "numeric", month: "short", year: "numeric" }).format(new Date(d));
+  const when = (d) => new Intl.DateTimeFormat({ en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Chisinau" }).format(new Date(d));
   const labels = Object.fromEntries(["submitted", "in_review", "approved", "rejected", "funded", "failed"].map((s) => [s, lt("st_" + s, lang)]));
 
   return (

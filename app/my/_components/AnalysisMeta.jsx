@@ -1,11 +1,11 @@
 "use client";
 // app/my/_components/AnalysisMeta.jsx: the two things a person may change about a saved analysis, its name and which of their properties it
 // belongs to, and the one thing they may do to it, delete it. The result itself cannot be changed: the database does not allow it.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 import { api, errorKey } from "./api.js";
-import useHydrated from "./useHydrated.js";
+import useHydrated, { useKeepEarlyTyping } from "./useHydrated.js";
 
 export default function AnalysisMeta({ copy: c, id, title, titlePlaceholder, propertyId, properties }) {
   const router = useRouter();
@@ -16,6 +16,8 @@ export default function AnalysisMeta({ copy: c, id, title, titlePlaceholder, pro
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const ready = useHydrated();   // inert until the page is interactive (a native submit would put the name in the address)
+  const nameRef = useRef(null);
+  useKeepEarlyTyping(nameRef, setName);   // a name typed while the page loaded stays
 
   async function save(e) {
     e.preventDefault();
@@ -39,7 +41,7 @@ export default function AnalysisMeta({ copy: c, id, title, titlePlaceholder, pro
       <form className="ad-edit no-print" onSubmit={save} noValidate>
         <label className="field">
           <span>{c.ad_title_l}</span>
-          <input className="inp" name="title" value={name} onChange={(e) => setName(e.target.value)} placeholder={titlePlaceholder} maxLength={120} />
+          <input ref={nameRef} className="inp" name="title" value={name} onChange={(e) => setName(e.target.value)} placeholder={titlePlaceholder} maxLength={120} />
         </label>
         <label className="field">
           <span>{c.ad_property_l}</span>

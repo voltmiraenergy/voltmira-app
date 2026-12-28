@@ -4,8 +4,9 @@
 // Off unless ESTIMATE_PAGE=on (lib/offerSwitches.js). Turnstile (lib/turnstile.js) and rate limits by address and by
 // installer; a honeypot field drops bots quietly. The request is checked here (lib/estimateLead.js), the estimate is
 // worked out again here from the address and the bill (never taken from the browser), and the lead is saved the one
-// way every lead is (lib/leadCapture.js), with the district and what the visitor was shown. The installer gets an
-// email unless they switched those alerts off.
+// way every lead is (lib/leadCapture.js), with the district and what the visitor was shown. The installer hears of
+// it at once through the new-lead alert (lib/leadAlert.js: an email unless switched off, and Telegram when
+// connected), with this page's own words and facts.
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../lib/supabase.js";
 import { isRateLimited, clientIp } from "../../../lib/ratelimit.js";
@@ -17,9 +18,7 @@ import { estimatePageOn } from "../../../lib/offerSwitches.js";
 import { companyForPage } from "../../../lib/estimateCompany.js";
 import { raionFor } from "../../../lib/cnedStats.js";
 import { SHAPES } from "../../../lib/data/mdRaionShapes.js";
-import { emailConfigured, sendEmail, ownerAlertEmail } from "../../../lib/email.js";
 import { nt } from "../../../lib/notifyText.js";
-import { normLang } from "../../../lib/i18n.js";
 import { FX } from "@voltmira/engine";
 
 export const runtime = "nodejs";
@@ -66,33 +65,20 @@ export async function POST(req) {
     via: "estimate", channel: "estimate",
     // the page's language: the client's messages later go out in it
     extra: { timeline: lead.timeline, wantsFinancing: lead.wantsFinancing, district, estimate, lat: est?.lat, lon: est?.lon, lang: ["en", "ro", "ru"].includes(b?.lang) ? b.lang : null },
+    // the new-lead alert in this page's words, with what the visitor was shown and asked for
+    alert: {
+      billText: lead.bill ? `${lead.bill} ${CUR[market] || ""}`.trim() : "",
+      extra: (lang) => [
+        ...(estimate ? [[nt("elead_est", lang), `${estimate.kw} kW, ${Math.round(estimate.costLocal).toLocaleString("ro-RO")} ${estimate.currency}`]] : []),
+        [nt("elead_when", lang), nt("when_" + (lead.timeline || "unset"), lang)],
+        [nt("elead_fin", lang), nt(lead.wantsFinancing ? "yes" : "no", lang)],
+      ],
+      mail: (lang) => ({
+        subject: nt("elead_subject", lang, { client: lead.name }), kicker: nt("elead_kicker", lang),
+        heading: nt("elead_heading", lang, { client: lead.name, place: lead.address }), lead: nt("elead_lead", lang),
+      }),
+    },
   });
   if (!saved.ok) return J({ error: "save_failed" }, 500);
-
-  // the installer hears of it at once (the same switch as a client's call request)
-  try {
-    if (emailConfigured() && co.notify_calls !== false) {
-      const { data: owner } = await db.from("profiles").select("email").eq("company_id", co.id)
-        .eq("role", "owner").not("email", "eq", "").limit(1).maybeSingle();
-      if (owner?.email) {
-        const lang = normLang(co.lang);
-        const rows = [
-          [nt("call_phone", lang), lead.phone],
-          ...(lead.bill ? [[nt("elead_bill", lang), `${lead.bill} ${CUR[market] || ""}`.trim()]] : []),
-          ...(estimate ? [[nt("elead_est", lang), `${estimate.kw} kW, ${Math.round(estimate.costLocal).toLocaleString("ro-RO")} ${estimate.currency}`]] : []),
-          [nt("elead_when", lang), nt("when_" + (lead.timeline || "unset"), lang)],
-          [nt("elead_fin", lang), nt(lead.wantsFinancing ? "yes" : "no", lang)],
-        ];
-        const { html } = ownerAlertEmail({
-          lang, kicker: nt("elead_kicker", lang), heading: nt("elead_heading", lang, { client: lead.name, place: lead.address }),
-          rows, lead: nt("elead_lead", lang), cta: { label: nt("elead_cta", lang), href: "/leads" },
-          foot: nt("foot", lang), appUrl: process.env.NEXT_PUBLIC_APP_URL,
-        });
-        await sendEmail({ to: owner.email, subject: nt("elead_subject", lang, { client: lead.name }), html, replyTo: lead.email || undefined });
-      }
-    }
-  } catch (err) {
-    console.error("[estimate-lead] installer email failed:", err?.message);
-  }
   return J({ ok: true });
 }

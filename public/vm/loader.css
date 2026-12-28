@@ -27,7 +27,7 @@
   animation:vm-ld-in .25s ease-out .3s both}
 .vm-ld-page .vm-ld-mark{width:56px;height:56px}
 .vm-ld-band{display:flex;gap:4px;width:96px;height:4px}
-.vm-ld-band i{flex:1;border-radius:99px;background:rgba(20,42,33,.12);position:relative;overflow:hidden}
+.vm-ld-band i{flex:1;border-radius:0;background:rgba(20,42,33,.12);position:relative;overflow:hidden}
 .vm-ld-band i::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;animation:vm-ld-fill 1.9s ease-in-out infinite}
 .vm-ld-band i:nth-child(1)::after{background:#C4543B}
 .vm-ld-band i:nth-child(2)::after{background:#E89B2D;animation-delay:.14s}

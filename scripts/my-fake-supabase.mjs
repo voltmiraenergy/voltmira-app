@@ -27,9 +27,12 @@ setInterval(() => {
   for (; seen < fake.outbox.length; seen++) {
     const m = fake.outbox[seen];
     // the link the project's e-mail template builds: the redirect address the app gave, then the token (docs: supabase/consumer/README.md)
-    let link = `/my/auth/confirm?next=%2Fmy&token_hash=${m.tokenHash}&type=email`;
-    try { const u = new URL(m.redirectTo); link = `${u.pathname}${u.search}&token_hash=${m.tokenHash}&type=email`; } catch { /* the default above */ }
-    console.log(`[mail] to ${m.email}   code ${m.code}   link ${link}`);
+    // the kind of e-mail (since 2026-12-24: "signup" confirms a new account, "recovery" leads to a new password, "otp" is a sign-in code)
+    // and the type its link carries, as the project's e-mail templates write it (supabase/consumer/README.md)
+    const type = m.type || "email";
+    let link = `/my/auth/confirm?next=%2Fmy&token_hash=${m.tokenHash}&type=${type}`;
+    try { const u = new URL(m.redirectTo); link = `${u.pathname}${u.search}&token_hash=${m.tokenHash}&type=${type}`; } catch { /* the default above */ }
+    console.log(`[mail] to ${m.email}   kind ${m.kind || "otp"}   code ${m.code}   link ${link}`);
   }
 }, 400);
 process.on("SIGINT", async () => { await fake.close(); process.exit(0); });

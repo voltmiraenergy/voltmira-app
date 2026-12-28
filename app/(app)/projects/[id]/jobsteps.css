@@ -1,0 +1,59 @@
+/* app/(app)/projects/[id]/jobsteps.css: the job's seven steps (JobSteps.jsx). The `.app` prefix keeps these rules above
+   AppTheme's reset. One line per step; the open one holds its papers under it, on the same left edge as the names. */
+.app .js { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; scroll-margin-top: 80px; container: js / inline-size; }
+.app .js-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.app .js-head h3 { margin: 0; font-size: 17px; }
+.app .js-n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .js-list { list-style: none; margin: 0; padding: 0; }
+.app .js-step { border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+.app .js-line { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.app .js-line:disabled { cursor: default; }
+.app .js-line b { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.app .js-line:not(:disabled):hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2, var(--line)); }
+.app .js-line:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.app .js-say { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.app .js-chev { color: var(--muted); transition: transform .15s; }
+.app .js-step.is-open .js-chev { transform: rotate(180deg); }
+.app .js-dot { width: 28px; height: 28px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--line); background: var(--paper); color: var(--muted); }
+.app .js-step.is-done .js-dot { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.app .js-step.is-current .js-dot { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.app .js-step.is-current .js-line b { font-size: 16.5px; font-weight: 700; }
+.app .js-step.is-current .js-say { color: var(--ink); font-weight: 600; }
+.app .js-step.is-missed .js-say { color: var(--app-warn-ink); font-weight: 600; }
+.app .js-step.is-todo .js-line b { color: var(--muted); }
+.app .js-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 2px 0 20px 40px; }
+/* the cards the steps are made of lose their own frame here */
+.app .js-body > .card, .app .js-body > .js-part > .card { margin: 0; padding: 0; border: 0 !important; background: none; box-shadow: none; }
+.app .js-part:empty { display: none; }
+.app .js-survey { padding: 0; }
+.app .js-wait { display: flex; align-items: flex-start; gap: 7px; margin: -4px 0 12px 40px; font-size: 13px; color: var(--muted); }
+.app .js-wait svg { flex: none; margin-top: 2px; }
+.app .js-wait.is-late { color: var(--app-warn-ink); font-weight: 600; }
+.app .js-p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); max-width: 62ch; }
+.app .js-inv { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; }
+.app .js-inv > svg { flex: none; color: var(--muted); }
+.app .js-inv p { margin: 0; flex: 1 1 200px; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.app .js-inv .vm-tag { margin-left: 8px; }
+.app .js-link { justify-self: start; font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2, var(--line)); }
+.app .js-act { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.app .js-act .btn { min-height: 44px; }
+.app .js-day { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.app .js-day .input { width: 160px; min-height: 44px; }
+.app .js-bom { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.app .js-bom li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.app .js-bom li:first-child { border-top: 0; }
+.app .js-bom li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.app .js-bom li span:last-child { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .js-msg { margin: 0; font-size: 13.5px; font-weight: 600; }
+.app .js-msg.ok { color: var(--app-ok); }
+.app .js-msg.bad { color: var(--app-bad); }
+.app .js-end { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.app .js-end p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+@container js (max-width: 520px) {
+  .app .js-body { padding-left: 0; }
+  .app .js-wait { margin-left: 0; }
+  .app .js-act .btn { flex: 1 1 100%; justify-content: center; }
+  .app .js-act .js-day { flex: 1 1 100%; }
+  .app .js-day .input { width: 100%; }
+  .app .js-line { gap: 10px; }
+}

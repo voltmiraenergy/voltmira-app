@@ -26,7 +26,7 @@ export default function TemplateBar({ templates = [], lang }) {
         .tpl-bar-lbl{font-family:var(--font-m,monospace);font-size:12.5px;letter-spacing:0;
           color:var(--muted);margin-right:2px}
         .tpl-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line);
-          border-radius:6px;overflow:hidden;background:var(--paper-2);transition:border-color .2s,transform .2s}
+          border-radius:var(--btn-r,6px);overflow:hidden;background:var(--paper-2);transition:border-color .2s,transform .2s}
         .tpl-chip:hover{border-color:var(--green)}
         .tpl-chip-use{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
           padding:7px 12px;background:none;border:none;cursor:pointer;color:var(--ink);text-align:left}

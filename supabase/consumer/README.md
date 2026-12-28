@@ -53,30 +53,44 @@ version an analysis points at must belong to the same person (composite keys inc
 | service-role key | **no** | My VoltMira does not use it. Do not add it to the app's environment for this feature |
 | `MY_TEST_INBOX_URL` | **local only** | `http://127.0.0.1:54399/inbox`, the page of the local sign-in look-alike (`scripts/my-fake-supabase.mjs`) that lists the codes it "e-mailed". The sign-in page then shows a "Local test mode" notice. Ignored unless the consumer database is that look-alike, so it does nothing against a staging or production project. Never set it on a deployment |
 | `MY_GOOGLE` | optional | `on` shows "Continue with Google" on the sign-in page. Switch it on only after step 8 below is done on the same project, or the button ends on a Supabase error |
+| `MY_CAPTCHA` | before launch | `on` puts Cloudflare Turnstile on the sign-in card (the site key is `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, the installers' one). Switch it on only after step 6 below, or every sign-in fails |
+| `MY_EMAIL_CODE` | no | `on` brings back the e-mailed sign-in codes of the first version (`/api/my/auth/start` and `/verify`). Off since 2026-12-24: sign-in is the e-mail and a password, and the sign-in page has no code step |
 
 Set these **before the deployment is built**: the static homepage decides at build time whether to show My VoltMira (on Vercel the
 variables are the same at build and run time; change them, then redeploy).
 
 ## Supabase Auth settings (yours to do, on the staging project)
 
-My VoltMira is passwordless: an e-mail code or an e-mail link. No password, no phone number. Dashboard names vary a little between
-versions.
+Since 2026-12-24 My VoltMira signs in with an e-mail address and a password, like the installers' sign-in. A new account confirms its
+address once, by a link in an e-mail; after that it is the address and the password. No phone number. Dashboard names vary a little
+between versions.
 
-1. **Providers.** Keep Email on. Google is the only other provider allowed, and only together with `MY_GOOGLE=on` (step 8). Turn every
-   other provider off (no other OAuth, no phone). Turn anonymous sign-ins off. Leave "Allow new
-   users to sign up" on: a first sign-in creates the account.
-2. **E-mail templates.** Both the "Magic Link" template and the "Confirm signup" template (a new person receives the second) must show
-   the code **and** carry a link. The application sends `emailRedirectTo` as `<origin>/my/auth/confirm?next=<path>`, so the link is:
+1. **Providers.** Keep Email on, with **"Confirm email" on** (the user's choice: one link, once, so a mistyped address is caught and nobody
+   can open an account on someone else's address; with it on, Supabase answers a sign-up for a taken address exactly like a new one and
+   sends nothing, so the page reveals no accounts). Set **"Minimum password length" to 8**, the rule the page states. Google is the only
+   other provider allowed, and only together with `MY_GOOGLE=on` (step 8). Turn every other provider off (no other OAuth, no phone).
+   Turn anonymous sign-ins off. Leave "Allow new users to sign up" on.
+2. **E-mail templates.** Two templates matter. The application sends `emailRedirectTo` / `redirectTo` as
+   `<origin>/my/auth/confirm?next=<path>`, and the confirm page posts the token only when the person presses its button (mail scanners
+   open links), so each link is `{{ .RedirectTo }}` followed by the token and its type:
 
+   "Confirm signup":
    ```html
-   <h2>Your VoltMira sign-in code</h2>
-   <p>Code: <strong>{{ .Token }}</strong></p>
-   <p>Or open this link on the same device: <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in to My VoltMira</a></p>
-   <p>If you did not ask for this, ignore this message.</p>
+   <h2>Confirm your My VoltMira account</h2>
+   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup">Open my account</a></p>
+   <p>If you did not create an account, ignore this message.</p>
    ```
 
-   The code length is whatever the project's "Email OTP length" says (the app accepts 6 to 10 digits). A shorter expiry (10 to 15
-   minutes) is better than the default hour.
+   "Reset password":
+   ```html
+   <h2>Choose a new My VoltMira password</h2>
+   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
+   <p>If you did not ask for this, ignore this message: your password stays as it is.</p>
+   ```
+
+   A recovery link always lands on `/my/password`, whatever `next` says. The "Magic Link" template matters only with `MY_EMAIL_CODE=on`;
+   it then shows the code `{{ .Token }}` and the link with `type=email`. A shorter expiry (10 to 15 minutes) is better than the default
+   hour.
 3. **URL configuration.** Add the exact confirm address of each origin to the redirect allow-list, for example
    `https://voltmira.com/my/auth/confirm` and the staging or preview origin's. The link carries `?next=`, so **check on staging that
    the e-mailed link lands on `/my/auth/confirm?next=...`, not on the Site URL**; if Supabase falls back to the Site URL, widen the
@@ -85,12 +99,15 @@ versions.
 4. **Sending e-mail.** Supabase's built-in sender is for trying things out and is limited to a few messages an hour. Configure custom
    SMTP before any real person signs in. **Whichever service you pick must also be named in the privacy page's provider table**
    (`app/(legal)/privacy/page.jsx`): it sees every sign-in address and message.
-5. **Rate limits.** Keep Supabase's own e-mail and verification limits on. The application adds its own (8 sign-in starts per 10
-   minutes per IP and 4 per address; 20 and 10 checks), counted in memory or Upstash and never in the live database.
-6. **CAPTCHA.** Do **not** turn on Supabase's CAPTCHA protection yet: the application does not send a CAPTCHA token (planned), so
-   every sign-in would fail. Note that anyone holding the public anon key can still call Supabase's sign-up endpoint with a password
-   and make an account; such an account can only ever read and write its own rows (and the row caps apply), but it is a way to create
-   accounts that bypasses the app's limits. Supabase's Auth rate limits are the control until CAPTCHA is wired.
+5. **Rate limits.** Keep Supabase's own e-mail, sign-in and verification limits on. The application adds its own, per IP and per
+   address in each 10 minutes: sign-in 10 and 6, sign-up 6 and 3, "forgot password" and "send the link again" 6 and 3, a new password
+   10 per person; counted in memory or Upstash and never in the live database.
+6. **CAPTCHA.** The sign-in card sends a Cloudflare Turnstile token with every sign-in, sign-up, resend and "forgot password" once
+   `MY_CAPTCHA=on`. Supabase checks it: in Authentication, Attack Protection, turn on CAPTCHA protection with Turnstile and paste the
+   **secret** of the same widget whose site key is `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the installers' project uses the same widget). Then
+   set `MY_CAPTCHA=on` and redeploy. In that order: with the protection on and the switch off, every sign-in fails. Until then, anyone
+   holding the public anon key can call Supabase's sign-up endpoint directly; such an account can only ever read and write its own rows
+   (and the row caps apply), and Supabase's Auth rate limits are the control.
 7. **Sessions.** The cookie lasts 30 days and is renewed while the workspace is in use. Supabase's access token lifetime (default one
    hour) and refresh-token rotation can stay at their defaults.
 8. **Google (optional).** In Google Cloud, create an OAuth client of type Web application whose authorized redirect URI is

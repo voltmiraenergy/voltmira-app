@@ -5,8 +5,8 @@
  */
 
 .app .doc-strip {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
-  background: var(--line); border: 1px solid var(--line); border-radius:8px; overflow: hidden; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(1px / var(--app-zoom, 1));
+  background: var(--line); border: 1px solid var(--line); border-radius:0; overflow: hidden; box-shadow: var(--shadow);
 }
 .app .doc-strip > div { background: var(--paper-2); padding: 14px 16px 13px; display: flex; flex-direction: column; min-width: 0; }
 .app .doc-strip dt { font-size:12.5px; font-weight: 650; letter-spacing:0;  color: var(--muted); }
@@ -32,7 +32,7 @@
 .app .doc-todo-list li + li { border-top: 1px solid var(--line); }
 .app .doc-todo-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .app .doc-todo-act {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius:6px;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius:var(--btn-r,6px);
   background: var(--amber-tint); color: var(--amber-ink) !important; font-size: 12.5px; font-weight: 650;
   text-decoration: none; white-space: nowrap; border: 1px solid transparent; transition: border-color .15s;
 }
@@ -48,7 +48,7 @@
 .app .doc-row + .doc-row { border-top: 1px solid var(--line); }
 .app .doc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .app .doc-pill {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius:4px;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius:var(--btn-r,6px);
   border: 1px solid var(--line); background: var(--paper); color: var(--dx-soft) !important;
   font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums;
   transition: border-color .15s, color .15s;
@@ -70,3 +70,5 @@
 @media (pointer: coarse) {
   .app .doc-pill, .app .doc-todo-act { height: 38px; }
 }
+.app .doc-more { display: flex; justify-content: center; padding: 14px 0 4px; }
+.app .doc-todo > .dx-btn { margin-top: 12px; }

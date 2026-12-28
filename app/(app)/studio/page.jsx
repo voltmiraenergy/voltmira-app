@@ -9,9 +9,8 @@
 //
 // Money is read from the same per-job pay record the Payments tool edits, so
 // "collected" and "to collect" here always match what that screen says.
-// Preview-only like the rest of Studio: all of it lives in this browser.
-import { aiOn } from "../../../lib/featureFlags.js";
 import { emptyText } from "../../../lib/emptyValue.js";
+import { fillWords } from "../../../lib/plural.js";
 import "../dx.css";
 import "./hub.css";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,17 +19,17 @@ import { Cloud, CloudUpload, CloudOff, HardDrive } from "lucide-react";
 import { PREVIEW_BASE } from "./features.js";
 import {
   useLang, tx, FeatureIcon,
-  useStudioJobs, STAGES, jobProgress, jobMoneySummary, newJobId, useFmt,
+  useStudioJobs, STAGES, jobProgress, jobMoneySummary, useFmt, jobName, workspace,
 } from "./studio-kit.jsx";
 import { useStudioSync } from "./studio-sync.js";
-import { NEW_JOB } from "./jobs-data.js";
+import { blankJob } from "./jobs-data.js";
 import { stageClass } from "./stageTone.js";
 
 const T = {
   title: { en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" },
   summary: {
-    en: "{n} jobs from survey to monitoring. {owed} still to collect.",
-    ro: "{n} lucrări, de la vizită la monitorizare. {owed} de încasat.",
+    en: "{n#job|jobs}, from survey to monitoring. {owed} still to collect.",
+    ro: "{n#lucrare|lucrări|de lucrări}, de la vizită la monitorizare. {owed} de încasat.",
     ru: "Объектов: {n}, от осмотра до мониторинга. К получению: {owed}.",
     uk: "Об’єктів: {n}, від огляду до моніторингу. До отримання: {owed}.",
   },
@@ -40,6 +39,13 @@ const T = {
     ru: "Добавьте объект, чтобы вести его от осмотра до первых данных о выработке.",
     uk: "Додайте об’єкт, щоб вести його від огляду до перших даних про генерацію.",
   },
+  moved: {
+    en: "These are the older jobs. A signed offer now has its steps, papers and photos on its own page.",
+    ro: "Aici sunt lucrările vechi. O ofertă semnată are acum pașii, actele și pozele pe pagina ei.",
+    ru: "Здесь старые объекты. Этапы, документы и фото подписанного предложения теперь на его странице.",
+    uk: "Тут старі об’єкти. Етапи, документи й фото підписаної пропозиції тепер на її сторінці.",
+  },
+  movedGo: { en: "Open Jobs", ro: "Deschide Lucrări", ru: "Открыть «Объекты»", uk: "Відкрити «Об’єкти»" },
   // Where Studio's data lives right now (studio-sync.js).
   sync_cloud: {
     en: "Saved to your workspace, on every device you sign in on.",
@@ -76,6 +82,10 @@ const T = {
   name: { en: "Client or company", ro: "Client sau firmă", ru: "Клиент или компания", uk: "Клієнт або компанія" },
   address: { en: "Address", ro: "Adresă", ru: "Адрес", uk: "Адреса" },
   kw: { en: "System size (kW)", ro: "Putere (kW)", ru: "Мощность (кВт)", uk: "Потужність (кВт)" },
+  cons: { en: "Yearly use (kWh)", ro: "Consum anual (kWh)", ru: "Потребление в год (кВт·ч)", uk: "Споживання на рік (кВт·год)" },
+  phases: { en: "Connection", ro: "Racordare", ru: "Подключение", uk: "Підключення" },
+  ph1: { en: "Single-phase", ro: "Monofazată", ru: "Однофазное", uk: "Однофазне" },
+  ph3: { en: "Three-phase", ro: "Trifazată", ru: "Трёхфазное", uk: "Трифазне" },
   market: { en: "Market", ro: "Piață", ru: "Рынок", uk: "Ринок" },
   needName: { en: "Add the client's name first.", ro: "Adaugă mai întâi numele clientului.", ru: "Сначала укажите имя клиента.", uk: "Спершу вкажіть ім’я клієнта." },
   next: { en: "Next", ro: "Urmează", ru: "Далее", uk: "Далі" },
@@ -107,13 +117,11 @@ const T = {
 };
 const TOOLS = [
   { slug: "payments", name: { en: "Payments", ro: "Încasări", ru: "Оплаты", uk: "Оплати" },
-    desc: { en: "Deposits, balances and invoices for every job", ro: "Avansuri, resturi și facturi pentru fiecare lucrare", ru: "Авансы, остатки и счета по всем объектам", uk: "Аванси, залишки й рахунки за всіма об’єктами" } },
+    desc: { en: "Deposits and balances for every job", ro: "Avansuri și resturi pentru fiecare lucrare", ru: "Авансы и остатки по всем объектам", uk: "Аванси й залишки за всіма об’єктами" } },
   { slug: "monitoring", name: { en: "Fleet monitoring", ro: "Monitorizarea parcului", ru: "Мониторинг систем", uk: "Моніторинг систем" },
     desc: { en: "Every handed-over system against its promised P50", ro: "Fiecare sistem predat față de P50-ul promis", ru: "Каждая система против обещанного P50", uk: "Кожна система проти обіцяного P50" } },
   { slug: "bankability", name: { en: "P50 / P90 export", ro: "Export P50 / P90", ru: "Экспорт P50 / P90", uk: "Експорт P50 / P90" },
     desc: { en: "The yield assessment a lender asks for", ro: "Evaluarea producției cerută de un finanțator", ru: "Оценка выработки для кредитора", uk: "Оцінка генерації для кредитора" } },
-  ...(aiOn() ? [{ slug: "lead-widget", name: { en: "Calculator widget", ro: "Widget calculator", ru: "Виджет-калькулятор", uk: "Віджет-калькулятор" },
-    desc: { en: "The public estimate that fills your Leads", ro: "Estimarea publică ce îți umple lead-urile", ru: "Публичный расчёт, который приносит заявки", uk: "Публічний розрахунок, який приносить заявки" } }] : []),
 ];
 
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
@@ -123,20 +131,16 @@ function initials(s) {
 }
 
 export default function StudioOverview() {
-  const { EUR, NUM } = useFmt();
+  const { MONEY, COMPACT, NUM, QTY } = useFmt();
   const lang = useLang();
-  // "€525k" in English, "525k €" where the euro sign follows the amount
-  const kEUR = (n) => {
-    if (n < 1000) return EUR(n);
-    const v = NUM(n / 1000, n >= 100000 ? 0 : 1).replace(/[.,]0$/, "");
-    return lang === "en" ? "€" + v + "k" : v + "k €";
-  };
   const t = (o, vars) => (vars ? fill(tx(o, lang), vars) : tx(o, lang));
   const { jobs, addJob, hydrated } = useStudioJobs();
   const [filter, setFilter] = useState("all");
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState("");
-  const [form, setForm] = useState({ name: "", address: "", kw: "5", market: "MD" });
+  const EMPTY = { name: "", address: "", kw: "5", cons: "", phases: "1", market: workspace().defaultMarket || "MD" };
+  const num = (v) => Number(String(v).replace(",", "."));
+  const [form, setForm] = useState(EMPTY);
   const nameRef = useRef(null);
   const sync = useStudioSync();
   useEffect(() => { document.title = `${tx(T.title, lang)} | VoltMira Studio`; }, [lang]);
@@ -174,12 +178,10 @@ export default function StudioOverview() {
   function submitNewJob(e) {
     e?.preventDefault();
     if (!form.name.trim()) { setErr(t(T.needName)); nameRef.current?.focus(); return; }
-    addJob({
-      id: newJobId(), name: form.name.trim(), address: form.address.trim(), contractNo: "", ref: "",
-      market: form.market, kw: +form.kw || 5, cons: (+form.kw || 5) * 900, price: form.market === "MD" ? 0.185 : 0.21,
-      batteryKwh: 0, phases: 1,
-    });
-    setForm({ name: "", address: "", kw: "5", market: "MD" });
+    // what was not typed stays empty: a made-up yearly use gave a made-up payback
+    const { panelId, inverterId, batteryId, mountId, ...blank } = blankJob(form.market); // eslint-disable-line no-unused-vars
+    addJob({ ...blank, mountId, name: form.name.trim(), address: form.address.trim(), kw: Math.max(1, num(form.kw) || 5), cons: Math.max(0, num(form.cons) || 0), phases: Number(form.phases) });
+    setForm(EMPTY);
     setErr("");
     setAdding(false);
     setFilter("all");
@@ -195,8 +197,9 @@ export default function StudioOverview() {
         <div className="dx-hello">
           <h1>{t(T.title)}</h1>
           <p className="dx-summary">
-            {rows.length ? t(T.summary, { n: rows.length, owed: EUR(totals.owed) }) : t(T.summaryEmpty)}
+            {rows.length ? fillWords(t(T.summary), { n: rows.length, owed: MONEY(totals.owed) }, lang) : t(T.summaryEmpty)}
           </p>
+          <p className="dx-muted-note">{t(T.moved)} <Link href="/jobs">{t(T.movedGo)}</Link></p>
           <p className={"sx-preview s-" + sync} role="status">
             {sync === "saving" ? <CloudUpload size={15} aria-hidden="true" />
               : sync === "offline" ? <CloudOff size={15} aria-hidden="true" />
@@ -225,6 +228,14 @@ export default function StudioOverview() {
             </label>
             <label>{t(T.kw)}
               <input id="sx-new-kw" type="number" min="1" step="0.5" value={form.kw} onChange={(e) => setForm((f) => ({ ...f, kw: e.target.value }))} />
+            </label>
+            <label>{t(T.cons)}
+              <input id="sx-new-cons" type="number" min="0" step="100" value={form.cons} onChange={(e) => setForm((f) => ({ ...f, cons: e.target.value }))} />
+            </label>
+            <label>{t(T.phases)}
+              <select id="sx-new-phases" value={form.phases} onChange={(e) => setForm((f) => ({ ...f, phases: e.target.value }))}>
+                <option value="1">{t(T.ph1)}</option><option value="3">{t(T.ph3)}</option>
+              </select>
             </label>
             <div className="sx-new-market" role="group" aria-label={t(T.market)}>
               <span>{t(T.market)}</span>
@@ -256,7 +267,7 @@ export default function StudioOverview() {
               <button type="button" aria-pressed={filter === s.key} onClick={() => setFilter(filter === s.key ? "all" : s.key)}>
                 <span className="sx-stage-lbl"><i className="sx-stage-n-i">{i + 1}</i>{s.label[lang] || s.label.en}</span>
                 <b>{s.n}</b>
-                <span className="sx-stage-eur">{s.n ? kEUR(s.eur) : t(T.idle)}</span>
+                <span className="sx-stage-eur">{s.n ? COMPACT(s.eur) : t(T.idle)}</span>
               </button>
             </li>
           ))}
@@ -282,18 +293,18 @@ export default function StudioOverview() {
                 return (
                   <Link key={job.id} href={`${PREVIEW_BASE}/jobs/${job.id}`} className={"sx-job c-" + progress.meta.chip}>
                     <div className="sx-job-top">
-                      <span className="sx-avatar" aria-hidden="true">{initials(job.name)}</span>
+                      <span className="sx-avatar" aria-hidden="true">{initials(jobName(job, lang))}</span>
                       <span className="sx-job-id">
-                        <b>{job.name || t(NEW_JOB)}</b>
+                        <b>{jobName(job, lang)}</b>
                         <small>{String(job.address || "").split(",").slice(0, 2).join(",").trim() || emptyText(lang)}</small>
                       </span>
                       <span className={stageClass(progress.meta.chip)}>{progress.meta.label[lang] || progress.meta.label.en}</span>
                     </div>
 
                     <div className="sx-specs">
-                      <span>{(+job.kw || 0).toFixed(1)} kW</span>
+                      <span>{NUM(job.kw, 1)} kW</span>
                       <span>{job.market}</span>
-                      {+job.batteryKwh > 0 && <span>{t(T.battery, { n: +job.batteryKwh })}</span>}
+                      {+job.batteryKwh > 0 && <span>{t(T.battery, { n: QTY(job.batteryKwh) })}</span>}
                     </div>
 
                     <ol className="sx-steps" aria-label={progress.meta.label[lang] || progress.meta.label.en}>
@@ -316,8 +327,8 @@ export default function StudioOverview() {
                       </span>
                       <span className="sx-money-tx">
                         {due
-                          ? <><b className="owed">{t(due.k === "dep" ? T.depDue : T.balDue)} {EUR(due.amt)}</b> <small>{t(T.of, { total: EUR(money.eur) })}</small></>
-                          : <b className="ok">{t(T.paid)} {EUR(money.eur)}</b>}
+                          ? <><b className="owed">{t(due.k === "dep" ? T.depDue : T.balDue)} {MONEY(due.amt)}</b> <small>{t(T.of, { total: MONEY(money.eur) })}</small></>
+                          : <b className="ok">{t(T.paid)} {MONEY(money.eur)}</b>}
                       </span>
                     </div>
                   </Link>
@@ -345,14 +356,14 @@ export default function StudioOverview() {
               <Link className="dx-link" href={`${PREVIEW_BASE}/payments`}>{t(T.moneyLink)}</Link>
             </header>
             <div className="sx-cash-big">
-              <b>{EUR(totals.owed)}</b>
+              <b>{MONEY(totals.owed)}</b>
               <span>{t(T.toCollect)}</span>
             </div>
             <span className="sx-cash-bar" aria-hidden="true"><i style={{ width: paidPct + "%" }} /></span>
             <dl className="sx-cash-rows">
-              <div><dt>{t(T.contract)}</dt><dd>{EUR(totals.contract)}</dd></div>
-              <div><dt><i className="ok" aria-hidden="true" />{t(T.collected)}</dt><dd>{EUR(totals.collected)} <small>{paidPct}%</small></dd></div>
-              <div><dt><i className="owed" aria-hidden="true" />{t(T.toCollect)}</dt><dd>{EUR(totals.owed)}</dd></div>
+              <div><dt>{t(T.contract)}</dt><dd>{MONEY(totals.contract)}</dd></div>
+              <div><dt><i className="ok" aria-hidden="true" />{t(T.collected)}</dt><dd>{MONEY(totals.collected)} <small>{paidPct}%</small></dd></div>
+              <div><dt><i className="owed" aria-hidden="true" />{t(T.toCollect)}</dt><dd>{MONEY(totals.owed)}</dd></div>
             </dl>
           </section>
 
@@ -367,7 +378,7 @@ export default function StudioOverview() {
                   <Link href={`${PREVIEW_BASE}/${tool.slug}`}>
                     <span className="sx-tool-ic"><FeatureIcon slug={tool.slug} size={16} /></span>
                     <span className="sx-tool-tx"><b>{t(tool.name)}</b><small>{t(tool.desc)}</small></span>
-                    <svg className="sx-tool-go" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+                    <svg className="sx-tool-go" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                   </Link>
                 </li>
               ))}

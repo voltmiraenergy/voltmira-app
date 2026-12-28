@@ -3,23 +3,25 @@
 
 .app .svx .dx-tabs button{display:inline-flex;align-items:center;gap:6px}
 .app .svx .dx-head-tools .btn{display:inline-flex;align-items:center;gap:7px}
-.app .sv-warn{margin:0;padding:10px 14px;border-radius:6px;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
+.app .sv-warn{margin:0;padding:10px 14px;border-radius:0;background:var(--app-warn-tint);color:var(--app-warn-ink);font-size:13.5px;font-weight:600}
 .app .sv-note{margin:0;font-size:13px;font-weight:650;color:var(--app-ok)}
 .app .sv-err{margin:0;color:var(--app-bad);font-size:13px;font-weight:600}
 .app .sv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
-.app .sv-tiles>div{padding:14px 15px;border-radius:8px;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
+.app .sv-tiles>div{padding:14px 15px;border-radius:0;background:var(--app-surface);border:1px solid var(--app-line);min-width:0}
 .app .sv-tiles dt{font-size:12.5px;font-weight:650;color:var(--app-muted)}
 .app .sv-tiles dd{margin:2px 0 0;font-size:12.5px;color:var(--app-muted)}
 .app .sv-tiles dd.sv-big{margin:4px 0 2px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--app-text);font-variant-numeric:tabular-nums}
 .app .sv-tiles .is-warn dd.sv-big{color:var(--app-warn-ink)}
 .app .sv-pills{display:flex;gap:6px;flex-wrap:wrap}
-.app .sv-pills button{padding:5px 13px;border-radius:4px;font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
-.app .sv-pills button.on{background:var(--app-ok);border-color:var(--app-ok);color:#fff}
+.app .sv-pills button{padding:5px 13px;border-radius:var(--btn-r,6px);font:inherit;font-size:12.5px;font-weight:650;background:var(--app-surface);border:1px solid var(--app-line);color:var(--app-text);cursor:pointer}
+@media (pointer:coarse){.app .sv-pills button{min-height:40px}}
+.app .sv-pills button.on{background:var(--app-ok);border-color:var(--app-ok);color:var(--on-green)}
 .app .sv-card{padding:6px 10px}
-.app .sv-h,.app .sv-set h2{margin:10px 6px 6px;font-size:15px}
+.app .sv-h{margin:10px 6px 6px;font-size:15px}
+.app .sv-set h2{margin:6px 0 0;font-size:15px}
 .app .sv-set{display:grid;gap:8px;padding:10px 16px 16px}
-.app .sv-set .dx-muted-note{margin:0 6px}
-.app .sv-scroll{overflow-x:auto}
+.app .sv-set .dx-muted-note{margin:0}
+.app .sv-scroll{position:relative;overflow-x:auto;container:sv / inline-size}
 .app .sv-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .app .sv-table th{text-align:left;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--app-muted);padding:9px 10px;border-bottom:1.5px solid var(--app-line);white-space:nowrap}
 .app .sv-table td{padding:11px 10px;border-bottom:1px solid var(--app-line);vertical-align:top;color:var(--app-text)}
@@ -34,8 +36,9 @@
 .app .sv-name{font-weight:650;color:var(--app-text);text-decoration:none}
 .app .sv-name:hover{text-decoration:underline}
 .app .sv-acts{white-space:nowrap;text-align:right}
-.app .sv-acts .btn{display:inline-flex;align-items:center;gap:5px;margin-left:4px;vertical-align:middle}
-.app .sv-icon{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:4px;border-radius:8px;border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);cursor:pointer;vertical-align:middle}
+.app .sv-acts > * + *{margin-left:6px}
+.app .sv-acts .btn{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.app .sv-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:var(--btn-r,6px);border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);cursor:pointer;vertical-align:middle}
 .app .sv-icon:hover:not(:disabled){border-color:var(--app-ok)}
 .app .sv-icon:disabled{opacity:.45;cursor:default}
 .app .sv-text{border:0;background:none;padding:0 0 0 8px;font:inherit;font-size:12.5px;font-weight:650;color:var(--app-muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -49,7 +52,8 @@
 .app .sv-modal.wide{max-width:640px}
 .app .sv-modal h3{margin:0;font-size:18px;padding-right:28px}
 .app .sv-x{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--app-muted);cursor:pointer;padding:4px}
-.app .sv-form{display:grid;gap:10px}
+.app .sv-form{display:grid;gap:12px}
+.app .sv-form .field{margin:0}
 .app .sv-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .app .sv-three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
 .app .sv-check{display:flex;align-items:center;gap:8px;font-size:13.5px}
@@ -58,7 +62,7 @@
 .app .sv-req-meta a{color:var(--app-text);font-weight:650}
 .app .sv-req-desc{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
 .app .sv-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.app .sv-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--app-line)}
+.app .sv-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:0;border:1px solid var(--app-line)}
 .app .sv-hist summary{cursor:pointer;font-size:13px;font-weight:650}
 .app .sv-hist ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--app-muted);display:grid;gap:3px}
 .app .sv-move{border-top:1px solid var(--app-line);padding-top:10px}
@@ -81,10 +85,9 @@
 .app .sv-upd-hint { margin: -4px 0 0; font-size: 12px; }
 .app .sv-upd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* on a phone each table row is a card: the name on top, each figure under its column's name, the buttons last
-   (the column names are copied onto the cells by ServiceView.jsx, data-l) */
-@media (max-width: 640px) {
-  .app .sv-scroll { overflow-x: visible; }
+/* where the table's card is narrow (a phone, or a tablet beside the menu) each row is a card: the name on top, each figure under its
+   column's name, the buttons last (the column names are copied onto the cells by ServiceView.jsx, data-l) */
+@container sv (max-width: 600px) {
   .app .sv-table, .app .sv-table tbody { display: block; width: 100%; min-width: 0; }
   .app .sv-table thead { display: none; }
   .app .sv-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; padding: 13px 2px; border-bottom: 1px solid var(--app-line); }
@@ -95,5 +98,7 @@
   .app .sv-table td:first-child::before, .app .sv-table td.sv-acts::before, .app .sv-table td[data-l=""]::before { display: none; }
   .app .sv-table td:empty { display: none; }
   .app .sv-table td.sv-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .app .sv-table td.sv-acts > * { margin-left: 0; }
+  .app .sv-table td.sv-acts .sv-text { padding-left: 0; }
   .app .sv-table td.sv-acts .sv-icon { width: 42px; height: 42px; }
 }

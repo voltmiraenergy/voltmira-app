@@ -1,0 +1,144 @@
+/* Drawings of Oferte. The page, the cards and the panel are the ones of Contacte (contacte.css); here is what offers add. */
+
+/* ------------------------------------------------------------------ the stages with their sums */
+.app .of-page { container: ofp / inline-size; } .app .c2-page > .of-page { padding-inline: 30px; } .app .of-page > .of-head { padding-inline: 0; }
+.app .of-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; border-radius: 8px; overflow: hidden; background: var(--deep); color: var(--deep-ink); }
+.app .of-st { position: relative; z-index: 0; display: grid; gap: 4px; align-content: center; min-width: 0; padding: 16px 12px 17px 34px; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.app .of-st:first-child { padding-left: 24px; }
+.app .of-st > span { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--deep-soft); }
+.app .of-st > b { font: 700 23px/1.15 var(--font-d); letter-spacing: -.02em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app .of-st > small { font-size: 13.5px; line-height: 1.3; color: var(--deep-soft); font-variant-numeric: tabular-nums; }
+/* the brand's slant between the stages: an offer moves from one to the next */
+.app .of-st + .of-st::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 1px; background: var(--deep-line); transform: skewX(-18deg); }
+.app .of-st::after { content: ""; position: absolute; z-index: -1; inset: 0; transform: skewX(-18deg); background: transparent; transition: background-color .16s; }
+.app .of-st:first-child::after { left: -40px; } .app .of-st:last-child::after { right: -40px; }
+.app .of-st:hover::after { background: rgba(241, 239, 232, .07); }
+.app .of-st[aria-pressed="true"]::after { background: #24493A; border-bottom: 4px solid var(--leaf); }
+.app .of-st[aria-pressed="true"] > span { color: #fff; }
+.app .of-st:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 8px; }
+@container ofp (max-width: 860px) { .app .of-st { padding: 14px 8px 15px 27px; } .app .of-st:first-child { padding-left: 18px; } .app .of-st > b { font-size: 18px; } }
+/* no room for four beside each other: two and two, straight */
+@container ofp (max-width: 640px) {
+  .app .of-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .of-st, .app .of-st:first-child { padding: 12px 10px 13px 16px; gap: 2px; }
+  .app .of-st::after, .app .of-st + .of-st::before { transform: none; } .app .of-st:first-child::after { left: 0; } .app .of-st:last-child::after { right: 0; }
+  .app .of-st:nth-child(3)::before { display: none; } .app .of-st:nth-child(-n+2) { box-shadow: 0 1px 0 var(--deep-line); }
+}
+html[data-theme="dark"] .app :is(.of-band, .of-first) { background: #1A3428; } html[data-theme="dark"] .app .of-st[aria-pressed="true"]::after { background: #2B5744; }
+
+/* ------------------------------------------------------------------ what the client did with it, who has it */
+.app .of-line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); }
+.app .of-line svg { margin-top: 2.5px; color: var(--muted); }
+.app .of-line b { font-weight: 650; color: var(--ink); }
+.app .of-line.k-hot :is(b, svg) { color: var(--amber-ink); } .app .of-line.k-won :is(b, svg) { color: var(--green); } .app .of-line:is(.k-again, .k-resent, .k-fresh) :is(b, svg) { color: var(--blue); }
+.app .of-by { flex: none; display: grid; place-items: center; } .app .of-by i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green-tint); color: var(--green); font: 650 11px/1 var(--font-b); }
+.app .cc-grid > li { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+/* one amber on the screen: with an offer open it is that offer's next step, and the button up here steps back */
+.app .of-new { gap: 7px; border: 1px solid transparent; transition: background-color .25s, border-color .25s, color .25s, transform .14s; } .app .open .of-new { background: var(--paper-2) !important; border-color: var(--line); color: var(--ink) !important; } .app .open .of-new:hover { border-color: var(--green); color: var(--green) !important; }
+.app .of-st[data-stage="lost"] > b { color: var(--deep-soft); } .app .of-map { background: var(--paper-2) !important; }
+.app .c2-tools .c2-add { height: 42px; padding: 0 16px; font-size: 14px; }
+
+/* ------------------------------------------------------------------ idea 2: the cards */
+.app .o2 .c2-head { padding-top: 28px; }
+.app .c2-body h2 { min-height: 40px; align-items: center; padding: 20px 0 8px; } .app .c2-body section:first-child h2 { padding-top: 16px; }
+.app .of-tools { display: flex; align-items: center; gap: 22px; margin-left: auto; font-weight: 400; }
+.app .of-tools .ct-link { padding-block: 10px; }
+.app .of-sort { position: relative; display: inline-flex; align-items: center; color: var(--ink-soft); }
+.app .of-sort select { appearance: none; height: 40px; padding: 0 24px 0 8px; margin-right: -4px; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 14px/1 var(--font-b); text-align: right; text-align-last: right; cursor: pointer; } .app .of-sort select:hover { color: var(--ink); }
+.app .of-sort option { color: var(--ink); background: var(--paper-2); }
+.app .of-sort svg { position: absolute; right: 0; pointer-events: none; }
+.app .oc .cc-top p { display: block; }
+.app .oc-sum { text-align: right; white-space: nowrap; } .app .oc-sum b { display: block; font: 700 17.5px/1.25 var(--font-d); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.app .oc-sum small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.app .oc-mid { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 10px 0 0 53px; min-height: 28px; }
+.app .oc.now .oc-mid { margin-bottom: 13px; }
+.app .oc .cc-acts { align-items: center; flex-wrap: wrap; } .app .oc .of-by { margin-left: auto; } .app .oc .cc-acts .cc-dots { margin-left: 0; }
+
+/* ------------------------------------------------------------------ the offer's page */
+.app .of .of-ask p, .app .of-story p { margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.app .of .of-ask p b { color: var(--ink); white-space: nowrap; }
+.app .of .of-ask > .ct-link { margin: 4px 0 -12px; }
+.app .of .of-ask h3, .app .of .asks h3 { font: 700 18px/1.25 var(--font-d); letter-spacing: -.012em; }
+.app .of .asks .ct-pick:first-of-type { margin-top: 2px; }
+.app .of-yes { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; } .app .of-yes .dx-btn { height: 44px; padding: 0 17px; font-size: 14.5px; }
+.app .of-off dd small { display: block; margin-top: 3px; font: 400 13.5px/1.4 var(--font-b); letter-spacing: 0; color: var(--muted); }
+.app .of-off dd { font-size: 19px; }
+.app .of-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .app .of-links .dx-btn { height: 42px; padding: 0 14px; font-size: 14px; }
+.app .of-story ol { list-style: none; margin-top: 7px; } .app .of-story li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 7px 0; font-size: 14.5px; line-height: 1.4; }
+.app .of-story time { font-size: 13.5px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+@container ct (min-width: 720px) { .app .of-off dd { font-size: 22px; } .app .of-off dl { gap: 14px 30px; } .app .of-story li { padding: 6px 0; } .app .of .ct-foot { display: flex; justify-content: flex-end; padding-inline: 36px; } .app .of .ct-foot .dx-btn { width: auto; padding: 0 20px; } }
+
+/* ------------------------------------------------------------------ a firm with no offer yet */
+.app .of-none { padding: 22px 0 40px; }
+.app .of-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); border-radius: 8px; overflow: hidden; background: var(--deep); color: var(--deep-ink); }
+.app .of-first > div { align-self: center; padding: 44px 24px 48px 44px; }
+.app .of-none h2 { display: block !important; max-width: 14ch; padding: 0 !important; min-height: 0 !important; font: 700 40px/1.08 var(--font-d) !important; letter-spacing: -.032em; color: #fff; text-wrap: balance; }
+.app .of-first p { margin-top: 14px; max-width: 36ch; font-size: 17px; line-height: 1.5; color: var(--deep-soft); text-wrap: pretty; }
+.app .of-first .dx-new { height: 48px; margin-top: 26px; padding: 0 20px; font-size: 15.5px; }
+/* the phone stands behind the lower edge, on the brand's slant */
+.app .of-first figure { position: relative; height: 430px; overflow: hidden; }
+.app .of-first figure::before { content: ""; position: absolute; inset: 0 -40% 0 74px; background: #24493A; border-left: 3px solid var(--leaf); transform: skewX(-18deg); }
+.app .of-first img { position: absolute; left: 50%; top: 44px; width: 268px; height: auto; transform: translateX(-50%); border: 7px solid #0B1510; border-radius: 34px; background: #0B1510; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .55); }
+.app .of-none ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding: 26px 0 0; counter-reset: s; }
+.app .of-none li { position: relative; padding-left: 40px; counter-increment: s; } .app .of-none li::before { content: counter(s); position: absolute; left: 0; top: 0; font: 700 26px/1 var(--font-d); color: var(--green); font-variant-numeric: tabular-nums; }
+.app .of-none li b { display: block; font: 700 17.5px/1.3 var(--font-d); letter-spacing: -.012em; } .app .of-none li span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.app .of-none small { display: block; margin-top: 24px; font-size: 13.5px; color: var(--muted); }
+
+/* ------------------------------------------------------------------ a phone or a tablet */
+@media (max-width: 1023px) {
+  .app .c2-page > .of-page { padding-inline: 16px; }
+  .app .o2 .c2-head { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+  .app .c2-tools :is(.of-map, .of-new) { flex: none; width: 46px; height: 46px; padding: 0; justify-content: center; }
+  .app .of-band { margin-top: 14px; }
+  .app .of-sort select, .app .of-tools .ct-link { height: 44px; }
+}
+@media (max-width: 767px) {
+  .app .of-first { grid-template-columns: minmax(0, 1fr); } .app .of-first > div { padding: 26px 20px 4px; } .app .of-first h2 { font-size: 25px !important; } .app .of-first p { font-size: 16px; } .app .of-first .dx-new { width: 100%; justify-content: center; }
+  .app .of-first figure { height: 300px; } .app .of-first figure::before { display: none; } .app .of-first img { top: 30px; width: 226px; }
+  .app .of-none ol { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 20px; }
+}
+@container cards (max-width: 940px) { .app .oc .cc-acts .dx-btn:not(.cc-dots, .primary) svg { display: none; } }
+@media (max-width: 420px) { .app .oc .of-by { display: none; } .app .oc .cc-acts .cc-dots { margin-left: auto; } .app .oc-mid { margin-left: 0; margin-top: 12px; } .app .oc .cc-top { gap: 12px; } .app .oc-sum b { font-size: 16.5px; } .app .oc-sum small { font-size: 13px; } }
+
+/* ------------------------------------------------------------------ idea 1: the stages side by side */
+.app .o1 { display: grid; grid-template-columns: minmax(0, 1fr); height: var(--full); overflow: hidden; }
+.app .o1.open { grid-template-columns: 348px minmax(0, 1fr); }
+.app .o1-list { container: ofp / inline-size; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.app .o1-list > .of-head { flex: none; padding: 26px 28px 0; }
+.app .o1-board { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 28px; }
+.app .o1-board > .of-band { flex: none; margin-top: 18px; }
+.app .o1 div.of-st { cursor: default; } .app .o1 div.of-st:hover::after { background: transparent; }
+.app .o1-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px; margin: 0 -4px; }
+.app .o1-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 4px 14px; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.app .o1-col ul { list-style: none; display: grid; gap: 10px; } .app .o1-col li { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.app .o1-col h2 { display: flex; align-items: baseline; gap: 8px; padding: 2px 0 10px; font: 650 15px/1.3 var(--font-b); } .app .o1-col h2 span { font-size: 13px; color: var(--muted); }
+.app .o1-nil { padding: 14px 4px; font-size: 14.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.app .o1-board > .cx-ends { flex: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--line); }
+.app .bc { padding: 13px 14px 14px; }
+.app .bc-top { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 11px; align-items: start; }
+.app .bc-top .tl { width: 38px; height: 38px; }
+.app .bc h3 { font-size: 15.5px; } .app .bc-top p { margin-top: 1px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.app .bc-low { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 11px; } .app .bc-low > div { min-width: 0; }
+.app .bc-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; } .app .bc-sum b { font: 700 18px/1.3 var(--font-d); letter-spacing: -.016em; font-variant-numeric: tabular-nums; } .app .bc-sum span { font-size: 13.5px; color: var(--muted); }
+.app .bc .of-line { margin-top: 5px; font-size: 14px; }
+.app .bc-do { flex: none; width: 42px; height: 42px !important; padding: 0 !important; }
+/* an offer open: its own stage stays on the left, the offer takes the rest */
+.app .o1.open .of-head { display: none; } .app .o1.open .o1-board { padding: 0 14px 0 18px; }
+.app .o1.open .o1-cols { grid-template-columns: minmax(0, 1fr); } .app .o1.open .of-band { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.app .o1-all { flex: none; display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 44px; margin: 14px 0 6px -6px; padding: 0 12px 0 4px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: 600 14.5px/1 var(--font-b); cursor: pointer; } .app .o1-all:hover { background: var(--paper); color: var(--green); }
+.app .o1-page { min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--line); background: var(--paper-2); }
+.app .o1:not(.open) .o1-page { display: none; }
+.app .o1.none .o1-board { overflow-y: auto; }
+@media (max-width: 1023px) {
+  .app .o1, .app .o1.open { display: block; height: auto; min-height: 100dvh; overflow: visible; }
+  .app .o1-list { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .app .o1-list > .of-head { padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px 0; } .app .o1-board, .app .o1.open .o1-board { padding: 0 16px; } .app .o1.open .of-head { display: block; }
+  .app .o1.open .of-band { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
+  .app .o1-cols, .app .o1.open .o1-cols { grid-template-columns: minmax(0, 1fr); } .app .o1-col { overflow: visible; }
+  .app .bc-do { width: 46px; height: 46px !important; } .app .bc h3 { font-size: 16px; }
+  .app .o1-page, .app .o1:not(.open) .o1-page { display: block; position: fixed; z-index: 70; inset: 0; border: 0; transform: translateX(100%); visibility: hidden; transition: transform .32s var(--go), visibility 0s .32s; }
+  .app .o1.open .o1-page { transform: none; visibility: visible; transition: transform .32s var(--go), visibility 0s; }
+}
+@media (min-width: 769px) and (max-width: 1023px) { .app .o1-page { left: 236px !important; } .app .o1-col ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .app .o1.open .of-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .app .o1-page { transition: none !important; } }

@@ -15,12 +15,13 @@ import { Send } from "lucide-react";
 import { xt } from "../../../../lib/integrationText.js";
 import { gt, gridSmsText } from "../../../../lib/gridText.js";
 import { ft } from "../../../../lib/feeText.js";
-import { checklistFor, docName as nameOf, checkPackage, gridNext } from "../../../../lib/gridSubmission.js";
+import { checklistFor, docName as nameOf, checkPackage, gridNext, STAGE_FOR } from "../../../../lib/gridSubmission.js";
 import { overdueOf } from "../../../../lib/gridRules.js";
 import { PROSUMER_FORM_MAX_KW } from "../../../../lib/gridPower.js";
 import { gridApplicant, gridMissing } from "../../../../lib/gridDetails.js";
 import { OPERATORS } from "../../../../lib/mdGrid.js";
 import { dayKeyOf } from "../../../../lib/tz.js";
+import { requestChange, showIssued } from "../../../../lib/changeClient.js";
 
 const newKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
@@ -65,7 +66,7 @@ export default function GridSubmit({ projectId, operator, details, client, lang,
   const powerMax = { over_contracted: applicant.contractedKw, over_household_ceiling: ceilingKw, over_form_max: PROSUMER_FORM_MAX_KW };
   const connected = latest?.status === "connected";
   const open = latest && !["rejected", "connected"].includes(latest.status);
-  const when = (d) => new Intl.DateTimeFormat(LOCS[lang] || "ro-RO", { day: "numeric", month: "short" }).format(new Date(d));
+  const when = (d) => new Intl.DateTimeFormat(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", timeZone: "Europe/Chisinau" }).format(new Date(d));
 
   // how long the file has been in its step, against the operator's usual days
   const since = latest ? [...events].reverse().find((e) => e.to_status === latest.status)?.created_at || latest.updated_at || latest.created_at : null;
@@ -78,6 +79,9 @@ export default function GridSubmit({ projectId, operator, details, client, lang,
     if (busy) return null;
     setBusy(true); setMsg(null);
     try {
+      // an answer that finishes a step can issue the client's invoice: asked first, with the amount
+      const stage = STAGE_FOR[payload.action === "submit" ? "submitted" : payload.action === "status" ? payload.to : ""];
+      if (stage && !(await requestChange({ kind: "grid", ids: [projectId], patch: { stage } }, { dry: true })).ok) return null;
       const res = await fetch(`/api/projects/${projectId}/grid-submission`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await res.json().catch(() => ({}));
       // a won job whose fee is overdue (lib/jobFees.js): the fee card's payment opens
@@ -87,7 +91,7 @@ export default function GridSubmit({ projectId, operator, details, client, lang,
       if (!j.ok) {
         const k = "gs_e_" + j.error;
         setMsg(G(k) !== k ? G(k) : T(k) !== k ? T(k) : j.error === "needs_db" ? T("bl_needs_db") : T("gs_e_other"));
-      } else if (payload.action !== "client_lang") { setNote(""); setReason(""); router.refresh(); }
+      } else if (payload.action !== "client_lang") { setNote(""); setReason(""); showIssued(j.issued); router.refresh(); }
       return j;
     } catch { setMsg(T("gs_e_other")); return null; }
     finally { setBusy(false); }

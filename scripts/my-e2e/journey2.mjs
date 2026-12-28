@@ -1,21 +1,13 @@
 // Journey 2: a signed-in person runs Discover and Verify for a saved property, saves both, and comes back to them.
 // Uses the real engine routes with real network calls (Nominatim, PVGIS).
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, settled } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, signUp, shot, click, type, ok, text, waitText, cspViolations, noOverflow, settled } from "./lib.mjs";
 
 const email = `journey2.${Date.now() % 100000}@example.test`;
 const browser = await launch();
 const page = await newPage(browser);
 async function signIn() {
   await page.goto(BASE + "/en", { waitUntil: "domcontentloaded" });
-  await page.goto(BASE + "/my/login?next=%2Fmy", { waitUntil: "networkidle2" });
-  await type(page, "input[type=email]", email);
-  await click(page, "main form button[type=submit], form button[type=submit]");
-  await page.waitForSelector("input[name=code]", { visible: true, timeout: 30000 });
-  await sleep(700);
-  await type(page, "input[name=code]", mailCode(email));
-  await click(page, "form button[type=submit]");
-  await page.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
-  await settled(page);
+  await signUp(page, email);   // a new account: e-mail, password, the confirmation link (since 2026-12-24)
 }
 try {
   await signIn();

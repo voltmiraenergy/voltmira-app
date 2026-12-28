@@ -173,12 +173,12 @@ const nextConfig = {
       // logic now lives as steps inside the per-job Configuration Workspace
       // (app/(app)/studio/jobs/[id]/configure), so a job's roof pitch,
       // equipment and paperwork state stop having two disagreeing copies.
-      // These have no job-id context of their own, so they land on the Job
-      // Hub rather than guessing which job to deep-link into. /studio/monitoring
+      // These have no job-id context of their own. Since 2026-12-26 the visit
+      // and the annex live in the offer itself, and the crews' week in Lucrări. /studio/monitoring
       // is live again as the fleet view; it reads the workspace's own readings.
-      { source: "/studio/survey", destination: "/studio", permanent: false },
-      { source: "/studio/annex", destination: "/studio", permanent: false },
-      { source: "/studio/schedule", destination: "/studio", permanent: false },
+      { source: "/studio/survey", destination: "/projects", permanent: false },
+      { source: "/studio/annex", destination: "/projects", permanent: false },
+      { source: "/studio/schedule", destination: "/jobs?view=week", permanent: false },
       // My VoltMira lives under /my because /login, /dashboard and /settings belong to the installer app. These three names are free, and a link
       // written from the product brief ("My Properties", "My Analyses", "My Reports") lands on the right page (a sign-in first, if needed).
       { source: "/properties", destination: "/my/properties", permanent: false },

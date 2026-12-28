@@ -19,7 +19,7 @@ import { useSearchParams } from "next/navigation";
 import { PREVIEW_BASE } from "../features.js";
 import {
   useLang, tx, PreviewHeader, MockNote, useStudioJobs, useToast,
-  loadTickets, addTicket, useFmt,
+  loadTickets, addTicket, useFmt, jobName, workspace,
 } from "../studio-kit.jsx";
 import {
   fleetRows, localLei, localUnit, isSample, buildSampleFleet, clearJobStorage, useSunFactors, fetchSunFactors, sampleSitePoints,
@@ -27,6 +27,7 @@ import {
 import { compareUrgency, fleetRatio, THRESH } from "../../../../lib/fleetHealth.js";
 import { hydrate } from "../studio-sync.js";
 import InverterPortals from "./InverterPortals.jsx";
+import { readingYear } from "../../../../lib/studioReadings.js";
 import { clientUpdate } from "../../../../lib/clientUpdate.js";
 import { stageClass } from "../stageTone.js";
 
@@ -101,6 +102,7 @@ const T = {
   noSel: { en: "Select a system in the table to see its detail and write its client update.", ro: "Alege un sistem din tabel pentru detalii și pentru raportul către client.", ru: "Выберите систему в таблице, чтобы увидеть детали и отчёт клиенту.", uk: "Виберіть систему в таблиці, щоб побачити деталі та звіт клієнту." },
   msgLang: { en: "Message language", ro: "Limba mesajului", ru: "Язык сообщения", uk: "Мова повідомлення" },
   copy: { en: "Copy", ro: "Copiază", ru: "Копировать", uk: "Копіювати" },
+  copyFail: { en: "Could not copy. Select the text and copy it.", ro: "Nu s-a putut copia. Selectează textul și copiază-l.", ru: "Не удалось скопировать. Выделите текст и скопируйте.", uk: "Не вдалося скопіювати. Виділіть текст і скопіюйте." },
   copied: { en: "Message copied", ro: "Mesaj copiat", ru: "Сообщение скопировано", uk: "Повідомлення скопійовано" },
   whyPhone: {
     en: "Sent from your own phone, so it lands as a message from the people who installed the system, not a no-reply email.",
@@ -115,7 +117,7 @@ const T = {
     ru: "Объект попадает в парк, когда акт передачи подписан на шаге «Монтаж» его рабочего пространства. Показания, внесённые на шаге «Мониторинг», появятся здесь в сравнении с P50 из расчёта.",
     uk: "Об’єкт потрапляє в парк, коли акт передачі підписано на кроці «Монтаж» його робочого простору. Показники, внесені на кроці «Моніторинг», з’являться тут у порівнянні з P50 з розрахунку.",
   },
-  loadSample: { en: "Load a sample fleet (8 systems in Moldova)", ro: "Încarcă un parc exemplu (8 sisteme în Moldova)", ru: "Загрузить пример (8 систем в Молдове)", uk: "Завантажити приклад (8 систем у Молдові)" },
+  loadSample: { en: "Load 8 sample systems", ro: "Încarcă 8 sisteme exemplu", ru: "Загрузить 8 примеров систем", uk: "Завантажити приклад (8 систем у Молдові)" },
   removeSample: { en: "Remove sample fleet", ro: "Șterge parcul exemplu", ru: "Удалить пример", uk: "Видалити приклад" },
   goJobs: { en: "Go to jobs", ro: "Mergi la lucrări", ru: "К объектам", uk: "До об’єктів" },
   loadingSample: { en: "Loading this year's weather", ro: "Se încarcă vremea anului", ru: "Загружаем погоду этого года", uk: "Завантажуємо погоду цього року" },
@@ -208,11 +210,11 @@ function explainRaw(row, lang) {
       return {
         head: L({ en: "Output sliding month over month, likely soiling", ro: "Producția scade lună de lună, probabil murdărie", ru: "Выработка падает каждый месяц, вероятно, загрязнение", uk: "Генерація падає щомісяця, імовірно, забруднення" }),
         detail: fill(L({
-          en: "{a} {ra}% → {b} {rb}% of P50, lower every month.",
-          ro: "{a} {ra}% → {b} {rb}% din P50, mai puțin în fiecare lună.",
-          ru: "{a} {ra}% → {b} {rb}% от P50, ниже с каждым месяцем.",
-          uk: "{a} {ra}% → {b} {rb}% від P50, нижче з кожним місяцем.",
-        }), { a: m[e.from], ra: Math.round(e.fromRatio * 100), b: m[e.to], rb: Math.round(e.toRatio * 100) }),
+          en: "From {ra}% of P50 in {a} to {rb}% in {b}, lower every month.",
+          ro: "De la {ra}% din P50 în {a} la {rb}% în {b}, mai puțin în fiecare lună.",
+          ru: "Было {ra}% от P50 ({a}), стало {rb}% ({b}), ниже с каждым месяцем.",
+          uk: "Було {ra}% від P50 ({a}), стало {rb}% ({b}), нижче з кожним місяцем.",
+        }), { a: ml[e.from], ra: Math.round(e.fromRatio * 100), b: ml[e.to], rb: Math.round(e.toRatio * 100) }),
         action: L({
           en: "Book a cleaning visit. Dust from fields and roads builds up fast over a dry summer. Re-check the month after.",
           ro: "Programează o vizită de curățare. Praful de pe câmpuri și drumuri se adună repede într-o vară secetoasă. Reverifică luna următoare.",
@@ -226,8 +228,8 @@ function explainRaw(row, lang) {
         detail: fill(L({
           en: "{m} fell to {r}% of P50 after {pm} at {pr}%.",
           ro: "{m} a scăzut la {r}% din P50, după {pm} cu {pr}%.",
-          ru: "{pm}: {pr}% → {m}: {r}% от P50.",
-          uk: "{pm}: {pr}% → {m}: {r}% від P50.",
+          ru: "{m}: {r}% от P50, а месяцем раньше ({pm}) было {pr}%.",
+          uk: "{m}: {r}% від P50, а місяцем раніше ({pm}) було {pr}%.",
         }), { m: ml[e.month], r: Math.round(e.ratio * 100), pm: ml[e.prevMonth], pr: Math.round(e.prevRatio * 100) }),
         action: L({
           en: "Check the inverter for error codes and compare string currents. One string or MPPT offline is the usual cause.",
@@ -339,7 +341,7 @@ export default function MonitoringPage() {
 }
 
 function FleetMonitoring() {
-  const { EUR, NUM } = useFmt();
+  const { MONEY, NUM, QTY } = useFmt();
   const lang = useLang();
   const t = (o) => tx(o, lang);
   const params = useSearchParams();
@@ -359,7 +361,7 @@ function FleetMonitoring() {
   // This year's sunshine at each site, so a cloudy month is judged against
   // the sky it had (fleet-data.js). The fleet shows against the plain P50
   // until it arrives, and stays that way if the lookup fails.
-  const sunByJob = useSunFactors(hydrated ? jobs : [], now.getFullYear());
+  const sunByJob = useSunFactors(hydrated ? jobs : [], readingYear(now));
   // Readings live in their own localStorage keys, so the job list is the only
   // React state they hang off: loading/removing the sample fleet changes
   // `jobs`, a reading edited in the workspace remounts this page, and a portal
@@ -416,7 +418,7 @@ function FleetMonitoring() {
   async function loadSample() {
     setLoadingSample(true);
     const existing = new Set(jobs.map((j) => j.id));
-    const sun = await fetchSunFactors(sampleSitePoints(existing), now.getFullYear());
+    const sun = await fetchSunFactors(sampleSitePoints(existing), readingYear(now));
     const added = buildSampleFleet(existing, now, sun);
     if (added.length) addJobs(added);
     setLoadingSample(false);
@@ -449,8 +451,8 @@ function FleetMonitoring() {
 
   const message = sel ? clientMessage(sel, selLang) : "";
   function copyMessage() {
-    try { navigator.clipboard?.writeText(message); } catch { /* clipboard blocked */ }
-    fire(t(T.copied));
+    // said only once it is really on the clipboard
+    Promise.resolve(navigator.clipboard ? navigator.clipboard.writeText(message) : Promise.reject()).then(() => fire(t(T.copied)), () => fire(t(T.copyFail)));
   }
 
   if (!hydrated) return null;
@@ -472,21 +474,22 @@ function FleetMonitoring() {
           <h2>{t(T.emptyTitle)}</h2>
           <p>{t(T.emptyBody)}</p>
           <div className="mn-empty-cta">
-            <button className="btn primary sm" onClick={loadSample} disabled={loadingSample} aria-busy={loadingSample}>{t(loadingSample ? T.loadingSample : T.loadSample)}</button>
+            {/* invented systems and readings are for the demo, not for a real fleet */}
+            {workspace().demo && <button className="btn primary sm" onClick={loadSample} disabled={loadingSample} aria-busy={loadingSample}>{t(loadingSample ? T.loadingSample : T.loadSample)}</button>}
             <Link href={PREVIEW_BASE} className="btn ghost sm">{t(T.goJobs)}</Link>
           </div>
         </div>
       ) : (
         <>
           <div className="pv-metrics mn-kpis">
-            <div className="pv-metric"><b>{rows.length}</b><span>{t(T.k_systems)}, {NUM(stats.kwp, stats.kwp < 100 ? 1 : 0)} kWp</span></div>
+            <div className="pv-metric"><b>{rows.length}</b><span>{t(T.k_systems)}, {NUM(stats.kwp, stats.kwp < 100 ? 1 : 0) + "\u00a0kWp"}</span></div>
             <div className={"pv-metric" + (stats.ratio == null ? "" : stats.ratio >= THRESH.healthy ? " good" : stats.ratio < 0.9 ? " warn" : "")}>
               <b>{pct(stats.ratio, lang)}</b><span>{t(stats.weather ? T.k_ratioSun : T.k_ratio)}</span>
             </div>
             <div className="pv-metric"><b>{NUM(stats.mwh, 1)} MWh</b><span>{t(T.k_energy)}</span></div>
-            <div className="pv-metric good"><b>{EUR(stats.saved)}</b><span>{t(T.k_saved)}</span></div>
+            <div className="pv-metric good"><b>{MONEY(stats.saved)}</b><span>{t(T.k_saved)}</span></div>
             <div className={"pv-metric" + (stats.attention ? " warn" : " good")}><b>{stats.attention}</b><span>{t(T.k_attention)}</span></div>
-            <div className={"pv-metric" + (stats.lost > 0 ? " warn" : "")}><b>{EUR(stats.lost)}</b><span>{t(stats.weather ? T.k_lostSun : T.k_lost)}</span></div>
+            <div className={"pv-metric" + (stats.lost > 0 ? " warn" : "")}><b>{MONEY(stats.lost)}</b><span>{t(stats.weather ? T.k_lostSun : T.k_lost)}</span></div>
           </div>
 
           <section className="mn-section">
@@ -503,8 +506,8 @@ function FleetMonitoring() {
                     <article key={row.job.id} className="mn-card">
                       <header className="mn-card-top">
                         <span className={stageClass(st.chip)}>{tx(st.label, lang)}</span>
-                        <span className="mn-card-who"><b>{row.job.name}</b>, {place(row.job)}, {NUM(+row.job.kw, 1)} kW</span>
-                        {row.lostEur > 0 && <span className="mn-card-lost">−{EUR(row.lostEur)}</span>}
+                        <span className="mn-card-who"><b>{jobName(row.job, lang)}</b>, {[place(row.job), `${NUM(+row.job.kw, 1)}\u00a0kW`].filter(Boolean).join(", ")}</span>
+                        {row.lostEur > 0 && <span className="mn-card-lost">−{MONEY(row.lostEur)}</span>}
                       </header>
                       <h3 className="mn-card-head">{ex.head}</h3>
                       <p className="mn-card-detail">{ex.detail}</p>
@@ -561,16 +564,16 @@ function FleetMonitoring() {
                           aria-selected={row.job.id === selId}>
                           <td>
                             <div className="mn-sys">
-                              <b>{row.job.name}{isSample(row.job) && <em>{t(T.sample)}</em>}</b>
-                              <span>{place(row.job)}, {row.job.market}</span>
+                              <b>{jobName(row.job, lang)}{isSample(row.job) && <em>{t(T.sample)}</em>}</b>
+                              <span>{[place(row.job), row.job.market].filter(Boolean).join(", ")}<i className="mn-kw">, {NUM(+row.job.kw, 1) + "\u00a0kWp"}</i></span>
                             </div>
                           </td>
-                          <td className="num">{NUM(+row.job.kw, 1)}</td>
-                          <td className={"num mn-r " + toneCls(lastR)}>{pct(lastR, lang)}</td>
-                          <td className={"num mn-r " + toneCls(row.a.ratioYtd)}>{pct(row.a.ratioYtd, lang)}</td>
-                          <td><Trend ratios={row.a.ratios} asOf={asOf} start={start} /></td>
-                          <td className="num">{NUM(localLei(row.savedYtdEur, row.job.market))} {localUnit(row.job.market, lang)}</td>
-                          <td><span className={stageClass(st.chip)}>{tx(st.label, lang)}</span></td>
+                          <td className="num mn-c-kw">{NUM(+row.job.kw, 1)}</td>
+                          <td className={"num mn-r " + toneCls(lastR)} data-l={`${t(T.c_last)}, ${m[asOf]}`}>{pct(lastR, lang)}</td>
+                          <td className={"num mn-r " + toneCls(row.a.ratioYtd)} data-l={t(T.c_ytd)}>{pct(row.a.ratioYtd, lang)}</td>
+                          <td className="mn-c-trend" data-l={t(T.c_trend)}><Trend ratios={row.a.ratios} asOf={asOf} start={start} /></td>
+                          <td className="num" data-l={t(T.c_saved)}>{NUM(localLei(row.savedYtdEur, row.job.market))} {localUnit(row.job.market, lang)}</td>
+                          <td className="mn-c-st"><span className={stageClass(st.chip)}>{tx(st.label, lang)}</span></td>
                         </tr>
                       );
                     })}
@@ -588,9 +591,9 @@ function FleetMonitoring() {
                 <div className="pv-panel">
                   <div className="mn-det-head">
                     <div>
-                      <h2 className="mn-det-name">{sel.job.name}</h2>
+                      <h2 className="mn-det-name">{jobName(sel.job, lang)}</h2>
                       <p className="mn-det-sub">
-                        {[sel.job.address, `${NUM(+sel.job.kw, 1)} kWp`, +sel.job.batteryKwh > 0 ? `${sel.job.batteryKwh} kWh` : null].filter(Boolean).join(", ")}
+                        {[sel.job.address, `${NUM(+sel.job.kw, 1)} kWp`, +sel.job.batteryKwh > 0 ? `${QTY(sel.job.batteryKwh)} kWh` : null].filter(Boolean).join(", ")}
                       </p>
                     </div>
                     <span className={stageClass(STATUS[sel.a.status].chip)}>{tx(STATUS[sel.a.status].label, lang)}</span>
@@ -630,15 +633,15 @@ function FleetMonitoring() {
                   <div className="mn-msg-lang">
                     <span>{t(T.msgLang)}</span>
                     <div className="pv-seg">
-                      {[["ro", "RO"], ["ru", "RU"], ["en", "EN"]].map(([k, l]) => (
+                      {[["ro", "RO"], ["ru", "RU"], ["en", "EN"], ["uk", "UK"]].map(([k, l]) => (
                         <button key={k} className={selLang === k ? "on" : ""} onClick={() => setMsgLang(k)}>{l}</button>
                       ))}
                     </div>
                   </div>
                   <div className="mn-phone">
                     <div className="mn-phone-bar">
-                      <span className="mn-avatar">{sel.job.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>
-                      <b>{sel.job.name}</b>
+                      <span className="mn-avatar">{jobName(sel.job, lang).split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>
+                      <b>{jobName(sel.job, lang)}</b>
                     </div>
                     <div className="mn-bubble" lang={selLang}>{message}</div>
                   </div>
@@ -659,22 +662,24 @@ function FleetMonitoring() {
 }
 
 const CSS = `
-.mn-kpis{margin-bottom:26px}
+/* six figures: one row, two rows of three, or three rows of two, never a short last row */
+.pv-metrics.mn-kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:26px}
 .mn-kpis .pv-metric b{font-variant-numeric:tabular-nums}
 .mn-section{margin-bottom:28px;scroll-margin-top:16px}
 .mn-h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px;color:var(--ink)}
-.mn-h2 span{font-family:var(--font-m,monospace);font-size:11px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.mn-h2 span{font-family:var(--font-m,monospace);font-size:11px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:0;padding:1px 7px}
 .mn-allclear{font-size:13.5px;color:var(--muted)}
 
-.mn-queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-.mn-card{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:16px 17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+/* the cards share their rows, so names, causes, advice and buttons stay level across a row of cards */
+.mn-queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px 12px}
+.mn-card{background:var(--paper-2);border:1px solid var(--line);border-radius:0;padding:16px 17px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 5;align-items:start;margin-bottom:4px}
 .mn-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mn-card-who{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
 .mn-card-who b{color:var(--ink)}
 .mn-card-lost{font-family:var(--font-m,monospace);font-size:12px;font-weight:700;color:var(--red)}
 .mn-card-head{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:4px 0 0;color:var(--ink);text-wrap:balance}
 .mn-card-detail{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.55;font-variant-numeric:tabular-nums}
-.mn-card-do{font-size:12.5px;line-height:1.55;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.mn-card-do{font-size:12.5px;line-height:1.55;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:0;padding:10px 12px}
 .mn-card-do span{display:block;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:3px}
 .mn-card-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 
@@ -683,10 +688,10 @@ const CSS = `
 .mn-tbl-panel{padding:6px 8px}
 .mn-tbl tbody tr{cursor:pointer}
 .mn-tbl tbody tr:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
-.mn-tbl tbody tr.sel{background:var(--green-tint)}
+.mn-tbl tbody tr.sel{background:color-mix(in srgb,var(--green) 10%,var(--paper-2))}
 .mn-sys{display:flex;flex-direction:column;gap:2px;min-width:170px}
 .mn-sys b{font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:7px}
-.mn-sys b em{font-style:normal;font-family:var(--font-m,monospace);font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.mn-sys b em{font-style:normal;font-family:var(--font-m,monospace);font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);border:1px solid var(--line);border-radius:0;padding:1px 5px}
 .mn-sys span{font-size:11.5px;color:var(--muted)}
 .mn-r{font-weight:700}
 .mn-t-good{color:var(--green)}
@@ -698,21 +703,44 @@ const CSS = `
 .mn-bar-mid{fill:var(--amber)}
 .mn-bar-bad{fill:var(--red)}
 .mn-bar-none{fill:var(--hair)}
+.mn-kw{display:none;font-style:normal}
+/* a narrow card: each system is a block, its name and state first, then its four figures with their names: four in a row, two by two on a phone */
+.mn-tbl-panel .pv-tbl-wrap{container:mn / inline-size}
+@container mn (max-width:760px){
+  .mn-tbl-panel .mn-tbl,.mn-tbl-panel .mn-tbl tbody{display:block}
+  .mn-tbl-panel .mn-tbl thead{display:none}
+  .mn-tbl-panel .mn-tbl tr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:start;gap:12px 10px;padding:14px 8px;border-bottom:1px solid var(--line)}
+  .mn-tbl-panel .mn-tbl tr:last-child{border-bottom:0}
+  .mn-tbl-panel .mn-tbl td{display:block;min-width:0;padding:0;border:0;text-align:left}
+  .mn-tbl-panel .mn-tbl td:first-child{grid-column:1 / 7;grid-row:1}
+  .mn-tbl-panel .mn-sys{min-width:0}
+  .mn-tbl-panel .mn-sys b{flex-wrap:wrap}
+  .mn-tbl-panel .mn-kw{display:inline}
+  .mn-tbl-panel .mn-tbl .mn-c-kw{display:none}
+  .mn-tbl-panel .mn-tbl .mn-c-st{grid-column:7 / 9;grid-row:1;justify-self:end}
+  .mn-tbl-panel .mn-tbl td[data-l]{grid-column:span 2}
+  .mn-tbl-panel .mn-tbl td[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:11.5px;font-weight:500;line-height:1.3;color:var(--muted)}
+}
+@container mn (max-width:480px){
+  .mn-tbl-panel .mn-tbl td:first-child{grid-column:1 / 6}
+  .mn-tbl-panel .mn-tbl .mn-c-st{grid-column:6 / 9}
+  .mn-tbl-panel .mn-tbl td[data-l]{grid-column:span 4}
+}
 
 .mn-detail{align-items:stretch}
 .mn-det-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
 .mn-det-name{font-size:17px;font-weight:700;letter-spacing:-.015em;margin:0;color:var(--ink)}
 .mn-det-sub{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 .mn-det-kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
-.mn-det-kv div{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+.mn-det-kv div{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:9px 11px}
 .mn-det-kv span{display:block;font-size:11px;color:var(--muted)}
 .mn-det-kv b{font-size:15px;font-variant-numeric:tabular-nums}
 .mn-sub-h{font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--muted);margin:0 0 10px}
-.mn-sun-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);padding:8px 10px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.mn-sun-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);padding:8px 10px;border-radius:0;background:var(--paper);border:1px solid var(--line)}
 .mn-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:150px;align-items:end}
 .mn-col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;min-width:0}
 .mn-col-bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
-.mn-col-bars span{width:42%;border-radius:3px 3px 0 0;min-height:1px}
+.mn-col-bars span{width:42%;border-radius:0;min-height:1px}
 .mn-col-p50{background:var(--hair)}
 .mn-col-act{background:var(--green)}
 .mn-col-act.mid{background:var(--amber)}
@@ -720,7 +748,7 @@ const CSS = `
 .mn-col-m{font-family:var(--font-m,monospace);font-size:9.5px;color:var(--muted)}
 .mn-legend{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:var(--muted)}
 .mn-legend span{display:inline-flex;align-items:center;gap:6px}
-.mn-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mn-legend i{width:10px;height:10px;border-radius:0;display:inline-block}
 .mn-legend i.p50{background:var(--hair)}
 .mn-legend i.act{background:var(--green)}
 .mn-det-diag{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
@@ -729,19 +757,21 @@ const CSS = `
 .mn-det-do span{font-weight:700;color:var(--ink)}
 
 .mn-msg-lang{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--muted)}
-.mn-phone{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 12px 16px}
+.mn-phone{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:12px 12px 16px}
 .mn-phone-bar{display:flex;align-items:center;gap:9px;padding:2px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px;font-size:13px;color:var(--ink)}
 .mn-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green);font-size:11px;font-weight:700}
-.mn-bubble{margin-left:auto;max-width:92%;background:var(--green-tint);color:var(--ink);border-radius:8px 14px 4px 14px;padding:11px 13px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.mn-bubble{margin-left:auto;max-width:92%;background:var(--green-tint);color:var(--ink);border-radius:0;padding:11px 13px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .mn-why{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 
 .mn-empty{text-align:center;padding:44px 24px}
-.mn-empty-ic{width:46px;height:46px;border-radius:6px;display:grid;place-items:center;margin:0 auto 14px;background:var(--green-tint);color:var(--green)}
+.mn-empty-ic{width:46px;height:46px;border-radius:0;display:grid;place-items:center;margin:0 auto 14px;background:var(--green-tint);color:var(--green)}
 .mn-empty h2{font-size:17px;margin:0 0 8px;color:var(--ink)}
 .mn-empty p{max-width:58ch;margin:0 auto 18px;font-size:13.5px;color:var(--muted);line-height:1.6}
 .mn-empty-cta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
+@media(max-width:1199px){.pv-metrics.mn-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){
+  .pv-metrics.mn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mn-queue{grid-template-columns:minmax(0,1fr)}
   .mn-card-btns .btn{flex:1 1 auto}
   .mn-chart{gap:2px;height:120px}

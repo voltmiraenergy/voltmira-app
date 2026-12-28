@@ -11,13 +11,13 @@ export default function ConsumptionStep({ c }) {
   const { lang, tr, p, pRef, update, fmt, num } = c;
   return (
     <div className="qs-cards">
-      <section className="card">
-        <h3>{tr("annual_cons")}</h3>
+      <section className="card" id="q-cons">
+        <h3>{st("cons_h", lang)}</h3>
         {!p.useMonthly && (
           <div className="field qs-narrow"><label>{tr("annual_cons")}</label>
             <NumInput className="input" step="100" min="1" max="50000000" value={p.cons} onValue={(v) => update({ cons: v })} /></div>
         )}
-        {c.consDefault && <p className="qs-default-note">{st("cons_default", lang)}</p>}
+        {c.consDefault && <p className="qs-default-note">{st("cons_default", lang, { v: num(p.cons) })}</p>}
         <CheckRow on={p.useMonthly} label={tr("use_monthly")} sub={tr("use_monthly_sub")}
           onChange={(v) => update(v
             ? { useMonthly: true, consMonthly: (Array.isArray(p.consMonthly) && p.consMonthly.length === 12) ? p.consMonthly : Array(12).fill(Math.round((p.cons || 5000) / 12)) }
@@ -43,8 +43,8 @@ export default function ConsumptionStep({ c }) {
         )}
       </section>
 
-      <section className="card">
-        <h3>{fmt.local ? tr("elec_price_local", { u: fmt.unit }) : tr("elec_price")}</h3>
+      <section className="card" id="q-tariff">
+        <h3>{st("tariff_h", lang)}</h3>
         {/* typed in the offer's currency (lei, hryvnia or euro); stored in EUR */}
         <div className="field qs-narrow"><label>{fmt.local ? tr("elec_price_local", { u: fmt.unit }) : tr("elec_price")}</label>
           {fmt.local

@@ -14,12 +14,13 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 }
 
 /* ---------------------------------------------------------------- the rail */
-.app .wfr { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 80px; }
+/* its columns follow the card's own width: on a tablet the menu leaves the card about as wide as a phone */
+.app .wfr { container: wfr / inline-size; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 80px; }
 .app .wfr-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
 .app .wfr-head h3 { margin: 0; font-size: 16px; }
 .app .wfr-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .app .wfr-badge {
-  display: inline-flex; align-items: center; padding: 3px 9px; border-radius:4px;
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius:0;
   font-size: 11.5px; font-weight: 650; line-height: 1.4; white-space: nowrap; text-decoration: none;
 }
 .app .wfr-badge.ready { background: var(--green-tint); color: var(--green); }
@@ -33,7 +34,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfr-phases > li { min-width: 0; display: flex; }
 .app .wfr-phase {
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; text-align: left;
-  padding: 9px 11px 10px; border-radius:6px; border: 1px solid var(--line); background: var(--paper);
+  padding: 9px 11px 10px; border-radius:var(--btn-r,6px); border: 1px solid var(--line); background: var(--paper);
   font: inherit; color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s;
 }
 .app .wfr-phase:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
@@ -48,7 +49,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfr-ph-n { font-size: 11.5px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
 .app .wfr-phase.done .wfr-ph-n { color: var(--green); }
 .app .wfr-ph-segs { display: flex; gap: 3px; }
-.app .wfr-seg { display: block; flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
+.app .wfr-seg { display: block; flex: 1; height: 6px; border-radius: 0; background: var(--line); }
 .app .wfr-seg.done { background: var(--green); }
 .app .wfr-seg.current { background: var(--amber-tint); box-shadow: inset 0 0 0 1.5px var(--amber); }
 .app .wfr-seg.gap { background: var(--red-tint); box-shadow: inset 0 0 0 1.5px var(--red); }
@@ -59,7 +60,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 /* a phase opened: its steps as chips, each opening its own line below */
 .app .wfr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .app .wfr-chip {
-  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius:4px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius:0;
   border: 1px solid var(--line); background: var(--paper-2); font: inherit; font-size: 12.5px; font-weight: 600;
   color: var(--wf-soft); cursor: pointer;
 }
@@ -73,12 +74,12 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 /* what to do now, on one line: the step, why, the pills, and the buttons */
 .app .wfr-next { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
 .app .wfr-next-tx { flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
-.app .wfr-stage { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.app .wfr-stage { min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--ink); }
 .app .wfr-next-k { font-weight: 600; color: var(--muted); }
 .app .wfr-next.gap .wfr-stage { color: var(--red); }
-.app .wfr-why { flex: 1 1 200px; min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--wf-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .wfr-why { flex: 1 1 200px; min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--wf-soft); }
 .app .wfr-pill {
-  font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 2px 8px; border-radius:4px;
+  font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 2px 8px; border-radius:0;
   background: var(--paper); border: 1px solid var(--line); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
 }
 .app .wfr-pill.w-client, .app .wfr-pill.w-operator { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
@@ -98,11 +99,19 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfr-msg { margin: 0; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .app .wfr-msg.ok { color: var(--green); }
 .app .wfr-msg.bad { color: var(--red); }
-.app .wfr-skel { height: 34px; border-radius:6px; background: var(--paper); border: 1px solid var(--line); }
+.app .wfr-skel { height: 34px; border-radius:0; background: var(--paper); border: 1px solid var(--line); }
 
-@media (max-width: 760px) {
+@container wfr (max-width: 620px) {
   .app .wfr-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app .wfr-why { white-space: normal; flex-basis: 100%; }
+  .app .wfr-why { flex-basis: 100%; }
+}
+/* the narrowest phones: the longest phase names (Строительство, Эксплуатация) in full */
+@container wfr (max-width: 300px) {
+  .app .wfr-phase { padding-inline: 8px; }
+  .app .wfr-ph-top { gap: 4px; }
+  .app .wfr-ph-top b { font-size: 12px; }
+}
+@media (max-width: 760px) {
   .app .wfr-acts { width: 100%; }
   .app .wfr-acts .btn { flex: 1 1 auto; justify-content: center; }
 }
@@ -115,7 +124,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfp-in { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .app .wfp-in li {
   display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
-  padding: 9px 12px; border-radius:6px; background: var(--blue-tint); color: var(--ink); font-size: 13.5px;
+  padding: 9px 12px; border-radius:0; background: var(--blue-tint); color: var(--ink); font-size: 13.5px;
 }
 .app .wfp-in li b { font-weight: 650; overflow-wrap: anywhere; }
 .app .wfp-in a { font-size: 12.5px; font-weight: 600; color: var(--blue); white-space: nowrap; }
@@ -129,7 +138,7 @@ html[data-theme="dark"] .app .wfr, html[data-theme="dark"] .app .wfp { --wf-ambe
 .app .wfp-msg a { margin-left: 6px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* "Enter a reading": one month's production typed by hand */
-.app .wfr-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; padding: 14px; border-radius:6px; border: 1px solid var(--line); background: var(--paper); }
+.app .wfr-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; padding: 14px; border-radius:0; border: 1px solid var(--line); background: var(--paper); }
 .app .wfr-read > b { grid-column: 1 / -1; font-size: 14px; }
 .app .wfr-read label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
 .app .wfr-read small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }

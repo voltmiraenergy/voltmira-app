@@ -12,6 +12,7 @@ import { readDraft, saveDraft, markSynced, syncedId, isDraftId } from "../../../
 import { createQuoteFromDraft } from "../../../../lib/draftActions.js";
 import { isNetworkError } from "../../../../lib/offline.js";
 import { t, normLang } from "../../../../lib/i18n.js";
+import "../../dx.css";
 
 export default function DraftPage() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function DraftPage() {
     const real = q && syncedId(q);
     if (real) { router.replace(`/projects/${real}`); return; }
     const sync = () => setOnline(navigator.onLine !== false);
-    const go = () => { setId(q); setD(isDraftId(q) ? readDraft(q) : null); sync(); };
+    const go = () => { setId(q || ""); setD(isDraftId(q) ? readDraft(q) : null); sync(); };
     const tm = setTimeout(go, 0);
     window.addEventListener("online", sync); window.addEventListener("offline", sync);
     return () => { clearTimeout(tm); window.removeEventListener("online", sync); window.removeEventListener("offline", sync); };
@@ -56,10 +57,10 @@ export default function DraftPage() {
     }
   }
 
-  if (id && !d) {
+  if (id !== null && !d) {
     return (
-      <div className="dx"><section className="card" style={{ maxWidth: 560 }}>
-        <p>{t("dr_missing", lang)}</p>
+      <div className="dx"><section className="card" style={{ maxWidth: 560, display: "grid", gap: 14, justifyItems: "start" }}>
+        <p style={{ lineHeight: 1.55 }}>{t("dr_missing", lang)}</p>
         <Link className="btn ghost sm" href="/projects">{t("nav_projects", lang)}</Link>
       </section></div>
     );

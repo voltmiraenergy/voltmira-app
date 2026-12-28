@@ -1,21 +1,22 @@
 "use client";
 // app/(app)/catalog/SupplierCatalogBrowser.jsx — the Sunny-Design-style
-// equipment browser. A real, searchable, multi-supplier database (real brands,
-// real electrical specs, real stock/lead-time per distributor) — pick one and
+// equipment browser: a searchable list of known makers' products. The prices
+// are indicative, and the page says so (cat_sup_note); some figures are typical
+// of the class (lib/supplierCatalog.js), so the page asks for the maker's
+// datasheet before an order. Pick one and
 // it lands in YOUR OWN catalog in a click, through the exact same addProduct()
 // the manual "+ Add product" form uses. Nothing here bypasses or duplicates
-// that path; it just fills the form in for you from a real source instead of
-// memory.
+// that path; it just fills the form in for you instead of from memory.
 //
 // Rebuilt as a filter-sidebar + grid (category, brand, power/capacity range,
-// price range, in-stock-only), a per-product detail modal, and a 2-3-way
+// price range), a per-product detail modal, and a 2-3-way
 // compare mode — the filtering/sizing/comparison logic itself lives in
 // lib/catalogFilters.js and lib/catalogCompare.js so it's unit-tested and
 // shared with nothing duplicating it.
 import { useMemo, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { addProduct } from "../../../lib/actions.js";
-import { ALL_SUPPLIER_PRODUCTS, SUPPLIERS, findSupplier } from "../../../lib/supplierCatalog.js";
+import { LISTED_PRODUCTS } from "../../../lib/supplierCatalog.js";
 import { brandsFor, sizeRangeFor, priceRangeFor, filterProducts } from "../../../lib/catalogFilters.js";
 import { t } from "../../../lib/i18n.js";
 import ProductCard from "./ProductCard.jsx";
@@ -26,6 +27,8 @@ import RecommendedKits from "./RecommendedKits.jsx";
 const KINDS = ["all", "panel", "inverter", "battery", "mounting"];
 const SIZE_LABEL_KEY = { panel: "cat_sup_range_power", inverter: "cat_sup_range_ac", battery: "cat_sup_range_cap" };
 const SIZE_UNIT = { panel: "Wp", inverter: "kW", battery: "kWh" };
+const SIZE_UNIT_RU = { panel: "Вт", inverter: "кВт", battery: "кВт·ч" };   // as in the group's own title
+const LOC = { ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
 
 const fillPct = (v, lo, hi) => (hi > lo ? Math.round(((v - lo) / (hi - lo)) * 100) : 0);
 
@@ -39,7 +42,7 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   const compareInitItems = useMemo(() => {
     const raw = searchParams.get("compare");
     const ids = raw ? raw.split(",").slice(0, 3).filter(Boolean) : [];
-    return ALL_SUPPLIER_PRODUCTS.filter((p) => ids.includes(p.id));
+    return LISTED_PRODUCTS.filter((p) => ids.includes(p.id));
   }, [searchParams]);
 
   const [kind, setKind] = useState(() => {
@@ -47,19 +50,18 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
     const k = searchParams.get("kind");
     return KINDS.includes(k) ? k : "all";
   });
-  const [supplier, setSupplier] = useState("all");
   const [q, setQ] = useState("");
   const [brands, setBrands] = useState(() => new Set());
   const [sizeMin, setSizeMin] = useState(null); // null = "not touched yet", falls back to the full bound
   const [sizeMax, setSizeMax] = useState(null);
   const [priceMin, setPriceMin] = useState(null);
   const [priceMax, setPriceMax] = useState(null);
-  const [inStockOnly, setInStockOnly] = useState(false);
   const [pending, start] = useTransition();
+  const [failed, setFailed] = useState(false);
   const [added, setAdded] = useState(() => new Set());
   const [detailProduct, setDetailProduct] = useState(() => {
     const id = searchParams.get("detail");
-    return id ? (ALL_SUPPLIER_PRODUCTS.find((p) => p.id === id) || null) : null;
+    return id ? (LISTED_PRODUCTS.find((p) => p.id === id) || null) : null;
   });
   const [compareSet, setCompareSet] = useState(() => new Set(compareInitItems.map((p) => p.id)));
   const [compareOpen, setCompareOpen] = useState(() => compareInitItems.length >= 2);
@@ -68,14 +70,13 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   // always shows regardless of this flag.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Rows for the current category + supplier only — this is what brand
+  // Rows for the current category only — this is what brand
   // options and the range-slider bounds are drawn from, so a stray filter
   // (e.g. a brand only sold as an inverter) can't hide itself once you switch
   // category.
   const kindRows = useMemo(
-    () => ALL_SUPPLIER_PRODUCTS.filter((p) => kind === "all" || p.kind === kind)
-      .filter((p) => supplier === "all" || p.supplierId === supplier),
-    [kind, supplier],
+    () => LISTED_PRODUCTS.filter((p) => kind === "all" || p.kind === kind),
+    [kind],
   );
   const brandOptions = useMemo(() => brandsFor(kindRows), [kindRows]);
   const sizeBounds = useMemo(() => (kind === "all" || kind === "mounting" ? null : sizeRangeFor(kindRows)), [kindRows, kind]);
@@ -86,16 +87,20 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   const effPriceMin = priceMin ?? priceBounds?.min ?? 0;
   const effPriceMax = priceMax ?? priceBounds?.max ?? 0;
 
-  const rows = useMemo(() => filterProducts(ALL_SUPPLIER_PRODUCTS, {
-    kind, supplier, q, brands: Array.from(brands),
+  const rows = useMemo(() => filterProducts(LISTED_PRODUCTS, {
+    kind, q, brands: Array.from(brands),
     minSize: sizeBounds ? effSizeMin : null, maxSize: sizeBounds ? effSizeMax : null,
     minPrice: priceBounds ? effPriceMin : null, maxPrice: priceBounds ? effPriceMax : null,
-    inStockOnly,
-  }), [kind, supplier, q, brands, sizeBounds, effSizeMin, effSizeMax, priceBounds, effPriceMin, effPriceMax, inStockOnly]);
+  }), [kind, q, brands, sizeBounds, effSizeMin, effSizeMax, priceBounds, effPriceMin, effPriceMax]);
+
+  // "€55 – €8.200", "4,8 – 15 kWh": the reader's own marks
+  const num = (n) => Number(n).toLocaleString(LOC[lang] || "en-IE", { maximumFractionDigits: 2 });
+  // Batteries come in tenths of a kWh: a slider that moves by whole numbers from 4.8 stops at 14.8 and can never get back to 15.
+  const sizeStep = sizeBounds && !(Number.isInteger(sizeBounds.min) && Number.isInteger(sizeBounds.max)) ? 0.1 : 1;
 
   const compareEnabled = kind !== "all";
   const compareItems = useMemo(
-    () => ALL_SUPPLIER_PRODUCTS.filter((p) => compareSet.has(p.id)),
+    () => LISTED_PRODUCTS.filter((p) => compareSet.has(p.id)),
     [compareSet],
   );
 
@@ -125,13 +130,13 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   }
 
   function clearFilters() {
-    setSupplier("all"); setQ(""); setBrands(new Set());
+    setQ(""); setBrands(new Set());
     setSizeMin(null); setSizeMax(null); setPriceMin(null); setPriceMax(null);
-    setInStockOnly(false);
   }
 
   function addOne(p) {
     if (added.has(p.id) || pending) return;
+    setFailed(false);
     start(() =>
       addProduct({
         kind: p.kind, brand: p.brand, model: p.model, spec: p.specString,
@@ -139,18 +144,20 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
         track_stock: false, stock: "",
       }).then((row) => {
         if (row) { onAdded(row); setAdded((s) => new Set([...s, p.id])); }
-      })
+        else setFailed(true);
+      }).catch(() => setFailed(true))
     );
   }
 
   return (
-    <section className="card supbrowser" style={{ marginBottom: 16, borderColor: "var(--green)" }}>
+    <section className="card supbrowser" style={{ borderColor: "var(--green)" }}>
       <div className="page-head" style={{ marginBottom: 4 }}>
         <h2 style={{ fontSize: 17, margin: 0 }}>{t("cat_sup_title", lang)}</h2>
         <span className="spacer" />
         <button className="btn ghost" onClick={onClose}>{t("cat_cancel", lang)}</button>
       </div>
       <p className="cat-sub">{t("cat_sup_sub", lang)}</p>
+      {failed && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
 
       <div className="supbrowser-toptabs">
         <button type="button" className={"supbrowser-toptab" + (tab === "browse" ? " on" : "")} onClick={() => setTab("browse")}>
@@ -165,7 +172,8 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
         <RecommendedKits lang={lang} onAdded={onAdded} />
       ) : (
       <>
-      <div className="supbrowser-kinds" style={{ marginTop: 10 }}>
+      <p className="cat-sub supbrowser-note">{t("cat_sup_note", lang)}</p>
+      <div className="supbrowser-kinds">
         {KINDS.map((k) => (
           <button key={k} type="button" className={"supbrowser-chip" + (kind === k ? " on" : "")} onClick={() => selectKind(k)}>
             {t("cat_kind_" + k, lang)}
@@ -190,14 +198,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
           <input className="input supbrowser-search" placeholder={t("cat_sup_search", lang)} value={q} onChange={(e) => setQ(e.target.value)} />
 
           <div className="supbrowser-sb-group">
-            <h3>{t("cat_sup_instock_only", lang)}</h3>
-            <label className="supbrowser-check">
-              <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} />
-              {t("cat_sup_instock_only", lang)}
-            </label>
-          </div>
-
-          <div className="supbrowser-sb-group">
             <h3>{t("cat_sup_brand", lang)}</h3>
             {brandOptions.map((b) => (
               <label key={b} className="supbrowser-check">
@@ -210,24 +210,24 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
           {sizeBounds && sizeBounds.max > sizeBounds.min && (
             <div className="supbrowser-sb-group">
               <h3>{t(SIZE_LABEL_KEY[kind] || "cat_sup_range_power", lang)}</h3>
-              <div className="supbrowser-range-summary">{effSizeMin} – {effSizeMax} {SIZE_UNIT[kind] || ""}</div>
+              <div className="supbrowser-range-summary">{num(effSizeMin)} – {num(effSizeMax)} {(lang === "ru" ? SIZE_UNIT_RU : SIZE_UNIT)[kind] || ""}</div>
               <div className="supbrowser-range">
                 <span>{t("cat_sup_range_min", lang)}</span>
                 <div className="slider-row">
-                  <input type="range" min={sizeBounds.min} max={sizeBounds.max} value={effSizeMin}
+                  <input type="range" step={sizeStep} min={sizeBounds.min} max={sizeBounds.max} value={effSizeMin}
                     style={{ "--fill": fillPct(effSizeMin, sizeBounds.min, sizeBounds.max) + "%" }}
                     onChange={(e) => setSizeMin(Math.min(Number(e.target.value), effSizeMax))} />
-                  <input type="number" className="slider-num" min={sizeBounds.min} max={sizeBounds.max} value={effSizeMin}
+                  <input type="number" className="slider-num" step={sizeStep} min={sizeBounds.min} max={sizeBounds.max} value={effSizeMin}
                     onChange={(e) => setSizeMin(Math.min(Math.max(Number(e.target.value) || sizeBounds.min, sizeBounds.min), effSizeMax))} />
                 </div>
               </div>
               <div className="supbrowser-range">
                 <span>{t("cat_sup_range_max", lang)}</span>
                 <div className="slider-row">
-                  <input type="range" min={sizeBounds.min} max={sizeBounds.max} value={effSizeMax}
+                  <input type="range" step={sizeStep} min={sizeBounds.min} max={sizeBounds.max} value={effSizeMax}
                     style={{ "--fill": fillPct(effSizeMax, sizeBounds.min, sizeBounds.max) + "%" }}
                     onChange={(e) => setSizeMax(Math.max(Number(e.target.value), effSizeMin))} />
-                  <input type="number" className="slider-num" min={sizeBounds.min} max={sizeBounds.max} value={effSizeMax}
+                  <input type="number" className="slider-num" step={sizeStep} min={sizeBounds.min} max={sizeBounds.max} value={effSizeMax}
                     onChange={(e) => setSizeMax(Math.max(Math.min(Number(e.target.value) || sizeBounds.max, sizeBounds.max), effSizeMin))} />
                 </div>
               </div>
@@ -237,7 +237,7 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
           {priceBounds && priceBounds.max > priceBounds.min && (
             <div className="supbrowser-sb-group">
               <h3>{t("cat_sup_range_price", lang)}</h3>
-              <div className="supbrowser-range-summary">€{effPriceMin} – €{effPriceMax}</div>
+              <div className="supbrowser-range-summary">€{num(effPriceMin)} – €{num(effPriceMax)}</div>
               <div className="supbrowser-range">
                 <span>{t("cat_sup_range_min", lang)} (€)</span>
                 <div className="slider-row">
@@ -261,17 +261,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
             </div>
           )}
 
-          <div className="supbrowser-sb-group">
-            <h3>{t("cat_sup_allsup", lang)}</h3>
-            {SUPPLIERS.map((s) => (
-              <button key={s.id} type="button" className={"cat-sup-card" + (supplier === s.id ? " on" : "")}
-                onClick={() => setSupplier((v) => (v === s.id ? "all" : s.id))}>
-                <b>{s.name}</b>
-                <span>{s.location}</span>
-                <em>{s.note[lang] || s.note.en}</em>
-              </button>
-            ))}
-          </div>
         </aside>
 
         <div className="supbrowser-main">
@@ -284,7 +273,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
             {rows.map((p) => (
               <ProductCard
                 key={p.id} p={p} lang={lang}
-                supplierName={findSupplier(p.supplierId).name}
                 isAdded={added.has(p.id)} addPending={pending} onAdd={addOne}
                 onOpenDetail={setDetailProduct}
                 compareEnabled={compareEnabled} isCompared={compareSet.has(p.id)}
@@ -308,7 +296,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
         </div>
       )}
 
-      <p className="cat-sub" style={{ marginTop: 14, marginBottom: 0, fontSize: 11.5 }}>{t("cat_sup_note", lang)}</p>
       </>
       )}
 

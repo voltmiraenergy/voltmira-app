@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import { SOLAR_SEASON } from "@voltmira/engine";
 import {
   latestSeasonalMdl, weightedExportPriceMdl, weightedExportPriceEur, flatAverageMdl,
-  annualAverages, storageSpreadMdl, MONTHS_RO, BUYBACK_SOURCE,
+  annualAverages, storageSpreadMdl, BUYBACK_SOURCE,
 } from "../lib/prosumerPrice.js";
 import { surplusRevenue } from "../lib/quoteAnalysis.js";
 import { dec } from "../lib/decimals.js";
@@ -32,10 +32,19 @@ export function useBuyback(retailEur, mdlPerEur) {
 // system actually exports drawn behind it. The two point opposite ways — the
 // price is lowest in the months that produce the most surplus — and that gap is
 // exactly why the weighted average (dashed) is the number that belongs in an offer.
-function BuybackChart({ seasonal, weights, weighted, months, lang }) {
+const MONTHS = {
+  ro: ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+  uk: ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"],
+};
+
+function BuybackChart({ seasonal, weights, weighted, months, lang, narrow = false }) {
   // PADR holds the weighted-average callout outside the plot, so it can never
   // land on a bar's own value label.
-  const W = 700, H = 220, PADL = 34, PADR = 92, PADT = 20, PADB = 44;
+  // narrow: the phone drawing. 700 units on a 350 px screen shrank the words to about 4 px; there the average's name is in the key.
+  const [W, H, PADL, PADR, PADT, PADB] = narrow ? [360, 236, 18, 4, 18, 78] : [700, 226, 34, 92, 20, 50];
+  const FS = narrow ? 10.5 : 11, mName = H - PADB + (narrow ? 15 : 18), key1 = narrow ? H - 44 : H - 8, key2 = narrow ? H - 26 : H - 8, x2 = narrow ? PADL : PADL + 200;
   const vals = seasonal.filter((v) => v != null);
   const maxP = (Math.max(...vals, weighted) || 1) * 1.14;
   const bw = (W - PADL - PADR) / 12;
@@ -48,12 +57,12 @@ function BuybackChart({ seasonal, weights, weighted, months, lang }) {
   const shape = weights.map((w, i) => (i ? "L" : "M") + (PADL + bw * (i + 0.5)).toFixed(1) + " " + SY(w).toFixed(1)).join(" ");
   const ticks = [1, 2, 3, 4].filter((v) => v < maxP);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 700, display: "block" }} role="img"
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" className={narrow ? "sp-cn" : "sp-cw"} style={{ maxWidth: 700 }} role="img"
       aria-label={t3(lang, "Preț lunar de răscumpărare vs. lunile în care sistemul exportă surplus", "Monthly buy-back price against the months the system exports surplus", "Ежемесячная цена выкупа и месяцы, когда система отдаёт излишек", "Щомісячна ціна викупу й місяці, коли система віддає надлишок")}>
       {ticks.map((v) => (
         <g key={v}>
           <line x1={PADL} y1={Y(v)} x2={W - PADR} y2={Y(v)} stroke="var(--line)" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={PADL - 6} y={Y(v) + 3} textAnchor="end" fontSize="8.5" fill="var(--muted)">{v}</text>
+          <text x={PADL - 6} y={Y(v) + 3} textAnchor="end" fontSize={FS} fill="var(--muted)">{v}</text>
         </g>
       ))}
       <path d={`${shape} L ${(PADL + bw * 11.5).toFixed(1)} ${base} L ${(PADL + bw * 0.5).toFixed(1)} ${base} Z`}
@@ -63,24 +72,28 @@ function BuybackChart({ seasonal, weights, weighted, months, lang }) {
         if (p == null) return null;
         const x = PADL + bw * i + bw * 0.2;
         return (
-          <g key={i}>
-            <rect x={x} y={Y(p)} width={bw * 0.6} height={Math.max(1, base - Y(p))} rx="2.5" fill="var(--green)" opacity=".86" />
-            <text x={x + bw * 0.3} y={Y(p) - 4} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--green)">{dec(p, 2, lang)}</text>
-          </g>
+          <rect key={i} x={x} y={Y(p)} width={bw * 0.6} height={Math.max(1, base - Y(p))} rx="2.5" fill="var(--green)" opacity=".86" />
         );
       })}
-      <line x1={PADL} y1={Y(weighted)} x2={W - PADR + 6} y2={Y(weighted)} stroke="var(--ink)" strokeWidth="1.4" strokeDasharray="5 3" />
-      <text x={W - PADR + 10} y={Y(weighted) - 1} fontSize="11" fontWeight="700" fill="var(--ink)">{dec(weighted, 2, lang)} lei</text>
-      <text x={W - PADR + 10} y={Y(weighted) + 11} fontSize="8" fill="var(--muted)">{t3(lang, "ponderat", "weighted", "взвеш.", "зваж.")}</text>
+      <line x1={PADL} y1={Y(weighted)} x2={W - PADR + (narrow ? 0 : 6)} y2={Y(weighted)} stroke="var(--ink)" strokeWidth="1.4" strokeDasharray="5 3" />
+      {/* the values go on last, with an edge in the page's colour, so the average line never strikes one through */}
+      {seasonal.map((p, i) => p == null ? null : (
+        <text key={i} x={PADL + bw * (i + 0.5)} y={Y(p) - 4} textAnchor="middle" fontSize={FS} fontWeight="700" fill="var(--green)"
+          stroke="var(--paper-2)" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{dec(p, 2, lang)}</text>
+      ))}
+      {!narrow && <text x={W - PADR + 10} y={Y(weighted) - 1} fontSize="12.5" fontWeight="700" fill="var(--ink)">{dec(weighted, 2, lang)} lei</text>}
+      {!narrow && <text x={W - PADR + 10} y={Y(weighted) + 13} fontSize={FS} fill="var(--muted)">{t3(lang, "ponderat", "weighted", "взвеш.", "зваж.")}</text>}
+      {narrow && <line x1={PADL - 1} y1={H - 12} x2={PADL + 10} y2={H - 12} stroke="var(--ink)" strokeWidth="1.6" strokeDasharray="4 2.5" />}
+      {narrow && <text x={PADL + 15} y={H - 8} fontSize={FS} fill="var(--muted)">{dec(weighted, 2, lang)} lei, {t3(lang, "media ponderată cu surplusul", "the surplus-weighted average", "среднее, взвешенное по излишку", "середнє, зважене за надлишком")}</text>}
       <line x1={PADL} y1={base} x2={W - PADR} y2={base} stroke="var(--line)" strokeWidth="1" />
       {months.map((m, i) => (
-        <text key={m} x={PADL + bw * (i + 0.5)} y={H - 24} textAnchor="middle" fontSize="8.5" fill="var(--muted)">{m}</text>
+        <text key={m} x={PADL + bw * (i + 0.5)} y={mName} textAnchor="middle" fontSize={FS} fill="var(--muted)">{m}</text>
       ))}
-      <rect x={PADL} y={H - 15} width="9" height="9" rx="2" fill="var(--green)" opacity=".86" />
-      <text x={PADL + 14} y={H - 7} fontSize="8.5" fill="var(--muted)">
+      <rect x={PADL} y={key1 - 8} width="9" height="9" rx="2" fill="var(--green)" opacity=".86" />
+      <text x={PADL + 15} y={key1} fontSize={FS} fill="var(--muted)">
         {t3(lang, "lei/kWh plătiți de operator", "lei/kWh paid by the operator", "лей/кВт·ч платит оператор", "лей/кВт·год платить оператор")}</text>
-      <rect x={PADL + 176} y={H - 15} width="9" height="9" rx="2" fill="var(--amber)" opacity=".45" />
-      <text x={PADL + 190} y={H - 7} fontSize="8.5" fill="var(--muted)">
+      <rect x={x2} y={key2 - 8} width="9" height="9" rx="2" fill="var(--amber)" opacity=".45" />
+      <text x={x2 + 15} y={key2} fontSize={FS} fill="var(--muted)">
         {t3(lang, "când sistemul exportă surplus", "when the system exports surplus", "когда система отдаёт излишек", "коли система віддає надлишок")}</text>
     </svg>
   );
@@ -91,14 +104,16 @@ function BuybackChart({ seasonal, weights, weighted, months, lang }) {
  * @param {number} prodKwh  year-1 production
  * @param {number} selfRatio  share of production self-consumed
  * @param {number} mdlPerEur
+ * @param {object} [energy]  the engine's first year (simulate().energy): the surplus month by month
  * @param {(e:number)=>string} money  the host's own EUR formatter
  * @param {(n:number)=>string} num    the host's own integer formatter
  */
 // showSpread: the stored-versus-sold line; the offer editor leaves it out (Batch 14), because its battery panel already says it
-export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card", showSpread = true }) {
+export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card", showSpread = true, energy = null }) {
   const surplus = useMemo(
-    () => surplusRevenue(prodKwh, selfRatio, mdlPerEur),
-    [prodKwh, selfRatio, mdlPerEur]);
+    () => surplusRevenue(prodKwh, selfRatio, mdlPerEur, null, energy?.months ? energy.months.map((m) => m.exported) : null),
+    [prodKwh, selfRatio, mdlPerEur, energy]);
+  const months = MONTHS[lang] || MONTHS.ro;
 
   return (
     <section className={className}>
@@ -113,7 +128,8 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
           "Цена выкупа не постоянна: она меняется помесячно и ниже всего именно весной и летом, когда система отдаёт больше всего излишка. Поэтому в расчёт идёт средневзвешенная по излишку, а не простое годовое среднее.", "Ціна викупу не стала: вона змінюється щомісяця й найнижча саме навесні та влітку, коли система віддає найбільше надлишку. Тому в розрахунок іде середньозважена за надлишком, а не просте річне середнє.")}
       </p>
 
-      <BuybackChart lang={lang} seasonal={buyback.seasonal} weights={SOLAR_SEASON} weighted={buyback.weightedMdl} months={MONTHS_RO} />
+      <BuybackChart lang={lang} seasonal={buyback.seasonal} weights={SOLAR_SEASON} weighted={buyback.weightedMdl} months={months} />
+      <BuybackChart narrow lang={lang} seasonal={buyback.seasonal} weights={SOLAR_SEASON} weighted={buyback.weightedMdl} months={months} />
 
       <div className="sp-metrics">
         <div className="sp-m good"><b>{dec(buyback.weightedMdl, 2, lang)} lei</b><span>{t3(lang, "preț ponderat cu surplusul, /kWh", "surplus-weighted price, /kWh", "взвеш. цена, /кВт·ч", "зваж. ціна, /кВт·год")}</span></div>
@@ -146,16 +162,19 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
 
       <style dangerouslySetInnerHTML={{ __html: `
         .sp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+        .sp-cw,.sp-cn{display:block}
+        .sp-cn{display:none}
+        @media (max-width:640px){.sp-cw{display:none}.sp-cn{display:block}}
         .sp-src{font-size:11px;color:var(--muted);text-align:right;max-width:38ch;line-height:1.4}
         .sp-src b{font-weight:700;color:var(--ink)}
         .sp-lead{font-size:12.5px;color:var(--muted);margin:6px 0 14px;max-width:72ch;line-height:1.55}
         .sp-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-        .sp-m{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 13px}
+        .sp-m{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:11px 13px}
         .sp-m b{display:block;font-family:var(--font-d,inherit);font-size:18px;font-weight:700;letter-spacing:-.01em;
           font-variant-numeric:tabular-nums;color:var(--ink)}
         .sp-m.good b{color:var(--green)}
         .sp-m span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.35}
-        .sp-spread{margin-top:14px;padding:12px 14px;background:var(--amber-tint);border-radius:6px;
+        .sp-spread{margin-top:14px;padding:12px 14px;background:var(--amber-tint);border-radius:0;
           display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
         .sp-spread b{font-family:var(--font-d,inherit);font-size:20px;font-weight:700;color:var(--amber-ink);
           letter-spacing:-.01em;flex:none}

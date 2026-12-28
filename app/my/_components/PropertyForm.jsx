@@ -5,7 +5,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, errorKey } from "./api.js";
-import useHydrated from "./useHydrated.js";
+import useHydrated, { useKeepEarlyTyping } from "./useHydrated.js";
 
 const CATEGORIES = ["residential", "business", "farm", "commercial"];
 const TILTS = [10, 20, 35, 45];
@@ -26,6 +26,9 @@ export default function PropertyForm({ copy: c, property = null, cancelHref }) {
   const formRef = useRef(null);
   // inert until the page is interactive: a submit before that would be the browser posting the form itself, with the address and figures in the URL
   const ready = useHydrated();
+  // the one field drawn from state: what was typed into it while the page loaded stays (the others are read from the form when it is sent)
+  const kwhRef = useRef(null);
+  useKeepEarlyTyping(kwhRef, setKwh);
   const tilts = ch.roofAngle != null && !TILTS.includes(ch.roofAngle) ? [...TILTS, ch.roofAngle].sort((a, b) => a - b) : TILTS;
   const dirs = ch.roofAspect != null && !DIRS.some(([v]) => v === ch.roofAspect) ? [...DIRS, [ch.roofAspect, null]] : DIRS;
 
@@ -92,7 +95,7 @@ export default function PropertyForm({ copy: c, property = null, cancelHref }) {
         <div className="form-grid">
           <label className="field">
             <span>{c.pf_kwh}</span>
-            <input className="inp" id="pf-kwh" name="annualKwh" inputMode="decimal" value={kwh} onChange={(e) => setKwh(e.target.value)} aria-invalid={inv("annualKwh")} aria-describedby="pf-kwh-e" />
+            <input ref={kwhRef} className="inp" id="pf-kwh" name="annualKwh" inputMode="decimal" value={kwh} onChange={(e) => setKwh(e.target.value)} aria-invalid={inv("annualKwh")} aria-describedby="pf-kwh-e" />
             <small>{c.pf_kwh_hint}</small>
             <span className="ferr" id="pf-kwh-e">{err("annualKwh")}</span>
           </label>

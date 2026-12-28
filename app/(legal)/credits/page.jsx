@@ -26,12 +26,13 @@ const CC0 = { name: "Creative Commons Zero (CC0 1.0), public domain dedication",
 const PEXELS = { name: "Pexels License", href: "https://www.pexels.com/license/" };
 const CCBYSA4 = { name: "Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0)", href: "https://creativecommons.org/licenses/by-sa/4.0/" };
 const CCBYSA3 = { name: "Creative Commons Attribution-ShareAlike 3.0 licence (CC BY-SA 3.0)", href: "https://creativecommons.org/licenses/by-sa/3.0/" };
+const CCBY4 = { name: "Creative Commons Attribution 4.0 licence (CC BY 4.0)", href: "https://creativecommons.org/licenses/by/4.0/" };
 
 // Homepage v11: four photographs of Moldova from Wikimedia Commons, each under CC BY-SA 4.0, which asks for the author, the licence and a note of any change.
 // The changes are listed once below the list: resized, colour-adjusted, and (the dawn photograph only) a second layer cut from its dark shapes.
 const MOLDOVA = [
   { title: "Pragurile Nistrului. Dimineața pe răcoare. 2", author: "Alexandru Damashkan", href: "https://commons.wikimedia.org/wiki/File:Pragurile_nistrului._Dimineata_pe_racoare_._2.jpg", where: "Homepage, first screen: the sky and the river, under the moving sun" },
-  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "Homepage, the band above the comparison of the sun in Europe" },
+  { title: "Monasterio Orheiul Vechi, Orhei, Moldavia", author: "Diego Delso", href: "https://commons.wikimedia.org/wiki/File:Monasterio_Orheiul_Vechi,_Orhei,_Moldavia,_2023-11-02,_DD_09-11_HDR.jpg", where: "The page of the sun and the solar market in numbers, first screen (earlier a homepage band above the comparison of the sun in Europe)" },
   { title: "Lacul Comsomolistilor mun. Balti", author: "Bogachuk Anya", href: "https://commons.wikimedia.org/wiki/File:Lacul_Comsomolistilor_mun._Balti.jpg", where: "Homepage, the band about who pays" },
   { title: "Sunset Moldova", author: "Evghenii Pitica", href: "https://commons.wikimedia.org/wiki/File:Sunset_Moldova.jpg", where: "Homepage, closing section" },
   // homepage v14 and the sign-in page: three photographs of solar installations (Germany and Spain), same licence, cropped and resized
@@ -49,7 +50,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-GYLEJICBQT",
     licence: CC0,
-    where: "Homepage, first screen",
+    where: "VoltMira Studio, top of the dashboard; offers for systems on the ground",
   },
   {
     title: "Solar building",
@@ -57,7 +58,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-building-EPYDFKPLZJ",
     licence: CC0,
-    where: "Homepage, the offer check card",
+    where: "Homepage, the section on why a solar purchase should not need blind trust (earlier the offer check card), and the first screen of the offer check page",
   },
   {
     title: "Solar panels (an array in evening light)",
@@ -65,7 +66,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-EFYB8VJXNT",
     licence: CC0,
-    where: "Homepage, the estimate card, the Discover page, and the VoltMira Studio sign-in page",
+    where: "Homepage, the VoltMira Studio section (earlier the estimate card), the first screen of the Discover page, and the VoltMira Studio sign-in page",
   },
   {
     title: "Solar panels (a field under green hills)",
@@ -73,7 +74,7 @@ const PHOTOS = [
     source: "StockSnap",
     href: "https://stocksnap.io/photo/solar-panels-VZK8YEAJDO",
     licence: CC0,
-    where: "Homepage, the band above the independence statement",
+    where: "Homepage, the Discover section (earlier the band above the independence statement)",
   },
   {
     title: "Landscape sky",
@@ -97,7 +98,7 @@ const PHOTOS = [
     source: "Pexels",
     href: "https://www.pexels.com/photo/houses-with-solar-panels-on-roofs-6233727/",
     licence: PEXELS,
-    where: "Homepage, the band between the estimate and the offer check (shown mirrored)",
+    where: "Homepage, closing section (earlier the band between the estimate and the offer check, shown mirrored)",
   },
   {
     title: "Solar Panels during Dusk",
@@ -131,7 +132,16 @@ const PHOTOS = [
     source: "Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Barcelona,_Spain_(Unsplash_HCha-UHkIg8).jpg",
     licence: CC0,
-    where: "The My VoltMira sign-in page",
+    where: "Homepage, first screen; the first screens of the FAQ, About, Methodology and Site map pages; and, until 23 December 2026, the My VoltMira sign-in page and its home screen before anything is saved",
+  },
+  // the My VoltMira sign-in page since 2026-12-23 (the user: the canopy "repeats too often"): a street in Aichach, Bavaria, in the evening sun
+  {
+    title: "GER Aichach, Grubetstraße 004 (a street in the evening sun, and a house with a solar roof)",
+    author: "-wuppertaler",
+    source: "Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:GER_Aichach,_Grubetstra%C3%9Fe_004.jpg",
+    licence: CCBY4,
+    where: "The My VoltMira sign-in page, and its home screen before anything is saved (resized and converted to modern image formats)",
   },
   // the homepage's first screen as video (Batch 14, 2026-12-07): two clips cut into one silent loop
   {
@@ -160,7 +170,7 @@ const FONTS = [
 
 export default function Credits() {
   return (
-    <LegalShell title="Photo Credits" updated="9 November 2026">
+    <LegalShell title="Photo Credits" updated="23 December 2026">
       <p className="note">
         The photographs on our homepage and sign-in page come from Wikimedia Commons, Unsplash and Pexels. The Unsplash and Pexels licences
         allow free commercial use without attribution, but the photographers deserve the credit, so
@@ -219,7 +229,7 @@ export default function Credits() {
         <li>
           Addresses are found with OpenStreetMap&rsquo;s Nominatim search, &copy; OpenStreetMap contributors, available under the{" "}
           <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database License</a>.
-          {" "}<span className="muted">Used on: the homepage estimate and offer check.</span>
+          {" "}<span className="muted">Used on: the homepage estimate and offer check, and the client map in VoltMira Studio.</span>
         </li>
       </ul>
 
@@ -231,6 +241,20 @@ export default function Credits() {
           {" "}&copy; OpenStreetMap contributors, available under the{" "}
           <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database License</a>.
           {" "}<span className="muted">Used on: a plant&rsquo;s grid connection, in Portfolios.</span>
+        </li>
+        <li>
+          The names and places of Moldova&rsquo;s cities, towns and villages come from{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
+          {" "}&copy; OpenStreetMap contributors, available under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database License</a>.
+          {" "}<span className="muted">Used on: the client map, in VoltMira Studio.</span>
+        </li>
+        <li>
+          The country&rsquo;s outline comes from{" "}
+          <a href="https://www.geoboundaries.org" target="_blank" rel="noopener noreferrer">geoBoundaries</a>
+          {" "}(UNHCR, OCHA FISS), available under{" "}
+          <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener noreferrer">CC BY 3.0 IGO</a>.
+          {" "}<span className="muted">Used on: the client map, in VoltMira Studio.</span>
         </li>
       </ul>
 

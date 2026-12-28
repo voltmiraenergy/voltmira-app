@@ -1,6 +1,6 @@
 // Journey 3: Verify a (mock-read) offer and save it signed in; view it saved with the shared renderer; then the SIGNED-OUT path: run Discover with no account, sign in
 // from the save panel, and have the analysis saved by the same page.
-import { launch, newPage, BASE, sleep, mailCode, shot, click, type, ok, text, waitText, cspViolations, noOverflow, FIXTURE_CSV, fakeIp, settled } from "./lib.mjs";
+import { launch, newPage, BASE, sleep, signUp, nextMailLink, mailCount, TEST_PASSWORD, shot, click, type, ok, text, waitText, cspViolations, noOverflow, FIXTURE_CSV, fakeIp, settled } from "./lib.mjs";
 
 // How the offer gets into Verify. "mock" (default): the development-only simulated reader (OFFER_READ=mock, refused in production by design) reads a small file.
 // "manual": the offer is entered by hand, which works in every mode, including `next start`. Set E2E_READER=manual for a production-mode run.
@@ -11,15 +11,7 @@ const page = await newPage(browser);
 let ctxB = null;   // (a second tab would put the first in the background, where headless Chrome stops animation frames and waits time out)
 try {
   // ---------------- signed in
-  await page.goto(BASE + "/my/login?next=%2Fmy", { waitUntil: "networkidle2" });
-  await type(page, "input[type=email]", email);
-  await click(page, "form button[type=submit]");
-  await page.waitForSelector("input[name=code]", { visible: true, timeout: 30000 });
-  await sleep(700);
-  await type(page, "input[name=code]", mailCode(email));
-  await click(page, "form button[type=submit]");
-  await page.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
-  await settled(page);
+  await signUp(page, email);   // a new account: e-mail, password, the confirmation link (since 2026-12-24)
 
   await page.goto(BASE + "/en/verify", { waitUntil: "networkidle2" });
   if (READER === "manual") {
@@ -114,7 +106,8 @@ try {
   await anon.goto(BASE + "/en/discover", { waitUntil: "networkidle2", timeout: 90000 });
   // the "My account" menu offers My VoltMira, which leads to its sign-in while nobody is signed in
   const accHref = () => anon.$$eval("a.nav-account", (a) => [...new Set(a.map((x) => x.getAttribute("href")))].join(","));
-  ok("signed out: My VoltMira in the account menu leads to its sign-in", (await accHref()) === "/my/login", await accHref());
+  // (since 2026-12-23 every sign-in link opens in the language being read: /my/login?lang=en here)
+  ok("signed out: My VoltMira in the account menu leads to its sign-in", (await accHref()) === "/my/login?lang=en", await accHref());
   await click(anon, "#ckRun");
   await anon.waitForFunction(() => document.querySelector("#shTag") && document.querySelector("#shTag").classList.contains("live"), { timeout: 90000 });
   await anon.waitForSelector("#saveBox .vms-box button.vms-btn", { visible: true, timeout: 20000 });
@@ -122,15 +115,26 @@ try {
   await anon.evaluate(() => document.querySelector("#saveBox").scrollIntoView({ block: "center" }));
   await click(anon, "#saveBox button.vms-btn");
   const email2 = `journey3b.${Date.now() % 100000}@example.test`;
-  await type(anon, "#saveBox input[type=email]", email2);
+  // the panel's account form (since 2026-12-24): "Sign in" or "New account", an e-mail and a password
+  ok("signed out: the panel asks for an e-mail and a password, never a code", !!(await anon.$("#saveBox #vms-email")) && !!(await anon.$("#saveBox #vms-pw")) && !(await anon.$("#saveBox input[name=code]")));
+  await click(anon, "#saveBox .vms-tabs button:nth-child(2)");
+  await type(anon, "#saveBox #vms-email", email2);
+  await type(anon, "#saveBox #vms-pw", TEST_PASSWORD);
   await shot(anon, "j3_signed_out_panel", false);
+  const seen2 = mailCount(email2, "signup");
   await click(anon, "#saveBox form button[type=submit]");
-  await anon.waitForSelector("#saveBox input[name=code]", { visible: true, timeout: 30000 });
-  await sleep(700);
-  await type(anon, "#saveBox input[name=code]", mailCode(email2));
-  await click(anon, "#saveBox form button[type=submit]");
+  const sent2 = await waitText(anon, "#saveBox .vms-sent", /sent a link/i, 30000);
+  ok("signed out: a new account from the panel, and the link is on its way", !!sent2 && sent2.includes(email2), sent2 || "");
+  // the link pressed in THIS browser (a second tab of the same context): the first page notices the session and saves
+  const link2 = await nextMailLink(email2, "signup", seen2);
+  const tab2 = await ctxB.newPage();
+  await tab2.goto(BASE + link2, { waitUntil: "networkidle2" });
+  await click(tab2, "form button[type=submit]");
+  await tab2.waitForFunction(() => location.pathname === "/my", { timeout: 30000 });
+  await tab2.close();
+  await anon.bringToFront();
   await waitText(anon, "#saveBox .vms-ok", /saved/i, 40000);
-  ok("signed out: after the code the SAME page saved the analysis", /saved/i.test((await text(anon, "#saveBox .vms-ok")) || ""), (await text(anon, "#saveBox .vms-ok")) || "");
+  ok("signed out: after the link was pressed in this browser the SAME page saved the analysis", /saved/i.test((await text(anon, "#saveBox .vms-ok")) || ""), (await text(anon, "#saveBox .vms-ok")) || "");
   const href = await anon.$eval("#saveBox a.vms-btn", (a) => a.getAttribute("href"));
   await anon.goto(BASE + href, { waitUntil: "networkidle2" });
   ok("signed out then signed in: the saved analysis opens in that browser", /Discover/.test((await text(anon, ".ad-head .chip-green")) || ""), href);

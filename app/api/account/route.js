@@ -21,8 +21,11 @@
 // the one asking to leave entirely.
 import { NextResponse } from "next/server";
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
+import { removeWorkspaceFiles } from "../../../lib/workspaceFiles.js";
 import { currentCompany } from "../../../lib/session.js";
 import { feePaywallOn, feesBlockDeletion } from "../../../lib/jobFees.js";
+
+export const maxDuration = 60;
 
 export async function DELETE(req) {
   const sb = await supabaseServer();
@@ -51,8 +54,13 @@ export async function DELETE(req) {
     if (!owedErr && feesBlockDeletion(owed)) return NextResponse.json({ error: "fees_owed", count: owed }, { status: 409 });
   }
 
+  const { data: members } = await admin.from("profiles").select("id").eq("company_id", co.id);
   const { error: delErr } = await admin.from("companies").delete().eq("id", co.id);
   if (delErr) return NextResponse.json({ error: "delete_failed" }, { status: 502 });
+
+  // storage is outside that cascade: the photos, proofs and documents go too (lib/workspaceFiles.js)
+  const files = await removeWorkspaceFiles(admin.storage, co.id, (members || []).map((m) => m.id));
+  if (files.failed.length) console.error("[account] files left after deletion:", co.id, files.failed.join("; "));
 
   // Best-effort: the company and every dependent row are already gone by this
   // point (cascade), so a failure here leaves an orphaned but harmless
