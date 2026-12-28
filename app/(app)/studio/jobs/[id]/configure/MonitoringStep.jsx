@@ -12,25 +12,30 @@ import { Plus, Wrench, FileText, AlertTriangle, ClipboardList, ShieldCheck, BarC
 import {
   tx, seeded, downloadStudioDoc, DocReveal, useToast,
   actualsKey, readJSON, writeJSON,
-  loadTickets, addTicket, toggleTicket, useFmt,
+  loadTickets, addTicket, toggleTicket, useFmt, workspace, jobName, fmtDate,
 } from "../../../studio-kit.jsx";
+import { readingsOf, withReadings, readingYear, readingYears } from "../../../../../../lib/studioReadings.js";
+import { warrantyEnds } from "../../../../../../lib/studioWarranty.js";
 import { p50Row, useSunFactors } from "../../../fleet-data.js";
 import Accordion from "./Accordion.jsx";
 
 const MONTHS = { ro: ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"], en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"], uk: ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"] };
 
-export default function MonitoringStep({ job, lang, touch = () => {} }) {
+export default function MonitoringStep({ job, derived, lang, touch = () => {} }) {
   const { NUM } = useFmt();
   const t = (o) => tx(o, lang);
   const [toast, fire] = useToast();
+  const { demo, company } = workspace();
+  const warranties = warrantyEnds({ from: job.commissionedAt, work: company.warrantyYears, inverter: derived?.sys?.inverter?.warrantyYears, panel: derived?.sys?.panel?.warrantyYears }, lang);
   const months = MONTHS[lang] || MONTHS.en;
 
   const actKey = actualsKey(job.id);
-  const [actuals, setActuals] = useState(() => {
-    const s = readJSON(actKey, null);
-    return Array.isArray(s) && s.length === 12 ? s : Array(12).fill("");
-  });
-  const saveActuals = (next) => { setActuals(next); writeJSON(actKey, next); touch(); };
+  // every year has its own twelve months; in January the year being read is still the one that ended
+  const [saved, setSaved] = useState(() => readJSON(actKey, null));
+  const [year, setYear] = useState(() => readingYear());
+  const years = readingYears(saved);
+  const actuals = useMemo(() => readingsOf(saved, year), [saved, year]);
+  const saveActuals = (next) => { const v = withReadings(readJSON(actKey, null), year, next); setSaved(v); writeJSON(actKey, v); touch(); };
   const setMonth = (i, v) => { const n = actuals.slice(); n[i] = v; saveActuals(n); };
 
   const [tickets, setTickets] = useState(() => loadTickets(job.id));
@@ -44,14 +49,14 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
   function flipTicket(id) { setTickets(toggleTicket(job.id, id)); }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const p50s = useMemo(() => p50Row(job), [job.market, job.kw, job.price, job.cons, job.roofFactor]);
+  const p50s = useMemo(() => p50Row(job), [job]);
 
-  const sun = useSunFactors([job])[job.id] || null;
+  const sun = useSunFactors([job], year)[job.id] || null;
 
   const data = useMemo(() => {
     const rows = p50s.map((p50, i) => {
       const raw = actuals[i];
-      const actual = raw === "" || raw == null || isNaN(+raw) ? null : +raw;
+      const actual = raw === "" || raw == null || isNaN(+raw) || +raw < 0 ? null : +raw;
       const f = sun?.[i] ?? null;
       // `exp`: what this month should have made under the sky it actually had
       return { i, p50, sun: f, exp: p50 * (f ?? 1), actual };
@@ -122,7 +127,7 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
           <span className={"ws-aside " + (data.filled.length === 0 ? "" : ytdGood ? "ws-good" : "ws-bad")}>
             {data.filled.length === 0 ? t({ en: "No readings yet", ro: "Fără citiri încă", ru: "Показаний пока нет", uk: "Показників поки немає" })
               : data.adjusted ? t({ en: `${shown}% of what the sun allowed`, ro: `${shown}% din cât a permis soarele`, ru: `${shown}% от того, что позволило солнце`, uk: `${shown}% від того, що дозволило сонце` })
-              : t({ en: `${shown}% of P50 this year`, ro: `${shown}% din P50 anul acesta`, ru: `${shown}% от P50 за год`, uk: `${shown}% від P50 за рік` })}
+              : t({ en: `${shown}% of P50 in ${year}`, ro: `${shown}% din P50 în ${year}`, ru: `${shown}% от P50 за ${year} г.`, uk: `${shown}% від P50 за ${year} р.` })}
           </span>
         </div>
         <div className="ws-box" style={{ gap: 10 }}>
@@ -155,8 +160,16 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
       </div>
 
       <Accordion title={t({ en: "Monthly readings", ro: "Citiri lunare", ru: "Помесячные показания", uk: "Помісячні показники" })} icon={ClipboardList}
-        aside={t({ en: `${data.filled.length} of 12 months`, ro: `${data.filled.length} din 12 luni`, ru: `${data.filled.length} из 12 мес.`, uk: `${data.filled.length} з 12 міс.` })}>
+        aside={t({ en: `${year}, ${data.filled.length} of 12 months`, ro: `${year}, ${data.filled.length} din 12 luni`, ru: `${year}, ${data.filled.length} из 12 мес.`, uk: `${year}, ${data.filled.length} з 12 міс.` })}>
         <p className="ws-sec-note">{t({ en: "The month's kWh from the inverter app. A job linked to an inverter portal in Monitoring fills these in every night.", ro: "kWh-ul lunii din aplicația invertorului. O lucrare legată de un portal de invertor, în Monitorizare, le completează în fiecare noapte.", ru: "кВт·ч за месяц из приложения инвертора. Объект, привязанный к порталу инвертора в разделе «Мониторинг», заполняет их каждую ночь.", uk: "кВт·год за місяць із застосунку інвертора. Об’єкт, прив’язаний до порталу інвертора в розділі «Моніторинг», заповнює їх щоночі." })}</p>
+        {years.length > 1 && (
+          <div className="ws-row">
+            <label className="ws-label" htmlFor="ws-read-year" style={{ margin: 0 }}>{t({ en: "Year", ro: "Anul", ru: "Год", uk: "Рік" })}</label>
+            <select id="ws-read-year" className="ws-select" style={{ width: "auto" }} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+        )}
         <div className="ws-months">
           {months.map((m, i) => (
             <label key={i}>
@@ -167,8 +180,9 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
           ))}
         </div>
         <div className="ws-actions">
-          <button type="button" onClick={loadSample} className="btn ghost sm">{t({ en: "Fill with a realistic sample", ro: "Completează cu un exemplu realist", ru: "Заполнить примером", uk: "Заповнити прикладом" })}</button>
-          <button type="button" onClick={() => { saveActuals(Array(12).fill("")); fire(t({ en: "Readings cleared", ro: "Citiri golite", ru: "Данные очищены", uk: "Дані очищено" })); }} className="btn ghost sm">
+          {/* invented readings are the demo's: in a real workspace they ended up in the client's performance report */}
+          {demo && <button type="button" onClick={loadSample} className="btn ghost sm">{t({ en: "Fill with a realistic sample", ro: "Completează cu un exemplu realist", ru: "Заполнить примером", uk: "Заповнити прикладом" })}</button>}
+          <button type="button" disabled={!data.filled.length} onClick={() => { if (!window.confirm(t({ en: `Delete all readings of ${year}?`, ro: `Ștergi toate citirile din ${year}?`, ru: `Удалить все показания за ${year}?`, uk: `Видалити всі показники за ${year}?` }))) return; saveActuals(Array(12).fill("")); fire(t({ en: "Readings cleared", ro: "Citiri golite", ru: "Данные очищены", uk: "Дані очищено" })); }} className="btn ghost sm">
             {t({ en: "Clear", ro: "Golește", ru: "Очистить", uk: "Очистити" })}
           </button>
         </div>
@@ -177,9 +191,7 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
       <div className="ws-cols">
         <Accordion title={t({ en: "Warranty", ro: "Garanție", ru: "Гарантия", uk: "Гарантія" })} icon={ShieldCheck}>
           <div className="ws-kv">
-            <div><span>{t({ en: "Workmanship", ro: "Manoperă", ru: "Работы", uk: "Роботи" })}</span><b>{t({ en: "until", ro: "până în", ru: "до", uk: "до" })} 2028</b></div>
-            <div><span>{t({ en: "Inverter", ro: "Invertor", ru: "Инвертор", uk: "Інвертор" })}</span><b>{t({ en: "until", ro: "până în", ru: "до", uk: "до" })} 2036</b></div>
-            <div><span>{t({ en: "Panels (product)", ro: "Panouri (produs)", ru: "Панели (продукт)", uk: "Панелі (продукт)" })}</span><b>{t({ en: "until", ro: "până în", ru: "до", uk: "до" })} 2051</b></div>
+            {warranties.map((w) => <div key={w.k}><span>{w.label}</span><b>{w.text}</b></div>)}
           </div>
         </Accordion>
         <Accordion title={t({ en: "Service tickets", ro: "Tichete de service", ru: "Сервисные заявки", uk: "Сервісні заявки" })} icon={Wrench}
@@ -204,21 +216,21 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
       </div>
 
       <div className="ws-actions">
-        <button type="button" onClick={() => downloadStudioDoc("raport-performanta-" + (job.ref || "voltmira"), undefined, { kind: "performance", ref: job.id })} className="btn ghost sm">
+        <button type="button" onClick={() => downloadStudioDoc("raport-performanta-" + year + "-" + (jobName(job, lang) || "voltmira"), undefined, { kind: "performance", ref: job.id })} className="btn ghost sm">
           <FileText size={15} aria-hidden="true" /> {t({ en: "Performance report: print or PDF", ro: "Raport de performanță: printează sau PDF", ru: "Отчёт о выработке: печать или PDF", uk: "Звіт про генерацію: друк або PDF" })}
         </button>
       </div>
 
       <DocReveal lang={lang}>
         <div className="pv-doc">
-          <div className="doc-co">VoltMira, {new Date().toLocaleDateString(lang === "ru" ? "ru-RU" : lang === "uk" ? "uk-UA" : lang === "en" ? "en-IE" : "ro-RO")}, {tx({ ro: "raport de performanță", en: "performance report", ru: "отчёт о производительности", uk: "звіт про продуктивність" }, lang)}</div>
+          <div className="doc-co">{company.legal || "VoltMira"}, {fmtDate(new Date(), lang)}, {tx({ ro: "raport de performanță", en: "performance report", ru: "отчёт о производительности", uk: "звіт про продуктивність" }, lang)}</div>
           <h1>{tx({ ro: "Raport de performanță", en: "Performance report", ru: "Отчёт о производительности", uk: "Звіт про продуктивність" }, lang)}</h1>
-          <p className="doc-sub">{job.name}, {(+job.kw || 0).toFixed(1)} kW</p>
+          <p className="doc-sub">{jobName(job, lang)}, {NUM(+job.kw || 0, 1)} kW</p>
 
           <h2>{tx({ ro: "Producție reală față de P50", en: "Actual production vs P50", ru: "Факт против P50", uk: "Факт проти P50" }, lang)}</h2>
           <div className="doc-grid">
-            <div className="doc-kv"><span>{tx({ ro: "Producție reală (an curent)", en: "Actual (year to date)", ru: "Факт (с начала года)", uk: "Факт (з початку року)" }, lang)}</span><b>{NUM(data.ytdAct)} kWh</b></div>
-            <div className="doc-kv"><span>{tx({ ro: "Estimare P50 (an curent)", en: "P50 estimate (YTD)", ru: "Оценка P50 (с начала года)", uk: "Оцінка P50 (з початку року)" }, lang)}</span><b>{NUM(data.ytdP50)} kWh</b></div>
+            <div className="doc-kv"><span>{tx({ ro: `Producție reală, ${year}`, en: `Actual, ${year}`, ru: `Факт, ${year}`, uk: `Факт, ${year}` }, lang)}</span><b>{NUM(data.ytdAct)} kWh</b></div>
+            <div className="doc-kv"><span>{tx({ ro: "Estimare P50, aceleași luni", en: "P50 estimate, same months", ru: "Оценка P50, те же месяцы", uk: "Оцінка P50, ті самі місяці" }, lang)}</span><b>{NUM(data.ytdP50)} kWh</b></div>
             <div className="doc-kv"><span>{tx({ ro: "Realizat din P50", en: "Delivered vs P50", ru: "Выполнено от P50", uk: "Виконано від P50" }, lang)}</span><b style={{ color: data.filled.length === 0 ? "#777" : data.pct >= 100 ? "var(--green)" : "var(--amber-ink)" }}>{data.filled.length === 0 ? emptyText(lang) : data.pct + "%"}</b></div>
             <div className="doc-kv"><span>{tx({ ro: "Ultima lună", en: "Last month", ru: "Последний месяц", uk: "Останній місяць" }, lang)}</span><b>{data.lastMonth ? months[data.lastMonth.i] + ": " + NUM(data.lastMonth.actual) + " kWh" : emptyText(lang)}</b></div>
           </div>
@@ -230,8 +242,8 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
               {data.rows.filter((r) => r.actual != null).map((r) => (
                 <tr key={r.i}>
                   <td>{months[r.i]}</td>
-                  <td>{(r.p50 / 1000).toFixed(2)}</td>
-                  <td>{(r.actual / 1000).toFixed(2)}</td>
+                  <td>{NUM(r.p50 / 1000, 2)}</td>
+                  <td>{NUM(r.actual / 1000, 2)}</td>
                   <td><b style={{ color: r.actual >= r.p50 ? "var(--green)" : "var(--amber-ink)" }}>{Math.round((r.actual / r.p50) * 100)}%</b></td>
                 </tr>
               ))}
@@ -240,15 +252,13 @@ export default function MonitoringStep({ job, lang, touch = () => {} }) {
 
           <h2>{tx({ ro: "Garanții", en: "Warranties", ru: "Гарантии", uk: "Гарантії" }, lang)}</h2>
           <div className="doc-grid">
-            <div className="doc-kv"><span>{t({ en: "Workmanship", ro: "Manoperă", ru: "Работы", uk: "Роботи" })}</span><b>{t({ en: "until", ro: "până", ru: "до", uk: "до" })} 2028</b></div>
-            <div className="doc-kv"><span>{t({ en: "Inverter", ro: "Invertor", ru: "Инвертор", uk: "Інвертор" })}</span><b>{t({ en: "until", ro: "până", ru: "до", uk: "до" })} 2036</b></div>
-            <div className="doc-kv"><span>{t({ en: "Panels (product)", ro: "Panouri (produs)", ru: "Панели (продукт)", uk: "Панелі (продукт)" })}</span><b>{t({ en: "until", ro: "până", ru: "до", uk: "до" })} 2051</b></div>
+            {warranties.map((w) => <div key={w.k} className="doc-kv"><span>{w.label}</span><b>{w.text}</b></div>)}
           </div>
           <p className="doc-note">{tx({
-            ro: "Producția reală vine din portalul invertorului; linia P50 este aceeași estimare din ofertă. Un sistem sănătos oscilează în jurul valorii de 100% pe an, cu sezonalitate lunară.",
-            en: "Actual production is pulled from the inverter portal; the P50 line is the same estimate from the original quote. A healthy system tracks around 100% over the year, with monthly seasonality.",
-            ru: "Факт берётся из портала инвертора; линия P50, та же оценка из расчёта. Здоровая система держится около 100% за год с помесячной сезонностью.",
-            uk: "Факт береться з порталу інвертора; лінія P50 це та сама оцінка з розрахунку. Справна система тримається біля 100% за рік із помісячною сезонністю.",
+            ro: "Producția reală e cea citită la invertor; linia P50 este aceeași estimare din ofertă. Un sistem sănătos oscilează în jurul valorii de 100% pe an, cu sezonalitate lunară.",
+            en: "Actual production is what the inverter recorded; the P50 line is the same estimate from the original quote. A healthy system tracks around 100% over the year, with monthly seasonality.",
+            ru: "Факт: показания инвертора; линия P50, та же оценка из расчёта. Здоровая система держится около 100% за год с помесячной сезонностью.",
+            uk: "Факт: показники інвертора; лінія P50 це та сама оцінка з розрахунку. Справна система тримається біля 100% за рік із помісячною сезонністю.",
           }, lang)}</p>
         </div>
       </DocReveal>

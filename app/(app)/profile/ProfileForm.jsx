@@ -13,7 +13,9 @@ export default function ProfileForm({ lang, email, companyName, initial, userId 
   const sb = supabaseBrowser();
   const [name, setName] = useState(initial.name || "");
   const [phone, setPhone] = useState(initial.phone || "");
-  const [title, setTitle] = useState(["sales", "engineer", "manager"].includes(initial.title) ? initial.title : "sales");
+  // a title is the owner's to set (lib/actions.js saveProfile): shown here, not offered. The list used to say "Sales" to a member with no
+  // title, and "Saved" to a change that was not kept.
+  const title = ["sales", "engineer", "manager"].includes(initial.title) ? initial.title : "";
   const [avatar, setAvatar] = useState(initial.avatar_url || "");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export default function ProfileForm({ lang, email, companyName, initial, userId 
           // policy needs a real folder level for the user id.
           const path = `avatars/${userId}/avatar.png`;
           const { error } = await sb.storage.from("public-media").upload(path, blob, { upsert: true, contentType: "image/png", cacheControl: "3600" });
-          if (error) { setMsg(error.message); return; }
+          if (error) { setMsg(t("act_failed", lang)); return; }
           const { data } = sb.storage.from("public-media").getPublicUrl(path);
           setAvatar(`${data.publicUrl}?v=${Date.now()}`);
           setMsg("");
@@ -54,8 +56,8 @@ export default function ProfileForm({ lang, email, companyName, initial, userId 
 
   async function save() {
     setBusy(true); setMsg(t("pf_saving", lang));
-    try { await saveProfile({ name, phone, title, avatar_url: avatar }); setMsg(t("pf_saved", lang)); }
-    catch (e) { setMsg(e.message || "Error"); }
+    try { await saveProfile({ name, phone, avatar_url: avatar }); setMsg(t("pf_saved", lang)); }
+    catch { setMsg(t("act_failed", lang)); }
     finally { setBusy(false); }
   }
 
@@ -101,13 +103,7 @@ export default function ProfileForm({ lang, email, companyName, initial, userId 
             <input className="input" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+373 …" /></div>
         </div>
         <div className="field"><label>{t("pf_position", lang)}</label>
-          {isOwner
-            ? <input className="input" value={t("role_owner", lang)} disabled />
-            : <select className="input" value={title} onChange={e => setTitle(e.target.value)}>
-                <option value="sales">{t("role_sales", lang)}</option>
-                <option value="engineer">{t("role_engineer", lang)}</option>
-                <option value="manager">{t("role_manager", lang)}</option>
-              </select>}
+          <input className="input" disabled value={t(isOwner ? "role_owner" : title ? "role_" + title : "tm_role_member", lang)} />
         </div>
         <div className="set-note">{t("pf_note", lang)}</div>
         <div style={{ marginTop: 16, display: "flex", gap: 12, alignItems: "center" }}>

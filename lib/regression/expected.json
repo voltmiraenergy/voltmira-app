@@ -47,7 +47,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -69,13 +69,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3.5,
-     "central": 3,
-     "best": 2.5
+     "worst": 2.5,
+     "central": 2.5,
+     "best": 2
     },
     "range": [
-     2.5,
-     3.5
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -85,8 +85,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    22000,
-    27400
+    27100,
+    34100
    ],
    "directShares": {
     "worst": 0.25,
@@ -94,14 +94,14 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 360,
-     "central": 370,
-     "best": 410
+     "worst": 1900,
+     "central": 1900,
+     "best": 1800
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -154,8 +154,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -211,7 +211,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_in_range",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "outage.behaviour stated attention outage_on_grid",
    "tech.string incomplete attention string_not_checked",
    "evidence.documentation incomplete attention docs_none"
@@ -231,13 +231,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 2.5,
-     "central": 2,
-     "best": 2
+     "worst": 2,
+     "central": 1.5,
+     "best": 1.5
     },
     "range": [
-     2,
-     2.5
+     1.5,
+     2
     ],
     "beyondHorizon": {
      "worst": false,
@@ -247,8 +247,8 @@
     "claimedYears": 2.1
    },
    "value": [
-    108200,
-    135100
+    130300,
+    165100
    ],
    "directShares": {
     "worst": 0.45,
@@ -256,8 +256,8 @@
     "best": 0.75
    },
    "claim": {
-    "class": "within",
-    "central": 116100
+    "class": "below",
+    "central": 141400
    },
    "battery": null
   },
@@ -307,8 +307,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -390,13 +390,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3,
+     "worst": 2.5,
      "central": 2.5,
-     "best": 2.5
+     "best": 2
     },
     "range": [
-     2.5,
-     3
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -406,8 +406,8 @@
     "claimedYears": 1.5
    },
    "value": [
-    32400,
-    40300
+    37900,
+    47800
    ],
    "directShares": {
     "worst": 0.25,
@@ -416,7 +416,7 @@
    },
    "claim": {
     "class": "above",
-    "central": 46500
+    "central": 54000
    },
    "battery": null
   },
@@ -466,8 +466,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -527,7 +527,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -549,13 +549,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3.5,
-     "central": 3,
-     "best": 2.5
+     "worst": 2.5,
+     "central": 2.5,
+     "best": 2
     },
     "range": [
-     2.5,
-     3.5
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -565,8 +565,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    22000,
-    27400
+    27100,
+    34100
    ],
    "directShares": {
     "worst": 0.25,
@@ -574,14 +574,14 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 360,
-     "central": 370,
-     "best": 410
+     "worst": 1900,
+     "central": 1900,
+     "best": 1800
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -636,8 +636,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -697,7 +697,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -719,13 +719,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3.5,
-     "central": 3,
-     "best": 2.5
+     "worst": 2.5,
+     "central": 2.5,
+     "best": 2
     },
     "range": [
-     2.5,
-     3.5
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -735,8 +735,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    21900,
-    27100
+    27100,
+    33500
    ],
    "directShares": {
     "worst": 0.25,
@@ -744,14 +744,14 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24000
+    "class": "below",
+    "central": 29700
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 380,
-     "central": 410,
-     "best": 390
+     "worst": 1800,
+     "central": 1700,
+     "best": 1600
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -804,8 +804,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -830,7 +830,7 @@
    "code": "hl_clarify_doc_off",
    "worst": "clarify",
    "problems": 0,
-   "attention": 9
+   "attention": 8
   },
   "areas": {
    "document": "clarify",
@@ -843,8 +843,7 @@
   },
   "first": [
    "doc.arith.lines",
-   "doc.arith.total",
-   "fin.claim"
+   "doc.arith.total"
   ],
   "findings": [
    "doc.arith.lines estimated attention arith_lines_off",
@@ -866,7 +865,7 @@
    "fin.flows estimated ok flows_measured",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated attention claim_above_scenarios",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -888,13 +887,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3,
-     "central": 3,
-     "best": 2.5
+     "worst": 2.5,
+     "central": 2.5,
+     "best": 2
     },
     "range": [
-     2.5,
-     3
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -904,8 +903,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    23100,
-    26600
+    29400,
+    33500
    ],
    "directShares": {
     "worst": null,
@@ -913,14 +912,14 @@
     "best": null
    },
    "claim": {
-    "class": "above",
-    "central": 24500
+    "class": "below",
+    "central": 31100
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 340,
-     "central": 320,
-     "best": 300
+     "worst": 1900,
+     "central": 1900,
+     "best": 2000
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -950,7 +949,7 @@
   ],
   "questions": {
    "raised": 7,
-   "all": 19
+   "all": 18
   },
   "asked": {
    "firstVisit": [
@@ -973,8 +972,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -999,7 +998,7 @@
    "code": "hl_clarify_doc_off",
    "worst": "clarify",
    "problems": 0,
-   "attention": 9
+   "attention": 8
   },
   "areas": {
    "document": "clarify",
@@ -1012,8 +1011,7 @@
   },
   "first": [
    "doc.arith.lines",
-   "doc.arith.total",
-   "fin.claim"
+   "doc.arith.total"
   ],
   "findings": [
    "doc.arith.lines estimated attention arith_lines_off",
@@ -1035,7 +1033,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated attention claim_above_scenarios",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -1057,13 +1055,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3.5,
-     "central": 3,
-     "best": 3
+     "worst": 3,
+     "central": 2.5,
+     "best": 2.5
     },
     "range": [
-     3,
-     3.5
+     2.5,
+     3
     ],
     "beyondHorizon": {
      "worst": false,
@@ -1073,8 +1071,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    21300,
-    25900
+    25500,
+    30400
    ],
    "directShares": {
     "worst": 0.25,
@@ -1082,14 +1080,14 @@
     "best": 0.5
    },
    "claim": {
-    "class": "above",
-    "central": 23000
+    "class": "below",
+    "central": 27400
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 330,
-     "central": 310,
-     "best": 240
+     "worst": 1700,
+     "central": 1500,
+     "best": 1100
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -1119,7 +1117,7 @@
   ],
   "questions": {
    "raised": 7,
-   "all": 19
+   "all": 18
   },
   "asked": {
    "firstVisit": [
@@ -1142,8 +1140,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1283,16 +1281,16 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
      },
      {
       "operator": "rednord",
-      "ruleId": "seed-md-rednord-1",
-      "version": 1,
+      "ruleId": "seed-md-rednord-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1411,8 +1409,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1471,7 +1469,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback incomplete attention payback_incomplete",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_added_unpriced",
    "outage.behaviour stated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -1493,8 +1491,8 @@
   "money": {
    "payback": {},
    "value": [
-    22000,
-    27400
+    27100,
+    34100
    ],
    "directShares": {
     "worst": 0.25,
@@ -1502,14 +1500,14 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 360,
-     "central": 370,
-     "best": 410
+     "worst": 1900,
+     "central": 1900,
+     "best": 1800
     },
     "simplePaybackYears": null,
     "batteryPriceBasis": "line_off"
@@ -1562,8 +1560,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1621,7 +1619,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_depends_on_tariff",
    "outage.behaviour estimated attention outage_hybrid_ask",
    "tech.string incomplete attention string_not_checked",
@@ -1643,13 +1641,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3.5,
-     "central": 3,
-     "best": 2.5
+     "worst": 2.5,
+     "central": 2.5,
+     "best": 2
     },
     "range": [
-     2.5,
-     3.5
+     2,
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -1659,8 +1657,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    22000,
-    27400
+    27100,
+    34100
    ],
    "directShares": {
     "worst": 0.25,
@@ -1668,19 +1666,19 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 360,
-     "central": 370,
-     "best": 410
+     "worst": 1900,
+     "central": 1900,
+     "best": 1800
     },
     "simplePaybackYears": {
-     "worst": 72.5,
-     "central": 69,
-     "best": 63
+     "worst": 13.5,
+     "central": 14,
+     "best": 14
     },
     "batteryPriceBasis": "with_vat"
    }
@@ -1732,8 +1730,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1793,8 +1791,8 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
-   "fin.battery estimated attention battery_beyond_warranty",
+   "fin.claim estimated ok claim_below_scenarios",
+   "fin.battery estimated attention battery_depends_on_tariff",
    "outage.behaviour estimated attention outage_hybrid_ask",
    "tech.string.voc_cold estimated ok string_voc_cold_ok",
    "tech.string.vmp_hot estimated ok string_vmp_hot_ok",
@@ -1823,13 +1821,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 4,
-     "central": 3.5,
-     "best": 3
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
     },
     "range": [
-     3,
-     4
+     2.5,
+     3.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -1839,8 +1837,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    18000,
-    22700
+    22600,
+    28700
    ],
    "directShares": {
     "worst": 0.25,
@@ -1848,19 +1846,19 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 390,
-     "central": 410,
-     "best": 440
+     "worst": 1900,
+     "central": 1800,
+     "best": 1800
     },
     "simplePaybackYears": {
-     "worst": 65.5,
-     "central": 62,
-     "best": 58
+     "worst": 14,
+     "central": 14,
+     "best": 14
     },
     "batteryPriceBasis": "with_vat"
    }
@@ -1912,8 +1910,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -1974,7 +1972,7 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
+   "fin.claim estimated ok claim_below_scenarios",
    "fin.battery estimated attention battery_depends_on_tariff",
    "outage.behaviour estimated attention outage_hybrid_ask",
    "tech.string.voc_cold estimated problem string_voc_cold_problem",
@@ -2004,13 +2002,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 3,
-     "central": 2.5,
+     "worst": 2.5,
+     "central": 2,
      "best": 2
     },
     "range": [
      2,
-     3
+     2.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -2020,8 +2018,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    26500,
-    33400
+    32700,
+    41300
    ],
    "directShares": {
     "worst": 0.25,
@@ -2029,19 +2027,19 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24900
+    "class": "below",
+    "central": 31100
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 350,
-     "central": 370,
-     "best": 410
+     "worst": 1900,
+     "central": 1900,
+     "best": 1800
     },
     "simplePaybackYears": {
-     "worst": 74.5,
-     "central": 70,
-     "best": 62.5
+     "worst": 13.5,
+     "central": 14,
+     "best": 14
     },
     "batteryPriceBasis": "with_vat"
    }
@@ -2093,8 +2091,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"
@@ -2154,8 +2152,8 @@
    "fin.flows estimated ok flows_ok",
    "fin.value estimated ok value_ok",
    "fin.payback estimated ok payback_slower",
-   "fin.claim estimated ok claim_within",
-   "fin.battery estimated attention battery_beyond_warranty",
+   "fin.claim estimated ok claim_below_scenarios",
+   "fin.battery estimated attention battery_depends_on_tariff",
    "outage.behaviour estimated attention outage_hybrid_ask",
    "tech.string.search estimated ok layout_search_found",
    "tech.ac stated ok ac_current",
@@ -2177,13 +2175,13 @@
   "money": {
    "payback": {
     "years": {
-     "worst": 4,
-     "central": 3.5,
-     "best": 3
+     "worst": 3.5,
+     "central": 3,
+     "best": 2.5
     },
     "range": [
-     3,
-     4
+     2.5,
+     3.5
     ],
     "beyondHorizon": {
      "worst": false,
@@ -2193,8 +2191,8 @@
     "claimedYears": 4.9
    },
    "value": [
-    18000,
-    22700
+    22600,
+    28700
    ],
    "directShares": {
     "worst": 0.25,
@@ -2202,19 +2200,19 @@
     "best": 0.5
    },
    "claim": {
-    "class": "within",
-    "central": 24100
+    "class": "below",
+    "central": 29900
    },
    "battery": {
     "addedValuePerYear": {
-     "worst": 390,
-     "central": 410,
-     "best": 440
+     "worst": 1900,
+     "central": 1800,
+     "best": 1800
     },
     "simplePaybackYears": {
-     "worst": 65.5,
-     "central": 62,
-     "best": 58
+     "worst": 14,
+     "central": 14,
+     "best": 14
     },
     "batteryPriceBasis": "with_vat"
    }
@@ -2266,8 +2264,8 @@
     "rules": [
      {
       "operator": "premier",
-      "ruleId": "seed-md-premier-1",
-      "version": 1,
+      "ruleId": "seed-md-premier-2",
+      "version": 2,
       "retail": "unverified",
       "mechanism": "unverified",
       "export": "unverified"

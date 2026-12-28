@@ -7,18 +7,20 @@
 // on confirm, hands the valid rows to lib/actions.js's bulkAddProducts().
 import { useRef, useState, useTransition } from "react";
 import { bulkAddProducts } from "../../../lib/actions.js";
-import { parseCsv, normalizeProductRows, productCsvTemplate } from "../../../lib/csvImport.js";
+import { parseCsv, normalizeProductRows, productCsvTemplate, sniffDelimiter } from "../../../lib/csvImport.js";
+import { csvNumbers } from "../../../lib/csv.js";
 import { t } from "../../../lib/i18n.js";
 
 export default function CsvImportPanel({ lang, onClose, onImported }) {
   const [fileName, setFileName] = useState("");
   const [parsed, setParsed] = useState(null); // { valid, results, truncated }
+  const [failed, setFailed] = useState(false);
   const [imported, setImported] = useState(null); // count, after a successful import
   const [pending, start] = useTransition();
   const fileInput = useRef(null);
 
   function downloadTemplate() {
-    const blob = new Blob(["﻿" + productCsvTemplate()], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["﻿" + productCsvTemplate(csvNumbers(lang).sep)], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = "voltmira-catalog-template.csv";
@@ -30,24 +32,29 @@ export default function CsvImportPanel({ lang, onClose, onImported }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setFileName(file.name);
-    setImported(null);
+    setImported(null); setFailed(false);
     const reader = new FileReader();
     reader.onload = () => {
-      const rows = parseCsv(String(reader.result || ""));
-      setParsed(normalizeProductRows(rows));
+      // saved by Excel without UTF-8, the letters come in the computer's own page: Central European for Romanian, Cyrillic otherwise
+      const bytes = reader.result;
+      let text = new TextDecoder("utf-8").decode(bytes);
+      if (text.includes("\uFFFD")) text = new TextDecoder(lang === "ru" || lang === "uk" ? "windows-1251" : "windows-1250").decode(bytes);
+      setParsed(normalizeProductRows(parseCsv(text, sniffDelimiter(text))));
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   }
 
   function confirmImport() {
     if (!parsed?.valid?.length) return;
+    setFailed(false);
     start(() => bulkAddProducts(parsed.valid).then((rows) => {
-      if (rows?.length) onImported(rows);
-      setImported(rows?.length || 0);
+      if (!rows?.length) throw new Error("not_saved");
+      onImported(rows);
+      setImported(rows.length);
       setParsed(null);
       setFileName("");
       if (fileInput.current) fileInput.current.value = "";
-    }));
+    }).catch(() => setFailed(true)));
   }
 
   const okCount = parsed?.valid?.length || 0;
@@ -57,7 +64,7 @@ export default function CsvImportPanel({ lang, onClose, onImported }) {
     <section className="card cat-imp-card">
       <div className="cat-imp-head">
         <h3>{t("cat_imp_title", lang)}</h3>
-        <button type="button" className="btn ghost sm" onClick={onClose}>✕</button>
+        <button type="button" className="btn ghost sm" onClick={onClose} aria-label={t("cat_imp_close", lang)}>✕</button>
       </div>
       <p className="cat-imp-sub">{t("cat_imp_sub", lang)}</p>
 
@@ -101,6 +108,7 @@ export default function CsvImportPanel({ lang, onClose, onImported }) {
         </>
       )}
 
+      {failed && <p className="cat-imp-warn" role="alert">{t("cat_err", lang)}</p>}
       {imported != null && <p className="cat-imp-success">{t("cat_imp_success", lang, { n: imported })}</p>}
 
       <style dangerouslySetInnerHTML={{ __html: `

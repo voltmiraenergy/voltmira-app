@@ -20,12 +20,15 @@ export function lerpPts(pts, x) {
 // pitch in degrees (0-90), az in degrees from due south (E-/W+), shade one of
 // SHADE's keys — returns a multiplier on the optimal-plane yield.
 export function computeRoofFactor(pitch, az, shade) {
-  return lerpPts(TILT_PTS, pitch) * lerpPts(AZ_PTS, az) * (SHADE[shade] ?? 1);
+  // which way a roof faces matters as much as it is steep: AZ_PTS is for a usual pitch (~33°), a flat roof faces nowhere
+  const facing = 1 - (1 - lerpPts(AZ_PTS, az)) * Math.min(1, Math.abs(pitch) / 33);
+  return lerpPts(TILT_PTS, pitch) * facing * (SHADE[shade] ?? 1);
 }
 
 export const DIRS = [[0, "S"], [45, "SV"], [90, "V"], [135, "NV"], [180, "N"], [-45, "SE"], [-90, "E"], [-135, "NE"]];
-export function dirLabel(az) {
+const DIR_WORDS = { en: { SV: "SW", V: "W", NV: "NW" }, ru: { S: "Ю", SV: "ЮЗ", V: "З", NV: "СЗ", N: "С", SE: "ЮВ", E: "В", NE: "СВ" }, uk: { S: "Пд", SV: "ПдЗх", V: "Зх", NV: "ПнЗх", N: "Пн", SE: "ПдСх", E: "Сх", NE: "ПнСх" } };
+export function dirLabel(az, lang = "ro") {
   let best = DIRS[0], bd = 999;
   for (const d of DIRS) { const dd = Math.abs(((az - d[0] + 540) % 360) - 180); if (dd < bd) { bd = dd; best = d; } }
-  return best[1];
+  return DIR_WORDS[lang]?.[best[1]] || best[1];
 }

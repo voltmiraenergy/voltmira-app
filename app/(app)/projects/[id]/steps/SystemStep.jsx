@@ -27,7 +27,7 @@ export default function SystemStep({ c }) {
   const {
     lang, tr, p, update, fmt, E, q, catalog, canEditTechnical, consEff, mkt, isMD, isUA, buyback, sweepBase,
     applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh, prosumerWarn, prosumerLimitKw,
-    pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX, noSystem,
+    feedEur, pvgisDown, pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX, noSystem,
   } = c;
   const battKwh = p.batt ? (Number(p.battKwh) || 0) : 0;
   const fromPanels = !!(pp && pp.known && follow);
@@ -43,6 +43,7 @@ export default function SystemStep({ c }) {
   const bomProps = { lang, bom: p.bom, catalog, kw: p.kw, battKwh, quotePrice: q.e.grossCost, money: fmt, materialsOnly: true,
     title: st("equip_h", lang) };
 
+  const hasSystem = Number(p.kw) > 0 || (p.bom || []).some((l) => l.kind === "panel");
   return (
     <div className="qs-cards">
       {/* the system's power: from the panels once the list names them */}
@@ -98,7 +99,7 @@ export default function SystemStep({ c }) {
         <h3>{st("batt_h", lang)}</h3>
         <div className="seg2" role="group" aria-label={st("batt_h", lang)}>
           <button type="button" className={!p.batt ? "on" : ""} aria-pressed={!p.batt} onClick={() => update({ batt: false })}>{st("batt_none", lang)}</button>
-          <button type="button" className={p.batt ? "on" : ""} aria-pressed={!!p.batt} onClick={() => update({ batt: true, battKwh: Number(p.battKwh) > 0 ? p.battKwh : (sweep.paysOff ? sweep.knee : 5) })}>{st("batt_with", lang)}</button>
+          <button type="button" className={p.batt ? "on" : ""} aria-pressed={!!p.batt} onClick={() => update({ batt: true, battKwh: Number(p.battKwh) > 0 ? p.battKwh : (sweep.earns ? sweep.knee : 5) })}>{st("batt_with", lang)}</button>
         </div>
         {p.batt && (
           <div className="field qs-batt">
@@ -110,15 +111,17 @@ export default function SystemStep({ c }) {
             </div>
           </div>
         )}
-        <p className="qs-rec">
-          {sweep.paysOff ? st("batt_rec", lang, { v: dec(sweep.knee, 1, lang) }) : st("batt_rec_none", lang)}
+        {/* with no system chosen there is nothing to advise on: an empty quote said a battery does not pay for this client */}
+        {hasSystem && <><p className="qs-rec">
+          {sweep.paysOff ? st("batt_rec", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) })
+            : sweep.earns ? st("batt_rec_long", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) }) : st("batt_rec_none", lang)}
           {showApply && <button type="button" className="btn ghost sm" onClick={() => update({ batt: sweep.knee > 0, battKwh: sweep.knee })}>{st("batt_apply", lang)}</button>}
         </p>
         <EditorGroup id="q-batt-why" title={st("batt_why", lang)} summary={st("batt_why_s", lang)} used={false}>
           {/* the curve and its figures only: the one "Apply" is the line above */}
           <BatterySizingPanel lang={lang} base={sweepBase} E={E} battKwh={battKwh} className="qs-sub"
             money={fmt} spread={isMD ? buyback.spread : null} netMetering={mkt.oneToOne} />
-        </EditorGroup>
+        </EditorGroup></>}
       </section>
 
       {/* where the production comes from */}
@@ -134,6 +137,8 @@ export default function SystemStep({ c }) {
             <Qi d="chev" size={15} />
           </button>
         </div>
+        {/* the solar service does not answer: said, instead of an estimate that looks like any other */}
+        {pvgisDown && !p.yieldOverride && <p className="qs-default-note" role="status">{st("pvgis_down", lang)}</p>}
         {p.yieldOverride && (
           <div className="pvgis-data">
             <span className="pvg-k">{Math.round(p.yieldOverride)}</span> {tr("unit_kwp_yr")}
@@ -144,7 +149,7 @@ export default function SystemStep({ c }) {
         {/* installer-side only: an array far larger than the home's use earns the export price on most of what it makes */}
         {oversize > 1.8 && (
           <div className="warn-card" style={{ marginTop: 12 }}>
-            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(mkt.feed), pr: eurKwh(Number(p.price) || 0) })}
+            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(feedEur || mkt.feed), pr: eurKwh(Number(p.price) || 0) })}
             {suggestKw > 0 ? " " + tr("oversize_hint", { kw: dec(suggestKw, 1, lang) }) : ""}
           </div>
         )}
@@ -153,11 +158,12 @@ export default function SystemStep({ c }) {
       {/* whether it can be built, on the equipment actually in the list */}
       {/* each fixable row carries its fix: the exact model confirmed, the inverter count, the panel count, the roof designed on
           its own; only for whoever may change the equipment */}
-      <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner}
-        {...(canEditTechnical ? { onDesignRoof: c.designRoof, onSetModel: c.setLineModel, onSetInverterQty: c.setInverterQty, onSetPanelQty: c.setPanelQty } : {})} />
+      {/* nor anything to check: an empty quote read "every check passes" on a made-up panel */}
+      {hasSystem && <DesignChecks lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} consKwh={consEff} market={p.market} siteDesign={p.siteDesign} onOpenRoof={c.openDesigner}
+        {...(canEditTechnical ? { onDesignRoof: c.designRoof, onSetModel: c.setLineModel, onSetInverterQty: c.setInverterQty, onSetPanelQty: c.setPanelQty } : {})} />}
 
       {/* the other inverters that fit these panels: folded by itself until opened; picking one replaces the list's inverter */}
-      <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />
+      {hasSystem && <DesignSuggestions lang={lang} bom={p.bom} kw={p.kw} battKwh={battKwh} market={p.market} onApply={applyInverterChoice} />}
 
       {isUA && (
         <EditorGroup id="q-ua" title={st("ua_h", lang)} summary={tr("grp_energy_s")} used>

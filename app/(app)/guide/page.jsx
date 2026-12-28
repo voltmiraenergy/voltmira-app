@@ -8,6 +8,9 @@
 import "../dx.css";
 import { currentCompany } from "../../../lib/session.js";
 import { normLang, t } from "../../../lib/i18n.js";
+import { FX } from "@voltmira/engine";
+import { mdTariffFor } from "../../../lib/quoteInput.js";
+import { mdDayKey } from "../../../lib/tz.js";
 import GuideToc from "./GuideToc.jsx";
 import { appTitle } from "../../../lib/pageTitle.js";
 
@@ -109,12 +112,12 @@ const HTML = {
   <div class="g-h"><span class="g-n">2</span><h2>Building a quote</h2></div>
   <p class="g-lede">A quote is just a handful of honest inputs. Here's what each one means.</p>
   <div class="g-card">
-    <div class="row"><div class="k">Market <small>MD / RO</small></div><div class="v">Moldova (net billing) or Romania (net metering). Sets the tariff rules automatically.</div></div>
+    <div class="row"><div class="k">Market <small>MD / UA / RO</small></div><div class="v">Moldova and Ukraine (net billing) or Romania (net metering). Sets the tariff rules automatically.</div></div>
     <div class="row"><div class="k">System size <small>kW</small></div><div class="v">How big the array is: the biggest driver of both cost and production.</div></div>
     <div class="row"><div class="k">Yearly consumption <small>kWh / year</small></div><div class="v">How much power they use per year: read the annual total off their bill. This decides how much solar they use vs. export.</div></div>
-    <div class="row"><div class="k">Electricity price <small>€ / kWh</small></div><div class="v">What they pay per kWh. Pre-filled with the market default (Moldova ≈ €0.18); set their real bill for accuracy.</div></div>
+    <div class="row"><div class="k">Electricity price <small>per kWh</small></div><div class="v">What they pay per kWh. Pre-filled with the operator's tariff in force (Moldova ≈ {RETAIL} lei); set their real bill for accuracy.</div></div>
     <div class="row"><div class="k">Battery <small>optional, kWh</small></div><div class="v">Adds storage. Enter usable capacity: cost and benefit both scale with it. Worth it in Moldova (see below).</div></div>
-    <div class="row"><div class="k">Bill of materials <small>optional</small></div><div class="v">Pick the real panels, inverter and battery from your catalog or the supplier database, or auto-fill a whole system for the size you've set. Shows the margin between the quote price and what the equipment actually costs.</div></div>
+    <div class="row"><div class="k">Bill of materials <small>optional</small></div><div class="v">Pick the real panels, inverter and battery from your catalog or the equipment library, or auto-fill a whole system for the size you've set. Shows the margin between the quote price and what the equipment actually costs.</div></div>
   </div>
   <div class="g-tip"><p>Type the client's <b>address</b> and VoltMira pulls the real sunlight for that exact roof from satellite data: numbers for <i>their</i> house, not a national average.</p></div>
 </section>
@@ -144,7 +147,7 @@ const HTML = {
     <p><b>Self-consumed %.</b> The share of solar the household actually <i>uses</i> instead of exporting. Higher is better: self-used power is worth full retail price, exports earn a low feed rate. A very low number (say 8%) means the system is <b>too big</b> for that home; downsize it, or add a battery.</p>
   </div>
   <div class="g-card">
-    <p><b>Battery &amp; the Moldova advantage.</b> Since Moldova moved to <b>net billing</b> (2024), exported power is bought back at the operator's published monthly price: around <b>2.5 lei/kWh</b> (≈ €0.13), lowest in spring and summer when a roof exports most, while power you use is worth the retail tariff, ≈ 3.66 lei (€0.18). The gap of roughly <b>1.2 lei/kWh</b> is what a battery earns on every stored kWh: not the whole tariff, as offers often claim, but enough that in Moldova a battery genuinely adds savings.</p>
+    <p><b>Battery &amp; the Moldova advantage.</b> Since Moldova moved to <b>net billing</b> (2024), exported power is bought back at the operator's published monthly price: around <b>{FEED} lei/kWh</b> (≈ €{FEED_EUR}), lowest in spring and summer when a roof exports most, while power you use is worth the retail tariff, ≈ {RETAIL} lei (€{RETAIL_EUR}). The gap of roughly <b>{GAP} lei/kWh</b> is what a battery earns on every stored kWh: not the whole tariff, as offers often claim, but enough that in Moldova a battery genuinely adds savings.</p>
     <div class="g-tip"><p>Size the battery to cover the <b>evening</b>, not to be as big as possible: an oversized battery just adds cost.</p></div>
   </div>
 </section>
@@ -218,12 +221,12 @@ const HTML = {
   <div class="g-h"><span class="g-n">2</span><h2>Construirea unei oferte</h2></div>
   <p class="g-lede">O ofertă e doar câteva date oneste. Iată ce înseamnă fiecare.</p>
   <div class="g-card">
-    <div class="row"><div class="k">Piață <small>MD / RO</small></div><div class="v">Moldova (facturare netă) sau România (contorizare netă). Setează automat regulile de tarif.</div></div>
+    <div class="row"><div class="k">Piață <small>MD / UA / RO</small></div><div class="v">Moldova și Ucraina (facturare netă) sau România (contorizare netă). Setează automat regulile de tarif.</div></div>
     <div class="row"><div class="k">Dimensiune sistem <small>kW</small></div><div class="v">Cât de mare e sistemul: factorul principal pentru cost și producție.</div></div>
     <div class="row"><div class="k">Consum anual <small>kWh / an</small></div><div class="v">Cât curent folosește pe an: ia totalul anual de pe factură. Decide cât din solar folosește vs. exportă.</div></div>
-    <div class="row"><div class="k">Preț energie <small>€ / kWh</small></div><div class="v">Cât plătește pe kWh. Pre-completat cu valoarea implicită a pieței (Moldova ≈ €0,18); pune prețul real pentru acuratețe.</div></div>
+    <div class="row"><div class="k">Preț energie <small>pe kWh</small></div><div class="v">Cât plătește pe kWh. Pre-completat cu tariful în vigoare al operatorului (Moldova ≈ {RETAIL} lei); pune prețul real pentru acuratețe.</div></div>
     <div class="row"><div class="k">Baterie <small>opțional, kWh</small></div><div class="v">Adaugă stocare. Introdu capacitatea utilă, și costul, și beneficiul cresc cu ea. Merită în Moldova (vezi mai jos).</div></div>
-    <div class="row"><div class="k">Deviz de echipamente <small>opțional</small></div><div class="v">Alege panourile, invertorul și bateria reale din catalogul tău sau din baza de date a furnizorilor, sau completează automat un sistem întreg pentru puterea aleasă. Arată marja dintre prețul din ofertă și cât costă efectiv echipamentul.</div></div>
+    <div class="row"><div class="k">Deviz de echipamente <small>opțional</small></div><div class="v">Alege panourile, invertorul și bateria reale din catalogul tău sau din biblioteca de echipamente, sau completează automat un sistem întreg pentru puterea aleasă. Arată marja dintre prețul din ofertă și cât costă efectiv echipamentul.</div></div>
   </div>
   <div class="g-tip"><p>Scrie <b>adresa</b> clientului și VoltMira ia lumina solară reală pentru acel acoperiș din date satelitare: cifre pentru casa <i>lui</i>, nu o medie națională.</p></div>
 </section>
@@ -253,7 +256,7 @@ const HTML = {
     <p><b>% autoconsum.</b> Cota de solar pe care gospodăria chiar o <i>folosește</i> în loc s-o exporte. Mai mare e mai bine: energia autoconsumată valorează prețul întreg de retail, exporturile aduc un tarif mic. Un număr foarte mic (să zicem 8%) înseamnă că sistemul e <b>prea mare</b> pentru acea casă; micșorează-l sau adaugă o baterie.</p>
   </div>
   <div class="g-card">
-    <p><b>Bateria &amp; avantajul Moldovei.</b> De când Moldova a trecut la <b>facturare netă</b> (2024), energia exportată se răscumpără la prețul mediu lunar publicat de operator: în jur de <b>2,5 lei/kWh</b> (≈ €0,13), cel mai mic primăvara și vara, exact când acoperișul exportă cel mai mult, iar energia pe care o folosești valorează tariful din factură, ≈ 3,66 lei (€0,18). Diferența de circa <b>1,2 lei/kWh</b> e tot ce câștigă bateria pe fiecare kWh stocat: nu tariful întreg, cum se scrie des în oferte, dar suficient cât în Moldova bateria chiar să adauge economii.</p>
+    <p><b>Bateria &amp; avantajul Moldovei.</b> De când Moldova a trecut la <b>facturare netă</b> (2024), energia exportată se răscumpără la prețul mediu lunar publicat de operator: în jur de <b>{FEED} lei/kWh</b> (≈ €{FEED_EUR}), cel mai mic primăvara și vara, exact când acoperișul exportă cel mai mult, iar energia pe care o folosești valorează tariful din factură, ≈ {RETAIL} lei (€{RETAIL_EUR}). Diferența de circa <b>{GAP} lei/kWh</b> e tot ce câștigă bateria pe fiecare kWh stocat: nu tariful întreg, cum se scrie des în oferte, dar suficient cât în Moldova bateria chiar să adauge economii.</p>
     <div class="g-tip"><p>Dimensionează bateria ca să acopere <b>seara</b>, nu ca să fie cât mai mare: o baterie supradimensionată doar adaugă cost.</p></div>
   </div>
 </section>
@@ -328,12 +331,12 @@ const HTML = {
   <div class="g-h"><span class="g-n">2</span><h2>Составление расчёта</h2></div>
   <p class="g-lede">Расчёт: это несколько честных параметров. Вот что означает каждый.</p>
   <div class="g-card">
-    <div class="row"><div class="k">Рынок <small>MD / RO</small></div><div class="v">Молдова (нетто-биллинг) или Румыния (нетто-учёт). Автоматически задаёт тарифные правила.</div></div>
+    <div class="row"><div class="k">Рынок <small>MD / UA / RO</small></div><div class="v">Молдова и Украина (нетто-биллинг) или Румыния (нетто-учёт). Автоматически задаёт тарифные правила.</div></div>
     <div class="row"><div class="k">Размер системы <small>кВт</small></div><div class="v">Насколько велика установка: главный фактор и стоимости, и выработки.</div></div>
     <div class="row"><div class="k">Годовое потребление <small>кВт·ч / год</small></div><div class="v">Сколько энергии он тратит в год: возьмите годовой итог из счёта. Определяет, сколько солнечной энергии используется, а сколько экспортируется.</div></div>
-    <div class="row"><div class="k">Цена электроэнергии <small>€ / кВт·ч</small></div><div class="v">Сколько он платит за кВт·ч. Заполнено значением по умолчанию (Молдова ≈ €0,18); укажите реальную цену из счёта.</div></div>
+    <div class="row"><div class="k">Цена электроэнергии <small>за кВт·ч</small></div><div class="v">Сколько он платит за кВт·ч. Заполнено действующим тарифом оператора (Молдова ≈ {RETAIL} лея); укажите реальную цену из счёта.</div></div>
     <div class="row"><div class="k">Батарея <small>необязательно, кВт·ч</small></div><div class="v">Добавляет накопитель. Введите полезную ёмкость, и стоимость, и выгода растут вместе с ней. В Молдове окупается (см. ниже).</div></div>
-    <div class="row"><div class="k">Смета оборудования <small>необязательно</small></div><div class="v">Выберите реальные панели, инвертор и батарею из своего каталога или из базы поставщиков: либо заполните систему автоматически под выбранную мощность. Показывает разницу между ценой предложения и реальной стоимостью оборудования.</div></div>
+    <div class="row"><div class="k">Смета оборудования <small>необязательно</small></div><div class="v">Выберите реальные панели, инвертор и батарею из своего каталога или из библиотеки оборудования: либо заполните систему автоматически под выбранную мощность. Показывает разницу между ценой предложения и реальной стоимостью оборудования.</div></div>
   </div>
   <div class="g-tip"><p>Введите <b>адрес</b> клиента, и VoltMira возьмёт реальную инсоляцию именно для этой крыши из спутниковых данных: цифры для <i>его</i> дома, а не средние по стране.</p></div>
 </section>
@@ -363,7 +366,7 @@ const HTML = {
     <p><b>% самопотребления.</b> Доля солнечной энергии, которую дом реально <i>использует</i>, а не экспортирует. Больше: лучше: самопотреблённая энергия стоит полную розничную цену, экспорт оплачивается по низкому тарифу. Очень низкое значение (скажем, 8%) означает, что система <b>слишком большая</b> для этого дома; уменьшите её или добавьте батарею.</p>
   </div>
   <div class="g-card">
-    <p><b>Батарея &amp; преимущество Молдовы.</b> С тех пор как Молдова перешла на <b>нетто-биллинг</b> (2024), экспортируемая энергия выкупается по публикуемой оператором среднемесячной цене: около <b>2,5 лей/кВт·ч</b> (≈ €0,13), и ниже всего весной и летом, когда крыша отдаёт больше всего, а используемая вами стоит розничный тариф, ≈ 3,66 лей (€0,18). Разрыв примерно в <b>1,2 лей/кВт·ч</b>: это и есть заработок батареи на каждом запасённом кВт·ч: не весь тариф, как часто пишут в предложениях, но достаточно, чтобы в Молдове батарея действительно добавляла экономию.</p>
+    <p><b>Батарея &amp; преимущество Молдовы.</b> С тех пор как Молдова перешла на <b>нетто-биллинг</b> (2024), экспортируемая энергия выкупается по публикуемой оператором среднемесячной цене: около <b>{FEED} лея/кВт·ч</b> (≈ €{FEED_EUR}), и ниже всего весной и летом, когда крыша отдаёт больше всего, а используемая вами стоит розничный тариф, ≈ {RETAIL} лея (€{RETAIL_EUR}). Разрыв примерно в <b>{GAP} лея/кВт·ч</b>: это и есть заработок батареи на каждом запасённом кВт·ч: не весь тариф, как часто пишут в предложениях, но достаточно, чтобы в Молдове батарея действительно добавляла экономию.</p>
     <div class="g-tip"><p>Подбирайте батарею под <b>вечер</b>, а не «как можно больше»: избыточная батарея лишь добавляет затраты.</p></div>
   </div>
 </section>
@@ -437,12 +440,12 @@ const HTML = {
   <div class="g-h"><span class="g-n">2</span><h2>Складання розрахунку</h2></div>
   <p class="g-lede">Розрахунок це кілька чесних параметрів. Ось що означає кожен.</p>
   <div class="g-card">
-    <div class="row"><div class="k">Ринок <small>MD / RO</small></div><div class="v">Молдова (нетбілінг) або Румунія (нетметеринг). Автоматично задає тарифні правила.</div></div>
+    <div class="row"><div class="k">Ринок <small>MD / UA / RO</small></div><div class="v">Молдова й Україна (нетбілінг) або Румунія (нетметеринг). Автоматично задає тарифні правила.</div></div>
     <div class="row"><div class="k">Розмір системи <small>кВт</small></div><div class="v">Наскільки велика установка: головний чинник і вартості, і генерації.</div></div>
     <div class="row"><div class="k">Річне споживання <small>кВт·год / рік</small></div><div class="v">Скільки енергії клієнт витрачає за рік: візьміть річний підсумок із рахунку. Визначає, скільки сонячної енергії використовується, а скільки експортується.</div></div>
-    <div class="row"><div class="k">Ціна електроенергії <small>€ / кВт·год</small></div><div class="v">Скільки клієнт платить за кВт·год. Заповнено значенням за замовчуванням (Молдова ≈ €0,18); вкажіть реальну ціну з рахунку.</div></div>
+    <div class="row"><div class="k">Ціна електроенергії <small>за кВт·год</small></div><div class="v">Скільки клієнт платить за кВт·год. Заповнено чинним тарифом оператора (Молдова ≈ {RETAIL} лея); вкажіть реальну ціну з рахунку.</div></div>
     <div class="row"><div class="k">Батарея <small>необов’язково, кВт·год</small></div><div class="v">Додає накопичувач. Введіть корисну ємність, і вартість, і вигода зростають разом із нею. У Молдові окупається (див. нижче).</div></div>
-    <div class="row"><div class="k">Специфікація обладнання <small>необов’язково</small></div><div class="v">Виберіть реальні панелі, інвертор і батарею зі свого каталогу або з бази постачальників, або заповніть систему автоматично під вибрану потужність. Показує різницю між ціною пропозиції та реальною вартістю обладнання.</div></div>
+    <div class="row"><div class="k">Специфікація обладнання <small>необов’язково</small></div><div class="v">Виберіть реальні панелі, інвертор і батарею зі свого каталогу або з бібліотеки обладнання, або заповніть систему автоматично під вибрану потужність. Показує різницю між ціною пропозиції та реальною вартістю обладнання.</div></div>
   </div>
   <div class="g-tip"><p>Введіть <b>адресу</b> клієнта, і VoltMira візьме реальну інсоляцію саме для цього даху із супутникових даних: цифри для <i>його</i> будинку, а не середні по країні.</p></div>
 </section>
@@ -472,7 +475,7 @@ const HTML = {
     <p><b>% власного споживання.</b> Частка сонячної енергії, яку будинок реально <i>використовує</i>, а не експортує. Більше це краще: власно спожита енергія коштує повну роздрібну ціну, експорт оплачується за низьким тарифом. Дуже низьке значення (скажімо, 8%) означає, що система <b>завелика</b> для цього будинку; зменште її або додайте батарею.</p>
   </div>
   <div class="g-card">
-    <p><b>Батарея &amp; перевага Молдови.</b> Відколи Молдова перейшла на <b>нетбілінг</b> (2024), експортована енергія викуповується за опублікованою оператором середньомісячною ціною: близько <b>2,5 лей/кВт·год</b> (≈ €0,13), і найнижче навесні та влітку, коли дах віддає найбільше, а енергія, яку ви використовуєте, коштує за роздрібним тарифом, ≈ 3,66 лей (€0,18). Різниця приблизно <b>1,2 лей/кВт·год</b>: це й є заробіток батареї на кожній збереженій кВт·год. Не весь тариф, як часто пишуть у пропозиціях, але достатньо, щоб у Молдові батарея справді додавала економії.</p>
+    <p><b>Батарея &amp; перевага Молдови.</b> Відколи Молдова перейшла на <b>нетбілінг</b> (2024), експортована енергія викуповується за опублікованою оператором середньомісячною ціною: близько <b>{FEED} лея/кВт·год</b> (≈ €{FEED_EUR}), і найнижче навесні та влітку, коли дах віддає найбільше, а енергія, яку ви використовуєте, коштує за роздрібним тарифом, ≈ {RETAIL} лея (€{RETAIL_EUR}). Різниця приблизно <b>{GAP} лея/кВт·год</b>: це й є заробіток батареї на кожній збереженій кВт·год. Не весь тариф, як часто пишуть у пропозиціях, але достатньо, щоб у Молдові батарея справді додавала економії.</p>
     <div class="g-tip"><p>Добирайте батарею під <b>вечір</b>, а не «якомога більшу»: надмірна батарея лише додає витрат.</p></div>
   </div>
 </section>
@@ -524,10 +527,34 @@ function withAnchors(src) {
   return { html, toc };
 }
 
+// The catalog page is off until CATALOG_PAGE=on (app/(app)/catalog/page.jsx): the guide sent installers to a tab that is not in the menu.
+// Its chapter is left out then, the later ones move up one number, and the quote's equipment is said to come from the library alone.
+function withoutCatalog(src) {
+  if (String(process.env.CATALOG_PAGE || "").toLowerCase() === "on") return src;
+  return src
+    .replace(/<section>\s*<div class="g-h"><span class="g-n">3<\/span>[\s\S]*?<\/section>\s*/, "")
+    .replace(/<span class="g-n">([4-9])<\/span>/g, (_, n) => `<span class="g-n">${Number(n) - 1}</span>`)
+    .replace("from your catalog or the equipment library", "from the equipment library")
+    .replace("din catalogul tău sau din biblioteca de echipamente", "din biblioteca de echipamente")
+    .replace("из своего каталога или из библиотеки оборудования", "из библиотеки оборудования")
+    .replace("зі свого каталогу або з бібліотеки обладнання", "з бібліотеки обладнання");
+}
+
+// The prices the guide quotes are the ones the quotes are worked out with today (the tariff rule in force, lib/tariffRules.js). Written into
+// the text they stayed at 3.66 lei a kWh after the tariff became 4.58 (2026-12-28).
+function withPrices(src, lang) {
+  const r = mdTariffFor({ market: "MD" }, null, mdDayKey(Date.now()), FX.MDL);
+  if (!r) return src;
+  const n = (v, d) => v.toLocaleString({ ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const retail = r.retailFlatMdl, feed = r.exportMdlPerKwh;
+  const v = { RETAIL: n(retail, 2), RETAIL_EUR: n(retail / FX.MDL, 2), FEED: n(feed, 1), FEED_EUR: n(feed / FX.MDL, 2), GAP: n(retail - feed, 1) };
+  return src.replace(/\{(RETAIL|RETAIL_EUR|FEED|FEED_EUR|GAP)\}/g, (_, k) => v[k]);
+}
+
 export default async function GuidePage() {
   const co = await currentCompany();
   const lang = normLang(co?.lang);
-  const { html, toc } = withAnchors(HTML[lang] || HTML.en);
+  const { html, toc } = withAnchors(withPrices(withoutCatalog(HTML[lang] || HTML.en), lang));
   return (
     <div className="dx gx">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />

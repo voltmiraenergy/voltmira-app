@@ -19,6 +19,9 @@ import { supabaseBrowser } from "../../../lib/supabase-browser.js";
 import { saveCompany, seedSampleData, clearSampleData, getMyRole } from "../../../lib/actions.js";
 import { sendTestEmail, testWebhook } from "../../../lib/notifyTest.js";
 import { defaultEngineSettings } from "@voltmira/engine";
+import NumInput from "../../../components/NumInput.jsx";
+import { retailRates, withCurrentDayNight } from "../../../lib/retailPrice.js";
+import { ENGINE_BOUNDS, BAND_BOUNDS } from "../../../lib/engineClean.js";
 import { t, normLang, LANGS, LANG_NAMES } from "../../../lib/i18n.js";
 import { xt } from "../../../lib/integrationText.js";
 import { dlt } from "../../../lib/deadlineText.js";
@@ -141,12 +144,15 @@ export default function Settings() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteErr, setDeleteErr] = useState("");
+  // until the workspace's own row is in, the page speaks the language the layout already set
+  const [pageLang, setPageLang] = useState("ro");
 
   const load = () => sb.from("companies").select("*").single().then(({ data }) => setCo(data));
 
   useEffect(() => {
     // Until the company row is in, the page language (set from the visitor's choice) names the tab, never English.
     document.title = `${t("nav_settings", normLang(document.documentElement.lang || "ro"))} | VoltMira Studio`;
+    setPageLang(normLang(document.documentElement.lang || "ro"));
     load();
     getMyRole().then(r => setIsOwner(r === "owner")).catch(() => {});
     try {
@@ -206,12 +212,13 @@ export default function Settings() {
     if (typeof window !== "undefined" && window.innerWidth < 900) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (!co) return <div className="st-loading">{t("loading", "en")}</div>;
+  if (!co) return <div className="st-loading">{t("loading", normLang(pageLang))}</div>;
 
   // Full engine incl. scenario bands, with defaults filled in for any missing
   // field so the bands editor always has values to bind to.
   const DEF = defaultEngineSettings();
-  const ce = co.engine || {};
+  // a day/night pair the app itself filled in under an earlier tariff is shown as the calculation uses it: the one in force
+  const ce = withCurrentDayNight(co.engine || {});
   const eng = {
     ...DEF, ...ce,
     bands: {
@@ -226,7 +233,7 @@ export default function Settings() {
     setSaving(true);
     setMsg(t("s_saving", lang));
     try {
-      await saveCompany({
+      const saved = await saveCompany({
         name: co.name, short_name: co.short_name, logo_url: co.logo_url,
         default_market: co.default_market, currency: co.currency, lang: normLang(co.lang),
         subsidy_amount_ron: co.subsidy_amount_ron, prosumer_limit_kw: co.prosumer_limit_kw,
@@ -248,16 +255,18 @@ export default function Settings() {
         ...("negotiation" in co ? { negotiation: co.negotiation || {} } : {}),
         contract_template_override: co.contract_template_override || "",
         commissioning_template_override: co.commissioning_template_override || "",
-        engine: eng,
+        // only what this workspace set itself: the rest keeps following the app's defaults (lib/engineClean.js)
+        engine: ce,
       });
-      setMsg(t("s_saved", lang));
+      setMsg(t(saved?.partial === "ukraine_db" ? "s_saved_no_ua" : "s_saved", lang));
       setDirty(false);
       // Re-render the shared layout (sidebar nav) and clear the client Router
       // Cache so a language change shows on every tab at once. Pairs with
       // revalidatePath("/","layout") in saveCompany.
       router.refresh();
     } catch (e) {
-      setMsg(e.message || "Error");
+      console.error("settings not saved:", e?.message);
+      setMsg(t("act_failed", lang));
     } finally {
       setSaving(false);
     }
@@ -295,14 +304,14 @@ export default function Settings() {
   async function loadDemo() {
     setDemoBusy(true); setDemoMsg(t("dd_loading", lang));
     try { await seedSampleData(); setDemoMsg(t("dd_loaded", lang)); router.refresh(); }
-    catch (e) { setDemoMsg(e.message || "Error"); }
+    catch { setDemoMsg(t("act_failed", lang)); }
     finally { setDemoBusy(false); }
   }
   async function clearDemo() {
     if (!confirm(t("dd_clear_confirm", lang))) return;
     setDemoBusy(true);
     try { await clearSampleData(); setDemoMsg(t("dd_cleared", lang)); router.refresh(); }
-    catch (e) { setDemoMsg(e.message || "Error"); }
+    catch { setDemoMsg(t("act_failed", lang)); }
     finally { setDemoBusy(false); }
   }
 
@@ -357,19 +366,26 @@ export default function Settings() {
     touch();
   };
   const setLangPick = (e) => { setCo({ ...co, lang: e.target.value }); touch(); };
-  const setEng = (k) => (e) => { setCo({ ...co, engine: { ...eng, [k]: +e.target.value } }); touch(); };
-  const setBand = (band, k) => (e) => { setCo({
-    ...co, engine: { ...eng, bands: { ...eng.bands, [band]: { ...eng.bands[band], [k]: +e.target.value } } },
+  const setEng = (k) => (v) => { setCo({ ...co, engine: { ...ce, [k]: v } }); touch(); };
+  const setBand = (band, k) => (v) => { setCo({
+    ...co, engine: { ...ce, bands: { ...eng.bands, [band]: { ...eng.bands[band], [k]: v } } },
   }); touch(); };
-  const setCoNum = (k) => (e) => { setCo({ ...co, [k]: +e.target.value }); touch(); };
-  function restoreDefaults() { setCo({ ...co, engine: defaultEngineSettings() }); touch(); }
+  const setCoNum = (k) => (v) => { setCo({ ...co, [k]: v }); touch(); };
+  // the calculation goes back to the app's own values; the installer's "included / not included" lists are not a calculation and stay
+  function restoreDefaults() { setCo({ ...co, engine: ce.offerTerms ? { offerTerms: ce.offerTerms } : {} }); touch(); }
+  // the regulated day and night prices in force for a supplier (lib/tariffSeed.js, with their source)
+  const loadRates = (operator) => () => {
+    const r = retailRates(operator);
+    if (r) { setCo((c) => ({ ...c, engine: { ...(c.engine || {}), mdDayRateMdl: r.day, mdNightRateMdl: r.night } })); touch(); }
+  };
 
   // One number field with an optional unit. A CALLED function, not a
   // <Component/>, so the <input> keeps its identity and never loses focus.
-  const numField = (id, label, value, step, suffix, onChange) => (
+  // A field that is emptied keeps its last number until another is typed: it used to become 0 at once, and 0 was saved.
+  const numField = (id, label, value, step, suffix, onValue, [min, max] = []) => (
     <div className="field" key={id}>
       <label htmlFor={id}>{label}{suffix ? <span className="st-unit">{suffix}</span> : null}</label>
-      <input className="input" id={id} type="number" step={step} value={value} onChange={onChange} />
+      <NumInput className="input" id={id} step={step} min={min} max={max} value={value} onValue={onValue} />
     </div>
   );
   const textField = (id, label, key, placeholder, extra = {}) => (
@@ -385,7 +401,7 @@ export default function Settings() {
   const BAND_COL = { pess: "st_col_pess", expc: "st_col_exp", opti: "st_col_opt" };
   const BAND_ROW = { ym: "st_band_yield", degr: "st_band_degr", infl: "st_band_infl" };
   const bandInput = (band, k, step) => (
-    <input className="input" type="number" step={step} value={eng.bands[band][k]} onChange={setBand(band, k)} aria-label={`${t(BAND_COL[band], lang)}: ${t(BAND_ROW[k], lang)}`} />
+    <NumInput className="input" step={step} min={BAND_BOUNDS[k][0]} max={BAND_BOUNDS[k][1]} value={eng.bands[band][k]} onValue={setBand(band, k)} aria-label={`${t(BAND_COL[band], lang)}: ${t(BAND_ROW[k], lang)}`} />
   );
   const ownerOnly = (
     <section className="dx-card st-card">
@@ -466,7 +482,7 @@ export default function Settings() {
             {textField("sLegal", t("s_legal_name", lang), "legal_name", co.name || "SolarTech SRL")}
             {textField("sReg", t("s_reg_no", lang), "reg_no", "IDNO")}
             {textField("sVat", t("s_vat_no", lang), "vat_no", "")}
-            {numField("iVat", t("s_vat_rate", lang), co.vat_rate ?? 0, 1, "%", setCoNum("vat_rate"))}
+            {numField("iVat", t("s_vat_rate", lang), co.vat_rate ?? 0, 1, "%", setCoNum("vat_rate"), [0, 30])}
             {textField("sIban", t("s_iban", lang), "iban", "MD24 AG00 0000 0225 1000 1310")}
             {textField("sPrefix", t("s_inv_prefix", lang), "invoice_prefix", "PF", { maxLength: 6 })}
           </div>
@@ -475,7 +491,7 @@ export default function Settings() {
         </Card>
         <Card title={t("s_install_warranty", lang)} desc={t("s_install_warranty_sub", lang)}>
           <div className="set-grid st-narrow">
-            {numField("iInstWarr", t("s_install_warranty_years", lang), co.install_warranty_years ?? "", 1, t("unit_years", lang), setCoNum("install_warranty_years"))}
+            {numField("iInstWarr", t("s_install_warranty_years", lang), co.install_warranty_years ?? "", 1, t("unit_years", lang), setCoNum("install_warranty_years"), [0, 30])}
           </div>
         </Card>
         {/* what the price includes and leaves out, printed in every offer (lib/offerTerms.js); the standard lists until
@@ -489,7 +505,7 @@ export default function Settings() {
                   value={(eng.offerTerms?.[k] ?? termsFor(null, lang)[k]).join("\n")}
                   onChange={(e) => {
                     const cur = { include: eng.offerTerms?.include ?? termsFor(null, lang).include, exclude: eng.offerTerms?.exclude ?? termsFor(null, lang).exclude };
-                    setCo({ ...co, engine: { ...eng, offerTerms: { ...cur, [k]: e.target.value.split("\n") } } }); touch();
+                    setCo({ ...co, engine: { ...ce, offerTerms: { ...cur, [k]: e.target.value.split("\n") } } }); touch();
                   }} />
               </div>
             ))}
@@ -523,15 +539,15 @@ export default function Settings() {
         <Card title={t("st_grp_cost", lang)} desc={t("st_engine_desc", lang)}
           extra={<button type="button" className="dx-btn" onClick={restoreDefaults}><RotateCcw size={14} aria-hidden="true" />{t("restore_defaults", lang)}</button>}>
           <div className="set-grid">
-            {numField("eCost", t("e_cost", lang), eng.costPerKw, 10, "€/kW", setEng("costPerKw"))}
-            {numField("eBatt", t("e_batt_kwh", lang), eng.batteryCostPerKwh ?? 500, 25, "€/kWh", setEng("batteryCostPerKwh"))}
+            {numField("eCost", t("e_cost", lang), eng.costPerKw, 10, "€/kW", setEng("costPerKw"), ENGINE_BOUNDS.costPerKw)}
+            {numField("eBatt", t("e_batt_kwh", lang), eng.batteryCostPerKwh ?? 500, 25, "€/kWh", setEng("batteryCostPerKwh"), ENGINE_BOUNDS.batteryCostPerKwh)}
           </div>
         </Card>
         <Card title={t("st_grp_prod", lang)}>
           <div className="set-grid">
-            {numField("eYield", t("e_yield", lang), eng.baseYield, 10, t("unit_kwp_yr", lang), setEng("baseYield"))}
-            {numField("eOpex", t("as_om", lang), eng.opexPct, 0.1, t("opex_unit", lang), setEng("opexPct"))}
-            {numField("eHorizon", t("pdf_horizon", lang), eng.horizon, 1, t("unit_years", lang), setEng("horizon"))}
+            {numField("eYield", t("e_yield", lang), eng.baseYield, 10, t("unit_kwp_yr", lang), setEng("baseYield"), ENGINE_BOUNDS.baseYield)}
+            {numField("eOpex", t("as_om", lang), eng.opexPct, 0.1, t("opex_unit", lang), setEng("opexPct"), ENGINE_BOUNDS.opexPct)}
+            {numField("eHorizon", t("pdf_horizon", lang), eng.horizon, 1, t("unit_years", lang), setEng("horizon"), ENGINE_BOUNDS.horizon)}
           </div>
         </Card>
         <Card title={t("st_grp_md_tariff", lang)} desc={t("st_md_tariff_note", lang)}>
@@ -540,29 +556,29 @@ export default function Settings() {
               buttons only fill the fields below; nothing is locked afterwards. */}
           <div className="st-presets">
             <button type="button" className="dx-btn"
-              onClick={() => { setCo(c => ({ ...c, engine: { ...eng, mdDayRateMdl: 3.75, mdNightRateMdl: 2.94 } })); touch(); }}>
+              onClick={loadRates("premier")}>
               {t("e_md_preset_premier", lang)}
             </button>
             <button type="button" className="dx-btn"
-              onClick={() => { setCo(c => ({ ...c, engine: { ...eng, mdDayRateMdl: 4.89, mdNightRateMdl: 3.91 } })); touch(); }}>
+              onClick={loadRates("rednord")}>
               {t("e_md_preset_feenord", lang)}
             </button>
           </div>
           <div className="set-grid">
-            {numField("eMdDay", t("e_md_day_rate", lang), eng.mdDayRateMdl ?? 3.75, 0.01, "MDL/kWh", setEng("mdDayRateMdl"))}
-            {numField("eMdNight", t("e_md_night_rate", lang), eng.mdNightRateMdl ?? 2.94, 0.01, "MDL/kWh", setEng("mdNightRateMdl"))}
+            {numField("eMdDay", t("e_md_day_rate", lang), eng.mdDayRateMdl, 0.01, "MDL/kWh", setEng("mdDayRateMdl"), ENGINE_BOUNDS.mdDayRateMdl)}
+            {numField("eMdNight", t("e_md_night_rate", lang), eng.mdNightRateMdl, 0.01, "MDL/kWh", setEng("mdNightRateMdl"), ENGINE_BOUNDS.mdNightRateMdl)}
           </div>
         </Card>
         <Card title={t("st_grp_limits", lang)}>
           <div className="set-grid">
-            {numField("eProsumer", t("prosumer_limit", lang), co.prosumer_limit_kw, 0.1, "kW", setCoNum("prosumer_limit_kw"))}
-            {numField("eValidity", t("s_validity", lang), eng.quoteValidityDays, 5, t("unit_days", lang), setEng("quoteValidityDays"))}
+            {numField("eProsumer", t("prosumer_limit", lang), co.prosumer_limit_kw, 0.1, "kW", setCoNum("prosumer_limit_kw"), [0, 1000])}
+            {numField("eValidity", t("s_validity", lang), eng.quoteValidityDays, 5, t("unit_days", lang), setEng("quoteValidityDays"), ENGINE_BOUNDS.quoteValidityDays)}
           </div>
         </Card>
         <Card title={t("st_grp_finance", lang)} desc={t("st_finance_note", lang)}>
           <div className="set-grid">
-            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, t("opex_unit", lang), setEng("financeRatePct"))}
-            {numField("eFinTerm", t("e_finance_term", lang), eng.financeTermYears ?? 10, 1, t("unit_years", lang), setEng("financeTermYears"))}
+            {numField("eFinRate", t("e_finance_rate", lang), eng.financeRatePct ?? 9, 0.5, t("opex_unit", lang), setEng("financeRatePct"), ENGINE_BOUNDS.financeRatePct)}
+            {numField("eFinTerm", t("e_finance_term", lang), eng.financeTermYears ?? 10, 1, t("unit_years", lang), setEng("financeTermYears"), ENGINE_BOUNDS.financeTermYears)}
           </div>
         </Card>
         <Card title={t("scenario_bands", lang)} desc={t("st_bands_desc", lang)}>

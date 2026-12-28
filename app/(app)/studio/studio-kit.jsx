@@ -11,11 +11,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { defaultEngineSettings } from "./_engine.js";
 import { visibleFeatures, PREVIEW_BASE } from "./features.js";
-import { systemFor } from "./catalog-data.js";
 import {
   CLIENT_PRESETS, STAGES, stageIndex, jobProgress, newJobId,
-  loadJobsState, saveJobsState,
+  loadJobsState, saveJobsState, blankJob, workspace, setWorkspace, jobPriceEur, NEW_JOB,
 } from "./jobs-data.js";
+import { moneyFormatter } from "../../../lib/money.js";
+import NumInput from "../../../components/NumInput.jsx";
+export { workspace, NEW_JOB, jobPriceEur, rememberQuote } from "./jobs-data.js";
 export {
   CLIENT_PRESETS, STAGES, stageIndex, jobProgress, newJobId,
   jobMoneySummary, jobCostEur, payRecord, setPayRecord, WEEK_KEY, installKey, actualsKey,
@@ -26,7 +28,7 @@ import AddressField from "./address-field.jsx";
 export {
   PANELS, INVERTERS, BATTERIES, MOUNTS, ALL_PRODUCTS, SUPPLIERS,
   DEFAULT_IDS, systemFor, findPanel, findInverter, findBattery, findMount, findSupplier,
-  recommendInverter, recommendBattery, recommendPanel, stringSizing,
+  recommendInverter, recommendBattery, recommendPanel,
 } from "./catalog-data.js";
 
 /* ------------------------------------------------------------------ i18n ---- */
@@ -47,7 +49,7 @@ export function useLang() {
     if (provided) return;                       // provider is authoritative
     try {
       const v = localStorage.getItem("voltmira_lang");
-      if (v === "en" || v === "ro" || v === "ru") setLang(v);
+      if (v === "en" || v === "ro" || v === "ru" || v === "uk") setLang(v);
     } catch { /* private mode / disabled storage — stay English */ }
   }, [provided]);
   return provided || lang;
@@ -83,15 +85,23 @@ export const fmtNUM = (n, dp = 0, lang = "en") => nf(lang, dp).format(Number(n |
 // The € is written as a sign in every language ("EUR" is what Intl gives Romanian): before the amount in
 // English, after it, with a no-break space, in Romanian, Russian and Ukrainian.
 export const fmtEUR = (n, dp = 0, lang = "en") => (lang === "en" ? "€" + fmtNUM(n, dp, lang) : fmtNUM(n, dp, lang) + " €");
-/** EUR(n, dp) and NUM(n, dp) in the language of the page the component is on. */
+/**
+ * MONEY(eur, dp): an amount the engine worked out in euro, in the workspace's own currency, as in Quotes. EURO(eur, dp): in euro (the
+ * lender's document). NUM(n, dp). All in the language of the page the component is on.
+ */
 export function useFmt() {
   const lang = useLang();
-  return useMemo(() => ({
-    lang,
-    EUR: (n, dp = 0) => fmtEUR(n, dp, lang),
-    NUM: (n, dp = 0) => fmtNUM(n, dp, lang),
-  }), [lang]);
+  return useMemo(() => {
+    const { currency, engine } = workspace();
+    const f = moneyFormatter({ currency, lang, fx: engine?.fx });
+    const EURO = (n, dp = 0) => fmtEUR(n, dp, lang);
+    return { lang, EURO, MONEY: f.local ? (n, dp = 0) => f(n, { dec: dp }) : EURO, COMPACT: (n) => f.compact(n), money: f, NUM: (n, dp = 0) => fmtNUM(n, dp, lang) };
+  }, [lang]);
 }
+/** A date in the language of the page. */
+export const fmtDate = (d, lang, opts) => new Date(d).toLocaleDateString(NUM_LOCALE[lang] || "ro-RO", { timeZone: "Europe/Chisinau", ...opts });
+/** What a job is called on screen: its client, else "New job". */
+export const jobName = (job, lang) => String(job?.name || "").trim() || tx(NEW_JOB, lang);
 export const PCT = (n, dp = 1) => (n >= 0 ? "" : "−") + Math.abs(Number(n || 0)).toFixed(dp) + "%";
 
 // Deterministic PRNG (mulberry32), for the sample readings a user asks to load,
@@ -107,39 +117,11 @@ export function seeded(seed) {
 }
 
 export function engineSettings() {
-  // No live FX (that needs the server) — the static engine table is fine here.
-  return { ...defaultEngineSettings() };
+  // the workspace's own, with today's rates and tariffs (studio/layout.jsx)
+  return workspace().engine || defaultEngineSettings();
 }
 
 /* ----------------------------------------------------------- shared data ---- */
-// One representative prosumer used across the annex, bankability, pitch and the
-// site-layout default. A real Chișinău net-billing case with a battery.
-export const DEMO_PROJECT = {
-  title: "Casă Ciocana, Ionescu",
-  client: "Familia Ionescu",
-  address: "str. Petru Zadnipru 12, Chișinău, MD-2044",
-  contractNo: "PE-CHI-2026-04417",
-  market: "MD",          // net billing
-  kw: 6.53,
-  price: 0.185,
-  cons: 6200,
-  batt: true,
-  battKwh: 9.6,
-  afmSubsidy: false,
-  phases: 3,             // trifazat
-  yieldOverride: 1187,   // PVGIS-SARAH3 for this roof, kWh/kWp/yr
-  tilt: 32,
-  azimuth: 8,            // ° from due south (E+)
-  approvedKw: 12,        // putere aprobată consum
-};
-
-// The equipment a surface shows when it needs "the system" but has no client
-// selection yet — the catalog's workspace default (LONGi / Deye / Pylontech /
-// K2), kept as a constant only for that fallback. Every surface that has a
-// client calls systemFor(client) instead (catalog-data.js), which resolves the
-// SKUs that client actually has picked in the Catalog surface.
-export const DEMO_SYSTEM = systemFor({});
-
 // Standardised grid-protection settings for the SLD / annex (SR EN 50549-1,
 // aligned with ANRE Ord. 228/2018 and Moldelectrica connection rules).
 // `fn` and the wordy parts of set/time are localised — render with protRows(lang).
@@ -171,11 +153,18 @@ export function protRows(lang) {
 // bankability need no changes at all; `useStudioJobs()` is the new multi-job
 // access point for the job hub and payments.
 const StudioJobsCtx = createContext(null);
-export function StudioClientProvider({ demo = false, children }) {
-  // Start from the presets on both server AND first client render (identical
-  // HTML, no hydration mismatch), then hydrate from localStorage in an effect.
-  const [jobs, setJobs] = useState(() => CLIENT_PRESETS.map((p) => ({ ...p })));
-  const [activeId, setActiveId] = useState(CLIENT_PRESETS[0].id);
+export function StudioClientProvider({ ws, children }) {
+  const demo = !!ws?.demo;
+  // before anything under it reads a price or an amount
+  useState(() => setWorkspace(ws));
+  // One blank job until the saved ones are read in the effect below: a real workspace must not flash the demo's sample clients.
+  const [jobs, setJobsState] = useState(() => [{ ...blankJob(), id: "new" }]);
+  const [activeId, setActiveState] = useState("new");
+  // The latest list and choice, for writers that outlive a render: a roof measure is saved after a short pause, and with the list of the
+  // render it was typed in, it put back whatever had been changed meanwhile (the address just picked, say).
+  const latest = useRef({ jobs, activeId });
+  const setJobs = (v) => { latest.current.jobs = v; setJobsState(v); };
+  const setActiveId = (v) => { latest.current.activeId = v; setActiveState(v); };
   // Stage/money are derived partly from localStorage keys that live OUTSIDE
   // this state (the schedule/monitoring/payments tools write them directly),
   // so a consumer rendering before this hydration effect runs would compute
@@ -192,24 +181,25 @@ export function StudioClientProvider({ demo = false, children }) {
   const persist = (nextJobs, nextActive) => {
     setJobs(nextJobs);
     if (nextActive !== undefined) setActiveId(nextActive);
-    saveJobsState(nextJobs, nextActive !== undefined ? nextActive : activeId);
+    saveJobsState(nextJobs, latest.current.activeId);
   };
-  const update = (patch) => persist(jobs.map((j) => (j.id === activeId ? { ...j, ...patch } : j)));
-  const updateJob = (id, patch) => persist(jobs.map((j) => (j.id === id ? { ...j, ...patch } : j)));
-  const selectJob = (id) => persist(jobs, id);
-  const addJob = (job) => { persist([...jobs, job], job.id); return job; };
+  const updateJob = (id, patch) => persist(latest.current.jobs.map((j) => (j.id === id ? { ...j, ...patch } : j)));
+  const update = (patch) => updateJob(latest.current.activeId, patch);
+  const selectJob = (id) => persist(latest.current.jobs, id);
+  const addJob = (job) => { persist([...latest.current.jobs, job], job.id); return job; };
   // Bulk variants for the Monitoring tab's sample fleet: one persist, so the
   // additions can't overwrite each other through a stale `jobs` closure, and
   // the active job stays whatever the installer had open.
-  const addJobs = (list) => persist([...jobs, ...list]);
+  const addJobs = (list) => persist([...latest.current.jobs, ...list]);
   const removeJobs = (ids) => {
     const drop = new Set(ids);
-    const next = jobs.filter((j) => !drop.has(j.id));
-    const fallback = next.length ? next : [{ ...CLIENT_PRESETS[0], id: newJobId() }];
-    persist(fallback, drop.has(activeId) ? fallback[0].id : undefined);
+    const next = latest.current.jobs.filter((j) => !drop.has(j.id));
+    // the last one removed leaves an empty job, never a sample client
+    const left = next.length ? next : [blankJob()];
+    persist(left, drop.has(latest.current.activeId) ? left[0].id : undefined);
   };
   const removeJob = (id) => removeJobs([id]);
-  const client = jobs.find((j) => j.id === activeId) || jobs[0] || CLIENT_PRESETS[0];
+  const client = jobs.find((j) => j.id === activeId) || jobs[0];
   return (
     <StudioJobsCtx.Provider value={{ jobs, activeId, client, update, updateJob, selectJob, addJob, addJobs, removeJob, removeJobs, hydrated }}>
       {children}
@@ -218,7 +208,7 @@ export function StudioClientProvider({ demo = false, children }) {
 }
 export function useStudioClient() {
   const ctx = useContext(StudioJobsCtx);
-  if (!ctx) return { client: { ...CLIENT_PRESETS[0] }, update: () => {} };
+  if (!ctx) return { client: blankJob(), update: () => {} };
   return { client: ctx.client, update: ctx.update };
 }
 // The multi-job access point: the job hub landing, the per-job hub page and
@@ -226,7 +216,7 @@ export function useStudioClient() {
 export function useStudioJobs() {
   const ctx = useContext(StudioJobsCtx);
   if (!ctx) {
-    const jobs = CLIENT_PRESETS.map((p) => ({ ...p }));
+    const jobs = [blankJob()];
     return { jobs, activeId: jobs[0].id, client: jobs[0], selectJob: () => {}, updateJob: () => {}, addJob: () => {}, addJobs: () => {}, removeJob: () => {}, removeJobs: () => {}, hydrated: false };
   }
   return ctx;
@@ -237,22 +227,23 @@ export function useStudioJobs() {
 // single page load, on every surface, was the single biggest source of visual
 // clutter in Studio — "Edit" is one click away, but nobody has to see eight
 // inputs just to read a report.
-export function ClientBar({ lang }) {
+export function ClientBar({ lang, startOpen = false }) {
   const { client, update } = useStudioClient();
   const { jobs, activeId, selectJob } = useStudioJobs();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const T = (o) => tx(o, lang);
+  const { money, NUM } = useFmt();
   const num = (k, step, min, max) => (
-    <input className="pv-input" type="number" step={step} min={min} max={max} value={client[k]}
-      onChange={(e) => update({ [k]: +e.target.value || 0 })} />
+    <NumInput className="pv-input" step={step} min={min} max={max} value={client[k] ?? 0} onValue={(v) => update({ [k]: v })} />
   );
+  const setKw = (v) => update({ kw: v });
   return (
     <div className="pv-panel cl-bar">
       <div className="cl-head">
         <h3 style={{ margin: 0 }}>{T({ en: "Client & system", ro: "Client și sistem", ru: "Клиент и система", uk: "Клієнт і система" })}</h3>
         <select className="cl-preset" value={activeId} onChange={(e) => selectJob(e.target.value)}
           aria-label={T({ en: "Job", ro: "Lucrare", ru: "Объект", uk: "Об’єкт" })}>
-          {jobs.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}
+          {jobs.map((j) => <option key={j.id} value={j.id}>{jobName(j, lang)}</option>)}
         </select>
         <Link href={`${PREVIEW_BASE}/jobs/${activeId}`} className="btn ghost sm">
           {T({ en: "Open job hub", ro: "Deschide fișa lucrării", ru: "Открыть карточку объекта", uk: "Відкрити картку об’єкта" })}
@@ -265,24 +256,24 @@ export function ClientBar({ lang }) {
       {open ? (
         <div className="cl-grid">
           <label>{T({ en: "Client", ro: "Client", ru: "Клиент", uk: "Клієнт" })}
-            <input className="pv-input" value={client.name} onChange={(e) => update({ name: e.target.value })} /></label>
+            <input className="pv-input" value={client.name || ""} onChange={(e) => update({ name: e.target.value })} /></label>
           <label style={{ gridColumn: "1 / -1" }}>{T({ en: "Address", ro: "Adresă", ru: "Адрес", uk: "Адреса" })}
             <AddressField lang={lang} client={client} onPick={(p) => update(p)} /></label>
           <label>{T({ en: "Contract no.", ro: "Nr. contract", ru: "№ договора", uk: "№ договору" })}
-            <input className="pv-input" value={client.contractNo} onChange={(e) => update({ contractNo: e.target.value })} /></label>
+            <input className="pv-input" value={client.contractNo || ""} onChange={(e) => update({ contractNo: e.target.value })} /></label>
           <label>{T({ en: "Market", ro: "Piață", ru: "Рынок", uk: "Ринок" })}
             <div className="pv-seg">
               <button className={client.market === "MD" ? "on" : ""} onClick={() => update({ market: "MD" })}>MD</button>
               <button className={client.market === "UA" ? "on" : ""} onClick={() => update({ market: "UA" })}>UA</button>
               <button className={client.market === "RO" ? "on" : ""} onClick={() => update({ market: "RO" })}>RO</button>
             </div></label>
-          <label>{T({ en: "System size", ro: "Putere sistem", ru: "Мощность", uk: "Потужність" })} <output>{(+client.kw).toFixed(1)} kW</output>
-            <input type="range" min="2" max="300" step="0.5" value={client.kw}
-              style={{ "--fill": ((+client.kw - 2) / 298) * 100 + "%" }}
-              onChange={(e) => update({ kw: +e.target.value })} /></label>
-          <label>{T({ en: "Annual use (kWh)", ro: "Consum anual (kWh)", ru: "Потребление (кВт·ч)", uk: "Споживання (кВт·год)" })}{num("cons", 100)}</label>
-          <label>{T({ en: "Price (€/kWh)", ro: "Preț (€/kWh)", ru: "Цена (€/кВт·ч)", uk: "Ціна (€/кВт·год)" })}{num("price", 0.005)}</label>
-          <label>{T({ en: "Battery (kWh)", ro: "Baterie (kWh)", ru: "Батарея (кВт·ч)", uk: "Батарея (кВт·год)" })}{num("batteryKwh", 0.5)}</label>
+          <label>{T({ en: "System size", ro: "Putere sistem", ru: "Мощность", uk: "Потужність" })} (kW)
+            <NumInput className="pv-input" step="0.1" min={1} max={5000} value={+client.kw || 0} onValue={setKw} /></label>
+          <label>{T({ en: "Annual use (kWh)", ro: "Consum anual (kWh)", ru: "Потребление (кВт·ч)", uk: "Споживання (кВт·год)" })}{num("cons", 100, 0, 5000000)}</label>
+          <label>{T({ en: "Electricity price", ro: "Preț energie", ru: "Цена энергии", uk: "Ціна енергії" })} ({money.unit}/kWh)
+            <NumInput className="pv-input" step={money.local ? 0.01 : 0.005} min={0} max={Math.round(money.toLocal(2))} value={+money.toLocal(jobPriceEur(client)).toFixed(money.local ? 2 : 4)}
+              onValue={(v) => update({ price: money.fromLocal(v) })} /></label>
+          <label>{T({ en: "Battery (kWh)", ro: "Baterie (kWh)", ru: "Батарея (кВт·ч)", uk: "Батарея (кВт·год)" })}{num("batteryKwh", 0.5, 0, 5000)}</label>
           <label>{T({ en: "Connection", ro: "Racordare", ru: "Подключение", uk: "Підключення" })}
             <div className="pv-seg">
               <button className={client.phases === 1 ? "on" : ""} onClick={() => update({ phases: 1 })}>
@@ -294,9 +285,9 @@ export function ClientBar({ lang }) {
       ) : (
         <div className="cl-summary">
           {[
-            client.name,
+            jobName(client, lang),
             String(client.address || "").split(",")[0].trim(),
-            `${(+client.kw || 0).toFixed(1)} kW`,
+            `${NUM(+client.kw || 0, 1)} kW`,
             client.market,
             +client.batteryKwh > 0 ? `${client.batteryKwh} kWh` : null,
             client.phases === 3 ? "3~" : "1~",
@@ -344,9 +335,9 @@ export function PreviewNav({ lang }) {
   const active = (slug) => path === `${PREVIEW_BASE}/${slug}`;
   if (onLanding) return null;
   return (
-    <nav className="pv-tabs" aria-label="Studio">
+    <nav className="pv-tabs" aria-label={tx({ en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" }, lang)}>
       <Link href={PREVIEW_BASE} className="pv-tab pv-tab-home">
-        <FeatureIcon slug="overview" /><span>{tx({ en: "Studio", ro: "Studio", ru: "Studio", uk: "Studio" }, lang)}</span>
+        <FeatureIcon slug="overview" /><span>{tx({ en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" }, lang)}</span>
       </Link>
       {visibleFeatures().map((f, i) => (
         <Link key={f.slug} href={`${PREVIEW_BASE}/${f.slug}`} className={"pv-tab" + (active(f.slug) ? " on" : "")}

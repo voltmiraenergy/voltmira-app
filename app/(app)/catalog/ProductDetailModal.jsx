@@ -7,13 +7,11 @@
 // reads — so this can never show a spec the compare view disagrees with.
 import { productImage, placeholderImage } from "../../../lib/catalogImages.js";
 import { compareRows, formatRowValue } from "../../../lib/catalogCompare.js";
-import { findSupplier } from "../../../lib/supplierCatalog.js";
 import { t } from "../../../lib/i18n.js";
 import AppPortal from "../../../components/AppPortal.jsx";
 
 function ProductDetailModalSheet({ p, lang, isAdded, addPending, onAdd, onClose }) {
   if (!p) return null;
-  const sup = findSupplier(p.supplierId);
   const rows = compareRows(p.kind, lang);
 
   return (
@@ -39,10 +37,6 @@ function ProductDetailModalSheet({ p, lang, isAdded, addPending, onAdd, onClose 
               <td>{formatRowValue(r, p, lang)}</td>
             </tr>
           ))}
-          <tr>
-            <td>{t("cat_det_supplier", lang)}</td>
-            <td>{sup.name}{p.leadDays > 0 ? `, ${t("cat_sup_days", lang, { n: p.leadDays })}` : ""}</td>
-          </tr>
         </tbody></table>
 
         <div className="cat-det-foot">

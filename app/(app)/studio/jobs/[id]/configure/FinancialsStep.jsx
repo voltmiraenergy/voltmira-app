@@ -10,10 +10,10 @@ import SegmentedControl from "./SegmentedControl.jsx";
 import Slider from "./Slider.jsx";
 
 function CashFlowChart({ rows, payback, lang }) {
-  const { EUR } = useFmt();
+  const { COMPACT } = useFmt();
   const t = (o) => tx(o, lang);
   if (!rows || !rows.length) return null;
-  const W = 600, H = 190, padL = 56, padR = 14, padT = 18, padB = 24;
+  const W = 600, H = 190, padL = 92, padR = 14, padT = 18, padB = 24;
   const innerW = W - padL - padR, innerH = H - padT - padB;
   const n = rows.length;
   const min = Math.min(0, ...rows), max = Math.max(0, ...rows);
@@ -29,9 +29,9 @@ function CashFlowChart({ rows, payback, lang }) {
       aria-label={t({ en: "Cumulative cash position over 25 years", ro: "Poziția de numerar cumulată pe 25 de ani", ru: "Накопленный денежный поток за 25 лет", uk: "Накопичений грошовий потік за 25 років" })}>
       <path d={area} className="area" />
       <line x1={padL} y1={zeroY} x2={W - padR} y2={zeroY} className="zero" strokeWidth="1" strokeDasharray="3 3" />
-      <text x={padL - 8} y={y(max) + 4} textAnchor="end" className="tick">{EUR(max)}</text>
-      <text x={padL - 8} y={zeroY + 4} textAnchor="end" className="tick">€0</text>
-      {min < 0 && <text x={padL - 8} y={y(min) + 4} textAnchor="end" className="tick">{EUR(min)}</text>}
+      <text x={padL - 8} y={y(max) + 4} textAnchor="end" className="tick">{COMPACT(max)}</text>
+      <text x={padL - 8} y={zeroY + 4} textAnchor="end" className="tick">0</text>
+      {min < 0 && <text x={padL - 8} y={y(min) + 4} textAnchor="end" className="tick">{COMPACT(min)}</text>}
       <text x={x(0)} y={H - 6} textAnchor="start" className="tick">{t({ en: "year 1", ro: "anul 1", ru: "год 1", uk: "рік 1" })}</text>
       <text x={x(n - 1)} y={H - 6} textAnchor="end" className="tick">{t({ en: `year ${n}`, ro: `anul ${n}`, ru: `год ${n}`, uk: `рік ${n}` })}</text>
       {pbX != null && (
@@ -49,13 +49,14 @@ function CashFlowChart({ rows, payback, lang }) {
 }
 
 export default function FinancialsStep({ job, patch, derived, lang }) {
-  const { EUR } = useFmt();
+  const { MONEY } = useFmt();
   const t = (o) => tx(o, lang);
   const financing = job.financing || { type: "cash", months: 60, ratePct: 9 };
   const monthly = financing.type === "credit"
     ? amortizedMonthlyPayment(derived?.costEur || 0, financing.ratePct, financing.months / 12)
     : 0;
-  const rows = derived?.results?.e?.rows;
+  // no yearly use, no saving to draw
+  const rows = derived?.hasUse ? derived?.results?.e?.rows : null;
   const payback = derived?.results?.e?.payback;
   const mo = t({ en: "mo", ro: "luni", ru: "мес.", uk: "міс." });
 
@@ -65,9 +66,15 @@ export default function FinancialsStep({ job, patch, derived, lang }) {
         <div className="ws-sec">
           <div className="ws-sec-h"><Landmark size={16} aria-hidden="true" />{t({ en: "Grid scheme", ro: "Schema de racordare", ru: "Схема подключения", uk: "Схема підключення" })}</div>
           <SegmentedControl full value={job.market} onChange={(m) => patch({ market: m })} label={t({ en: "Grid scheme", ro: "Schema de racordare", ru: "Схема подключения", uk: "Схема підключення" })} options={[
-            { value: "MD", label: t({ en: "Moldova, net billing", ro: "Moldova, facturare netă", ru: "Молдова, нетто-биллинг", uk: "Молдова, нетбілінг" }) },
-            { value: "RO", label: t({ en: "Romania, net metering", ro: "România, compensare", ru: "Румыния, нетто-учёт", uk: "Румунія, нетметеринг" }) },
+            { value: "MD", label: t({ en: "Moldova", ro: "Moldova", ru: "Молдова", uk: "Молдова" }) },
+            { value: "UA", label: t({ en: "Ukraine", ro: "Ucraina", ru: "Украина", uk: "Україна" }) },
+            { value: "RO", label: t({ en: "Romania", ro: "România", ru: "Румыния", uk: "Румунія" }) },
           ]} />
+          <p className="ws-sec-note">{t({
+            MD: { en: "Net billing: the surplus is bought at the operator's monthly price.", ro: "Facturare netă: surplusul se cumpără la prețul lunar al operatorului.", ru: "Нетто-биллинг: излишек покупают по месячной цене оператора.", uk: "Нетбілінг: надлишок купують за місячною ціною оператора." },
+            UA: { en: "Green tariff until the end of 2029, for homes up to 30 kW.", ro: "Tarif verde până la sfârșitul lui 2029, pentru locuințe până la 30 kW.", ru: "Зелёный тариф до конца 2029 года, для домов до 30 кВт.", uk: "Зелений тариф до кінця 2029 року, для домівок до 30 кВт." },
+            RO: { en: "Net metering: the surplus is credited one for one.", ro: "Compensare cantitativă: surplusul se scade unu la unu.", ru: "Нетто-учёт: излишек засчитывается один к одному.", uk: "Нетметеринг: надлишок зараховується один до одного." },
+          }[job.market] || {})}</p>
         </div>
         <div className="ws-sec">
           <div className="ws-sec-h"><Wallet size={16} aria-hidden="true" />{t({ en: "How the client pays", ro: "Cum plătește clientul", ru: "Как платит клиент", uk: "Як платить клієнт" })}</div>
@@ -90,7 +97,7 @@ export default function FinancialsStep({ job, patch, derived, lang }) {
             onChange={(v) => patch({ financing: { ...financing, ratePct: v } })} />
           <div className="ws-callout">
             <span>{t({ en: "Monthly instalment, estimated", ro: "Rată lunară, estimată", ru: "Ежемесячный платёж, оценка", uk: "Щомісячний платіж, оцінка" })}</span>
-            <b>{EUR(monthly)}<small>/ {t({ en: "month", ro: "lună", ru: "мес.", uk: "міс." })}</small></b>
+            <b>{MONEY(monthly)}<small>/ {t({ en: "month", ro: "lună", ru: "мес.", uk: "міс." })}</small></b>
           </div>
         </div>
       )}

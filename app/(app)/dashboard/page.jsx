@@ -13,17 +13,16 @@ import "./dashboard.css";
 import { Fragment } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany, currentActor, currentUser } from "../../../lib/session.js";
 import { isDemoEmail } from "../../../lib/demo.js";
-import { createProject, cycleProjectStatus } from "../../../lib/actions.js";
+import { createProject } from "../../../lib/actions.js";
 import NewQuoteOffline from "../../../components/NewQuoteOffline.jsx";
-import { quote } from "@voltmira/engine";
 import { companyEngine } from "../../../lib/engineSettings.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { proposalStatsByProject } from "../../../lib/proposalStats.js";
-import { rowToQuoteInput } from "../../../lib/quoteInput.js";
+import { rowFigures, agreedEngines } from "../../../lib/agreedFigures.js";
+import StatusChip from "../projects/StatusChip.jsx";
 import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime, APP_TZ } from "../../../lib/tz.js";
 import { dec } from "../../../lib/decimals.js";
@@ -33,7 +32,8 @@ import { qft } from "../../../lib/quoteFastText.js";
 import { leadChannel, CHANNEL_DOT } from "../../../lib/leadChannels.js";
 import { systemRatio } from "../../../lib/yieldCalibration.js";
 import { relTime } from "../../../lib/relTime.js";
-import { paperworkFor } from "../../../lib/paperwork.js";
+import { projectVisibility, seesAll } from "../../../lib/projectAccess.js";
+import { paperworkFor, invoiceOfStages, withStageInvoices } from "../../../lib/paperwork.js";
 import { buildMoves, flowStages, INSTALL_STEPS, LIVE_WINDOW_MIN } from "../../../lib/dashboardMoves.js";
 import { workflowsFor, pipelineSummary, periodCompare, PHASES, PHASE } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
@@ -57,14 +57,6 @@ async function newQuote() {
   "use server";
   const id = await createProject();
   redirect(`/projects/${id}`);
-}
-
-async function cycleStatus(formData) {
-  "use server";
-  const id = formData.get("id");
-  if (id) await cycleProjectStatus(id);
-  revalidatePath("/dashboard");
-  revalidatePath("/projects");
 }
 
 // Coarse "time ago" for list rows (matches the rest of the app's feeds).
@@ -106,9 +98,10 @@ export default async function Dashboard() {
   const since24h = new Date(Date.now() - 864e5).toISOString();
   const since48h = new Date(Date.now() - 2 * 864e5).toISOString();
   const since7d = new Date(Date.parse(since48h) - 5 * 864e5).toISOString();
-  const demoUser = isDemoEmail((await currentUser())?.email);
+  const me = await currentUser();
+  const demoUser = isDemoEmail(me?.email);
   const [co, actor, { data: projects }, { data: leads }, { data: acts }, stats, { data: events }, readingsRes,
-    linkedRes, portfoliosRes, opensRes] = await Promise.all([
+    linkedRes, portfoliosRes, opensRes, stageRes] = await Promise.all([
     currentCompany(),
     currentActor(),
     // No limit: every KPI here is a whole-book figure (see /projects).
@@ -134,6 +127,8 @@ export default async function Dashboard() {
     // the opens of the last 2 days say "call now", and the week's are the pulse panel's figures and feed.
     sb.from("proposal_events").select("code, kind, created_at").in("kind", ["open", "toggle_batt", "option", "request", "accept"])
       .gte("created_at", since7d).order("created_at", { ascending: false }).limit(1500),
+    // The invoices of jobs billed in stages (lib/paperwork.js); absent table = none.
+    sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at"),
   ]);
 
   const E = await companyEngine(co);
@@ -141,15 +136,22 @@ export default async function Dashboard() {
   const locale = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
   // In the workspace's currency (lei in Moldova) at today's rate (lib/money.js).
   const fmt = moneyFormatter({ currency: co?.currency, lang: normLang(co?.lang), fx: E?.fx });
-  const list = projects || [];
+  // access control: a Sales member's dashboard is their own book, as their Quotes list is (lib/projectAccess.js). It used to show
+  // every colleague's clients, amounts and opened offers.
+  const sees = await projectVisibility(me, co);
+  const stages = invoiceOfStages(stageRes?.data);
+  const list = withStageInvoices((projects || []).filter(sees), stages);
+  if (!seesAll(sees)) { const mine = new Set(list.map((p) => p.id)); for (const pid of [...stats.keys()]) if (!mine.has(pid)) stats.delete(pid); }
+  const feedRows = seesAll(sees) ? acts || [] : (acts || []).filter((a) => a.actor_id === me?.id);
   const leadList = leads || [];
   const openLeads = leadList.filter((l) => !l.status || l.status === "new" || l.status === "contacted");
   const now = Date.now();
   const todayKey = mdDayKey(now);
 
   // The engine runs once per quote; every figure below reads from this.
+  const agreed = await agreedEngines(sb, co);
   const Q = new Map();
-  for (const r of list) Q.set(r.id, quote(rowToQuoteInput(r, E), E).e);
+  for (const r of list) Q.set(r.id, rowFigures(r, E, agreed, co?.currency));
   const gross = new Map([...Q].map(([id, q]) => [id, q.grossCost]));
 
   // ---------- vitals (the six KPIs) ----------
@@ -300,7 +302,7 @@ export default async function Dashboard() {
     ? { line: wt("pp_lender_line", lang, { n: pipe.lender.packable.n, v: fmt.compact(pipe.lender.packable.value) }), cta: wt("pp_lender_cta", lang) }
     : null;
   const actLabels = {
-    copied: wt("rl_copied", lang), failed: wt("rl_failed", lang), invPick: wt("rl_inv_pick", lang), invFull: wt("rl_inv_full", lang),
+    copied: wt("rl_copied", lang), oldOffer: t("old_offer_row", lang), failed: wt("rl_failed", lang), invPick: wt("rl_inv_pick", lang), invFull: wt("rl_inv_full", lang),
     gcal: t("dx_gcal", lang), wonQ: t("dx_won_q", lang), wonP: t("dx_won_p", lang), wonYes: t("dx_won_yes", lang), wonNo: t("dx_won_no", lang),
   };
 
@@ -410,7 +412,7 @@ export default async function Dashboard() {
   // Won jobs with a document still open (lib/paperwork.js, same rules as /documents).
   const papers = list.filter((r) => r.status === "won").map((r) => {
     const st = stats.get(r.id);
-    return { r, ...paperworkFor(r, st ? { code: st.code, created_at: st.sentAt, accepted_at: st.acceptedAt } : null) };
+    return { r, ...paperworkFor(r, st ? { code: st.code, created_at: st.sentAt, accepted_at: st.acceptedAt } : null, stages.get(r.id) || null) };
   }).filter((x) => x.missing.length);
   const stepLabels = Object.fromEntries(INSTALL_STEPS.map((s) => [s, t("inst_" + s, lang)]));
   let lastDay = null;
@@ -557,10 +559,7 @@ export default async function Dashboard() {
                       <td className="dx-num">{yrsF(q.payback)} {t("yrs", lang)}</td>
                       <td className="dx-num">{fmt(q.cost)}</td>
                       <td>
-                        <form action={cycleStatus} style={{ display: "inline" }}>
-                          <input type="hidden" name="id" value={p.id} />
-                          <button className={`chip ${p.status}`} type="submit">{t("st_" + p.status, lang)}</button>
-                        </form>
+                        <StatusChip id={p.id} status={p.status} lang={lang} />
                       </td>
                     </tr>
                   );
@@ -637,9 +636,9 @@ export default async function Dashboard() {
         },
         {
           id: "activity", label: t("activity", lang), href: "/activity", linkLabel: t("act_view_all", lang),
-          content: (acts || []).length ? (
+          content: feedRows.length ? (
             <div className="feed-scroll dx-feed"><ul className="feed">
-              {(acts || []).map((a) => {
+              {feedRows.map((a) => {
                 const ic = feedIcon(a.kind);
                 const dl = dayLabel(a.created_at, lang, locale);
                 const head = dl !== lastDay ? <li className="f-day">{dl}</li> : null;

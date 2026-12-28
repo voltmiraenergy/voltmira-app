@@ -30,6 +30,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
   const monthOf = (m) => (m ? new Date(m.slice(0, 7) + "-15T00:00:00Z").toLocaleDateString(loc, { month: "short", year: "numeric", timeZone: "UTC" }) : "");
   const [tab, setTab] = useState(tab0);
   const [note, setNote] = useState("");
+  const [bad, setBad] = useState(false);
   const [newReq, setNewReq] = useState(null);     // the "new request" dialog
   // the request open in its dialog: the one an email linked to (?r=), else none
   const [req, setReq] = useState(() => (openId ? (data?.requests || []).find((x) => x.id === openId) || null : null));
@@ -37,7 +38,8 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
   const [done, setDone] = useState(null);         // the "check done" dialog
   const [upd, setUpd] = useState(null);           // the client's monthly note: the system
   const [filter, setFilter] = useState({ systems: "attention", requests: "open", checks: "due" });
-  const flash = (s) => { setNote(s); setTimeout(() => setNote(""), 2400); };
+  // the note stands over an open dialog (it was drawn behind it), and an error is red and stays long enough to read
+  const flash = (s) => { const bad = ["e_save", "e_fields", "e_owner", "needs_db"].some((k) => S(k) === s); setNote(s); setBad(bad); setTimeout(() => setNote(""), bad ? 6000 : 2400); };
   const pick = (t) => { setTab(t); window.history.replaceState(null, "", t === "systems" ? "/service" : `/service?tab=${t}`); };
   const systems = useMemo(() => data?.systems || [], [data]);
   const sysById = useMemo(() => new Map(systems.map((s) => [s.id, s])), [systems]);
@@ -57,7 +59,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
     if (!r.ok) { flash(S(r.error === "needs_db" ? "needs_db" : "e_save")); return; }
     try { await navigator.clipboard.writeText(window.location.origin + r.path); flash(S("a_copied")); } catch { window.open(r.path, "_blank", "noopener"); }
   }
-  const healthChip = (h) => <span className={tagClass(SV_TONE["h-" + h.status])}>{S("h_" + h.status)}</span>;
+  const healthChip = (h) => <span className={tagClass(SV_TONE["h-" + h.status])}>{S("h_" + (h.cause === "no_reading" ? "nodata" : h.status))}</span>;
 
   return (
     <div className="dx svx">
@@ -70,11 +72,11 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
           <nav className="dx-tabs" aria-label={S("title")}>
             {TABS.map(([k, I]) => <button key={k} type="button" className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => pick(k)}><I size={14} aria-hidden="true" />{S("tab_" + k)}</button>)}
           </nav>
-          {!data?.needsDb && systems.length > 0 && <button type="button" className="btn amber" onClick={() => setNewReq({ projectId: systems[0].id, kind: "no_production", description: "", contact_name: "", contact_phone: "" })}><Plus size={15} aria-hidden="true" />{S("r_new_h")}</button>}
+          {!data?.needsDb && systems.length > 0 && <button type="button" className="btn amber" onClick={() => setNewReq({ projectId: systems.length === 1 ? systems[0].id : "", kind: "no_production", description: "", contact_name: "", contact_phone: "" })}><Plus size={15} aria-hidden="true" />{S("r_new_h")}</button>}
         </div>
       </header>
       {data?.needsDb && <p className="sv-warn" role="status">{S("needs_db")}</p>}
-      {note && <p className="sv-note" role="status">{note}</p>}
+      {note && <p className={"app-flash" + (bad ? " bad" : "")} role={bad ? "alert" : "status"}>{note}</p>}
 
       {tab === "systems" && (
         <>
@@ -95,7 +97,8 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
                       <tr key={s.id}>
                         <td><Link className="sv-name" href={`/projects/${s.id}`}>{s.title || s.client}</Link><small>{s.client && s.title ? `${s.client}, ` : ""}{s.kw.toLocaleString(loc)} kW</small></td>
                         <td>{healthChip(s.health)}{s.health.cause && <small>{S("c_" + s.health.cause)}</small>}</td>
-                        <td className="r">{s.health.ratio != null ? `${Math.round(s.health.ratio * 100)}%` : ""}</td>
+                        {/* the last whole month, the one the state beside it is about, then the year: only the year's 97% stood beside "below the offer" */}
+                        <td className="r">{s.health.ratio == null || s.health.cause === "no_reading" ? "" : <>{Math.round((s.health.lastRatio ?? s.health.ratio) * 100)}%<small>{S("ratio_year", { p: Math.round(s.health.ratio * 100) })}</small></>}</td>
                         <td className="sv-nowrap">{monthOf(s.health.lastMonth)}</td>
                         <td>{s.portal ? <span className="vm-tag ok">{S("portal_on")}</span> : <span className="sv-muted">{S("portal_off")}</span>}</td>
                         <td className="sv-nowrap">{s.checksOff ? <span className="sv-muted">{S("ch_off")}</span> : s.due ? <>{day(s.due)}{s.dueState !== "later" && <small className={"st-" + s.dueState}>{S("ch_" + s.dueState)}</small>}</> : ""}</td>
@@ -201,7 +204,7 @@ export default function ServiceView({ data, tab: tab0, openId = null }) {
             if (r.ok) { setNewReq(null); router.refresh(); pick("requests"); }
             else flash(S(r.error === "invalid" ? "e_fields" : r.error === "needs_db" ? "needs_db" : "e_save"));
           }}>
-            <Field id="nrSys" label={S("r_system")}><select id="nrSys" className="input" value={newReq.projectId} onChange={(e) => setNewReq({ ...newReq, projectId: e.target.value })}>{systems.map((s) => <option key={s.id} value={s.id}>{s.title || s.client}</option>)}</select></Field>
+            <Field id="nrSys" label={S("r_system")}><select id="nrSys" className="input" required value={newReq.projectId} onChange={(e) => setNewReq({ ...newReq, projectId: e.target.value })}><option value="" disabled>{S("pick")}</option>{systems.map((s) => <option key={s.id} value={s.id}>{s.title || s.client}</option>)}</select></Field>
             <Field id="nrKind" label={S("r_kind")}><select id="nrKind" className="input" value={newReq.kind} onChange={(e) => setNewReq({ ...newReq, kind: e.target.value })}>{REQUEST_KINDS.map((k) => <option key={k} value={k}>{S("rk_" + k)}</option>)}</select></Field>
             <Field id="nrDesc" label={S("r_desc")}><textarea id="nrDesc" className="input" rows={4} maxLength={2000} value={newReq.description} onChange={(e) => setNewReq({ ...newReq, description: e.target.value })} /></Field>
             <div className="sv-two">

@@ -25,11 +25,11 @@ import { currentCompany, currentUser } from "../../../lib/session.js";
 import { canViewAllProjects } from "../../../lib/rbac.js";
 import { bulkUpdateStatus } from "../../../lib/actions.js";
 import { revalidatePath } from "next/cache";
-import { quote } from "@voltmira/engine";
 import { companyEngine } from "../../../lib/engineSettings.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { proposalStatsByProject, agingLabel, agingTier, isStale } from "../../../lib/proposalStats.js";
-import { rowToQuoteInput } from "../../../lib/quoteInput.js";
+import { rowFigures, agreedEngines } from "../../../lib/agreedFigures.js";
+import { kwUnit } from "../../p/[code]/text.js";
 import { mdDayKey } from "../../../lib/tz.js";
 import { relTime, LOCALE } from "../../../lib/relTime.js";
 import RowActions from "./RowActions.jsx";
@@ -39,6 +39,7 @@ import TemplateBar from "./TemplateBar.jsx";
 import BulkBar from "./BulkBar.jsx";
 import Avatar, { initials } from "../../../lib/Avatar.jsx";
 import { moneyFormatter, numFor } from "../../../lib/money.js";
+import { invoiceOfStages, withStageInvoices } from "../../../lib/paperwork.js";
 import { workflowsFor, stageOrder, STAGES } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
 import StageFilter from "./StageFilter.jsx";
@@ -101,7 +102,7 @@ export default async function Projects(props) {
   const sb = await supabaseServer();
   const co = await currentCompany();
   const since48h = new Date(Date.now() - 2 * 864e5).toISOString();
-  const [{ data: allRowsRaw }, { data: team }, stats, user, leadsRes, readingsRes, portfoliosRes, opensRes] = await Promise.all([
+  const [{ data: allRowsRaw }, { data: team }, stats, user, leadsRes, readingsRes, portfoliosRes, opensRes, stageRes] = await Promise.all([
     sb.from("projects").select("*").order("updated_at", { ascending: false }),
     co ? supabaseAdmin().from("profiles").select("id, name, email, role, title").eq("company_id", co.id) : Promise.resolve({ data: [] }),
     proposalStatsByProject(sb),
@@ -112,6 +113,8 @@ export default async function Projects(props) {
     sb.from("production_readings").select("project_id"),
     sb.from("portfolios").select("id, name, market, project_ids"),
     sb.from("proposal_events").select("code, created_at").eq("kind", "open").gte("created_at", since48h).limit(1000),
+    // the invoices of jobs billed in stages (lib/paperwork.js); absent table = none
+    sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at"),
   ]);
   // RBAC (lib/rbac.js, add-rbac.sql — off by default): a Sales title sees
   // only the projects they own once an owner has explicitly turned this on.
@@ -119,10 +122,11 @@ export default async function Projects(props) {
   // policy on a live multi-tenant table risks locking everyone out or
   // leaking across companies, while this is a single reversible flag.
   const me = (team || []).find((m) => m.id === user?.id) || null;
-  const allRows = (canViewAllProjects(me, co?.rbac_enabled)
+  const allRows = withStageInvoices((canViewAllProjects(me, co?.rbac_enabled)
     ? allRowsRaw
-    : (allRowsRaw || []).filter((p) => p.owner_id === user?.id)) || [];
+    : (allRowsRaw || []).filter((p) => p.owner_id === user?.id)) || [], invoiceOfStages(stageRes?.data));
   const E = await companyEngine(co);
+  const agreed = await agreedEngines(sb, co);
   const validityDays = E.quoteValidityDays || 30;
   const lang = normLang(co?.lang);
   const locale = LOCALE[lang] || "en-GB";
@@ -132,7 +136,7 @@ export default async function Projects(props) {
   const fmt = moneyFormatter({ currency: co?.currency, lang, fx: E?.fx });
   const kfmt = (n) => fmt.compact(n);
   const nf = numFor(lang);
-  const yrsF = (p) => p === null ? "25+" : p === 0 ? "now" : nf(p, 1);
+  const yrsF = (v) => (v == null ? `${E.horizon || 25}+` : v === 0 ? t("pp_immediate", lang) : nf(v, 1));
   const ownerOf = (id) => (team || []).find(m => m.id === id);
   // "sent" date proxied by the proposal; fall back to updated_at
   const sentOf = (p) => (stats.get(p.id)?.sentAt) || p.updated_at;
@@ -156,7 +160,7 @@ export default async function Projects(props) {
   // The market tag only tells rows apart when the book spans more than one market; on one it is noise
   // that pushes titles onto a third line.
   const mixedMarkets = new Set(allRows.map((p) => p.market).filter(Boolean)).size > 1;
-  const all = allRows.map((p) => ({ p, st: stats.get(p.id) || null, q: quote(rowToQuoteInput(p, E), E).e, w: wfMap.get(p.id) }));
+  const all = allRows.map((p) => ({ p, st: stats.get(p.id) || null, q: rowFigures(p, E, agreed, co?.currency), w: wfMap.get(p.id) }));
 
   // One tile per status: how many, and how much contract value (pre-grant, so
   // "Sent" here equals the dashboard's Pipeline figure).
@@ -377,7 +381,7 @@ export default async function Projects(props) {
               The bar stays hidden (CSS :has) until at least one row is ticked, so it
               never looks like a filter. RowActions/StatusChip are type="button" so
               they never submit this form. */}
-          <BulkBar lang={lang} />
+          <BulkBar lang={lang} canDelete={!me || me.role === "owner"} />
           <section className="dx-card q-card">
             <div className="tbl-wrap"><table className="tbl q-tbl">
               <thead><tr>
@@ -415,7 +419,7 @@ export default async function Projects(props) {
                       </td>
                       <td className="c-sys dx-num">
                         {/* a quote that opened empty (lib/newQuote.js) has no size yet: it says so, not "0 kW" */}
-                        {Number(p.kw) > 0 ? <>{nf(p.kw, 1)} kW</> : <span className="t-sub">{t("q_no_system", lang)}</span>}
+                        {Number(p.kw) > 0 ? <>{nf(p.kw, 1)} {kwUnit(lang)}</> : <span className="t-sub">{t("q_no_system", lang)}</span>}
                         {p.batt ? <span className="q-tag batt">{t("q_batt", lang)}</span> : null}
                       </td>
                       {/* The label only shows on the card layout, which has no column header. */}
@@ -435,7 +439,7 @@ export default async function Projects(props) {
                       <td className="c-act">
                         <div className="q-act">
                           {ow ? <span className="avatar sm green q-owner" title={`${t("col_owner", lang)}: ${ow.name || ow.email}`}>{initials(ow.name || ow.email)}</span> : null}
-                          <RowActions id={p.id} status={p.status} lang={lang} />
+                          <RowActions id={p.id} status={p.status} lang={lang} title={p.title || p.client_name || ""} canDelete={!me || me.role === "owner"} />
                         </div>
                       </td>
                     </tr>

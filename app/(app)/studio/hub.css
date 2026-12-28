@@ -23,12 +23,12 @@
 .app .sx-new-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .app .sx-new-grid label, .app .sx-new-market { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
 .app .sx-new-grid .wide { grid-column: 1 / -1; }
-.app .sx-new-grid input {
+.app .sx-new-grid input, .app .sx-new-grid select {
   height: 40px; padding: 0 12px; border-radius:6px; border: 1.5px solid var(--line); background: var(--paper-2);
   font-size: 14px; font-weight: 400; color: var(--ink); outline: none; width: 100%;
   transition: border-color .16s, box-shadow .16s;
 }
-.app .sx-new-grid input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-tint); }
+.app .sx-new-grid input:focus, .app .sx-new-grid select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-tint); }
 .app .sx-new-grid input[aria-invalid="true"] { border-color: var(--red); }
 .app .sx-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius:6px; background: var(--paper); border: 1px solid var(--line); align-self: flex-start; }
 .app .sx-seg button { height: 32px; padding: 0 16px; border-radius: 4px; font-size: 13px; font-weight: 650; color: var(--muted); }

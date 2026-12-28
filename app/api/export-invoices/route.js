@@ -24,10 +24,12 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "../../../lib/supabase.js";
 import { currentCompany } from "../../../lib/session.js";
+import { issuedInvoices, stageAmounts } from "../../../lib/issuedInvoices.js";
 import { projectInvoice } from "../../../lib/invoiceServer.js";
-import { csvEsc } from "../../../lib/csv.js";
+import { csvEsc, csvNumbers } from "../../../lib/csv.js";
 import { projectVisibility } from "../../../lib/projectAccess.js";
-import { dayKeyOf } from "../../../lib/tz.js";
+import { normLang } from "../../../lib/i18n.js";
+import { dayKeyOf, mdDayKey } from "../../../lib/tz.js";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +40,8 @@ export async function GET() {
   const co = await currentCompany();
   if (!co) return NextResponse.json({ error: "no_company" }, { status: 403 });
 
-  const { data: rows } = await sb.from("projects").select("*")
-    .eq("market", "MD").not("invoice_no", "is", null).order("invoice_no", { ascending: true });
+  const { projects: rows, stages, error } = await issuedInvoices(sb);
+  if (error) return NextResponse.json({ error: "load_failed" }, { status: 503 });
 
   const sees = await projectVisibility(user, co);
   const head = [
@@ -47,24 +49,32 @@ export async function GET() {
     "Suma neta", "Cota TVA (%)", "TVA", "Suma totala", "Moneda",
     "Denumire furnizor", "IDNO furnizor", "Cod TVA furnizor",
   ];
-  const lines = [];
-  for (const p of (rows || []).filter(sees)) {
+  const { sep, num } = csvNumbers(normLang(co.lang));
+  const line = (p, no, at, { net, rate, vat, gross }, cur) => [no, dayKeyOf(at), p.client_name || "", p.address || "", num(net), num(rate), num(vat), num(gross), cur,
+    co.legal_name || co.name || "", co.reg_no || "", co.vat_no || ""];
+  const out = [];
+  const mine = rows.filter((p) => p.market === "MD" && sees(p));
+  const byId = new Map(mine.map((p) => [p.id, p]));
+  for (const p of mine) {
+    if (!p.invoice_no) continue;
     const inv = await projectInvoice(p, co);
-    const { gross, net, vat, rate } = inv.amounts;
-    const cur = inv.cur;
-    const date = dayKeyOf(p.invoiced_at);
-    lines.push([
-      p.invoice_no || "", date, p.client_name || "", p.address || "",
-      net, rate, vat, gross, cur,
-      co.legal_name || co.name || "", co.reg_no || "", co.vat_no || "",
-    ].map(csvEsc).join(","));
+    out.push(line(p, p.invoice_no, p.invoiced_at, inv.amounts, inv.cur));
   }
+  // the invoices of jobs billed in stages, each with its own number and amount
+  for (const s of stages) {
+    const p = byId.get(s.project_id);
+    if (!p) continue;
+    const a = stageAmounts(s, co.vat_rate);
+    const lei = (m) => (m % 100 ? (m / 100).toFixed(2) : m / 100);
+    out.push(line(p, s.invoice_no, s.issued_at, { net: lei(a.net), rate: a.rate, vat: lei(a.vat), gross: lei(a.gross) }, s.currency));
+  }
+  const lines = out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((r) => r.map(csvEsc).join(sep));
 
-  const csv = "﻿" + head.join(",") + "\n" + lines.join("\n");
+  const csv = "﻿" + head.join(sep) + "\n" + lines.join("\n");
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv;charset=utf-8",
-      "Content-Disposition": `attachment; filename="voltmira-facturi-md-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="voltmira-facturi-md-${mdDayKey(Date.now())}.csv"`,
     },
   });
 }

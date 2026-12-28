@@ -19,7 +19,7 @@ import { useSearchParams } from "next/navigation";
 import { PREVIEW_BASE } from "../features.js";
 import {
   useLang, tx, PreviewHeader, MockNote, useStudioJobs, useToast,
-  loadTickets, addTicket, useFmt,
+  loadTickets, addTicket, useFmt, jobName, workspace,
 } from "../studio-kit.jsx";
 import {
   fleetRows, localLei, localUnit, isSample, buildSampleFleet, clearJobStorage, useSunFactors, fetchSunFactors, sampleSitePoints,
@@ -27,6 +27,7 @@ import {
 import { compareUrgency, fleetRatio, THRESH } from "../../../../lib/fleetHealth.js";
 import { hydrate } from "../studio-sync.js";
 import InverterPortals from "./InverterPortals.jsx";
+import { readingYear } from "../../../../lib/studioReadings.js";
 import { clientUpdate } from "../../../../lib/clientUpdate.js";
 import { stageClass } from "../stageTone.js";
 
@@ -101,6 +102,7 @@ const T = {
   noSel: { en: "Select a system in the table to see its detail and write its client update.", ro: "Alege un sistem din tabel pentru detalii și pentru raportul către client.", ru: "Выберите систему в таблице, чтобы увидеть детали и отчёт клиенту.", uk: "Виберіть систему в таблиці, щоб побачити деталі та звіт клієнту." },
   msgLang: { en: "Message language", ro: "Limba mesajului", ru: "Язык сообщения", uk: "Мова повідомлення" },
   copy: { en: "Copy", ro: "Copiază", ru: "Копировать", uk: "Копіювати" },
+  copyFail: { en: "Could not copy. Select the text and copy it.", ro: "Nu s-a putut copia. Selectează textul și copiază-l.", ru: "Не удалось скопировать. Выделите текст и скопируйте.", uk: "Не вдалося скопіювати. Виділіть текст і скопіюйте." },
   copied: { en: "Message copied", ro: "Mesaj copiat", ru: "Сообщение скопировано", uk: "Повідомлення скопійовано" },
   whyPhone: {
     en: "Sent from your own phone, so it lands as a message from the people who installed the system, not a no-reply email.",
@@ -339,7 +341,7 @@ export default function MonitoringPage() {
 }
 
 function FleetMonitoring() {
-  const { EUR, NUM } = useFmt();
+  const { MONEY, NUM } = useFmt();
   const lang = useLang();
   const t = (o) => tx(o, lang);
   const params = useSearchParams();
@@ -359,7 +361,7 @@ function FleetMonitoring() {
   // This year's sunshine at each site, so a cloudy month is judged against
   // the sky it had (fleet-data.js). The fleet shows against the plain P50
   // until it arrives, and stays that way if the lookup fails.
-  const sunByJob = useSunFactors(hydrated ? jobs : [], now.getFullYear());
+  const sunByJob = useSunFactors(hydrated ? jobs : [], readingYear(now));
   // Readings live in their own localStorage keys, so the job list is the only
   // React state they hang off: loading/removing the sample fleet changes
   // `jobs`, a reading edited in the workspace remounts this page, and a portal
@@ -416,7 +418,7 @@ function FleetMonitoring() {
   async function loadSample() {
     setLoadingSample(true);
     const existing = new Set(jobs.map((j) => j.id));
-    const sun = await fetchSunFactors(sampleSitePoints(existing), now.getFullYear());
+    const sun = await fetchSunFactors(sampleSitePoints(existing), readingYear(now));
     const added = buildSampleFleet(existing, now, sun);
     if (added.length) addJobs(added);
     setLoadingSample(false);
@@ -449,8 +451,8 @@ function FleetMonitoring() {
 
   const message = sel ? clientMessage(sel, selLang) : "";
   function copyMessage() {
-    try { navigator.clipboard?.writeText(message); } catch { /* clipboard blocked */ }
-    fire(t(T.copied));
+    // said only once it is really on the clipboard
+    Promise.resolve(navigator.clipboard ? navigator.clipboard.writeText(message) : Promise.reject()).then(() => fire(t(T.copied)), () => fire(t(T.copyFail)));
   }
 
   if (!hydrated) return null;
@@ -472,7 +474,8 @@ function FleetMonitoring() {
           <h2>{t(T.emptyTitle)}</h2>
           <p>{t(T.emptyBody)}</p>
           <div className="mn-empty-cta">
-            <button className="btn primary sm" onClick={loadSample} disabled={loadingSample} aria-busy={loadingSample}>{t(loadingSample ? T.loadingSample : T.loadSample)}</button>
+            {/* invented systems and readings are for the demo, not for a real fleet */}
+            {workspace().demo && <button className="btn primary sm" onClick={loadSample} disabled={loadingSample} aria-busy={loadingSample}>{t(loadingSample ? T.loadingSample : T.loadSample)}</button>}
             <Link href={PREVIEW_BASE} className="btn ghost sm">{t(T.goJobs)}</Link>
           </div>
         </div>
@@ -484,9 +487,9 @@ function FleetMonitoring() {
               <b>{pct(stats.ratio, lang)}</b><span>{t(stats.weather ? T.k_ratioSun : T.k_ratio)}</span>
             </div>
             <div className="pv-metric"><b>{NUM(stats.mwh, 1)} MWh</b><span>{t(T.k_energy)}</span></div>
-            <div className="pv-metric good"><b>{EUR(stats.saved)}</b><span>{t(T.k_saved)}</span></div>
+            <div className="pv-metric good"><b>{MONEY(stats.saved)}</b><span>{t(T.k_saved)}</span></div>
             <div className={"pv-metric" + (stats.attention ? " warn" : " good")}><b>{stats.attention}</b><span>{t(T.k_attention)}</span></div>
-            <div className={"pv-metric" + (stats.lost > 0 ? " warn" : "")}><b>{EUR(stats.lost)}</b><span>{t(stats.weather ? T.k_lostSun : T.k_lost)}</span></div>
+            <div className={"pv-metric" + (stats.lost > 0 ? " warn" : "")}><b>{MONEY(stats.lost)}</b><span>{t(stats.weather ? T.k_lostSun : T.k_lost)}</span></div>
           </div>
 
           <section className="mn-section">
@@ -503,8 +506,8 @@ function FleetMonitoring() {
                     <article key={row.job.id} className="mn-card">
                       <header className="mn-card-top">
                         <span className={stageClass(st.chip)}>{tx(st.label, lang)}</span>
-                        <span className="mn-card-who"><b>{row.job.name}</b>, {place(row.job)}, {NUM(+row.job.kw, 1)} kW</span>
-                        {row.lostEur > 0 && <span className="mn-card-lost">−{EUR(row.lostEur)}</span>}
+                        <span className="mn-card-who"><b>{jobName(row.job, lang)}</b>, {[place(row.job), `${NUM(+row.job.kw, 1)} kW`].filter(Boolean).join(", ")}</span>
+                        {row.lostEur > 0 && <span className="mn-card-lost">−{MONEY(row.lostEur)}</span>}
                       </header>
                       <h3 className="mn-card-head">{ex.head}</h3>
                       <p className="mn-card-detail">{ex.detail}</p>
@@ -561,8 +564,8 @@ function FleetMonitoring() {
                           aria-selected={row.job.id === selId}>
                           <td>
                             <div className="mn-sys">
-                              <b>{row.job.name}{isSample(row.job) && <em>{t(T.sample)}</em>}</b>
-                              <span>{place(row.job)}, {row.job.market}</span>
+                              <b>{jobName(row.job, lang)}{isSample(row.job) && <em>{t(T.sample)}</em>}</b>
+                              <span>{[place(row.job), row.job.market].filter(Boolean).join(", ")}</span>
                             </div>
                           </td>
                           <td className="num">{NUM(+row.job.kw, 1)}</td>
@@ -588,7 +591,7 @@ function FleetMonitoring() {
                 <div className="pv-panel">
                   <div className="mn-det-head">
                     <div>
-                      <h2 className="mn-det-name">{sel.job.name}</h2>
+                      <h2 className="mn-det-name">{jobName(sel.job, lang)}</h2>
                       <p className="mn-det-sub">
                         {[sel.job.address, `${NUM(+sel.job.kw, 1)} kWp`, +sel.job.batteryKwh > 0 ? `${sel.job.batteryKwh} kWh` : null].filter(Boolean).join(", ")}
                       </p>
@@ -630,15 +633,15 @@ function FleetMonitoring() {
                   <div className="mn-msg-lang">
                     <span>{t(T.msgLang)}</span>
                     <div className="pv-seg">
-                      {[["ro", "RO"], ["ru", "RU"], ["en", "EN"]].map(([k, l]) => (
+                      {[["ro", "RO"], ["ru", "RU"], ["en", "EN"], ["uk", "UK"]].map(([k, l]) => (
                         <button key={k} className={selLang === k ? "on" : ""} onClick={() => setMsgLang(k)}>{l}</button>
                       ))}
                     </div>
                   </div>
                   <div className="mn-phone">
                     <div className="mn-phone-bar">
-                      <span className="mn-avatar">{sel.job.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>
-                      <b>{sel.job.name}</b>
+                      <span className="mn-avatar">{jobName(sel.job, lang).split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>
+                      <b>{jobName(sel.job, lang)}</b>
                     </div>
                     <div className="mn-bubble" lang={selLang}>{message}</div>
                   </div>

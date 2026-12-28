@@ -219,6 +219,8 @@ export default function AddressField({
         .af-inputrow input{flex:1;padding-right:106px}
         .af-mode{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;
           letter-spacing:.02em;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+        /* on a phone the badge covered the end of the address */
+        @media(max-width:560px){.af-mode{display:none}.af-inputrow input{padding-right:12px}}
         .af-mode.demo{background:var(--amber-tint);color:var(--amber-ink)}
         .af-mode.live{background:var(--green-tint);color:var(--green)}
         .af-drop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;background:var(--paper-2);

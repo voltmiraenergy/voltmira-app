@@ -32,10 +32,9 @@ function compatCount(p) {
 }
 
 export default function ProductCard({
-  p, lang, supplierName, isAdded, addPending, onAdd, onOpenDetail,
+  p, lang, isAdded, addPending, onAdd, onOpenDetail,
   compareEnabled, isCompared, compareFull, onToggleCompare,
 }) {
-  const inStock = p.stock > 0;
   const compat = compatCount(p);
 
   return (
@@ -69,13 +68,6 @@ export default function ProductCard({
               : t(p.kind === "panel" ? "cat_sup_compat_inv" : "cat_sup_compat_panel", lang, { n: compat.n, of: compat.of })}
           </span>
         )}
-        <div className="supbrowser-stockrow">
-          <span className={"cat-stock " + (inStock ? "ok" : "low")}>
-            {inStock ? t("cat_sup_instock", lang, { n: p.stock }) : t("cat_sup_order", lang)}
-          </span>
-          {p.leadDays > 0 && <span className="supbrowser-lead">{t("cat_sup_days", lang, { n: p.leadDays })}</span>}
-        </div>
-        <span className="supbrowser-supname">{supplierName}</span>
         <div className="cat-foot">
           <span className="cat-price">€{Math.round(p.price ?? p.eurPerKw).toLocaleString(LOC[lang] || LOC.en)}<small>{t("cat_price_each", lang)}</small></span>
           <button type="button" className={"btn sm " + (isAdded ? "ghost" : "primary")} style={{ marginLeft: "auto" }}

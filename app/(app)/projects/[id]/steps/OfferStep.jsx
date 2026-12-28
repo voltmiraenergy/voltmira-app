@@ -13,7 +13,8 @@ import { st } from "./text.js";
 export default function OfferStep({ c }) {
   const {
     lang, tr, p, initial, isMD, cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia,
-    sendingVia, histTick, rail, jobTab, jobCards, sent,
+    sendingVia, makingOffer, histTick, rail, jobTab, jobCards, sent,
+    behindText, refreshProposal, refreshing, refreshMsg,
   } = c;
   const noAddress = !String(p.address || "").trim() && p.lat == null;
   return (
@@ -28,9 +29,17 @@ export default function OfferStep({ c }) {
         </p>
         {/* a quote with no address shows the client no picture of their house from above */}
         {noAddress && <p className="warn-card" role="note">{tr("offer_site_hint")}</p>}
+        {/* the quote changed after it was sent: what the client still reads, and the way to send the new version */}
+        {behindText && (
+          <div className="warn-card" role="status">
+            <p style={{ margin: 0 }}>{behindText}</p>
+            <button type="button" className="btn amber sm" style={{ marginTop: 8 }} disabled={refreshing} onClick={refreshProposal}>{refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}</button>
+          </div>
+        )}
+        {refreshMsg && <p className={"email-msg " + (refreshMsg.ok ? "ok" : "")} role="status">{refreshMsg.text}</p>}
         <div className="qs-offer-acts">
           <button type="button" className="btn ghost" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
-          <button type="button" className="btn amber" onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
+          <button type="button" className="btn amber" onClick={makeProposal} disabled={makingOffer} aria-busy={makingOffer}><Qi d="link" w={2.2} />{st("send", lang)}</button>
           <button type="button" className="btn ghost qb-send-viber" disabled={!!sendingVia} onClick={() => sendVia("viber")} title={tr("send_viber_t")}>{sendingVia === "viber" ? "..." : "Viber"}</button>
           <button type="button" className="btn ghost qb-send-wa" disabled={!!sendingVia} onClick={() => sendVia("wa")} title={tr("send_wa_t")}>{sendingVia === "wa" ? "..." : "WhatsApp"}</button>
         </div>

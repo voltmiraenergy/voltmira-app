@@ -14,6 +14,7 @@
 // (projects -> proposals -> proposal_events, leads, products, activity,
 // profiles). auth.users rows are outside that graph, so they're deleted
 // explicitly afterwards.
+import { removeWorkspaceFiles } from "../../../../lib/workspaceFiles.js";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isDemoEmail } from "../../../../lib/demo.js";
@@ -69,7 +70,7 @@ export async function GET(req) {
   for (const id of companies) {
     const { error } = await admin.from("companies").delete().eq("id", id);
     if (error) failures.push({ company: id, error: error.message });
-    else deletedCompanies++;
+    else { deletedCompanies++; await removeWorkspaceFiles(admin.storage, id); }
   }
   // Delete the auth users regardless of company outcome — an orphaned demo user
   // with no company would otherwise never be collected on a later run.

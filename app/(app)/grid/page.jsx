@@ -105,7 +105,7 @@ export default async function GridPage(props) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={r.overdue ? "is-late" : ""}>
-                    <td><Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link>{r.exception && <small className="gdx-exc">{G("go_exception")}</small>}</td>
+                    <td><Link href={`/projects/${r.projectId}`} className="gdx-who">{r.client || "?"}</Link><small className="gdx-op-m">{OPERATORS[r.operator]?.short || r.operator}</small>{r.exception && <small className="gdx-exc">{G("go_exception")}</small>}</td>
                     <td>{OPERATORS[r.operator]?.short || r.operator}</td>
                     <td><span className={tagClass(GRID_TONE[r.status])}>{xt("gs_st_" + r.status, lang)}</span><small>{day(r.since)}</small></td>
                     <td className="num">

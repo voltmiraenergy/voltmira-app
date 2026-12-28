@@ -8,6 +8,8 @@ import { setInstallStep } from "../../../../lib/actions.js";
 import { queueAction } from "../../../../lib/offlineQueue.js";
 import { isNetworkError } from "../../../../lib/offline.js";
 import { t } from "../../../../lib/i18n.js";
+import { mdDayKey, fmtDate } from "../../../../lib/tz.js";
+import { LOCALE } from "../../../../lib/relTime.js";
 import { Check } from "lucide-react";
 
 const STEPS = ["deposit", "permit", "order", "install", "grid", "commission"];
@@ -25,7 +27,7 @@ export default function InstallChecklist({ projectId, initial = {}, lang }) {
     // nothing had been saved — and only find out on the next page load.
     setProg(p => {
       const n = { ...p };
-      if (done) n[step] = new Date().toISOString().slice(0, 10); else delete n[step];
+      if (done) n[step] = mdDayKey(Date.now()); else delete n[step];
       return n;
     });
     start(async () => {
@@ -44,6 +46,8 @@ export default function InstallChecklist({ projectId, initial = {}, lang }) {
     });
   };
 
+  // "2026-12-14" as a day people read, in the page's language
+  const day = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d)) ? fmtDate(String(d).slice(0, 10) + "T12:00:00Z", LOCALE[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric" }) : String(d));
   const doneCount = STEPS.filter(s => prog[s]).length;
 
   return (
@@ -85,7 +89,7 @@ export default function InstallChecklist({ projectId, initial = {}, lang }) {
                 color: date ? "var(--ink)" : "var(--ink-soft,#2B4438)" }}>
                 {t("inst_" + step, lang)}
               </span>
-              {date && <span style={{ fontFamily: "var(--font-m,monospace)", fontSize: 11.5, color: "var(--muted)" }}>{date}</span>}
+              {date && <span style={{ fontFamily: "var(--font-m,monospace)", fontSize: 11.5, color: "var(--muted)" }}>{day(date)}</span>}
             </button>
           );
         })}

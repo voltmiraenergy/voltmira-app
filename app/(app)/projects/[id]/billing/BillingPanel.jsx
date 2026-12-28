@@ -7,16 +7,18 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { xt, efReason } from "../../../../../lib/integrationText.js";
+import { mdDayKey } from "../../../../../lib/tz.js";
 
-const today = () => new Date().toISOString().slice(0, 10);
+// the Chișinău day, as every date in the app: by UTC it is still yesterday until two at night
+const today = () => mdDayKey(Date.now());
 const newKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-export default function BillingPanel({ lang, loc, projectId, title, invoiceNo, currency, grossMinor, clientIsCompany, buyerIdno: savedIdno, problems, attempts, payments, summary, mock, needsDb }) {
+export default function BillingPanel({ lang, loc, projectId, title, invoiceNo, currency, grossMinor, clientIsCompany, buyerIdno: savedIdno, problems, attempts, payments, summary, mock, needsDb, staged = "" }) {
   const router = useRouter();
   const id = useId();
   const T = (k, v) => xt(k, lang, v);
   const money = (minor, cur = currency) => new Intl.NumberFormat(loc, { style: "currency", currency: cur, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((Number(minor) || 0) / 100);
-  const day = (d) => new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", year: "numeric" }).format(new Date(d));
+  const day = (d) => new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Chisinau" }).format(new Date(d));
 
   // ---- e-Factura
   const last = attempts[0] || null;
@@ -77,7 +79,7 @@ export default function BillingPanel({ lang, loc, projectId, title, invoiceNo, c
       <header className="dx-head">
         <div className="dx-hello">
           <h1>{T("bl_title", { title })}</h1>
-          <p className="dx-summary">{invoiceNo ? T("bl_sub", { no: invoiceNo, total: money(grossMinor) }) : T("bl_no_number")}</p>
+          <p className="dx-summary">{invoiceNo ? T("bl_sub", { no: invoiceNo, total: money(grossMinor) }) : staged ? T("bl_staged", { no: staged, total: money(grossMinor) }) : T("bl_no_number")}</p>
         </div>
         <Link className="btn ghost sm" href={`/projects/${projectId}/invoice`} target="_blank" rel="noopener noreferrer">{T("bl_open_invoice")}</Link>
       </header>

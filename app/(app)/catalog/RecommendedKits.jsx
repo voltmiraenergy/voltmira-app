@@ -3,10 +3,10 @@
 // auto-assembled by lib/kitTiers.js from the SAME sizing logic already behind
 // the BOM auto-fill button (lib/supplierCatalog.js's autoBom()) — nothing
 // here invents a new recommendation engine. "Add all N items" calls the
-// exact same addProduct() the manual form and the supplier browser use, once
-// per BOM line; nothing bypasses that path.
+// same checks as the manual form, all lines in one save (lib/actions.js
+// bulkAddProducts), so a kit is never added by half.
 import { useMemo, useState, useTransition } from "react";
-import { addProduct } from "../../../lib/actions.js";
+import { bulkAddProducts } from "../../../lib/actions.js";
 import { recommendedKits } from "../../../lib/kitTiers.js";
 import { kindLabel, bomLineText } from "../../../lib/quoteAnalysis.js";
 import { t } from "../../../lib/i18n.js";
@@ -24,28 +24,28 @@ export default function RecommendedKits({ lang, onAdded }) {
   const [pending, start] = useTransition();
   const [addingId, setAddingId] = useState(null);
   const [added, setAdded] = useState(() => new Set());
+  const [failed, setFailed] = useState(false);
 
   function addKit(kit) {
     if (added.has(kit.id) || pending) return;
-    setAddingId(kit.id);
+    setAddingId(kit.id); setFailed(false);
     start(() =>
-      Promise.all(kit.bom.map((l) =>
-        addProduct({
+      bulkAddProducts(kit.bom.map((l) => ({
           kind: l.kind, brand: l.brand, model: l.model, spec: l.spec,
           unit_price: Math.round(l.unit_price), image_url: "",
           track_stock: false, stock: "",
-        })
-      )).then((rows) => {
+      }))).then((rows) => {
+        if (!rows?.length) throw new Error("not_saved");
         rows.forEach((row) => { if (row) onAdded(row); });
         setAdded((s) => new Set([...s, kit.id]));
-        setAddingId(null);
-      })
+      }).catch(() => setFailed(true)).finally(() => setAddingId(null))
     );
   }
 
   return (
     <div className="cat-kits">
       <p className="cat-sub">{t("cat_kit_sub", lang)}</p>
+      {failed && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
       <div className="cat-kits-grid">
         {kits.map((kit) => {
           const battLine = kit.bom.find((l) => l.kind === "battery");

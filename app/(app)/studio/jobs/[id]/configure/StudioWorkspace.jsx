@@ -12,12 +12,13 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { AlertTriangle, MapPin, Zap, Sun } from "lucide-react";
 import { PREVIEW_BASE } from "../../../features.js";
 import {
-  useLang, tx, useStudioJobs, engineSettings, systemFor, jobCostEur, stringSizing, useFmt,
+  useLang, tx, useStudioJobs, systemFor, jobCostEur, useFmt, workspace, jobName,
 } from "../../../studio-kit.jsx";
-import { quote, effectiveYield } from "../../../_engine.js";
+import { quote, defaultEngineSettings } from "../../../_engine.js";
+import { jobInput, jobYield } from "../../../../../../lib/studioJob.js";
+import { systemLayout } from "../../../../../../lib/studioSystem.js";
 import LiveEngineSidebar from "./LiveEngineSidebar.jsx";
 import WizardSteps, { JobJourney, STEPS } from "./WizardSteps.jsx";
-import { NEW_JOB } from "../../../jobs-data.js";
 
 export default function StudioWorkspace({ jobId }) {
   const { NUM } = useFmt();
@@ -44,21 +45,12 @@ export default function StudioWorkspace({ jobId }) {
   const derived = useMemo(() => {
     if (!job) return null;
     const sys = systemFor(job);
-    const E = engineSettings();
-    const project = {
-      market: job.market, kw: +job.kw || 0, price: +job.price || 0.185,
-      cons: +job.cons || 0, batt: (+job.batteryKwh || 0) > 0, battKwh: +job.batteryKwh || 0,
-      yieldOverride: effectiveYield(job),
-    };
-    const results = quote(project, E);
-    const strings = stringSizing(+job.kw || 0, sys.panel);
-    const vocExceeds = !!job.inverterId && strings.vocCold > sys.inverter.maxDcV;
-    return {
-      sys, E, project, results,
-      costEur: jobCostEur(job),
-      annualKwh: effectiveYield(job) * (+job.kw || 0),
-      strings, vocExceeds,
-    };
+    const ws = workspace(), E = ws.engine || defaultEngineSettings();
+    // a linked job is worth what its quote says, so its payback is worked out on that price too
+    const costEur = jobCostEur(job), linked = !!ws.quotes[job.projectId]?.cost;
+    const results = quote({ ...jobInput(job, ws), ...(linked ? { costOverride: costEur, bomHasBattery: true } : {}) }, E);
+    const layout = systemLayout({ ...job, phases: job.phases === 3 ? 3 : 1 }, sys);
+    return { sys, results, costEur, annualKwh: jobYield(job, ws) * (+job.kw || 0), layout, hasUse: +job.cons > 0 };
   }, [job]);
 
   const patch = (p) => job && updateJob(job.id, p);
@@ -84,17 +76,17 @@ export default function StudioWorkspace({ jobId }) {
         <nav className="ws-crumbs" aria-label={t({ en: "Where you are", ro: "Unde ești", ru: "Где вы", uk: "Де ви" })}>
           <Link href={PREVIEW_BASE}>{t({ en: "Workshop", ro: "Atelier", ru: "Мастерская", uk: "Майстерня" })}</Link>
           <span aria-hidden="true">›</span>
-          <Link href={`${PREVIEW_BASE}/jobs/${job.id}`}>{job.name || t(NEW_JOB)}</Link>
+          <Link href={`${PREVIEW_BASE}/jobs/${job.id}`}>{jobName(job, lang)}</Link>
           <span aria-hidden="true">›</span>
           {/* the step's name only: the journey card below counts the steps done */}
           <span aria-current="page">{t(STEPS[step]?.label || STEPS[0].label)}</span>
         </nav>
         <header className="ws-head">
           <div className="ws-head-tx">
-            <h1>{job.name || t(NEW_JOB)}</h1>
+            <h1>{jobName(job, lang)}</h1>
             <div className="ws-head-sub">
               {place && <span><MapPin size={14} aria-hidden="true" />{place}</span>}
-              <span><Zap size={14} aria-hidden="true" /><b>{(+job.kw || 0).toFixed(1)} kWp</b>{(+job.batteryKwh || 0) > 0 ? ` + ${job.batteryKwh} kWh` : ""}</span>
+              <span><Zap size={14} aria-hidden="true" /><b>{NUM(+job.kw || 0, 1)} kWp</b>{(+job.batteryKwh || 0) > 0 ? ` + ${NUM(+job.batteryKwh, 1)} kWh` : ""}</span>
               <span><Sun size={14} aria-hidden="true" /><b>{NUM(derived?.annualKwh || 0)} kWh</b>{t({ en: "a year", ro: "pe an", ru: "в год", uk: "на рік" })}</span>
             </div>
           </div>
@@ -104,7 +96,7 @@ export default function StudioWorkspace({ jobId }) {
       <JobJourney job={job} derived={derived} lang={lang} step={step} setStep={setStep} rev={rev} />
 
       <div className="ws-grid">
-        <WizardSteps job={job} patch={patch} derived={derived} lang={lang} step={step} setStep={setStep} touch={touch} />
+        <WizardSteps key={job.id} job={job} patch={patch} derived={derived} lang={lang} step={step} setStep={setStep} touch={touch} />
         <LiveEngineSidebar job={job} derived={derived} lang={lang} />
       </div>
     </div>

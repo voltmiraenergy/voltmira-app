@@ -1,9 +1,7 @@
 // app/(app)/studio/features.js — plain data for the Studio section (no JSX, so a
 // server component could import it too). Per-slug icons live in studio-kit.jsx.
 //
-// Every surface is a PREVIEW: it renders from local mock data and the shared
-// @voltmira/engine. Nothing writes to Supabase, calls an external API, or touches
-// the live product. The order below is the installer's own workflow, front to back.
+// The order below is the installer's own workflow, front to back.
 //
 //   name  — full title (Studio landing rows)
 //   nav   — short label (tab pills on a surface page)

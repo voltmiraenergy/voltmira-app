@@ -6,6 +6,7 @@
 // everything that writes.
 import { setLeadStatus, createProjectFromLead, setInstallStep, setGridFile, markProjectWon } from "../../../lib/actions.js";
 import { sendOffer } from "../../../lib/sendOffer.js";
+import { offerState } from "../../../lib/offerStateActions.js";
 import { mdDayKey } from "../../../lib/tz.js";
 
 /**
@@ -37,7 +38,9 @@ export async function runAction(a) {
       const code = await sendOffer(a.projectId);
       const url = `${window.location.origin}/p/${code}`;
       try { await navigator.clipboard?.writeText(url); } catch { /* the link is shown either way */ }
-      return { copied: url };
+      // the link is right but shows what was sent before the last edits: the row says so (lib/offerStateActions.js)
+      const s = await offerState(a.projectId).catch(() => null);
+      return { copied: url, old: !!s?.changes?.length };
     }
     case "portfolio":
       return { go: `/projects/${a.projectId}#portfolio` };

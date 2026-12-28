@@ -102,7 +102,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
   const now = requestTime();
   const F = offerFigures({ code: params.code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, fx, now });
   const { loc, fmt, nf, E, hz, bands, rowsE, lifeNet, mSave, loan, loanNet, kwU, kwhU, kwp, kwh, consEff, priceY, inflPct, battKwh, items, dc,
-    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, impKwh,
+    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, expPct, impKwh,
     parts, expPrice, validUntil, issuedOn, validTs, headline, vatRate, vatEur, sched, stageAmts, scope, wRows, opts } = F;
   const p = (k, v) => ppt(k, lang, v);
   const tr = (k, v) => t(k, lang, v);
@@ -466,7 +466,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
                   <div><dt>{p("q4_total")}</dt><dd>{fmt(q.cost)}</dd><dd className="po-sub">{vatRate > 0 ? p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) }) : p("q4_inv_h")}</dd></div>
                   <div><dt>{p("q4_mo")}</dt><dd>{fmt(mSave)}</dd><dd className="po-sub">{fmt(q.year1)} / {p("q4_y1")}</dd></div>
                   <div><dt>{p("q4_selfc")}</dt><dd className="po-m">{kwh(selfKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: selfPct })}</dd></div>
-                  <div><dt>{p("q4_exp")}</dt><dd className="po-m">{kwh(expKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: 100 - selfPct })}</dd></div>
+                  <div><dt>{p("q4_exp")}</dt><dd className="po-m">{kwh(expKwh)}</dd><dd className="po-sub">{p("q4_of_prod", { p: expPct })}</dd></div>
                   <div><dt>{p("q4_imp")}</dt><dd className="po-m">{consEff > 0 ? kwh(impKwh) : tbc}</dd>{consEff > 0 && <dd className="po-sub">{p("q4_of_use", { p: 100 - coverPct })}</dd>}</div>
                   <div><dt>{p("q4_payback")}</dt><dd>{yrsF(bands.expc.payback)}</dd><dd className="po-sub">{p("q4_expc")}</dd></div>
                 </dl>

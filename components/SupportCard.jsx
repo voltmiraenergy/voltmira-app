@@ -29,7 +29,7 @@ const prog = (id) => PROGRAMS.find((p) => p.id === id);
 // every document a programme may ask for, once each
 const DOCS = [...new Map(SUBSIDY_SEED.flatMap((p) => p.required_documents).map((d) => [d.id, d])).values()];
 
-export default function SupportCard({ projectId, lang = "en", market, costEur = 0, batteryEur = 0, vatRatePct = 0, fx = null, initialKind = null, initialProfile = null }) {
+export default function SupportCard({ projectId, lang = "en", market, costEur = 0, batteryEur = 0, vatRatePct = 0, fx = null, initialKind = null, initialProfile = null, onKind = null }) {
   const [kind, setKind] = useState(CLIENT_KINDS.includes(initialKind) ? initialKind : null);
   const [profile, setProfile] = useState(() => cleanClientProfile(initialProfile || {}));
   const [loan, setLoan] = useState(profile.loanMdl ? String(profile.loanMdl) : "");
@@ -54,6 +54,7 @@ export default function SupportCard({ projectId, lang = "en", market, costEur = 
   function pick(k) {
     if (k === kind) return;
     setKind(k);
+    onKind?.(k);
     setNote(null);
     start(async () => {
       try {

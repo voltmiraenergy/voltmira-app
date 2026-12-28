@@ -69,6 +69,9 @@ export default async function InvoicePage(props) {
   // the invoice's e-Factura status (billing page, docs/INTEGRATIONS.md): once
   // SFS has accepted it, its fiscal number prints on the proforma
   const { data: ef } = await sb.from("efactura_submissions").select("status, fiscal_number, provider").eq("project_id", p.id).order("attempt", { ascending: false }).limit(1).maybeSingle();
+  // billed in stages already (lib/milestones.js): a number drawn here is a second invoice for the same job, so the draft says so
+  const { data: stageRows } = issued ? { data: [] } : await sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at").eq("project_id", p.id);
+  const stageNos = (stageRows || []).filter((r) => r.invoice_no && (r.status === "issued" || r.status === "paid")).sort((a, b) => a.seq - b.seq).map((r) => r.invoice_no);
   // Decimals the way the client writes them ("6,0 kW" in Romanian), like the
   // amounts below: toFixed() printed "6.0" on a Romanian invoice.
   const dec = (n, d) => Number(n).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -138,7 +141,7 @@ export default async function InvoicePage(props) {
         {issued
           ? <p>{t("inv_issued_note", lang, { d: fmtDate(docDate.toISOString(), locale, { day: "numeric", month: "long", year: "numeric" }) })}</p>
           : <>
-              <p>{t("inv_issue_note", lang)}</p>
+              <p>{stageNos.length > 0 && <b style={{ display: "block", marginBottom: 4 }}>{t("inv_stages_note", lang, { n: stageNos.join(", ") })}</b>}{t("inv_issue_note", lang)}</p>
               <IssueInvoice projectId={params.id} deposit={depPct} lang={lang} />
             </>}
       </div>
@@ -253,7 +256,7 @@ export default async function InvoicePage(props) {
                   another number the client has to take on trust. */}
               {fxInfo.live && fxInfo.source
                 ? " " + t("inv_fx_src", lang, { s: fxInfo.source, d: fxInfo.asOf || "" })
-                : " " + t("inv_fx_static", lang)}
+                : " " + t(fxInfo.signed ? "inv_fx_signed" : "inv_fx_static", lang)}
             </div>
           )}
         </div>

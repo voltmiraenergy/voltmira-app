@@ -9,7 +9,7 @@ import { Qi, t3, curTxt } from "./shared.jsx";
 import { normCurrency } from "../../../../../lib/offerCurrency.js";
 
 export default function ClientStep({ c }) {
-  const { lang, tr, p, update, clientRef, pickAddress, openDesigner, initial, team, changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency } = c;
+  const { lang, tr, p, update, clientRef, pickAddress, typeAddress, openDesigner, initial, team, changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency } = c;
   const drawn = Array.isArray(p.siteDesign?.planes) && p.siteDesign.planes.length > 0;
   const noPin = p.lat == null || p.lon == null;
   return (
@@ -26,7 +26,7 @@ export default function ClientStep({ c }) {
         </div>
         <div className="field"><label>{tr("address")}</label>
           <AddressField lang={lang} value={p.address} lat={p.lat} lng={p.lon} mapSize={300}
-            onText={(s) => update({ address: s, lat: null, lon: null })} onPick={pickAddress} />
+            onText={typeAddress} onPick={pickAddress} />
         </div>
         {/* the roof drawn on the satellite picture (components/SiteDesigner.jsx) needs the pin; the photo is the offer's picture */}
         <div className="qb-tools">

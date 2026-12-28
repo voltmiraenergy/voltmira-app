@@ -172,8 +172,8 @@ not a bug to chase.
 ## Scenario 2 — Follow-up nurture
 
 **What it does**: once a day, Make.com asks your app for every proposal due
-a follow-up (day 3, 7, or 14 after it was sent, still unaccepted, only for
-companies that opted in), gets back REAL already-computed numbers for each
+a follow-up (day 3, 7 or 14 after it was sent unless the workspace chose other
+days, still unaccepted, only for companies that opted in), gets back REAL already-computed numbers for each
 one, writes ONE short phrased sentence per proposal from those numbers
 (never inventing anything), and hands that back to your app, which sends the
 actual branded email itself.

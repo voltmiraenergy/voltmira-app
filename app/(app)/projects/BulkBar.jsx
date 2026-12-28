@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../../../lib/i18n.js";
 
-export default function BulkBar({ lang }) {
+export default function BulkBar({ lang, canDelete = true }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -35,18 +35,19 @@ export default function BulkBar({ lang }) {
     document.querySelectorAll("input.bulk-id, input.sel-all").forEach(b => { b.checked = false; b.indeterminate = false; });
     setCount(0);
   }
+  const confirmWon = (e) => { if (!confirm(`${t("dx_won_q", lang)}\n\n${t("dx_won_p", lang)}`)) e.preventDefault(); };
   const confirmDelete = (e) => { if (!confirm(t("bulk_del_confirm", lang))) e.preventDefault(); };
 
   return (
     <div className="bulkbar" aria-live="polite">
       <span className="bb-lbl">{t("bulk_selected", lang, { n: count })}</span>
-      <button className="chip won" name="op" value="won" type="submit">{t("st_won", lang)}</button>
+      <button className="chip won" name="op" value="won" type="submit" onClick={confirmWon}>{t("st_won", lang)}</button>
       <button className="chip lost" name="op" value="lost" type="submit">{t("st_lost", lang)}</button>
       <button className="chip sent" name="op" value="sent" type="submit">{t("st_sent", lang)}</button>
       <button className="chip draft" name="op" value="draft" type="submit">{t("st_draft", lang)}</button>
       <button type="button" className="bb-clear" onClick={clear}>{t("bulk_clear", lang)}</button>
       <span className="spacer" />
-      <button className="btn sm danger" name="op" value="delete" type="submit" onClick={confirmDelete}>{t("bulk_delete", lang)}</button>
+      {canDelete && <button className="btn sm danger" name="op" value="delete" type="submit" onClick={confirmDelete}>{t("bulk_delete", lang)}</button>}
     </div>
   );
 }

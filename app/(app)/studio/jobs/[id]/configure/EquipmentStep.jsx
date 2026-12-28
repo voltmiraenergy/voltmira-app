@@ -9,6 +9,8 @@ import { emptyText } from "../../../../../../lib/emptyValue.js";
 import { AlertTriangle, CheckCircle2, XCircle, ArrowUpDown, PanelsTopLeft, Zap, BatteryFull, X } from "lucide-react";
 import { tx, PANELS, INVERTERS, BATTERIES, useFmt } from "../../../studio-kit.jsx";
 import Accordion from "./Accordion.jsx";
+import NumInput from "../../../../../../components/NumInput.jsx";
+import { layoutIssue, stringLine } from "./layoutText.js";
 
 function SortHeader({ label, active, dir, onClick, align }) {
   return (
@@ -58,7 +60,8 @@ function CategoryTable({ items, columns, selectedId, onPick, invalid, compare, o
           {sorted.map((item) => {
             const selected = item.id === selectedId;
             return (
-              <tr key={item.id} onClick={() => onPick(item)} className={selected ? "sel" : ""} aria-selected={selected}>
+              <tr key={item.id} onClick={() => onPick(item)} className={selected ? "sel" : ""} aria-selected={selected}
+                tabIndex={0} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onPick(item); } }}>
                 <td className="cb" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" checked={compare.has(item.id)} onChange={() => onToggleCompare(item.id)} aria-label={compareLabel} />
                 </td>
@@ -112,7 +115,7 @@ function ComparePanel({ items, fields, onClose, onRemove, t }) {
 }
 
 export default function EquipmentStep({ job, patch, derived, lang }) {
-  const { EUR } = useFmt();
+  const { MONEY, NUM } = useFmt();
   const t = (o) => tx(o, lang);
   const noInverter = !job.inverterId;
   const noPanel = !job.panelId;
@@ -137,23 +140,25 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
     if (!b) { patch({ batteryId: null, batteryKwh: 0 }); return; }
     patch({ batteryId: b.id, batteryKwh: b.kwh });
   }
+  // more than one unit of the battery chosen
+  const units = hasBattery && derived ? Math.max(1, Math.round((+job.batteryKwh || 0) / (derived.sys.battery.kwh || 1))) : 1;
 
   const panelCols = [
     { key: "watt", label: t({ en: "Model", ro: "Model", ru: "Модель", uk: "Модель" }), format: (v, it) => `${it.brand} ${v}W` },
     { key: "voc", label: "Voc", align: "right", format: (v) => `${v}V` },
     { key: "eff", label: t({ en: "Eff.", ro: "Rand.", ru: "КПД", uk: "ККД" }), align: "right", format: (v) => `${v}%` },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => MONEY(v) },
   ];
   const inverterCols = [
     { key: "kw", label: t({ en: "Model", ro: "Model", ru: "Модель", uk: "Модель" }), format: (v, it) => `${it.brand} ${v}kW` },
     { key: "type", label: t({ en: "Type", ro: "Tip", ru: "Тип", uk: "Тип" }) },
     { key: "maxDcV", label: t({ en: "Max DC", ro: "DC max", ru: "Макс. DC", uk: "Макс. DC" }), align: "right", format: (v) => `${v}V` },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => MONEY(v) },
   ];
   const batteryCols = [
     { key: "kwh", label: t({ en: "Model", ro: "Model", ru: "Модель", uk: "Модель" }), format: (v, it) => `${it.brand} ${v}kWh` },
     { key: "chem", label: t({ en: "Chemistry", ro: "Chimie", ru: "Химия", uk: "Хімія" }) },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), align: "right", format: (v) => MONEY(v) },
   ];
 
   const panelCompareFields = [
@@ -162,7 +167,7 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
     { key: "eff", label: t({ en: "Efficiency", ro: "Randament", ru: "КПД", uk: "ККД" }), format: (v) => `${v}%` },
     { key: "tempCoeff", label: t({ en: "Temp. coeff.", ro: "Coef. temp.", ru: "Темп. коэф.", uk: "Темп. коеф." }), format: (v) => `${v}%/°C` },
     { key: "warrantyYears", label: t({ en: "Warranty", ro: "Garanție", ru: "Гарантия", uk: "Гарантія" }), format: (v) => `${v} ${t({ en: "yrs", ro: "ani", ru: "лет", uk: "р." })}` },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => MONEY(v) },
   ];
   const inverterCompareFields = [
     { key: "kw", label: "kW", format: (v) => `${v}kW` },
@@ -171,14 +176,14 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
     { key: "maxDcV", label: t({ en: "Max DC voltage", ro: "Tensiune DC max", ru: "Макс. напряжение DC", uk: "Макс. напруга DC" }), format: (v) => `${v}V` },
     { key: "maxEfficiencyPct", label: t({ en: "Peak efficiency", ro: "Randament maxim", ru: "Пиковый КПД", uk: "Піковий ККД" }), format: (v) => (v == null ? emptyText(lang) : `${v}%`) },
     { key: "warrantyYears", label: t({ en: "Warranty", ro: "Garanție", ru: "Гарантия", uk: "Гарантія" }), format: (v) => `${v} ${t({ en: "yrs", ro: "ani", ru: "лет", uk: "р." })}` },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => MONEY(v) },
   ];
   const batteryCompareFields = [
     { key: "kwh", label: "kWh" },
     { key: "chem", label: t({ en: "Chemistry", ro: "Chimie", ru: "Химия", uk: "Хімія" }) },
     { key: "cycles", label: t({ en: "Cycle life", ro: "Durată de viață", ru: "Ресурс циклов", uk: "Ресурс циклів" }) },
     { key: "warrantyYears", label: t({ en: "Warranty", ro: "Garanție", ru: "Гарантия", uk: "Гарантія" }), format: (v) => `${v} ${t({ en: "yrs", ro: "ani", ru: "лет", uk: "р." })}` },
-    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => EUR(v) },
+    { key: "price", label: t({ en: "Price", ro: "Preț", ru: "Цена", uk: "Ціна" }), format: (v) => MONEY(v) },
   ];
 
   const comparedPanels = PANELS.filter((p) => comparePanels.has(p.id));
@@ -187,14 +192,15 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
 
   const compareLabel = t({ en: "Compare", ro: "Compară", ru: "Сравнить", uk: "Порівняти" });
   const sys = derived?.sys;
+  const issue = noInverter || !derived ? null : layoutIssue(derived.layout, derived.sys, job, lang);
   return (
     <>
       {noInverter ? (
         <div className="ws-note err"><XCircle size={16} aria-hidden="true" /><div><b>{t({ en: "No inverter chosen yet.", ro: "Niciun invertor ales încă.", ru: "Инвертор ещё не выбран.", uk: "Інвертор ще не вибрано." })}</b> {t({ en: "Pick one below; the string-voltage check and the annex need it.", ro: "Alege unul mai jos; verificarea tensiunii și anexa au nevoie de el.", ru: "Выберите ниже; он нужен для проверки напряжения и приложения.", uk: "Виберіть нижче; він потрібен для перевірки напруги та додатка." })}</div></div>
-      ) : derived?.vocExceeds ? (
-        <div className="ws-note warn"><AlertTriangle size={16} aria-hidden="true" /><div><b>{t({ en: "String voltage is above this inverter's limit.", ro: "Tensiunea șirului depășește limita invertorului.", ru: "Напряжение цепочки выше предела инвертора.", uk: "Напруга стрінга перевищує межу інвертора." })}</b> {t({ en: "Choose an inverter with a higher DC input, or fewer panels per string.", ro: "Alege un invertor cu intrare DC mai mare sau mai puține panouri pe șir.", ru: "Выберите инвертор с большим DC-входом или меньше панелей в цепочке.", uk: "Виберіть інвертор із більшим DC-входом або менше панелей у стрінгу." })}</div></div>
+      ) : issue ? (
+        <div className="ws-note warn"><AlertTriangle size={16} aria-hidden="true" /><div><b>{issue.title}.</b> {issue.text}</div></div>
       ) : (
-        <div className="ws-note ok"><CheckCircle2 size={16} aria-hidden="true" /><div><b>{t({ en: "These parts work together.", ro: "Aceste componente merg împreună.", ru: "Эти компоненты совместимы.", uk: "Ці компоненти сумісні." })}</b> {t({ en: "String voltage is within the inverter's limit.", ro: "Tensiunea șirului e în limita invertorului.", ru: "Напряжение цепочки в пределах инвертора.", uk: "Напруга стрінга в межах інвертора." })}</div></div>
+        <div className="ws-note ok"><CheckCircle2 size={16} aria-hidden="true" /><div><b>{t({ en: "These parts work together.", ro: "Aceste componente merg împreună.", ru: "Эти компоненты совместимы.", uk: "Ці компоненти сумісні." })}</b> {stringLine(derived.layout, lang)}{derived.layout.inverters > 1 ? `, ${derived.layout.inverters} ${t({ en: "inverters", ro: "invertoare", ru: "инвертора", uk: "інвертори" })}` : ""}</div></div>
       )}
 
       <Accordion title={t({ en: "Panels", ro: "Panouri", ru: "Панели", uk: "Панелі" })} icon={PanelsTopLeft}
@@ -218,10 +224,18 @@ export default function EquipmentStep({ job, patch, derived, lang }) {
       </Accordion>
 
       <Accordion title={t({ en: "Battery", ro: "Baterie", ru: "Батарея", uk: "Батарея" })} icon={BatteryFull}
-        aside={hasBattery && sys ? `${sys.battery.brand} ${job.batteryKwh} kWh` : t({ en: "None", ro: "Fără", ru: "Нет", uk: "Немає" })}>
+        aside={hasBattery && sys ? `${sys.battery.brand} ${NUM(+job.batteryKwh, 1)} kWh` : t({ en: "None", ro: "Fără", ru: "Нет", uk: "Немає" })}>
         <button type="button" onClick={() => pickBattery(null)} className={"ws-choice" + (!hasBattery ? " on" : "")}>
           {t({ en: "No battery", ro: "Fără baterie", ru: "Без батареи", uk: "Без батареї" })}
         </button>
+        {hasBattery && derived && (
+          <div className="ws-row">
+            <label className="ws-label" htmlFor="ws-batt-n" style={{ margin: 0 }}>{t({ en: "Units", ro: "Bucăți", ru: "Штук", uk: "Штук" })}</label>
+            <NumInput id="ws-batt-n" className="ws-input" style={{ width: 80 }} min={1} max={40} step={1} value={units}
+              onValue={(n) => patch({ batteryKwh: +(Math.round(n) * derived.sys.battery.kwh).toFixed(2) })} />
+            <span className="ws-sec-note" style={{ margin: 0 }}>{NUM(+job.batteryKwh, 1)} kWh</span>
+          </div>
+        )}
         <CategoryTable items={BATTERIES} columns={batteryCols} selectedId={hasBattery ? job.batteryId : null} invalid={false} compareLabel={compareLabel}
           onPick={pickBattery} compare={compareBatteries} onToggleCompare={toggle(setCompareBatteries)} />
         {comparedBatteries.length >= 2 && (

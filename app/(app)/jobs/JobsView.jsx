@@ -12,7 +12,8 @@ import { VISIT_KINDS, visitsByDay, mondayOf } from "../../../lib/crewVisits.js";
 import { jt } from "../../../lib/jobText.js";
 import { dayKeyOf, fmtDate, fmtTime } from "../../../lib/tz.js";
 import { moveJob, saveVisit, deleteVisit, saveCrew } from "../../../lib/jobActions.js";
-import { pt } from "../../../lib/payText.js";
+import { pt, money } from "../../../lib/payText.js";
+import { reached } from "../../../lib/milestones.js";
 import CashView from "./CashView.jsx";
 
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
@@ -40,10 +41,20 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
 
   async function move(id, column) {
     const before = projects;
-    setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: moveTo(p.install_progress, column, data.today, p.market) } : p)));
+    const job = projects.find((p) => p.id === id);
+    if (!job) return;
+    const next = moveTo(job.install_progress, column, data.today, job.market);
+    // a step reached issues the client's invoice for its stage, with a number and reminders, and that cannot be taken back: say it first
+    const due = (cash?.rows || []).filter((r) => r.projectId === id && r.state === "planned" && reached(r.trigger, { won: true, progress: next }));
+    if (due.length && !window.confirm(J("move_inv_q", { col: J("col_" + column), list: due.map((r) => money(r.amount_minor, r.currency, lang)).join(", ") }))) return;
+    setMsg("");
+    setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: next } : p)));
     const r = await moveJob(id, column).catch(() => ({ ok: false }));
     if (!r.ok) { setProjects(before); setMsg(J("e_move")); }
-    else setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: r.install_progress } : p)));
+    else {
+      setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, install_progress: r.install_progress } : p)));
+      if (due.length) router.refresh();   // the payments tab shows the invoice just issued
+    }
   }
   const goWeek = (monday) => { router.push(`/jobs?view=week&week=${monday}`); };
   const pick = (t) => { setTab(t); window.history.replaceState(null, "", t === "week" ? `/jobs?view=week&week=${data.monday}` : t === "cash" ? "/jobs?view=cash" : "/jobs"); };
@@ -174,7 +185,8 @@ export default function JobsView({ data, cash = null, tab: tab0 }) {
 }
 
 function blankVisit(data) {
-  return { id: null, project_id: data?.visitJobs?.[0]?.id || "", crew_id: (data?.crews || []).find((c) => c.active)?.id || "", kind: "install", day: data?.today || "", from: "08:00", to: "16:00", note: "", notify_client: true };
+  // no job picked for you: the first on the list used to be, and a quick save emailed that client about a visit that was not theirs
+  return { id: null, project_id: "", crew_id: (data?.crews || []).find((c) => c.active)?.id || "", kind: "install", day: data?.today || "", from: "08:00", to: "16:00", note: "", notify_client: true };
 }
 function toForm(v) {
   const hm = (iso) => fmtTime(iso, "ro-RO");
@@ -188,7 +200,8 @@ function VisitDialog({ lang, form: f0, data, crewById, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [clash, setClash] = useState(null);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  // another time or crew is checked again: the warning, and its "save anyway", were about the old one
+  const set = (k) => (e) => { setClash(null); setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }); };
   const jobs = data?.visitJobs || [];
 
   async function save(force = false) {
@@ -205,10 +218,11 @@ function VisitDialog({ lang, form: f0, data, crewById, onClose, onSaved }) {
     setErr(field === "project" ? J("e_project") : field === "crew" ? J("e_crew") : field === "time" || field === "day" ? J("e_time") : r.error === "needs_db" ? J("needs_db") : r.error === "not_signed" ? J("e_not_signed") : J("e_save"));
   }
   async function remove() {
-    setBusy(true);
-    await deleteVisit(f.id).catch(() => null);
+    if (!window.confirm(J("v_delete_q"))) return;
+    setBusy(true); setErr("");
+    const r = await deleteVisit(f.id).catch(() => null);
     setBusy(false);
-    onSaved();
+    if (r?.ok) onSaved(); else setErr(J("e_delete"));
   }
 
   return (

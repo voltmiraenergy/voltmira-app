@@ -5,6 +5,8 @@
 // (lib/secretBox.js); they never come back out of this route.
 import { NextResponse } from "next/server";
 import { caller } from "./_caller.js";
+import { currentCompany } from "../../../lib/session.js";
+import { projectVisibility } from "../../../lib/projectAccess.js";
 import { keyFromEnv } from "../../../lib/secretBox.js";
 import { PROVIDERS } from "../../../lib/inverters/index.js";
 import { connectAccount, isMissingTable } from "../../../lib/inverterSync.js";
@@ -27,9 +29,11 @@ export async function GET() {
       .eq("company_id", companyId).order("created_at"),
     admin.from("inverter_stations").select("id, connection_id, external_id, name, capacity_kw, project_id, studio_job_id, last_month, last_kwh, last_error, last_error_code")
       .eq("company_id", companyId).order("name"),
-    admin.from("projects").select("id, title, client_name, status").eq("company_id", companyId)
+    admin.from("projects").select("id, title, client_name, status, owner_id").eq("company_id", companyId)
       .in("status", ["won", "sent"]).order("updated_at", { ascending: false }).limit(300),
   ]);
+  // access control: a Sales member is not shown the names of colleagues' clients here either
+  const sees = await projectVisibility(me.user, await currentCompany());
   const migrated = !(conns.error && isMissingTable(conns.error));
   return NextResponse.json({
     migrated,
@@ -38,7 +42,7 @@ export async function GET() {
     providers: providerDefs(),
     connections: migrated ? (conns.data || []) : [],
     stations: migrated ? (stations.data || []) : [],
-    projects: projects.data || [],
+    projects: (projects.data || []).filter(sees).map((p) => ({ id: p.id, title: p.title, client_name: p.client_name, status: p.status })),
   });
 }
 

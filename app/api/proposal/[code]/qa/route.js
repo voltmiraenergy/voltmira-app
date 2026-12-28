@@ -21,6 +21,7 @@ import { isRateLimited, clientIp } from "../../../../../lib/ratelimit.js";
 import { quote, amortizedMonthlyPayment } from "@voltmira/engine";
 import { snapshotEngine } from "../../../../../lib/engineSettings.js";
 import { offerQuoteInput } from "../../../../../lib/offerInput.js";
+import { optionFigures } from "../../../../../lib/offerOptions.js";
 import { rateFor } from "../../../../../lib/money.js";
 import { effectiveOfferCurrency } from "../../../../../lib/offerCurrency.js";
 import { findWarrantyInfo } from "../../../../../lib/supplierCatalog.js";
@@ -132,7 +133,8 @@ export async function POST(req, props) {
   // Real BOM lines only. NEVER unit_price/cost_price: the installer's purchase
   // cost and margin must not reach the client on any surface.
   const bom = (Array.isArray(snap.bom) ? snap.bom : [])
-    .filter((l) => (Number(l.qty) || 0) > 0)
+    // the labour line is the installer's cost, not equipment (as on the page itself)
+    .filter((l) => (Number(l.qty) || 0) > 0 && l.kind !== "labour")
     .map((l) => {
       const w = findWarrantyInfo(l.brand, l.model);
       return {
@@ -144,14 +146,9 @@ export async function POST(req, props) {
   // The alternatives the installer attached, priced the way the page prices them
   // and numbered the way the page labels them: the recommended system is
   // option 1, the alternatives "Option 2" and "Option 3".
-  const options = (Array.isArray(snap.options) ? snap.options : []).slice(0, 3)
-    .filter((o) => Number(o?.kw) > 0)
-    .map((o, i) => {
-      const kw = Number(o.kw), battKwh = Math.max(0, Number(o.battKwh) || 0);
-      const oq = quote({ ...snap, kw, batt: battKwh > 0, battKwh }, E).e;
-      return { number: i + 2, label: String(o.label || "").slice(0, 40), kw, batteryKwh: battKwh,
-        priceEur: round(oq.cost), contractValueEur: round(oq.grossCost), year1SavingsEur: round(oq.year1), paybackYears: oq.payback };
-    });
+  const options = optionFigures(snap, snap.options, E, { scaled: Number(E.selfModel) >= 2 })
+    .map((o, i) => ({ number: i + 2, label: o.label, kw: o.kw, batteryKwh: o.battKwh,
+      priceEur: round(o.cost), contractValueEur: round(o.grossCost), year1SavingsEur: round(o.year1), paybackYears: o.payback }));
   // what the model reads: the page's own currency, no euro figures to misread
   const optionShown = (o) => ({ number: o.number, label: o.label, kw: o.kw, batteryKwh: o.batteryKwh,
     price: inCur(o.priceEur), contractValue: inCur(o.contractValueEur), year1Savings: inCur(o.year1SavingsEur), paybackYears: o.paybackYears });
@@ -166,7 +163,7 @@ export async function POST(req, props) {
     system: {
       kw: Number(snap.kw) || 0,
       hasBattery: !!snap.batt,
-      batteryKwh: snap.batt ? (Number(snap.battKwh) || 10) : 0,
+      batteryKwh: snap.batt ? Number(snap.battKwh ?? 10) || 0 : 0,
     },
     money: {
       currency: cur,

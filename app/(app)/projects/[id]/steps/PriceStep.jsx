@@ -19,7 +19,7 @@ import { st } from "./text.js";
 export default function PriceStep({ c }) {
   const {
     lang, tr, p, update, fmt, num, E, q, fin, disc, setDisc, eurKwh, lifetime, grants, isMD, buyback, initial,
-    vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn, rateGross, priceNotKept,
+    vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn, rateGross, priceNotKept, optFigs, setClientKind, yrs, clientKind,
   } = c;
   const own = Number(p.offerPrice) > 0;
   const mSave = q.e.year1 / 12;
@@ -68,7 +68,7 @@ export default function PriceStep({ c }) {
         <div className="fin-metrics">
           <div className="fm"><b>{fmt(lifetime)}</b><span>{tr("cb_life")}, {E.horizon} {tr("years_w")}</span></div>
           {grants > 0 && <div className="fm"><b>{fmt(grants)}</b><span>{tr("cb_grants")}</span></div>}
-          <div className="fm"><b>{fmt(fin.npv)}</b><span>{tr("m_npv")} @ {dec(disc, 0, lang)}%</span></div>
+          <div className="fm"><b>{fmt(fin.npv)}</b><span>{tr("m_npv")} @ {dec(disc, 1, lang)}%</span></div>
           <div className="fm"><b>{fin.irr == null ? emptyText(lang) : dec(fin.irr * 100, 1, lang) + "%"}</b><span>{tr("m_irr")}</span></div>
           <div className="fm"><b>{eurKwh(fin.lcoe)}</b><span>{tr("m_lcoe")}, {tr("m_vs_price")} {eurKwh(Number(p.price) || 0)}</span></div>
         </div>
@@ -93,6 +93,8 @@ export default function PriceStep({ c }) {
             <div className="field" style={{ width: 92 }}><label>{tr("opt_batt")}</label>
               <input className="input" type="number" min="0" step="0.5" value={o.battKwh} onChange={(e) => setOption(i, { battKwh: +e.target.value || 0 })} /></div>
             <button type="button" className="btn ghost" style={{ padding: "9px 12px" }} onClick={() => removeOption(i)} aria-label={tr("opt_remove")}>✕</button>
+            {/* the price and payback the client reads for this version, at the same rate or the same discount as the offer itself */}
+            {optFigs[i] && <p className="qs-hint" style={{ flex: "1 0 100%", margin: 0 }}>{st("opt_price", lang, { v: fmt(optFigs[i].cost), y: yrs(optFigs[i].payback) })}</p>}
           </div>
         ))}
         {p.options.length < 2 && <button type="button" className="btn ghost" onClick={addOption}>+ {tr("opt_add")}</button>}
@@ -122,13 +124,13 @@ export default function PriceStep({ c }) {
       {isMD && (
         <SupportCard projectId={initial.id} lang={lang} market={p.market} costEur={q.e.grossCost}
           batteryEur={batteryEur({ batt: p.batt, battKwh: p.battKwh, batteryCostPerKwh: E.batteryCostPerKwh })}
-          vatRatePct={vatRatePct} fx={E.fx} initialKind={initial.client_kind ?? null} initialProfile={initial.client_profile ?? null} />
+          vatRatePct={vatRatePct} fx={E.fx} initialKind={clientKind ?? null} onKind={setClientKind} initialProfile={initial.client_profile ?? null} />
       )}
 
       {/* the buy-back price month by month; the battery's share of it is in the System step's battery fold, said once */}
       {isMD && (
         <EditorGroup id="q-surplus" title={st("surplus_h", lang)} summary={st("surplus_s", lang)} used={false}>
-          <SurplusPanel lang={lang} buyback={buyback} prodKwh={q.e.prod0} selfRatio={q.e.self} mdlPerEur={FX.MDL}
+          <SurplusPanel lang={lang} buyback={buyback} prodKwh={q.e.prod0} selfRatio={q.e.self} energy={q.e.energy} mdlPerEur={FX.MDL}
             money={fmt} num={num} className="qs-sub" showSpread={false} />
         </EditorGroup>
       )}

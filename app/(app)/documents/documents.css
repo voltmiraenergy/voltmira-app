@@ -70,3 +70,5 @@
 @media (pointer: coarse) {
   .app .doc-pill, .app .doc-todo-act { height: 38px; }
 }
+.app .doc-more { display: flex; justify-content: center; padding: 14px 0 4px; }
+.app .doc-todo > .dx-btn { margin-top: 12px; }
