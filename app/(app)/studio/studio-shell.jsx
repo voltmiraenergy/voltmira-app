@@ -9,7 +9,7 @@ import { PREVIEW_BASE } from "./features.js";
 import { hydrate } from "./studio-sync.js";
 import LogoLoader from "../../../components/LogoLoader.jsx";
 
-export default function StudioShell({ lang, demo = false, children }) {
+export default function StudioShell({ lang, ws, children }) {
   // The hub carries its own "Studio" header, so the kicker only shows on the tools.
   const path = usePathname() || "";
   const onHub = path === PREVIEW_BASE;
@@ -33,7 +33,7 @@ export default function StudioShell({ lang, demo = false, children }) {
     );
   }
   return (
-    <StudioClientProvider demo={demo}>
+    <StudioClientProvider ws={ws}>
       <div className="pv-wrap">
         {/* AppTheme.jsx already defines the palette, so the bundled TOKENS_CSS
             is not re-injected here. */}

@@ -13,8 +13,20 @@
 // device is there on the next.
 import { DEFAULT_IDS } from "./catalog-data.js";
 import { queueWrite, queueDelete } from "./studio-sync.js";
-import { simulate, effectiveYield } from "./_engine.js";
-import { defaultEngineSettings } from "./_engine.js";
+import { jobCost, jobPrice } from "../../../lib/studioJob.js";
+import { hasReadings } from "../../../lib/studioReadings.js";
+import { cleanWeek } from "../../../lib/studioWeek.js";
+
+/* -------------------------------------------------------------- workspace -- */
+// The workspace this browser is in, from the server (studio/layout.jsx): its settings, currency, company details, crews and the prices of
+// the quotes its jobs are linked to. Set by StudioClientProvider before any tool renders, in the browser only: on the server this module
+// is shared between requests.
+const NO_WORKSPACE = { demo: false, company: {}, currency: "EUR", engine: null, quotes: {}, crews: [], depPct: 30 };
+let WS = NO_WORKSPACE;
+export function setWorkspace(ws) { if (typeof window !== "undefined") WS = { ...NO_WORKSPACE, ...(ws || {}) }; }
+export const workspace = () => WS;
+/** A quote was linked to a job on this page: its price and yield, until the next load brings them. */
+export function rememberQuote(q) { if (q?.id) WS.quotes = { ...WS.quotes, [q.id]: { cost: q.cost, yield: q.yield } }; }
 
 export function readJSON(key, fallback) {
   try {
@@ -105,7 +117,8 @@ export const NEW_JOB = { en: "New job", ro: "Lucrare nouă", ru: "Новый о�
 
 /** A new, empty job: the installer fills in the client and the site. */
 export function blankJob(market = "MD") {
-  return { id: newJobId(), name: "", address: "", market, kw: 5, cons: 0, price: 0.185, batteryKwh: 0, phases: 1,
+  // no price: the tariff in force where the job is (lib/studioJob.js jobPrice)
+  return { id: newJobId(), name: "", address: "", market, kw: 5, cons: 0, batteryKwh: 0, phases: 1,
     panelId: DEFAULT_IDS.panel, inverterId: DEFAULT_IDS.inverter, batteryId: DEFAULT_IDS.battery, mountId: DEFAULT_IDS.mount };
 }
 
@@ -156,12 +169,10 @@ export const stageIndex = (key) => Math.max(0, STAGES.findIndex((s) => s.key ===
 // The three real signals a job's stage depends on, read straight from the
 // same localStorage keys the survey/schedule/monitoring tools already use.
 export function jobStageContext(jobId) {
-  const week = readJSON(WEEK_KEY, []);
-  const scheduled = Array.isArray(week) && week.some((w) => w.jobId === jobId);
+  const scheduled = cleanWeek(readJSON(WEEK_KEY, [])).some((w) => w.jobId === jobId);
   const install = readJSON(installKey(jobId), null);
   const signed = !!(install && install.signed);
-  const actuals = readJSON(actualsKey(jobId), null);
-  const hasActuals = Array.isArray(actuals) && actuals.some((v) => v !== "" && v != null && !Number.isNaN(+v));
+  const hasActuals = hasReadings(readJSON(actualsKey(jobId), null));
   return { scheduled, signed, hasActuals };
 }
 
@@ -205,7 +216,7 @@ export function jobProgress(job) {
 // the payments tool edits and the job hub's money badge reads, so they can
 // never show two different answers for the same job.
 export function payRecord(jobId) {
-  return readJSON(payKey(jobId), { depPct: 30, depPaid: false, done: false });
+  return readJSON(payKey(jobId), { depPct: WS.depPct, depPaid: false, done: false });
 }
 export function setPayRecord(jobId, patch) {
   const next = { ...payRecord(jobId), ...patch };
@@ -223,14 +234,6 @@ export function jobMoneySummary(job) {
   return { eur, dep, bal, depPaid: pay.depPaid, done: pay.done };
 }
 
-// The engine's own honest-quote cost for a job, in EUR — the same
-// computation annex/bankability/payments already each did independently.
-export function jobCostEur(job) {
-  const E = defaultEngineSettings();
-  const sim = simulate({
-    market: job.market, kw: +job.kw || 0, price: +job.price || 0.185,
-    cons: +job.cons || 0, batt: (+job.batteryKwh || 0) > 0, battKwh: +job.batteryKwh || 0,
-    yieldOverride: effectiveYield(job),
-  }, E, "expc");
-  return sim.grossCost;
-}
+// What a job is worth, in EUR: its linked quote's price, else its size at the workspace's own settings (lib/studioJob.js).
+export const jobCostEur = (job) => jobCost(job, WS);
+export const jobPriceEur = (job) => jobPrice(job, WS);

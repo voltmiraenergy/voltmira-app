@@ -6,7 +6,7 @@
 // Mock leads and stats; the maths is the real @voltmira/engine.
 import { useEffect, useMemo, useState } from "react";
 import {
-  useLang, tx, PreviewHeader, MockNote, CopyButton, engineSettings, useFmt,
+  useLang, tx, PreviewHeader, MockNote, CopyButton, engineSettings, useFmt, jobPriceEur, workspace,
 } from "../studio-kit.jsx";
 import { quote, FX, OPTIMAL_YIELD } from "../_engine.js";
 import AddressField from "../address-field.jsx";
@@ -81,7 +81,8 @@ const SEED_LEADS = [
 
 export default function LeadWidgetPreview() {
   const { NUM } = useFmt();
-  const MDL = (eur) => NUM(Math.round(eur * FX.MDL)) + " MDL";
+  const rate = Number(workspace().engine?.fx?.MDL) || FX.MDL;
+  const MDL = (eur) => NUM(Math.round(eur * rate)) + " MDL";
   const lang = useLang();
   const T = (o) => tx(o, lang);
   useEffect(() => { document.title = `${tx(TX.title, lang)} | VoltMira Studio`; }, [lang]);
@@ -103,8 +104,8 @@ export default function LeadWidgetPreview() {
 
   const est = useMemo(() => {
     const E = engineSettings();
-    const price = 0.185;
-    const annualCostEur = (Math.max(200, +bill || 0) * 12) / FX.MDL;
+    const price = jobPriceEur({ market: "MD", address: addr });
+    const annualCostEur = (Math.max(200, +bill || 0) * 12) / rate;
     const annualKwh = annualCostEur / price;
     const rawKw = annualKwh / 1180;
     const kw = Math.min(10, Math.max(2, Math.round(rawKw * 2) / 2));
@@ -121,7 +122,7 @@ export default function LeadWidgetPreview() {
       paybackLo: q.e.payback, paybackHi: q.p.payback,
       life,
     };
-  }, [bill, roof]);
+  }, [bill, roof, addr, rate]);
 
   function submit(e) {
     e.preventDefault();

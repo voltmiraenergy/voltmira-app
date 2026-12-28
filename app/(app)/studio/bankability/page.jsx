@@ -11,9 +11,10 @@ import { useEffect, useMemo, useState } from "react";
 import { emptyText } from "../../../../lib/emptyValue.js";
 import {
   useLang, makeT, PreviewHeader, MockNote, engineSettings, downloadStudioDoc,
-  useStudioClient, ClientBar, systemFor, DocReveal, useFmt,
+  useStudioClient, ClientBar, systemFor, DocReveal, useFmt, workspace, jobName, jobCostEur, fmtDate,
 } from "../studio-kit.jsx";
-import { simulate, SOLAR_SEASON, effectiveYield, FX } from "../_engine.js";
+import { simulate, SOLAR_SEASON, FX } from "../_engine.js";
+import { jobInput, jobYield, jobPrice } from "../../../../lib/studioJob.js";
 import {
   weightedExportPriceMdl, weightedExportPriceEur, annualAverages, BUYBACK_SOURCE,
 } from "../../../../lib/prosumerPrice.js";
@@ -86,7 +87,7 @@ const MONTHS_RO = ["Ian", "Feb", "Mar", "Apr", "Mai", "Iun", "Iul", "Aug", "Sep"
 function csvDownload(name, rows) {
   const body = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   try {
-    const blob = new Blob([body], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\ufeff" + body], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = name; document.body.appendChild(a); a.click();
@@ -95,7 +96,7 @@ function csvDownload(name, rows) {
 }
 
 export default function BankabilityPreview() {
-  const { EUR, NUM } = useFmt();
+  const { EURO: EUR, NUM } = useFmt();   // a lender's document is in euro
   const lang = useLang();
   const t = makeT(TX, lang);
   const { client } = useStudioClient();
@@ -115,32 +116,35 @@ export default function BankabilityPreview() {
   // A bank reads this doc next to the offer, so both have to price exported kWh
   // the same way: Moldova's surplus is bought back at the operator's published
   // monthly price, weighted by the months the system actually exports in.
+  const ws = workspace(), company = ws.company;
+  const mdl = Number(ws.engine?.fx?.MDL) || FX.MDL;
   const buyback = useMemo(() => ({
     weightedMdl: weightedExportPriceMdl(SOLAR_SEASON),
-    weightedEur: weightedExportPriceEur(SOLAR_SEASON, FX.MDL),
+    weightedEur: weightedExportPriceEur(SOLAR_SEASON, mdl),
     years: annualAverages(),
-  }), []);
+  }), [mdl]);
 
   const project = useMemo(() => ({
-    name: client.name, ref: client.ref || "VM-BNK-2026",
-    market: client.market, kw: +client.kw || 0, price: +client.price || 0.15,
-    cons: +client.cons || 0, batt: (+client.batteryKwh || 0) > 0, battKwh: +client.batteryKwh || 0,
-    afmSubsidy: false, yieldOverride: effectiveYield(client),
-    ...(client.market === "MD" ? { feedOverride: buyback.weightedEur } : {}),
-  }), [client, buyback.weightedEur]);
+    // the same input and price as the job everywhere else (lib/studioJob.js), its linked quote's included
+    ...jobInput(client, ws),
+    ...(ws.quotes[client.projectId]?.cost ? { costOverride: jobCostEur(client), bomHasBattery: true } : {}),
+    name: jobName(client, lang), ref: client.ref || client.id.replace(/^job-/, "").toUpperCase(),
+    yieldOverride: jobYield(client, ws), price: jobPrice(client, ws),
+  }), [client, ws, lang]);
+  const pvgis = !!ws.quotes[client.projectId]?.yield;   // the linked quote's yield is PVGIS at the address; without one it is a regional average
   const schemeLabel = project.market === "MD"
     ? d("Moldova, net billing", "Moldova, facturare netă")
+    : project.market === "UA" ? d("Ukraine, green tariff", "Ucraina, tarif verde")
     : d("Romania, net metering 1:1", "România, contorizare netă 1:1");
 
-  // Chemistry-aware storage life: LiFePO₄ at a solar duty-cycle (~330 full
-  // cycles/yr) comfortably clears 25 years; a shorter-lived chemistry (NMC)
-  // needs a pack replacement in the cashflow, not a promise nobody checks.
+  // Storage life: the maker's rated cycles at a solar duty (~330 full cycles a year). 6,000 cycles are 18 years, not the "comfortably
+  // 25 years" this document told a lender for every LiFePO₄ battery: a pack that ends before the horizon is replaced in the cashflow.
   const battInfo = useMemo(() => {
     if (!(+client.batteryKwh > 0)) return null;
     const battery = systemFor(client).battery;
     const CYCLES_PER_YEAR = 330;
     const lifeYears = battery.cycles / CYCLES_PER_YEAR;
-    const replaceYear = battery.chemClass !== "LFP" && lifeYears < 25 ? Math.min(24, Math.max(1, Math.round(lifeYears))) : null;
+    const replaceYear = lifeYears < 25 ? Math.min(24, Math.max(1, Math.round(lifeYears))) : null;
     const units = Math.max(1, Math.ceil((+client.batteryKwh || 0) / battery.kwh));
     return { battery, lifeYears, replaceYear, replaceCostEur: replaceYear ? units * battery.price : 0 };
   }, [client]);
@@ -214,7 +218,7 @@ export default function BankabilityPreview() {
       let v = -cx;
       for (let n = 1; n <= 25; n++) {
         const g = degrAt(n, degRate) / g1;
-        v += (net * g * Math.pow(1 + iflv, n - 1)) / Math.pow(1 + drv, n);
+        v += (net * g * Math.pow(1 + iflv, n - 1) - (battInfo?.replaceYear === n ? battInfo.replaceCostEur : 0)) / Math.pow(1 + drv, n);
       }
       return v;
     };
@@ -251,7 +255,7 @@ export default function BankabilityPreview() {
 
   function exportCsv() {
     const rows = [
-      ["VoltMira: Energy Yield Assessment", project.name, project.ref],
+      ["Energy Yield Assessment", project.name, project.ref],
       [],
       ["Exceedance", "Annual MWh", "Specific yield kWh/kWp", "Capacity factor %"],
       ...PLEVELS.map((L) => [L, (model.byLevel[L].annual / 1000).toFixed(1), model.byLevel[L].spec.toFixed(0), (model.byLevel[L].cf * 100).toFixed(1)]),
@@ -268,6 +272,8 @@ export default function BankabilityPreview() {
     csvDownload(`voltmira-eya-${project.ref}.csv`, rows);
   }
 
+  // numbers as the document's language writes them (the page's own tiles follow the page)
+  const nl = (v, dp) => Number(v).toLocaleString(loc, { minimumFractionDigits: dp, maximumFractionDigits: dp });
   const months = docLang === "ro" ? MONTHS_RO : MONTHS;
 
   return (
@@ -294,40 +300,40 @@ export default function BankabilityPreview() {
           <label><span>{t("gearing")} <output>{gearing}%</output></span>
             <input type="range" min="40" max="85" step="5" value={gearing} style={{ "--fill": ((gearing - 40) / 45) * 100 + "%" }}
               onChange={(e) => setGearing(+e.target.value)} /></label>
-          <label><span>{t("rate")} <output>{rate.toFixed(1)}%</output></span>
+          <label><span>{t("rate")} <output>{nl(rate, 1)}%</output></span>
             <input type="range" min="4" max="10" step="0.25" value={rate} style={{ "--fill": ((rate - 4) / 6) * 100 + "%" }}
               onChange={(e) => setRate(+e.target.value)} /></label>
           <label><span>{t("tenor")} <output>{tenor} {t("yrs")}</output></span>
             <input type="range" min="5" max="15" step="1" value={tenor} style={{ "--fill": ((tenor - 5) / 10) * 100 + "%" }}
               onChange={(e) => setTenor(+e.target.value)} /></label>
-          <label><span>{t("disc")} <output>{disc.toFixed(1)}%</output></span>
+          <label><span>{t("disc")} <output>{nl(disc, 1)}%</output></span>
             <input type="range" min="3" max="12" step="0.5" value={disc} style={{ "--fill": ((disc - 3) / 9) * 100 + "%" }}
               onChange={(e) => setDisc(+e.target.value)} /></label>
         </div>
       </div>
 
       <div className="pv-metrics" style={{ marginBottom: 16 }}>
-        <div className="pv-metric"><b>{model.paybackP50 == null ? emptyText(lang) : `${model.paybackP50.toFixed(1)} ${t("m_years")}`}</b><span>{t("m_payback")}</span></div>
-        <div className={"pv-metric" + (model.dscrMinP90 < 1.2 ? " warn" : " good")}><b>{model.dscrMinP90.toFixed(2)}×</b><span>{t("m_dscr")}</span></div>
+        <div className="pv-metric"><b>{model.paybackP50 == null ? emptyText(lang) : `${nl(model.paybackP50, 1)} ${t("m_years")}`}</b><span>{t("m_payback")}</span></div>
+        <div className={"pv-metric" + (model.dscrMinP90 < 1.2 ? " warn" : " good")}><b>{nl(model.dscrMinP90, 2)}×</b><span>{t("m_dscr")}</span></div>
         <div className={"pv-metric" + (model.npv >= 0 ? " good" : " warn")}><b>{EUR(model.npv)}</b><span>{t("m_npv")}</span></div>
-        <div className="pv-metric"><b>{model.irr == null ? "n/a" : `${(model.irr * 100).toFixed(1)}%`}</b><span>{t("m_irr")}</span></div>
+        <div className="pv-metric"><b>{model.irr == null ? "n/a" : `${nl(model.irr * 100, 1)}%`}</b><span>{t("m_irr")}</span></div>
       </div>
 
       {/* the document */}
       <DocReveal lang={lang}>
       <div className="pv-doc">
-        <div className="doc-co">VoltMira, {d("Energy Yield Assessment & Bankability Summary", "Evaluarea producției de energie & rezumat de bancabilitate")}, {new Date().toLocaleDateString(loc)}</div>
+        <div className="doc-co">{company.legal || "VoltMira"}, {d("Energy Yield Assessment & Bankability Summary", "Evaluarea producției de energie & rezumat de bancabilitate")}, {new Date().toLocaleDateString(loc)}</div>
         <h1>{project.name}</h1>
-        <p className="doc-sub">Ref. {project.ref}, {d("prepared for the lender's technical adviser", "pregătit pentru consultantul tehnic al finanțatorului")}, {d("methodology", "metodologie")}: PVGIS {d("resource", "resursă")} + VoltMira {d("honesty engine", "motor de onestitate")} (P50 = {d("expected band", "banda așteptată")})</p>
+        <p className="doc-sub">Ref. {project.ref}, {d("prepared for the lender's technical adviser", "pregătit pentru consultantul tehnic al finanțatorului")}, {d("yield", "producție")}: {pvgis ? "PVGIS" : d("regional average", "medie regională")}, {d("model", "model")}: VoltMira (P50 = {d("expected band", "banda așteptată")})</p>
 
         <h2>{d("Project summary", "Rezumatul proiectului")}</h2>
         <div className="doc-grid">
-          <div className="doc-kv"><span>{d("Installed DC capacity", "Putere DC instalată")}</span><b>{project.kw.toFixed(1)} kWp</b></div>
+          <div className="doc-kv"><span>{d("Installed DC capacity", "Putere DC instalată")}</span><b>{NUM(project.kw, 1)} kWp</b></div>
           <div className="doc-kv"><span>{d("Market / scheme", "Piață / schemă")}</span><b>{schemeLabel}</b></div>
           <div className="doc-kv"><span>{d("Specific yield (site, P50)", "Producție specifică (sit, P50)")}</span><b>{project.yieldOverride} kWh/kWp/{d("yr", "an")}</b></div>
           <div className="doc-kv"><span>{d("Assessment horizon", "Orizont de evaluare")}</span><b>{d("25 years", "25 de ani")}</b></div>
           <div className="doc-kv"><span>{d("CAPEX (turnkey)", "CAPEX (la cheie)")}</span><b>{EUR(model.capex)}</b></div>
-          <div className="doc-kv"><span>{d("Combined P50 uncertainty (σ)", "Incertitudine P50 combinată (σ)")}</span><b>{SIGMA.toFixed(1)}%</b></div>
+          <div className="doc-kv"><span>{d("Combined P50 uncertainty (σ)", "Incertitudine P50 combinată (σ)")}</span><b>{nl(SIGMA, 1)}%</b></div>
         </div>
 
         <h2>{d("Energy yield: exceedance probabilities (year 1)", "Producția de energie: probabilități de depășire (anul 1)")}</h2>
@@ -340,9 +346,9 @@ export default function BankabilityPreview() {
                 <tr key={L} style={L === "P90" ? { background: "#F0EEE6" } : undefined}>
                   <td><b>{L}</b>{L === "P50" ? d(" (expected)", " (așteptat)") : L === "P90" ? d(" (bank case)", " (caz bancar)") : ""}</td>
                   <td>{NUM(v.annual / 1000, 1)} MWh</td>
-                  <td>{v.spec.toFixed(0)} kWh/kWp</td>
-                  <td>{(v.cf * 100).toFixed(1)}%</td>
-                  <td>{L === "P50" ? "0%" : "−" + (Z[L] * model.cv * 100).toFixed(1) + "%"}</td>
+                  <td>{nl(v.spec, 0)} kWh/kWp</td>
+                  <td>{nl(v.cf * 100, 1)}%</td>
+                  <td>{L === "P50" ? "0%" : "−" + nl(Z[L] * model.cv * 100, 1) + "%"}</td>
                 </tr>
               );
             })}
@@ -354,8 +360,8 @@ export default function BankabilityPreview() {
         <table>
           <thead><tr><th>{d("Source", "Sursă")}</th><th>σ (%)</th></tr></thead>
           <tbody>
-            {UNC.map((u) => <tr key={u.k}><td>{d(u.k, u.ro)}</td><td>{u.s.toFixed(1)}</td></tr>)}
-            <tr style={{ background: "#F0EEE6" }}><td><b>{d("Combined (RSS)", "Combinat (RSS)")}</b></td><td><b>{SIGMA.toFixed(1)}</b></td></tr>
+            {UNC.map((u) => <tr key={u.k}><td>{d(u.k, u.ro)}</td><td>{nl(u.s, 1)}</td></tr>)}
+            <tr style={{ background: "#F0EEE6" }}><td><b>{d("Combined (RSS)", "Combinat (RSS)")}</b></td><td><b>{nl(SIGMA, 1)}</b></td></tr>
           </tbody>
         </table>
 
@@ -367,9 +373,9 @@ export default function BankabilityPreview() {
               <tr><td>MWh</td>
                 {SOLAR_SEASON.map((f, i) => {
                   const sum = SOLAR_SEASON.reduce((a, b) => a + b, 0);
-                  return <td key={i} style={{ textAlign: "right" }}>{(model.p50Annual * f / sum / 1000).toFixed(1)}</td>;
+                  return <td key={i} style={{ textAlign: "right" }}>{nl(model.p50Annual * f / sum / 1000, 1)}</td>;
                 })}
-                <td style={{ textAlign: "right" }}><b>{(model.p50Annual / 1000).toFixed(1)}</b></td>
+                <td style={{ textAlign: "right" }}><b>{nl(model.p50Annual / 1000, 1)}</b></td>
               </tr>
             </tbody>
           </table>
@@ -381,8 +387,8 @@ export default function BankabilityPreview() {
           <tbody>
             {model.sched.filter((s) => showYears.includes(s.n)).map((s) => (
               <tr key={s.n} style={s.battReplace > 0 ? { background: "#F7E6E1" } : undefined}>
-                <td>{s.n}{s.battReplace > 0 ? " *" : ""}</td><td>−{s.degrPct.toFixed(1)}%</td>
-                <td>{s.p50MWh.toFixed(1)} MWh</td><td>{s.p90MWh.toFixed(1)} MWh</td>
+                <td>{s.n}{s.battReplace > 0 ? " *" : ""}</td><td>−{nl(s.degrPct, 1)}%</td>
+                <td>{nl(s.p50MWh, 1)} MWh</td><td>{nl(s.p90MWh, 1)} MWh</td>
                 <td>{EUR(s.p50Net)}</td><td>{EUR(s.p90Net)}</td>
               </tr>
             ))}
@@ -399,8 +405,8 @@ export default function BankabilityPreview() {
                   `Bateria aleasă (${battInfo.battery.brand} ${battInfo.battery.model}, ${battInfo.battery.chem}, ${NUM(battInfo.battery.cycles)} cicluri) atinge sfârșitul de viață, la un regim solar de ~330 cicluri complete/an, în jurul anului ${battInfo.replaceYear} (marcat * mai sus): o înlocuire completă (≈ ${EUR(battInfo.replaceCostEur)}) e inclusă în fluxul net al acelui an, nu ascunsă.`
                 )
               : d(
-                  `The selected battery (${battInfo.battery.brand} ${battInfo.battery.model}, ${battInfo.battery.chem}, rated ${NUM(battInfo.battery.cycles)} cycles) comfortably clears 25 years at a solar duty cycle of ~330 full cycles/yr (≈ ${Math.round(battInfo.lifeYears)} years of headroom), so no replacement is scheduled in the cashflow.`,
-                  `Bateria aleasă (${battInfo.battery.brand} ${battInfo.battery.model}, ${battInfo.battery.chem}, ${NUM(battInfo.battery.cycles)} cicluri) depășește confortabil 25 de ani la un regim solar de ~330 cicluri complete/an (≈ ${Math.round(battInfo.lifeYears)} ani rezervă), deci nicio înlocuire nu e programată în flux.`
+                  `The selected battery (${battInfo.battery.brand} ${battInfo.battery.model}, ${battInfo.battery.chem}, rated ${NUM(battInfo.battery.cycles)} cycles) is rated for about ${Math.round(battInfo.lifeYears)} years at a solar duty cycle of ~330 full cycles/yr, so no replacement is scheduled in the cashflow.`,
+                  `Bateria aleasă (${battInfo.battery.brand} ${battInfo.battery.model}, ${battInfo.battery.chem}, ${NUM(battInfo.battery.cycles)} cicluri) e dată pentru circa ${Math.round(battInfo.lifeYears)} ani la un regim solar de ~330 cicluri complete/an, deci nicio înlocuire nu e programată în flux.`
                 )}
           </p>
         ) : (
@@ -410,11 +416,11 @@ export default function BankabilityPreview() {
         <h2>{d("Lender view: debt service coverage", "Perspectiva finanțatorului: acoperirea serviciului datoriei")}</h2>
         <div className="doc-grid">
           <div className="doc-kv"><span>{d("Gearing / debt amount", "Grad de îndatorare / sumă credit")}</span><b>{gearing}%, {EUR(model.debt)}</b></div>
-          <div className="doc-kv"><span>{d("Rate / tenor", "Dobândă / scadență")}</span><b>{rate.toFixed(2)}%, {tenor} {d("yrs", "ani")}</b></div>
+          <div className="doc-kv"><span>{d("Rate / tenor", "Dobândă / scadență")}</span><b>{nl(rate, 2)}%, {tenor} {d("yrs", "ani")}</b></div>
           <div className="doc-kv"><span>{d("Annual debt service", "Serviciul anual al datoriei")}</span><b>{EUR(model.annuity)}</b></div>
-          <div className="doc-kv"><span>{d("Payback: P50 / P90", "Amortizare: P50 / P90")}</span><b>{model.paybackP50 == null ? "25+" : model.paybackP50.toFixed(1)} / {model.paybackP90 == null ? "25+" : model.paybackP90.toFixed(1)} {d("yrs", "ani")}</b></div>
-          <div className="doc-kv"><span>{d("DSCR year 1: P50 / P90", "DSCR anul 1: P50 / P90")}</span><b>{model.dscrY1P50.toFixed(2)}x / {model.dscrY1P90.toFixed(2)}x</b></div>
-          <div className="doc-kv"><span>{d("Min DSCR over tenor: P50 / P90", "DSCR minim pe durată: P50 / P90")}</span><b>{model.dscrMinP50.toFixed(2)}x / {model.dscrMinP90.toFixed(2)}x</b></div>
+          <div className="doc-kv"><span>{d("Payback: P50 / P90", "Amortizare: P50 / P90")}</span><b>{model.paybackP50 == null ? "25+" : nl(model.paybackP50, 1)} / {model.paybackP90 == null ? "25+" : nl(model.paybackP90, 1)} {d("yrs", "ani")}</b></div>
+          <div className="doc-kv"><span>{d("DSCR year 1: P50 / P90", "DSCR anul 1: P50 / P90")}</span><b>{nl(model.dscrY1P50, 2)}x / {nl(model.dscrY1P90, 2)}x</b></div>
+          <div className="doc-kv"><span>{d("Min DSCR over tenor: P50 / P90", "DSCR minim pe durată: P50 / P90")}</span><b>{nl(model.dscrMinP50, 2)}x / {nl(model.dscrMinP90, 2)}x</b></div>
         </div>
         <p className="doc-note" style={{ marginTop: 8 }}>
           {model.dscrMinP90 >= 1.2
@@ -424,10 +430,10 @@ export default function BankabilityPreview() {
 
         <h2>{d("Investment metrics (P50, discounted)", "Indicatori de investiție (P50, actualizați)")}</h2>
         <div className="doc-grid">
-          <div className="doc-kv"><span>{d("Discount rate (real)", "Rată de actualizare (reală)")}</span><b>{disc.toFixed(1)}%</b></div>
+          <div className="doc-kv"><span>{d("Discount rate (nominal)", "Rată de actualizare (nominală)")}</span><b>{nl(disc, 1)}%</b></div>
           <div className="doc-kv"><span>{d("Net present value (NPV)", "Valoare actualizată netă (VAN)")}</span><b>{EUR(model.npv)}</b></div>
-          <div className="doc-kv"><span>{d("Internal rate of return (IRR)", "Rata internă de rentabilitate (RIR)")}</span><b>{model.irr == null ? emptyText(docLang) : (model.irr * 100).toFixed(1) + "%"}</b></div>
-          <div className="doc-kv"><span>{d("LCOE: levelised cost of energy", "LCOE: cost nivelat al energiei")}</span><b>{model.lcoe == null ? emptyText(docLang) : "€" + model.lcoe.toFixed(3) + "/kWh"}</b></div>
+          <div className="doc-kv"><span>{d("Internal rate of return (IRR)", "Rata internă de rentabilitate (RIR)")}</span><b>{model.irr == null ? emptyText(docLang) : nl(model.irr * 100, 1) + "%"}</b></div>
+          <div className="doc-kv"><span>{d("LCOE: levelised cost of energy", "LCOE: cost nivelat al energiei")}</span><b>{model.lcoe == null ? emptyText(docLang) : "€" + nl(model.lcoe, 3) + "/kWh"}</b></div>
         </div>
         <p className="doc-note" style={{ marginTop: 8 }}>
           {d(
@@ -459,8 +465,8 @@ export default function BankabilityPreview() {
         <h2>{d("Methodology & limitations", "Metodologie și limitări")}</h2>
         <p style={{ fontSize: "11px" }}>
           {d(
-            "Resource from PVGIS satellite irradiance data (JRC; the radiation database and the years are those PVGIS reports for the site) for the site coordinates. Energy model and losses per the VoltMira engine (SR EN 50549-1 export scheme, per-market tariff rules). P-values assume a normal distribution of annual energy about P50 with the combined σ above. This is a screening assessment for financing discussions, not a substitute for an independent engineer's report where required by the facility.",
-            "Resursă din datele satelitare de iradiere PVGIS (JRC; baza de date și anii sunt cei raportați de PVGIS pentru sit) pentru coordonatele sitului. Model energetic și pierderi conform motorului VoltMira (schemă de export SR EN 50549-1, reguli tarifare per piață). Valorile P presupun o distribuție normală a energiei anuale în jurul P50, cu σ combinat de mai sus. Este o evaluare de screening pentru discuții de finanțare, nu înlocuiește raportul unui inginer independent, acolo unde este cerut de facilitate."
+            (pvgis ? "Resource from PVGIS satellite irradiance data (JRC; the radiation database and the years are those PVGIS reports for the site) for the site coordinates. " : "The specific yield is a regional average for the market, scaled by the roof measured on site, not a PVGIS run for these coordinates: link the job to its quote to use one. ") + "Energy model and losses per the VoltMira engine (per-market tariff rules). P-values assume a normal distribution of annual energy about P50 with the combined σ above. This is a screening assessment for financing discussions, not a substitute for an independent engineer's report where required by the facility.",
+            (pvgis ? "Resursă din datele satelitare de iradiere PVGIS (JRC; baza de date și anii sunt cei raportați de PVGIS pentru sit) pentru coordonatele sitului. " : "Producția specifică e o medie regională a pieței, ajustată cu acoperișul măsurat pe teren, nu un calcul PVGIS pentru aceste coordonate: leagă lucrarea de ofertă ca să îl folosești. ") + "Model energetic și pierderi conform motorului VoltMira (reguli tarifare per piață). Valorile P presupun o distribuție normală a energiei anuale în jurul P50, cu σ combinat de mai sus. Este o evaluare de screening pentru discuții de finanțare, nu înlocuiește raportul unui inginer independent, acolo unde este cerut de facilitate."
           )}
         </p>
         <p style={{ fontSize: "11px" }}>
@@ -472,13 +478,13 @@ export default function BankabilityPreview() {
         {project.market === "MD" && (
           <p style={{ fontSize: "11px" }}>
             {d(
-              `Exported energy is valued at ${BUYBACK_SOURCE.operator}'s published monthly purchase price for prosumer-delivered energy, weighted by the months this system actually exports in: ${buyback.weightedMdl.toFixed(2)} lei/kWh (€${buyback.weightedEur.toFixed(3)}). A flat calendar average would overstate it, because the price is lowest in the spring and summer months that carry most of the export. The published series itself has moved: ${buyback.years.map((r) => `${r.year} ${r.avg.toFixed(2)} lei${r.yoyPct != null ? ` (${r.yoyPct > 0 ? "+" : ""}${r.yoyPct.toFixed(0)}% like-for-like on ${r.yoyMonths} common months)` : ""}`).join("; ")}. That history is shown for reference only: the escalation applied to the cashflow is the band setting above, not an extrapolation of these figures.`,
-              `Energia exportată e evaluată la prețul mediu lunar publicat de ${BUYBACK_SOURCE.operator} pentru energia livrată de prosumatori, ponderat cu lunile în care acest sistem chiar exportă: ${buyback.weightedMdl.toFixed(2)} lei/kWh (€${buyback.weightedEur.toFixed(3)}). O medie calendaristică simplă ar supraevalua cifra, pentru că prețul e cel mai mic exact în lunile de primăvară-vară care duc cea mai mare parte a exportului. Seria publicată s-a mișcat astfel: ${buyback.years.map((r) => `${r.year} ${r.avg.toFixed(2)} lei${r.yoyPct != null ? ` (${r.yoyPct > 0 ? "+" : ""}${r.yoyPct.toFixed(0)}% comparabil, pe ${r.yoyMonths} luni comune)` : ""}`).join("; ")}. Istoricul e dat doar ca referință: creșterea aplicată fluxului de numerar e setarea de bandă de mai sus, nu o extrapolare a acestor cifre.`
+              `Exported energy is valued at ${BUYBACK_SOURCE.operator}'s published monthly purchase price for prosumer-delivered energy, weighted by the months this system actually exports in: ${nl(buyback.weightedMdl, 2)} lei/kWh (€${nl(buyback.weightedEur, 3)}). A flat calendar average would overstate it, because the price is lowest in the spring and summer months that carry most of the export. The published series itself has moved: ${buyback.years.map((r) => `${r.year} ${nl(r.avg, 2)} lei${r.yoyPct != null ? ` (${r.yoyPct > 0 ? "+" : ""}${nl(r.yoyPct, 0)}% like-for-like on ${r.yoyMonths} common months)` : ""}`).join("; ")}. That history is shown for reference only: the escalation applied to the cashflow is the band setting above, not an extrapolation of these figures.`,
+              `Energia exportată e evaluată la prețul mediu lunar publicat de ${BUYBACK_SOURCE.operator} pentru energia livrată de prosumatori, ponderat cu lunile în care acest sistem chiar exportă: ${nl(buyback.weightedMdl, 2)} lei/kWh (€${nl(buyback.weightedEur, 3)}). O medie calendaristică simplă ar supraevalua cifra, pentru că prețul e cel mai mic exact în lunile de primăvară-vară care duc cea mai mare parte a exportului. Seria publicată s-a mișcat astfel: ${buyback.years.map((r) => `${r.year} ${nl(r.avg, 2)} lei${r.yoyPct != null ? ` (${r.yoyPct > 0 ? "+" : ""}${nl(r.yoyPct, 0)}% comparabil, pe ${r.yoyMonths} luni comune)` : ""}`).join("; ")}. Istoricul e dat doar ca referință: creșterea aplicată fluxului de numerar e setarea de bandă de mai sus, nu o extrapolare a acestor cifre.`
             )}
           </p>
         )}
         <div className="doc-sign">
-          <div>{d("Prepared by: VoltMira (automated)", "Întocmit de: VoltMira (automat)")}, {new Date().toLocaleDateString(loc)}</div>
+          <div>{d("Prepared by", "Întocmit de")}: {company.legal || "VoltMira"}, {d("calculated with VoltMira", "calculat cu VoltMira")}, {new Date().toLocaleDateString(loc)}</div>
           <div>{d("Reviewed by: [independent engineer]", "Verificat de: [inginer independent]")}</div>
         </div>
       </div>
