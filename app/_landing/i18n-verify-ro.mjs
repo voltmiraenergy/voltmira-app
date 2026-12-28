@@ -338,7 +338,7 @@ export const VERIFY_RO = {
   "vf_js_ts_vf_stale": "Citit ultima dată cu mai mult de {n} luni înainte de această verificare, deci se poate să se fi schimbat.",
   "vf_js_ts_st_mech_assumed": "Presupus, neverificat.",
   "vf_js_ts_st_mech_verified": "Verificat cu textul primar.",
-  "vf_js_ts_unc_export_premier": "Fiecare lună este cea mai recentă publicată: ianuarie până la iulie din 2026, august până la decembrie din 2025. Linkul către tabelul publicat nu este încă înregistrat.",
+  "vf_js_ts_unc_export_premier": "Fiecare lună este cea mai recentă publicată: ianuarie până la noiembrie din 2026, decembrie din 2025. Nimeni nu a verificat încă tabelul cu textul oficial.",
   "vf_js_ts_unc_export_rednord": "Tabelul propriu de răscumpărare al RED Nord nu este încă în VoltMira, așa că în locul lui se folosește tabelul Premier Energy Distribution. Fiecare lună este cea mai recentă publicată.",
   "vf_js_ts_unc_retail": "Nu este înregistrat dacă aceste tarife includ TVA și cărei categorii de consumatori i se aplică. Un preț pe kWh de pe factura ta le înlocuiește.",
   "vf_js_ts_unc_mechanism": "Sursele publicate se contrazic privind modul în care se creditează surplusul unui prosumator din Moldova, iar niciun text primar nu a fost confirmat încă.",

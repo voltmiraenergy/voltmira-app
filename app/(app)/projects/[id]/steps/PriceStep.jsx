@@ -128,7 +128,7 @@ export default function PriceStep({ c }) {
       {/* the buy-back price month by month; the battery's share of it is in the System step's battery fold, said once */}
       {isMD && (
         <EditorGroup id="q-surplus" title={st("surplus_h", lang)} summary={st("surplus_s", lang)} used={false}>
-          <SurplusPanel lang={lang} buyback={buyback} prodKwh={q.e.prod0} selfRatio={q.e.self} mdlPerEur={FX.MDL}
+          <SurplusPanel lang={lang} buyback={buyback} prodKwh={q.e.prod0} selfRatio={q.e.self} energy={q.e.energy} mdlPerEur={FX.MDL}
             money={fmt} num={num} className="qs-sub" showSpread={false} />
         </EditorGroup>
       )}

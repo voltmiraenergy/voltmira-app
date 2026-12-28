@@ -231,7 +231,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!name) return;
     setTplBusy(true);
     try {
-      await saveQuoteTemplate({ name, kw: p.kw, market: p.market, batt: p.batt, price: p.price, cons: p.cons });
+      await saveQuoteTemplate({ name, kw: p.kw, market: p.market, batt: p.batt, battKwh: p.batt ? p.battKwh : null, price: p.price, cons: p.cons });
       setTplOpen(false); setTplSaved(true); setTimeout(() => setTplSaved(false), 2200);
     } catch { /* non-fatal */ } finally { setTplBusy(false); }
   }

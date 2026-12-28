@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import { SOLAR_SEASON } from "@voltmira/engine";
 import {
   latestSeasonalMdl, weightedExportPriceMdl, weightedExportPriceEur, flatAverageMdl,
-  annualAverages, storageSpreadMdl, MONTHS_RO, BUYBACK_SOURCE,
+  annualAverages, storageSpreadMdl, BUYBACK_SOURCE,
 } from "../lib/prosumerPrice.js";
 import { surplusRevenue } from "../lib/quoteAnalysis.js";
 import { dec } from "../lib/decimals.js";
@@ -91,14 +91,17 @@ function BuybackChart({ seasonal, weights, weighted, months, lang }) {
  * @param {number} prodKwh  year-1 production
  * @param {number} selfRatio  share of production self-consumed
  * @param {number} mdlPerEur
+ * @param {object} [energy]  the engine's first year (simulate().energy): the surplus month by month
  * @param {(e:number)=>string} money  the host's own EUR formatter
  * @param {(n:number)=>string} num    the host's own integer formatter
  */
 // showSpread: the stored-versus-sold line; the offer editor leaves it out (Batch 14), because its battery panel already says it
-export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card", showSpread = true }) {
+export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPerEur, money, num, className = "card", showSpread = true, energy = null }) {
   const surplus = useMemo(
-    () => surplusRevenue(prodKwh, selfRatio, mdlPerEur),
-    [prodKwh, selfRatio, mdlPerEur]);
+    () => surplusRevenue(prodKwh, selfRatio, mdlPerEur, null, energy?.months ? energy.months.map((m) => m.exported) : null),
+    [prodKwh, selfRatio, mdlPerEur, energy]);
+  // the months in the reader's language: they were Romanian in every one
+  const months = useMemo(() => Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2026, m, 15)).toLocaleDateString({ en: "en-GB", ru: "ru-RU", uk: "uk-UA" }[lang] || "ro-RO", { month: "short", timeZone: "UTC" }).replace(".", "")), [lang]);
 
   return (
     <section className={className}>
@@ -113,7 +116,7 @@ export default function SurplusPanel({ lang, buyback, prodKwh, selfRatio, mdlPer
           "Цена выкупа не постоянна: она меняется помесячно и ниже всего именно весной и летом, когда система отдаёт больше всего излишка. Поэтому в расчёт идёт средневзвешенная по излишку, а не простое годовое среднее.", "Ціна викупу не стала: вона змінюється щомісяця й найнижча саме навесні та влітку, коли система віддає найбільше надлишку. Тому в розрахунок іде середньозважена за надлишком, а не просте річне середнє.")}
       </p>
 
-      <BuybackChart lang={lang} seasonal={buyback.seasonal} weights={SOLAR_SEASON} weighted={buyback.weightedMdl} months={MONTHS_RO} />
+      <BuybackChart lang={lang} seasonal={buyback.seasonal} weights={SOLAR_SEASON} weighted={buyback.weightedMdl} months={months} />
 
       <div className="sp-metrics">
         <div className="sp-m good"><b>{dec(buyback.weightedMdl, 2, lang)} lei</b><span>{t3(lang, "preț ponderat cu surplusul, /kWh", "surplus-weighted price, /kWh", "взвеш. цена, /кВт·ч", "зваж. ціна, /кВт·год")}</span></div>
