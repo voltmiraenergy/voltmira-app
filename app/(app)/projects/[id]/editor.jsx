@@ -228,6 +228,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const rowStamp = useRef(initial.updated_at || null);
   // the client can still see an earlier version of the offer: what changed since (lib/offerStateActions.js), or null
   const [offerOld, setOfferOld] = useState(null);
+  // the same, read whenever the quote is opened or saved, for the notice on the page: it was said only after pressing Send, so a price
+  // changed after sending looked as if the client had it
+  const [behind, setBehind] = useState(null);
   // the open step, kept in the address (#sistem); a link into a step opens it (steps/EditorSteps.jsx)
   const [step, goStep] = useEditorStep("client");
   // The power follows the panels (lib/panelSizing.js). An older quote whose typed power and panels disagreed when it was
@@ -806,10 +809,21 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     }
   }
 
+  const [histTick, setHistTick] = useState(0);
+  useEffect(() => {
+    if (p.status !== "sent" || saved !== "saved") return undefined;
+    let alive = true;
+    const id = setTimeout(async () => {
+      const s = await offerState(initial.id).catch(() => null);
+      if (alive) setBehind(s?.changes?.length && !s.accepted ? s : null);
+    }, 900);
+    return () => { alive = false; clearTimeout(id); };
+  }, [p, saved, histTick, initial.id]);
+  const behindText = p.status === "sent" && behind ? st("old_offer", lang, { list: behind.changes.map((ch) => changeText(ch, lang, nf)).join(", ") }) : "";
+
   // The preview (app/offer-preview/[id]): the offer and its PDF exactly as the client would receive them if sent now,
   // with the earlier versions. The tab opens inside the click (popup blockers), the last edit is saved first, then the
   // tab goes to the preview. Nothing is sent or recorded.
-  const [histTick, setHistTick] = useState(0);
   async function openPreview() {
     const tab = window.open("", "_blank");
     showPreparing(tab, { title: ovt("preparing", lang), note: ovt("preparing_note", lang), lang });
@@ -1099,7 +1113,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX,
     fin, disc, setDisc, lifetime, netProfit, grants, vatRatePct, setOption, addOption, removeOption, loanOn, setLoanOn,
     rateGross, priceNotKept, noSystem,
-    cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia, sendingVia, histTick, rail, jobTab, jobCards, sent,
+    cnedOn, validityDays, validUntilStr, quoteStale, proposalSentAt, openPreview, makeProposal, sendVia, sendingVia, histTick, rail, jobTab, jobCards, sent, behindText, refreshProposal, refreshing, refreshMsg,
   };
 
   const viewTabs = jobTab ? (
@@ -1153,6 +1167,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
                 </span>
               )}
             </p>
+            {behindText && step !== "oferta" && <p className="qb-behind" role="status">{behindText} <button type="button" onClick={refreshProposal} disabled={refreshing}>{refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}</button></p>}
             {/* the client's loan applications from this offer (docs/FINANCING.md) */}
             {loans.length > 0 && (
               <p className="qb-loans">{loans.map((l) => <span key={l.id} className={"qb-loan s-" + l.status}>{l.text}</span>)}</p>

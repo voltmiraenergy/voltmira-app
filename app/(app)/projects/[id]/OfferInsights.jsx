@@ -33,7 +33,7 @@ export default function OfferInsights({ projectId, lang }) {
       <label className="check st-toggle">
         <input type="checkbox" checked={!d.nudgesOff} disabled={busy || d.needsDb} onChange={(e) => toggle(e.target.checked)} />
         <span className="toggle-pill" />
-        <span className="txt">{qft("nudges_this", lang)}<small>{d.needsDb ? qft("needs_db", lang) : qft("nudges_this_note", lang)}</small></span>
+        <span className="txt">{qft("nudges_this", lang)}<small>{d.needsDb ? qft("needs_db", lang) : qft(d.nudgesOff ? "nudges_this_off" : "nudges_this_note", lang)}</small></span>
       </label>
       {err && <p className="email-msg bad" role="alert">{err}</p>}
       <h5 className="oi-h">{qft("read_h", lang)}</h5>
