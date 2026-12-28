@@ -638,6 +638,9 @@ const CSS = `
   .verdict.bad{background:var(--red-tint);color:var(--red)}
 
   /* Modal */
+  .app-flash{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;margin:0;padding:11px 16px;border-radius:6px;max-width:min(560px,calc(100vw - 32px));background:#142A21;color:#fff;font-size:13.5px;font-weight:650;box-shadow:0 14px 34px -14px rgba(13,31,24,.55)}
+  .app-flash.bad{background:#A93A22}
+  @media (max-width:860px){.app-flash{bottom:calc(84px + env(safe-area-inset-bottom))}}
   .overlay{position:fixed;inset:0;background:rgba(13,31,24,.5);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;z-index:100}
   .modal{background:var(--paper-2);border-radius:8px;box-shadow:var(--shadow-lg);width:min(500px,100%);padding:26px;max-height:88vh;overflow:auto}
   .modal h4{font-size:18px;font-weight:700;margin-bottom:5px}

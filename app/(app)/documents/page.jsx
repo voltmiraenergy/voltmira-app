@@ -15,9 +15,9 @@ import { currentCompany, currentUser } from "../../../lib/session.js";
 import { canViewAllProjects } from "../../../lib/rbac.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import { xt } from "../../../lib/integrationText.js";
-import { fmtDate } from "../../../lib/tz.js";
+import { fmtDate, mdDayKey } from "../../../lib/tz.js";
 import { LOCALE } from "../../../lib/relTime.js";
-import { paperworkFor, paperworkTotals } from "../../../lib/paperwork.js";
+import { paperworkFor, paperworkTotals, invoiceOfStages } from "../../../lib/paperwork.js";
 import Avatar from "../../../lib/Avatar.jsx";
 import { appTitle } from "../../../lib/pageTitle.js";
 
@@ -58,12 +58,15 @@ export default async function DocumentsPage(props0) {
     if (r.error) r = await sb.from("proposals").select("project_id, code, created_at, accepted_at");
     return r;
   };
-  const [{ data: rowsRaw }, { data: props }, { data: team }, user] = await Promise.all([
+  const [{ data: rowsRaw }, { data: props }, { data: team }, user, { data: stageRows }] = await Promise.all([
     sb.from("projects").select("*").order("updated_at", { ascending: false }),
     propSel(),
     co ? supabaseAdmin().from("profiles").select("id, title, role").eq("company_id", co.id) : Promise.resolve({ data: [] }),
     currentUser(),
+    // the invoices of jobs billed in stages (add-milestones.sql; none before it)
+    sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at"),
   ]);
+  const stages = invoiceOfStages(stageRows);
   // Same visibility rule as the Quotes list (lib/rbac.js).
   const me = (team || []).find((m) => m.id === user?.id) || null;
   const rows = (canViewAllProjects(me, co?.rbac_enabled) ? rowsRaw : (rowsRaw || []).filter((p) => p.owner_id === user?.id)) || [];
@@ -76,9 +79,15 @@ export default async function DocumentsPage(props0) {
   }
 
   const live = rows.filter((p) => p.status !== "lost");
-  const all = live.map((p) => ({ p, ...paperworkFor(p, byProject.get(p.id) || null) }));
-  const totals = paperworkTotals(live, byProject);
-  const date = (iso) => (iso ? fmtDate(String(iso).length === 10 ? iso + "T12:00:00Z" : iso, locale, { day: "numeric", month: "short" }) : "");
+  const all = live.map((p) => ({ p, ...paperworkFor(p, byProject.get(p.id) || null, stages.get(p.id) || null) }));
+  const totals = paperworkTotals(live, byProject, stages);
+  // the year too, once it is not this one: "14 oct." on a paper signed last year reads as this October
+  const thisYear = mdDayKey(Date.now()).slice(0, 4);
+  const date = (iso) => {
+    if (!iso) return "";
+    const at = String(iso).length === 10 ? iso + "T12:00:00Z" : iso;
+    return fmtDate(at, locale, { day: "numeric", month: "short", ...(mdDayKey(Date.parse(at)).slice(0, 4) === thisYear ? {} : { year: "numeric" }) });
+  };
 
   // Won first (that is where paperwork is owed), then sent, then drafts.
   const rank = { won: 0, sent: 1, draft: 2 };
@@ -129,7 +138,7 @@ export default async function DocumentsPage(props0) {
       <span key="sig" className="doc-pill wait"><Svg d="clock" />{t("doc_awaiting", lang)}</span>);
     out.push(<Link key="con" className="doc-pill" href={`/projects/${id}?docs=contract`}><Svg d="pen" />{t("ld_tab_contract", lang)}</Link>);
     if (docs.invoice.state === "done") out.push(
-      <a key="inv" className="doc-pill done" href={`/projects/${id}/invoice`}><Svg d="receipt" />{docs.invoice.no}</a>);
+      <a key="inv" className="doc-pill done" href={`/projects/${id}/${docs.invoice.stages ? "billing" : "invoice"}`}><Svg d="receipt" />{docs.invoice.no}</a>);
     else if (won) out.push(<a key="inv" className="doc-pill" href={`/projects/${id}/invoice`}><Svg d="receipt" />{t("doc_issue_invoice", lang)}</a>);
     if (p.market === "MD") out.push(
       <a key="grid" className={"doc-pill" + (docs.grid.state === "done" ? " done" : "")} href={`/api/projects/${id}/racordare-pdf`} target="_blank" rel="noopener noreferrer">

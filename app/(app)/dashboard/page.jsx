@@ -32,7 +32,8 @@ import { qft } from "../../../lib/quoteFastText.js";
 import { leadChannel, CHANNEL_DOT } from "../../../lib/leadChannels.js";
 import { systemRatio } from "../../../lib/yieldCalibration.js";
 import { relTime } from "../../../lib/relTime.js";
-import { paperworkFor } from "../../../lib/paperwork.js";
+import { projectVisibility, seesAll } from "../../../lib/projectAccess.js";
+import { paperworkFor, invoiceOfStages } from "../../../lib/paperwork.js";
 import { buildMoves, flowStages, INSTALL_STEPS, LIVE_WINDOW_MIN } from "../../../lib/dashboardMoves.js";
 import { workflowsFor, pipelineSummary, periodCompare, PHASES, PHASE } from "../../../lib/workflow.js";
 import { wt, describe, stageName } from "../../../lib/workflowText.js";
@@ -97,9 +98,10 @@ export default async function Dashboard() {
   const since24h = new Date(Date.now() - 864e5).toISOString();
   const since48h = new Date(Date.now() - 2 * 864e5).toISOString();
   const since7d = new Date(Date.parse(since48h) - 5 * 864e5).toISOString();
-  const demoUser = isDemoEmail((await currentUser())?.email);
+  const me = await currentUser();
+  const demoUser = isDemoEmail(me?.email);
   const [co, actor, { data: projects }, { data: leads }, { data: acts }, stats, { data: events }, readingsRes,
-    linkedRes, portfoliosRes, opensRes] = await Promise.all([
+    linkedRes, portfoliosRes, opensRes, stageRes] = await Promise.all([
     currentCompany(),
     currentActor(),
     // No limit: every KPI here is a whole-book figure (see /projects).
@@ -125,6 +127,8 @@ export default async function Dashboard() {
     // the opens of the last 2 days say "call now", and the week's are the pulse panel's figures and feed.
     sb.from("proposal_events").select("code, kind, created_at").in("kind", ["open", "toggle_batt", "option", "request", "accept"])
       .gte("created_at", since7d).order("created_at", { ascending: false }).limit(1500),
+    // The invoices of jobs billed in stages (lib/paperwork.js); absent table = none.
+    sb.from("pay_milestones").select("project_id, seq, status, invoice_no, issued_at"),
   ]);
 
   const E = await companyEngine(co);
@@ -132,7 +136,12 @@ export default async function Dashboard() {
   const locale = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB";
   // In the workspace's currency (lei in Moldova) at today's rate (lib/money.js).
   const fmt = moneyFormatter({ currency: co?.currency, lang: normLang(co?.lang), fx: E?.fx });
-  const list = projects || [];
+  // access control: a Sales member's dashboard is their own book, as their Quotes list is (lib/projectAccess.js). It used to show
+  // every colleague's clients, amounts and opened offers.
+  const sees = await projectVisibility(me, co);
+  const list = (projects || []).filter(sees);
+  if (!seesAll(sees)) { const mine = new Set(list.map((p) => p.id)); for (const pid of [...stats.keys()]) if (!mine.has(pid)) stats.delete(pid); }
+  const feedRows = seesAll(sees) ? acts || [] : (acts || []).filter((a) => a.actor_id === me?.id);
   const leadList = leads || [];
   const openLeads = leadList.filter((l) => !l.status || l.status === "new" || l.status === "contacted");
   const now = Date.now();
@@ -400,9 +409,10 @@ export default async function Dashboard() {
     .slice(0, 6)
     .map(({ r }) => ({ id: r.id, title: r.title || t("untitled", lang), client: r.client_name, prog: r.install_progress || {} }));
   // Won jobs with a document still open (lib/paperwork.js, same rules as /documents).
+  const stages = invoiceOfStages(stageRes?.data);
   const papers = list.filter((r) => r.status === "won").map((r) => {
     const st = stats.get(r.id);
-    return { r, ...paperworkFor(r, st ? { code: st.code, created_at: st.sentAt, accepted_at: st.acceptedAt } : null) };
+    return { r, ...paperworkFor(r, st ? { code: st.code, created_at: st.sentAt, accepted_at: st.acceptedAt } : null, stages.get(r.id) || null) };
   }).filter((x) => x.missing.length);
   const stepLabels = Object.fromEntries(INSTALL_STEPS.map((s) => [s, t("inst_" + s, lang)]));
   let lastDay = null;
@@ -626,9 +636,9 @@ export default async function Dashboard() {
         },
         {
           id: "activity", label: t("activity", lang), href: "/activity", linkLabel: t("act_view_all", lang),
-          content: (acts || []).length ? (
+          content: feedRows.length ? (
             <div className="feed-scroll dx-feed"><ul className="feed">
-              {(acts || []).map((a) => {
+              {feedRows.map((a) => {
                 const ic = feedIcon(a.kind);
                 const dl = dayLabel(a.created_at, lang, locale);
                 const head = dl !== lastDay ? <li className="f-day">{dl}</li> : null;

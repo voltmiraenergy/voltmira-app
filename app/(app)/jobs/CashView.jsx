@@ -15,6 +15,7 @@ export default function CashView({ cash, lang }) {
   const P = (k, v) => pt(k, lang, v);
   const [filter, setFilter] = useState("open");
   const [note, setNote] = useState("");
+  const [bad, setBad] = useState(false);
   const [pay, setPay] = useState(null);   // the invoice in the "received" dialog
   const [busy, setBusy] = useState(false);
   // "how it works" stays open until it is folded once (remembered on this device)
@@ -34,7 +35,7 @@ export default function CashView({ cash, lang }) {
   if (cash?.needsDb) return <p className="jb-warn" role="status">{P("e_needs_db")}</p>;
   const t = cash?.tiles;
   const nInv = (n) => (n === 1 ? P("t_n1") : P("t_n", { n }));
-  const flash = (s) => { setNote(s); setTimeout(() => setNote(""), 2200); };
+  const flash = (s) => { const bad = ["e_save", "e_amount", "e_needs_db"].some((k) => P(k) === s); setNote(s); setBad(bad); setTimeout(() => setNote(""), bad ? 6000 : 2200); };
   const lateDays = (r) => Math.max(1, Math.round((Date.parse(cash.today + "T12:00:00Z") - Date.parse(r.due_on + "T12:00:00Z")) / 864e5));
   const chip = (r) => {
     if (r.state === "overdue") return <span className="vm-tag bad">{P("s_overdue", { n: lateDays(r) })}</span>;
@@ -60,6 +61,8 @@ export default function CashView({ cash, lang }) {
 
   return (
     <div className="cs">
+      {/* over an open dialog, where it used to be drawn behind it */}
+      {note && <p className={"app-flash" + (bad ? " bad" : "")} role={bad ? "alert" : "status"}>{note}</p>}
       {/* how it works, in four steps, with the client's own page one click away */}
       <details ref={howRef} className="cs-how" open onToggle={(e) => { try { localStorage.setItem("vm_cash_how", e.currentTarget.open ? "open" : "closed"); } catch { /* storage blocked */ } }}>
         <summary>{P("how_h")}</summary>
@@ -85,7 +88,7 @@ export default function CashView({ cash, lang }) {
         <nav className="cs-pills" aria-label={P("c_status")}>
           {["open", "all"].map((f) => <button key={f} type="button" className={filter === f ? "on" : ""} aria-pressed={filter === f} onClick={() => setFilter(f)}>{P("f_" + f)}</button>)}
         </nav>
-        {note && <span className="cs-note" role="status">{note}</span>}
+        
       </div>
 
       <section className="dx-card cs-card">

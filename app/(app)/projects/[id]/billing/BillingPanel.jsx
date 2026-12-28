@@ -7,8 +7,10 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { xt, efReason } from "../../../../../lib/integrationText.js";
+import { mdDayKey } from "../../../../../lib/tz.js";
 
-const today = () => new Date().toISOString().slice(0, 10);
+// the Chișinău day, as every date in the app: by UTC it is still yesterday until two at night
+const today = () => mdDayKey(Date.now());
 const newKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
 export default function BillingPanel({ lang, loc, projectId, title, invoiceNo, currency, grossMinor, clientIsCompany, buyerIdno: savedIdno, problems, attempts, payments, summary, mock, needsDb }) {

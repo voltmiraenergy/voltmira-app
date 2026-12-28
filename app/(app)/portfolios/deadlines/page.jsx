@@ -7,7 +7,8 @@ import "../../dx.css";
 import "../portfolio.css";
 import Link from "next/link";
 import { supabaseServer } from "../../../../lib/supabase.js";
-import { currentCompany } from "../../../../lib/session.js";
+import { currentCompany, currentUser } from "../../../../lib/session.js";
+import { projectVisibility } from "../../../../lib/projectAccess.js";
 import { normLang } from "../../../../lib/i18n.js";
 import { dlt, whenText } from "../../../../lib/deadlineText.js";
 import { plt } from "../../../../lib/plantText.js";
@@ -59,8 +60,9 @@ export default async function DeadlinesPage() {
   const needsDb = !!error && /portfolios|schema cache|does not exist/i.test(error.message || "");
   const plants = collectDeadlines(portfolios || [], todayKey());
   // the won quotes whose grid file waits on the operator
-  const { data: quotes } = await sb.from("projects").select("id, title, status, market, install_progress").eq("status", "won");
-  const grid = quoteGridDeadlines((quotes || []).filter((q) => q.install_progress?.gridFile), todayKey());
+  const { data: quotes } = await sb.from("projects").select("id, title, status, market, install_progress, owner_id").eq("status", "won");
+  const sees = await projectVisibility(await currentUser(), co);
+  const grid = quoteGridDeadlines((quotes || []).filter((q) => q.install_progress?.gridFile && sees(q)), todayKey());
   const d = { rows: [...plants.rows, ...grid.rows].sort((a, b) => a.due.localeCompare(b.due) || a.plantName.localeCompare(b.plantName)), undated: plants.undated };
   const hasPlants = grid.rows.length > 0 || (portfolios || []).some((p) => Array.isArray(p.assets?.[PLANTS_KEY]) && p.assets[PLANTS_KEY].length);
   const late = d.rows.filter((r) => r.overdue);

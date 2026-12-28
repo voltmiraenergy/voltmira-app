@@ -10,7 +10,8 @@ import "./activity.css";
 import Link from "next/link";
 import { FileText, Send, Eye, UserPlus, Trophy, Settings2, Link2, Landmark, ChevronRight, ChevronLeft, Search } from "lucide-react";
 import { supabaseServer, supabaseAdmin } from "../../../lib/supabase.js";
-import { currentCompany } from "../../../lib/session.js";
+import { currentCompany, currentUser } from "../../../lib/session.js";
+import { projectVisibility, seesAll } from "../../../lib/projectAccess.js";
 import { t, normLang } from "../../../lib/i18n.js";
 import ActivityText from "../../../components/ActivityText.jsx";
 import { mdDayKey, fmtDate, fmtTime } from "../../../lib/tz.js";
@@ -46,6 +47,9 @@ export default async function ActivityPage(props) {
   const sb = await supabaseServer();
   const co = await currentCompany();
   const lang = normLang(co?.lang);
+  // access control: a Sales member reads what they did, not the names of colleagues' clients (lib/projectAccess.js)
+  const me = await currentUser();
+  const own = seesAll(await projectVisibility(me, co)) ? null : me?.id;
   const q = (searchParams?.q || "").slice(0, 80);
   const who = searchParams?.who || "all";
   const type = TYPES.includes(searchParams?.type) ? searchParams.type : "all";
@@ -55,6 +59,7 @@ export default async function ActivityPage(props) {
   // and the count is real. A supabase-js builder is single-use, hence a factory.
   const buildQuery = () => {
     let qb = sb.from("activity").select("*", { count: "exact" }).order("created_at", { ascending: false });
+    if (own) qb = qb.eq("actor_id", own);
     if (type !== "all") qb = qb.in("kind", TYPE_KINDS[type] || []);
     if (who !== "all") qb = qb.eq("actor_id", who);
     if (q) {
@@ -69,7 +74,7 @@ export default async function ActivityPage(props) {
   const [{ count: matched }, { data: members }, { data: week }] = await Promise.all([
     buildQuery().range(0, 0),
     co ? supabaseAdmin().from("profiles").select("id, name, email").eq("company_id", co.id).order("created_at") : Promise.resolve({ data: [] }),
-    sb.from("activity").select("kind, actor_id, actor_name").gte("created_at", weekAgo).limit(3000),
+    (own ? sb.from("activity").select("kind, actor_id, actor_name").eq("actor_id", own) : sb.from("activity").select("kind, actor_id, actor_name")).gte("created_at", weekAgo).limit(3000),
   ]);
 
   const total = matched || 0;
@@ -107,7 +112,7 @@ export default async function ActivityPage(props) {
     const k = mdDayKey(iso);
     if (k === todayK) return t("day_today", lang);
     if (k === yestK) return t("day_yesterday", lang);
-    return fmtDate(iso, locale, { weekday: "long", day: "numeric", month: "long" });
+    return fmtDate(iso, locale, { weekday: "long", day: "numeric", month: "long", ...(k.slice(0, 4) === todayK.slice(0, 4) ? {} : { year: "numeric" }) });
   };
 
   const href = (o = {}) => {
