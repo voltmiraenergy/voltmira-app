@@ -253,7 +253,7 @@ export default async function InvoicePage(props) {
                   another number the client has to take on trust. */}
               {fxInfo.live && fxInfo.source
                 ? " " + t("inv_fx_src", lang, { s: fxInfo.source, d: fxInfo.asOf || "" })
-                : " " + t("inv_fx_static", lang)}
+                : " " + t(fxInfo.signed ? "inv_fx_signed" : "inv_fx_static", lang)}
             </div>
           )}
         </div>

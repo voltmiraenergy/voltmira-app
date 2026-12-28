@@ -8,9 +8,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../../lib/supabase.js";
 import { verifyAutomationBearer } from "../../../../../lib/automationAuth.js";
 import { nextNudgeTier } from "../../../../../lib/nudgeTiers.js";
-import { quote } from "@voltmira/engine";
-import { snapshotEngine, companyEngine } from "../../../../../lib/engineSettings.js";
-import { offerQuoteInput } from "../../../../../lib/offerInput.js";
+import { offerFiguresNow } from "../../../../../lib/nudgeRun.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,10 +53,7 @@ export async function GET(req) {
     }
 
     try {
-      const eThen = snapshotEngine(prop.snapshot?.engine, co);
-      const qThen = quote(offerQuoteInput(prop.snapshot), eThen);
-      const eNow = await companyEngine(co);
-      const qNow = quote(offerQuoteInput(prop.snapshot), eNow);
+      const { then, now } = offerFiguresNow(prop.snapshot, co);
 
       out.push({
         code: prop.code,
@@ -68,8 +63,8 @@ export async function GET(req) {
         clientName: proj?.client_name || prop.snapshot?.client || "",
         companyName: co.name || "",
         engagement: { opens: prop.opens || 0, seconds: prop.seconds || 0 },
-        then: { paybackYears: qThen.e.payback, monthlySavings: Math.round(qThen.e.year1 / 12) },
-        now: { paybackYears: qNow.e.payback, monthlySavings: Math.round(qNow.e.year1 / 12) },
+        then: { paybackYears: then.payback, monthlySavings: Math.round(then.year1 / 12) },
+        now: { paybackYears: now.payback, monthlySavings: Math.round(now.year1 / 12) },
       });
     } catch (err) {
       // One bad/legacy snapshot must never take the whole batch down.

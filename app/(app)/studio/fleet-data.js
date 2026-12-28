@@ -10,6 +10,7 @@ import { DEFAULT_IDS } from "./catalog-data.js";
 import {
   readJSON, writeJSON, removeJSON, actualsKey, installKey, payKey, ticketsKey, jobStageContext,
 } from "./jobs-data.js";
+import { weightedExportPriceEur } from "../../../lib/prosumerPrice.js";
 import { assessSystem } from "../../../lib/fleetHealth.js";
 
 // The P50 month by month, from the quote engine. The Monitoring step in the
@@ -34,7 +35,10 @@ export function valuePerKwh(job) {
     batt: battKwh > 0, battKwh, yieldOverride: effectiveYield(job),
   }, defaultEngineSettings(), "expc");
   const price = +job.price || mkt.defaultPrice;
-  return sim.self * price + (1 - sim.self) * (mkt.oneToOne ? price : mkt.feed);
+  const sold = sim.prod0 > 0 && sim.energy?.model === 2 ? sim.energy.exported / sim.prod0 : 1 - sim.self;
+  // Moldova's buy-back at the operator's published price weighted by the months a system exports in, as every quote uses it
+  const feed = job.market === "MD" || !job.market ? weightedExportPriceEur(SOLAR_SEASON, FX.MDL) || mkt.feed : mkt.feed;
+  return sim.self * price + sold * (mkt.oneToOne ? price : feed);
 }
 
 // Clients think in their own money: MDL in Moldova, RON in Romania, UAH in Ukraine.

@@ -337,7 +337,7 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
   // every figure comes from offerFigures.js, which the web offer reads too: the PDF and the page cannot disagree
   const F = offerFigures({ code, company, inputs, quote: q, lang, sentAt, bom, roofOrientation, roofPlanes, vatRatePct, options, paySchedule, terms, photos, fx });
   const { loc, fmt, nf, E, hz, bands, lifeNet, loan, kwU, kwp, kwh, consEff, priceY, inflPct, degrPct, lines, battKwh, items, many,
-    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, coverPct, expKwh, impKwh,
+    acKw, ratio, panelQty, orient, config, sysType, yieldUsed, pvgis, prodMonthly, consMonthly, selfPct, coverPct, expKwh, expPct, impKwh,
     selfKwh, parts, isMD, expPrice, validUntil, issuedOn, headline, ref, vatRate, vatEur, sched, stageAmts, scope, wRows, opts } = F;
   const net = F.loanNet;
   const tr = (k, v) => t(k, lang, v);
@@ -569,7 +569,7 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
             <div><span>{p("q4_total")}</span><b>{fmt(q.cost)}</b><em>{vatRate > 0 ? p("q4_vat", { r: nf(vatRate, 0), v: fmt(vatEur) }) : p("q4_inv_h")}</em></div>
             <div><span>{p("q4_mo")}</span><b>{fmt(q.year1 / 12)}</b><em>{fmt(q.year1)} / {p("q4_y1")}</em></div>
             <div><span>{p("q4_selfc")}</span><b className="m">{kwh(selfKwh)}</b><em>{p("q4_of_prod", { p: selfPct })}</em></div>
-            <div><span>{p("q4_exp")}</span><b className="m">{kwh(expKwh)}</b><em>{p("q4_of_prod", { p: 100 - selfPct })}</em></div>
+            <div><span>{p("q4_exp")}</span><b className="m">{kwh(expKwh)}</b><em>{p("q4_of_prod", { p: expPct })}</em></div>
             <div><span>{p("q4_imp")}</span><b className="m">{consEff > 0 ? kwh(impKwh) : tbc}</b>{consEff > 0 && <em>{p("q4_of_use", { p: 100 - coverPct })}</em>}</div>
             <div><span>{p("q4_payback")}</span><b>{yrsF(bands.expc.payback)}</b><em>{p("q4_expc")}</em></div>
           </div>

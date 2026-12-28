@@ -27,7 +27,7 @@ export default function SystemStep({ c }) {
   const {
     lang, tr, p, update, fmt, E, q, catalog, canEditTechnical, consEff, mkt, isMD, isUA, buyback, sweepBase,
     applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh, prosumerWarn, prosumerLimitKw,
-    pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX, noSystem,
+    feedEur, pvgisDown, pp, follow, setBom, setTarget, setTypedKw, takePanels, KW_MIN, KW_MAX, noSystem,
   } = c;
   const battKwh = p.batt ? (Number(p.battKwh) || 0) : 0;
   const fromPanels = !!(pp && pp.known && follow);
@@ -98,7 +98,7 @@ export default function SystemStep({ c }) {
         <h3>{st("batt_h", lang)}</h3>
         <div className="seg2" role="group" aria-label={st("batt_h", lang)}>
           <button type="button" className={!p.batt ? "on" : ""} aria-pressed={!p.batt} onClick={() => update({ batt: false })}>{st("batt_none", lang)}</button>
-          <button type="button" className={p.batt ? "on" : ""} aria-pressed={!!p.batt} onClick={() => update({ batt: true, battKwh: Number(p.battKwh) > 0 ? p.battKwh : (sweep.paysOff ? sweep.knee : 5) })}>{st("batt_with", lang)}</button>
+          <button type="button" className={p.batt ? "on" : ""} aria-pressed={!!p.batt} onClick={() => update({ batt: true, battKwh: Number(p.battKwh) > 0 ? p.battKwh : (sweep.earns ? sweep.knee : 5) })}>{st("batt_with", lang)}</button>
         </div>
         {p.batt && (
           <div className="field qs-batt">
@@ -111,7 +111,8 @@ export default function SystemStep({ c }) {
           </div>
         )}
         <p className="qs-rec">
-          {sweep.paysOff ? st("batt_rec", lang, { v: dec(sweep.knee, 1, lang) }) : st("batt_rec_none", lang)}
+          {sweep.paysOff ? st("batt_rec", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) })
+            : sweep.earns ? st("batt_rec_long", lang, { v: dec(sweep.knee, 1, lang), y: dec(sweep.kneeYears, 0, lang) }) : st("batt_rec_none", lang)}
           {showApply && <button type="button" className="btn ghost sm" onClick={() => update({ batt: sweep.knee > 0, battKwh: sweep.knee })}>{st("batt_apply", lang)}</button>}
         </p>
         <EditorGroup id="q-batt-why" title={st("batt_why", lang)} summary={st("batt_why_s", lang)} used={false}>
@@ -134,6 +135,8 @@ export default function SystemStep({ c }) {
             <Qi d="chev" size={15} />
           </button>
         </div>
+        {/* the solar service does not answer: said, instead of an estimate that looks like any other */}
+        {pvgisDown && !p.yieldOverride && <p className="qs-default-note" role="status">{st("pvgis_down", lang)}</p>}
         {p.yieldOverride && (
           <div className="pvgis-data">
             <span className="pvg-k">{Math.round(p.yieldOverride)}</span> {tr("unit_kwp_yr")}
@@ -144,7 +147,7 @@ export default function SystemStep({ c }) {
         {/* installer-side only: an array far larger than the home's use earns the export price on most of what it makes */}
         {oversize > 1.8 && (
           <div className="warn-card" style={{ marginTop: 12 }}>
-            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(mkt.feed), pr: eurKwh(Number(p.price) || 0) })}
+            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(feedEur || mkt.feed), pr: eurKwh(Number(p.price) || 0) })}
             {suggestKw > 0 ? " " + tr("oversize_hint", { kw: dec(suggestKw, 1, lang) }) : ""}
           </div>
         )}

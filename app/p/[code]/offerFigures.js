@@ -108,8 +108,11 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
   const selfKwh = (q.self || 0) * q.prod0;
   const fromSolar = Math.min(selfKwh, consEff);
   const coverPct = consEff > 0 ? Math.round((fromSolar / consEff) * 100) : 0;
-  const expKwh = Math.max(0, q.prod0 - selfKwh);
-  const impKwh = Math.max(0, consEff - fromSolar);
+  // an offer worked out month by month says itself what is sold and bought, the battery's losses taken off; an older one has only the share
+  const en = q.energy?.model === 2 ? q.energy : null;
+  const expKwh = en ? Math.max(0, en.exported) : Math.max(0, q.prod0 - selfKwh);
+  const impKwh = en ? Math.max(0, en.imported) : Math.max(0, consEff - fromSolar);
+  const expPct = q.prod0 > 0 ? Math.round((expKwh / q.prod0) * 100) : 0;
   // the engine's split of the expected case (bill reduction, export payments, upkeep); absent from an older response
   const parts = q.parts && q.parts.year1 && q.parts.total ? q.parts : null;
   const isMD = inputs.market === "MD";
@@ -155,7 +158,7 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
     loc, fmt, nf, kw, kwU, kwhU, kwp, kwh, E, hz, bands, rowsE, lifeNet, mSave, loan, loanNet,
     consEff, priceY, inflPct, degrPct, lines, battKwh, items, many: items.length > 6,
     dc, acKw, ratio, panelQty, inv, orient, config, sysType, yieldUsed, pvgis,
-    prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, impKwh, parts, isMD, expPrice,
+    prodMonthly, consMonthly, selfPct, selfKwh, coverPct, expKwh, expPct, impKwh, parts, isMD, expPrice,
     SC, validityDays, validTs, validUntil, issuedOn, headline, ref, vatRate, vatEur, sched, stageAmts, scope, wRows, opts,
   };
 }

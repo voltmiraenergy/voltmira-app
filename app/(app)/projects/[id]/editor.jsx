@@ -12,7 +12,11 @@ import "../../dx.css";
 import "./builder.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "../../../../lib/supabase-browser.js";
-import { saveProjectRow } from "../../../../lib/projectSave.js";
+import { saveProjectRow, NO_ROW } from "../../../../lib/projectSave.js";
+import { createSaveQueue } from "../../../../lib/saveQueue.js";
+import { offerState } from "../../../../lib/offerStateActions.js";
+import { quoteMargin } from "../../../../lib/margin.js";
+import { startingPrice, priceUpdate, operatorOf } from "../../../../lib/retailPrice.js";
 import { regenerateProposal, saveQuoteTemplate, markProjectWon, offerPhone, issueInvoice } from "../../../../lib/actions.js";
 import { sendOffer, feeHoldAnswer } from "../../../../lib/sendOffer.js";
 import { isStandalone, openPdfInApp } from "../../../../lib/openPdf.js";
@@ -44,8 +48,9 @@ const quoteCounts = (bom) => {
   return { panel: n("panel"), inverter: n("inverter"), battery: n("battery") };
 };
 import { quote, MARKETS, FX, effectiveConsumption } from "@voltmira/engine";
-import { financials, bomTotal } from "../../../../lib/quoteAnalysis.js";
-import { startYearOf, mdFeedFor, offerPriceInput } from "../../../../lib/quoteInput.js";
+import { financials } from "../../../../lib/quoteAnalysis.js";
+import { optionFigures } from "../../../../lib/offerOptions.js";
+import { startYearOf, mdFeedInputs, offerPriceInput } from "../../../../lib/quoteInput.js";
 import { t } from "../../../../lib/i18n.js";
 import { dec } from "../../../../lib/decimals.js";
 import { xt } from "../../../../lib/integrationText.js";
@@ -60,7 +65,7 @@ import { moneyFormatter, numFor } from "../../../../lib/money.js";
 import { effectiveOfferCurrency, currencyOnMarketChange, betterCurrencyFor, normCurrency } from "../../../../lib/offerCurrency.js";
 import { saveOutbox, readOutbox, clearOutbox, isNetworkError } from "../../../../lib/offline.js";
 import LinkLabels from "../../../../components/LinkLabels.jsx";
-import { ovt } from "../../../../lib/offerVersionText.js";
+import { ovt, changeText } from "../../../../lib/offerVersionText.js";
 import { isPlaceholderTitle, nextAutoTitle } from "../../../../lib/quoteTitle.js";
 import { panelPower, powerAgrees, powerPatch, sizeToTarget } from "../../../../lib/panelSizing.js";
 import EditorSteps, { StepPane, StepFoot, useEditorStep } from "./steps/EditorSteps.jsx";
@@ -215,7 +220,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const [tplName, setTplName] = useState("");
   const [tplBusy, setTplBusy] = useState(false);
   const [disc, setDisc] = useState(6);   // % real discount rate, for NPV/LCOE
-  const timer = useRef(null);
+  // one save at a time, the newest last (lib/saveQueue.js); persist is defined below, so the queue reaches it through a ref
+  const persistRef = useRef(null);
+  const saver = useRef(null);
+  if (saver.current === null) saver.current = createSaveQueue({ write: (next) => persistRef.current(next) });
+  // the row's own updated_at after our last save: an edit kept while the page was closing is put back only on the row it was made on
+  const rowStamp = useRef(initial.updated_at || null);
+  // the client can still see an earlier version of the offer: what changed since (lib/offerStateActions.js), or null
+  const [offerOld, setOfferOld] = useState(null);
   // the open step, kept in the address (#sistem); a link into a step opens it (steps/EditorSteps.jsx)
   const [step, goStep] = useEditorStep("client");
   // The power follows the panels (lib/panelSizing.js). An older quote whose typed power and panels disagreed when it was
@@ -246,9 +258,11 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // the versioned tariff rule in force today for this job's operator
   // (lib/tariffRules.js, E.tariffRules from companyEngine): the same price an
   // offer issued now freezes, so the screen and the offer agree
-  const feedOverride = useMemo(() => (isMD
-    ? mdFeedFor({ install_progress: initial.install_progress, address: p.address, title: p.title }, E.tariffRules)
-    : undefined), [isMD, initial.install_progress, p.address, p.title, E.tariffRules]);
+  const feed = useMemo(() => (isMD
+    ? mdFeedInputs({ install_progress: initial.install_progress, address: p.address, title: p.title }, E)
+    : {}), [isMD, initial.install_progress, p.address, p.title, E]);
+  // who the client is (the Price step's support card): it decides how much of the use falls in daylight (engine USE_SHARES)
+  const [clientKind, setClientKind] = useState(initial.client_kind || undefined);
   // Ukraine's green tariff ends with 2029, so the year the system starts decides
   // how many years of it the client gets (engine: startYear).
   const startYear = useMemo(() => startYearOf(initial.created_at), [initial.created_at]);
@@ -257,12 +271,12 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // this client in the Price step (offerPriceInput, lib/quoteInput.js); the bill of materials is the installer's
   // cost, never a price override.
   const q = useMemo(
-    () => quote({ ...p, startYear, ...offerPriceInput(p.offerPrice), ...(feedOverride ? { feedOverride } : {}) }, E),
-    [p, E, feedOverride, startYear]);
+    () => quote({ ...p, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...feed }, E),
+    [p, E, feed, startYear, clientKind]);
   // the same system at the rate in Settings: what the typed price is compared with, and where "back to Settings" goes
   const rateGross = useMemo(
-    () => (Number(p.offerPrice) > 0 ? quote({ ...p, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) }, E).e.grossCost : q.e.grossCost),
-    [p, E, feedOverride, startYear, q]);
+    () => (Number(p.offerPrice) > 0 ? quote({ ...p, startYear, costOverride: 0, ...feed }, E).e.grossCost : q.e.grossCost),
+    [p, E, feed, startYear, q]);
   // Money in the OFFER's currency (by default the workspace's: lei in Moldova)
   // at today's rate; the engine and the stored quote stay in EUR
   // (lib/money.js). Every figure below, and every panel handed `fmt`, follows it.
@@ -270,7 +284,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const fmt = moneyFormatter({ currency: offerCur, lang, fx: E?.fx });
   const nf = numFor(lang);
   const num = n => Math.round(Number(n) || 0).toLocaleString({ en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-GB");
-  const yrs = n => n === null ? "25+" : n === 0 ? tr("pp_immediate") : nf(n, 1);
+  // not paid back within the years the offer is worked out for (Settings): "20+" when that is 20, it always read "25+"
+  const yrs = n => n == null ? (Number(E.horizon) || 25) + "+" : n === 0 ? tr("pp_immediate") : nf(n, 1);
   // per-kWh prices need decimals, and 0.036 must not print as "0.04"
   const eurKwh = v => fmt.local ? fmt.perKwh(v) : "€" + Number(v).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
   // the system price per watt, in the offer's currency: "1,10 €/W", "21,78 lei/W"
@@ -310,18 +325,23 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // current pick.
   const sweepBase = useMemo(() => {
     const { batt, battKwh, ...rest } = p;
-    return { ...rest, startYear, costOverride: 0, ...(feedOverride ? { feedOverride } : {}) };
-  }, [p, feedOverride, startYear]);
+    return { ...rest, startYear, clientKind, costOverride: 0, ...feed };
+  }, [p, feed, startYear, clientKind]);
+  // the other versions compared on the offer, at the prices the client will read (lib/offerOptions.js)
+  const optFigs = useMemo(() => p.options.map((o) => (Number(o?.kw) > 0
+    ? optionFigures({ ...p, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...feed }, [o], E)[0] : null)),
+    [p, E, feed, startYear, clientKind]);
 
   /* debounced autosave — MUST surface failure: a false "Saved" while the write
      was rejected (expired session, offline, RLS) silently loses the edit. */
   async function persist(next) {
+    setSaved("saving");
     try {
       const sb = supabaseBrowser();
       // ONE write with every column (lib/projectSave.js): a column a migration has not added yet is left out, and only that one;
       // any other failure is a failure. It used to be one write plus nine unchecked ones, so "Saved" could show while the BOM,
       // the roof design or the coordinates were lost.
-      const { error, dropped } = await saveProjectRow((row) => sb.from("projects").update(row).eq("id", initial.id), {
+      const { error, dropped, rows } = await saveProjectRow((row) => sb.from("projects").update(row).eq("id", initial.id).select("id, updated_at"), {
         title: next.title, client_name: next.client, address: next.address,
         market: next.market,
         kw: next.kw, price: next.price, cons: next.cons,
@@ -352,24 +372,37 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       // The one status change the editor makes itself, draft to sent when the offer goes out: written
       // only while the job is still a draft, so a job won, lost or signed meanwhile keeps its status.
       if (!error && next.status === "sent" && statusRef.current === "draft") {
-        const { error: se } = await sb.from("projects").update({ status: "sent" }).eq("id", initial.id).eq("status", "draft");
+        const { data: sr, error: se } = await sb.from("projects").update({ status: "sent" }).eq("id", initial.id).eq("status", "draft").select("updated_at");
         if (!se) statusRef.current = "sent";
+        if (sr?.[0]?.updated_at) rowStamp.current = sr[0].updated_at;
       }
       // No signal: keep the edit on this device and save it when the signal
       // is back (lib/offline.js), instead of calling it a failure.
-      if (error && isNetworkError(error)) { if (saveOutbox(initial.id, next)) { setSaved("device"); return; } }
+      if (error && isNetworkError(error)) { if (saveOutbox(initial.id, next)) { setSaved("device"); return false; } }
       // Ukraine before supabase/add-ukrainian.sql has run: the database still
       // refuses the UA market. Say that, not "check your connection".
-      if (error && /projects_market_check/.test(error.message || "")) { setSaved("db"); return; }
+      if (error && /projects_market_check/.test(error.message || "")) { setSaved("db"); return false; }
+      // the database wrote no row: the sign-in has ended, or the quote was deleted or is no longer theirs. It answers without an error,
+      // so this used to read "Saved" while every edit was lost. The edit is kept on this device until it can be saved.
+      if (error?.message === NO_ROW) { saveOutbox(initial.id, next); setSaved("signin"); return false; }
       // "Saved" only now that everything this database can hold is written; the edit kept on the device is cleared only then
       setSaved(error ? "error" : "saved");
-      if (error) console.error("autosave failed:", error.message);
-      else clearOutbox(initial.id);
+      if (error) { console.error("autosave failed:", error.message); return false; }
+      if (rows?.[0]?.updated_at) rowStamp.current = rows[0].updated_at;
+      clearOutbox(initial.id);
+      return true;
     } catch (e) {
-      if (isNetworkError(e) && saveOutbox(initial.id, next)) { setSaved("device"); return; }
+      if (isNetworkError(e) && saveOutbox(initial.id, next)) { setSaved("device"); return false; }
       setSaved("error");
       console.error("autosave threw:", e?.message || e);
+      return false;
     }
+  }
+  useEffect(() => { persistRef.current = persist; });
+  // Everything typed so far, in the database now. The offer, its PDF and the invoice are made from what the database holds, so each waits
+  // for this first; when it cannot be saved nothing goes out, and the person is told why.
+  async function saveNow() {
+    if (!(await saver.current.flush())) throw new Error("not_saved");
   }
   // A quote that was just created has nothing in it yet: put the cursor in the client's name, so the
   // first thing typed lands there instead of after a click. Desktop only (a phone's keyboard would
@@ -387,10 +420,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     const flush = () => {
       const box = readOutbox(initial.id);
       if (!box) return;
+      // kept only in case the page closed before the save answered: once the row has moved on, that save (or a newer one) went through
+      if (box.closing && box.stamp !== rowStamp.current) { clearOutbox(initial.id); return; }
       pRef.current = box.data;
       setP(box.data);
       setSaved(navigator.onLine === false ? "device" : "saving");
-      if (navigator.onLine !== false) persist(box.data);
+      saver.current.push(box.data);
+      if (navigator.onLine !== false) saver.current.flush();
     };
     flush();
     window.addEventListener("online", flush);
@@ -405,14 +441,31 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!("title" in patch)) { const auto = nextAutoTitle(prev, next, lang); if (auto) next.title = auto; }
     pRef.current = next;
     setP(next); setSaved("saving");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => persist(next), 600);
+    if (Object.keys(patch).some((k) => k !== "status")) setOfferOld(null);
+    saver.current.push(next);
   }
+  // Leaving within the 600 ms after the last keystroke used to lose it. Going to another page of the app saves it at once; closing the
+  // tab or putting the phone away also keeps a copy on the device, in case the save does not get through.
+  useEffect(() => {
+    const queue = saver.current;
+    const away = () => {
+      if (!queue.dirty()) return;
+      saveOutbox(initial.id, pRef.current, { closing: true, stamp: rowStamp.current });
+      queue.flush();
+    };
+    const hidden = () => { if (document.visibilityState === "hidden") away(); };
+    window.addEventListener("pagehide", away);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pagehide", away);
+      document.removeEventListener("visibilitychange", hidden);
+      if (queue.dirty()) queue.flush();
+    };
+  }, [initial.id]);
   // side-by-side comparison options (max 2 alternatives beyond the base quote)
   const setOption = (i, patch) => update({ options: p.options.map((o, j) => j === i ? { ...o, ...patch } : o) });
   const addOption = () => { if (p.options.length < 2) update({ options: [...p.options, { label: "", kw: p.kw, battKwh: 0 }] }); };
   const removeOption = (i) => update({ options: p.options.filter((_, j) => j !== i) });
-  useEffect(() => () => clearTimeout(timer.current), []);
   // /projects/<id>?docs=contract (from the Documents page) opens the legal
   // documents straight on that tab.
   useEffect(() => {
@@ -478,8 +531,29 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     update({
       address: a.address, lat: a.lat, lon: a.lng,
       ...(moved && p.yieldOverride ? { yieldOverride: undefined, monthlyYieldShape: undefined } : {}),
+      ...operatorPrice(a.address),
     });
   }
+  // An address typed by hand is another place until a suggestion is picked: the pin goes, and the sun data found for the old pin with it
+  function typeAddress(s) {
+    const cur = pRef.current;
+    update({ address: s, lat: null, lon: null, ...(cur.lat != null && cur.yieldOverride ? { yieldOverride: undefined, monthlyYieldShape: undefined } : {}) });
+  }
+  // Premier Energy and FEE-Nord sell at different regulated prices: a quote still on the first one's price takes the other's when its
+  // address moves to the other's area. A price the installer typed stays.
+  function operatorPrice(address) {
+    const cur = pRef.current;
+    if (cur.market !== "MD") return {};
+    const where = { title: cur.title, install_progress: initial.install_progress };
+    const from = operatorOf({ ...where, address: cur.address }), to = operatorOf({ ...where, address });
+    const src = { rules: E.tariffRules, fx: E.fx, ...where };
+    if (from === to || Math.abs(Number(cur.price) - startingPrice("MD", { ...src, address: cur.address })) > 0.0015) return {};
+    return { price: startingPrice("MD", { ...src, address }) };
+  }
+  // the app's own starting price from before the tariff of 27 November 2026, still on this quote (lib/retailPrice.js)
+  const [oldPriceKept, setOldPriceKept] = useState(false);
+  const newTariff = !oldPriceKept && (p.status === "draft" || p.status === "sent")
+    ? priceUpdate({ market: p.market, price: p.price, address: p.address, title: p.title, install_progress: initial.install_progress }, { rules: E.tariffRules, fx: E.fx }) : null;
 
   // A side's fresh PVGIS yield has no shade in it: the side's saved shade, month by month, is taken off again
   // (lib/skyShare.js), so the quote never loses the shade the roof designer counted.
@@ -513,7 +587,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         : `address=${encodeURIComponent(p.address)}`;
       const r = await fetch(`/api/pvgis?${query}`);
       const j = await r.json();
-      if (j.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
+      if (j.yieldPerKwp) { setPvgisDown(false); update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape }); }
+      // the service itself does not answer (it closes for days for maintenance): nothing to correct in the address
+      else if (j.error === "pvgis_failed") { setPvgisDown(true); setFlowMsg({ text: st("pvgis_down", lang), retry: fetchPVGIS }); }
       else setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
     } catch {
       setFlowMsg({ text: tr("pvgis_fail"), retry: fetchPVGIS });
@@ -526,26 +602,27 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // yield from its sides (the designer), not from this south-facing default, so it is left alone. The button stays for a
   // fresh lookup by hand, and a new place clears the old yield (pickAddress), which starts this again.
   const [pvgisTick, setPvgisTick] = useState(0);
+  const [pvgisDown, setPvgisDown] = useState(false);   // the solar service did not answer: said in the System step, with what is used meanwhile
   const pvgisAuto = useRef({ key: "", tries: 0 });
   useEffect(() => {
     const cur = pRef.current;
     if (cur.lat == null || cur.lon == null || cur.yieldOverride || cur.status !== "draft") return;
     if ((Array.isArray(cur.siteDesign?.sides) ? cur.siteDesign.sides : []).some((x) => x.count > 0)) return;
     const key = `${Number(cur.lat).toFixed(5)},${Number(cur.lon).toFixed(5)}`;
-    const st = pvgisAuto.current;
-    if (st.key !== key) { st.key = key; st.tries = 0; }
-    if (st.tries >= 4) return;
+    const auto = pvgisAuto.current;
+    if (auto.key !== key) { auto.key = key; auto.tries = 0; }
+    if (auto.tries >= 4) return;
     let gone = false;
     const timer = setTimeout(async () => {
-      st.tries += 1;
+      auto.tries += 1;
       let j = null;
       try { const r = await fetch(`/api/pvgis?lat=${cur.lat}&lon=${cur.lon}`); j = r.ok ? await r.json() : null; } catch { j = null; }
       if (gone) return;
       const now = pRef.current;
       const same = now.lat === cur.lat && now.lon === cur.lon && !now.yieldOverride;
-      if (same && j?.yieldPerKwp) update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape });
-      else if (same) setPvgisTick((n) => n + 1);
-    }, [0, 8000, 30000, 90000][st.tries]);
+      if (same && j?.yieldPerKwp) { setPvgisDown(false); update({ yieldOverride: j.yieldPerKwp, monthlyYieldShape: j.monthlyShape }); }
+      else if (same) { setPvgisDown(true); setPvgisTick((n) => n + 1); }
+    }, [0, 8000, 30000, 90000][auto.tries]);
     return () => { gone = true; clearTimeout(timer); };
   }, [p.lat, p.lon, p.yieldOverride, p.status, pvgisTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -559,8 +636,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // current drawn layout implies — same engine call as the main quote above,
   // just with kw swapped for the layout's, so the two can never disagree.
   const computeSiteDesignQuote = useCallback((kw, extra) =>
-    quote({ ...p, kw, ...offerPriceInput(p.offerPrice), ...(extra || {}), ...(feedOverride ? { feedOverride } : {}) }, E),
-    [p, E, feedOverride]);
+    quote({ ...p, kw, startYear, clientKind, ...offerPriceInput(p.offerPrice), ...(extra || {}), ...feed }, E),
+    [p, E, feed, startYear, clientKind]);
 
   // the roof side that holds most of the panels: the one the structural loads read (they read
   // the first side drawn, which on a roof with a small dormer drawn first was the wrong one)
@@ -628,6 +705,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // An offer is never sent without makes and models: a quote with no equipment gets the starter system (the
   // installer's catalog first, else the supplier catalog), saved before the offer is made and said in the share panel.
   const [equipNote, setEquipNote] = useState(false);
+  const [makingOffer, setMakingOffer] = useState(false);
   async function ensureEquipment() {
     const cur = pRef.current;
     if (Array.isArray(cur.bom) && cur.bom.length) return;
@@ -636,7 +714,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!bom?.length) return;
     const next = { ...cur, bom, ...powerPatch(bom, { follow }) };
     pRef.current = next; setP(next);
-    await persist(next);
+    saver.current.push(next);
     setEquipNote(true);
   }
 
@@ -644,18 +722,33 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // keeps the message of the button that asked
   // refusals the installer fixes in the editor (no retry button): a price that is not one for a kWh, or a quote with no system yet
   const refused = (e) => e?.message === "price_range" || e?.message === "no_system";
-  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : e?.message === "no_system" ? st("no_system_offer", lang) : fallback);
+  const offerFail = (e, fallback) => (e?.message === "price_range" ? tr("elec_price_offer") : e?.message === "no_system" ? st("no_system_offer", lang)
+    : e?.message === "not_saved" ? st("not_saved_offer", lang) : /^fee_hold/.test(e?.message || "") ? feeT("e_hold_offers", lang) : fallback);
+  // the offer's link, made from what is on screen now: the last edit is saved first. The link never changes and what it shows was fixed when
+  // it was sent, so the state says whether the client still reads an earlier version.
+  async function readyOffer() {
+    await ensureEquipment();
+    await saveNow();
+    const code = await sendOffer(initial.id);
+    const state = await offerState(initial.id).catch(() => null);
+    const old = state?.changes?.length && !state.accepted ? state : null;
+    setOfferOld(old);
+    return { code, old };
+  }
 
   async function makeProposal() {
-    await ensureEquipment();
-    let code;
-    try { code = await sendOffer(initial.id); } catch (e) {
-      if (refused(e)) { setFlowMsg({ text: offerFail(e, "") }); return null; }
-      throw e;
-    }
-    setPropUrl(`${location.origin}/p/${code}`);
-    if (p.status === "draft") update({ status: "sent" });
-    return code;
+    if (makingOffer) return null;
+    setMakingOffer(true);
+    setFlowMsg(null);
+    try {
+      const { code } = await readyOffer();
+      setPropUrl(`${location.origin}/p/${code}`);
+      if (pRef.current.status === "draft") update({ status: "sent" });
+      return code;
+    } catch (e) {
+      setFlowMsg({ text: offerFail(e, tr("send_fail")), retry: refused(e) ? null : makeProposal });
+      return null;
+    } finally { setMakingOffer(false); }
   }
 
   // One tap from the header to the client's messenger, the way Moldovan
@@ -669,12 +762,11 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setSendingVia(app);
     setFlowMsg(null);
     try {
-      await ensureEquipment();
-      const [code, phone] = await Promise.all([
-        propUrl ? propUrl.split("/p/")[1] : sendOffer(initial.id),
-        app === "wa" ? offerPhone(initial.id).catch(() => "") : "",
-      ]);
-      if (p.status === "draft") update({ status: "sent" });
+      const { code, old } = await readyOffer();
+      // the link would show the client an earlier version: the window with the link opens instead, with what changed and the way to update it
+      if (old) { if (tab) tab.close(); setPropUrl(`${location.origin}/p/${code}`); return; }
+      const phone = app === "wa" ? await offerPhone(initial.id).catch(() => "") : "";
+      if (pRef.current.status === "draft") update({ status: "sent" });
       const msg = tr("wa_message", { client: p.client || tr("your_client"), company: companyName, url: `${location.origin}/p/${code}` });
       if (app === "wa") {
         const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
@@ -699,11 +791,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setRefreshing(true); setRefreshMsg(null);
     try {
       await ensureEquipment();
+      await saveNow();
       const r = feeHoldAnswer(await regenerateProposal(initial.id));
       // the offer is now version n; the earlier ones are kept once add-proposal-versions.sql has run (lib/proposalVersions.js)
       const key = { saved: "upd_saved", needs_db: "upd_needs_db", failed: "upd_failed" }[r?.history];
       setRefreshMsg({ ok: r?.history === "saved", text: key ? ovt(key, lang, { n: r.version }) : tr("prop_refreshed") });
       setHistTick((n) => n + 1);
+      setOfferOld(null);
+      setFlowMsg(null);
     } catch (e) {
       setRefreshMsg({ ok: false, text: e.message === "already_accepted" ? tr("prop_refresh_accepted") : /^fee_hold/.test(e.message) ? feeT("e_hold_offers", lang) : offerFail(e, tr("prop_refresh_err")) });
     } finally {
@@ -718,8 +813,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   async function openPreview() {
     const tab = window.open("", "_blank");
     showPreparing(tab, { title: ovt("preparing", lang), note: ovt("preparing_note", lang), lang });
-    clearTimeout(timer.current);
-    try { await persist(pRef.current); } catch { /* the preview shows what is saved */ }
+    if (!(await saver.current.flush())) { if (tab) tab.close(); setFlowMsg({ text: st("not_saved_offer", lang), retry: openPreview }); return; }
     const url = `/offer-preview/${initial.id}`;
     if (tab) { tab.opener = null; tab.location.href = url; } else router.push(url);
   }
@@ -735,9 +829,10 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     // Save (lib/openPdf.js). Opened like a page, it used to fill the app with
     // no way back.
     if (isStandalone()) {
-      let code = propUrl ? propUrl.split("/p/")[1] : null;
-      if (!code) { try { code = await sendOffer(initial.id); } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf }); return; } }
-      if (p.status === "draft") update({ status: "sent" });
+      setFlowMsg(null);
+      let code;
+      try { code = (await readyOffer()).code; } catch (e) { setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf }); return; }
+      if (pRef.current.status === "draft") update({ status: "sent" });
       openPdfInApp(`/api/proposal/${code}/pdf`, p.title || "");
       return;
     }
@@ -747,18 +842,17 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     const tab = window.open("", "_blank");
     preparing(tab);
     setFlowMsg(null);
-    let code = propUrl ? propUrl.split("/p/")[1] : null;
+    let code;
     try {
-      await ensureEquipment();
       // createProposal is idempotent (returns the existing code), so this does
       // NOT open the share modal — that's why it no longer mirrors "Generate".
-      if (!code) code = await sendOffer(initial.id);
+      code = (await readyOffer()).code;
     } catch (e) {
       if (tab) tab.close();
       setFlowMsg({ text: offerFail(e, tr("pdf_fail")), retry: refused(e) ? null : downloadPdf });
       return;
     }
-    if (p.status === "draft") update({ status: "sent" });
+    if (pRef.current.status === "draft") update({ status: "sent" });
     // Clean, server-rendered PDF: headless Chromium with displayHeaderFooter:false,
     // so there's NO browser header/footer stamp (page title, URL, date) the way
     // a client-side window.print() leaves. Chromium is pre-warmed when the share
@@ -779,13 +873,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // Signed (from the rail, or before an invoice): record it (activity, CRM hook, the fee), then save the status
   // through this editor's own autosave, so a pending edit still waiting on its timer cannot write the old status back.
   async function markSigned() {
-    clearTimeout(timer.current);
     await markProjectWon(initial.id);
     const next = { ...pRef.current, status: "won" };
     pRef.current = next;
     statusRef.current = "won";
     setP(next);
-    await persist(next);
+    saver.current.push(next);
+    await saver.current.flush();
     router.refresh();
   }
   // an invoice is issued for a signed job; a quote still out asks to mark it signed first
@@ -800,13 +894,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     preparing(w);
     setInvMsg(null);
     try {
+      await saveNow();
       const r = await issueInvoice(initial.id, depPct);
       if (!r?.ok) throw new Error("issue");
       const url = `/api/projects/${initial.id}/invoice${depPct > 0 ? `?deposit=${depPct}` : ""}`;
       if (w) w.location.href = url; else window.open(url, "_blank", "noopener");
-    } catch {
+    } catch (e) {
       w?.close();
-      setInvMsg({ ok: false, text: tr("inv_issue_fail") });
+      setInvMsg({ ok: false, text: e?.message === "not_saved" ? st("not_saved_inv", lang) : tr("inv_issue_fail") });
     }
   }
 
@@ -814,6 +909,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     if (!invTo.trim()) return;
     setInvBusy(true); setInvMsg(null);
     try {
+      await saveNow();
       const r = await fetch(`/api/projects/${initial.id}/invoice`, {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ to: invTo.trim(), deposit: depPct }),
@@ -821,8 +917,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       const d = await r.json().catch(() => ({}));
       if (r.ok) setInvMsg({ ok: true, text: tr("email_sent_to", { to: invTo.trim() }) });
       else setInvMsg({ ok: false, text: d.error === "email_not_configured" ? tr("email_off") : d.error === "demo_only" ? feeT("demo_only", lang) : tr("email_failed") });
-    } catch {
-      setInvMsg({ ok: false, text: tr("email_failed") });
+    } catch (e) {
+      setInvMsg({ ok: false, text: e?.message === "not_saved" ? st("not_saved_inv", lang) : tr("email_failed") });
     } finally { setInvBusy(false); }
   }
 
@@ -864,8 +960,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // euro (a fair choice anywhere) and is offered the local currency in one click.
   function changeMarket(m) {
     const patch = { market: m };
-    const oldDef = (MARKETS[p.market] || {}).defaultPrice;
-    if (MARKETS[m] && Math.abs((p.price || 0) - (oldDef || 0)) < 0.0015) patch.price = MARKETS[m].defaultPrice;
+    const src = { rules: E.tariffRules, fx: E.fx, address: p.address, title: p.title, install_progress: initial.install_progress };
+    if (MARKETS[m] && Math.abs((p.price || 0) - startingPrice(p.market, src)) < 0.0015) patch.price = startingPrice(m, src);
     const c = currencyOnMarketChange({ offerCurrency: p.offerCurrency, workspaceCurrency, from: p.market, to: m });
     patch.offerCurrency = c.offerCurrency;
     setCurNote(c.note);
@@ -884,9 +980,9 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   // A demo-style .check toggle row.
 
   // The margin behind the price, from the same bill-of-materials total BomCard shows.
-  const materials = bomTotal(p.bom);
-  const margin = q.e.grossCost - materials;
-  const marginPct = q.e.grossCost > 0 ? Math.round((margin / q.e.grossCost) * 100) : 0;
+  // without the VAT the installer passes on, and marked when the work itself is not among the costs (lib/margin.js)
+  const mg = quoteMargin({ grossEur: q.e.grossCost, bom: p.bom, vatPct: vatRatePct });
+  const materials = mg.costs, margin = mg.margin, marginPct = mg.pct;
   const clientLine = [p.client, String(p.address || "").split(",").slice(0, 2).join(",").trim()].filter(Boolean).join(", ");
 
   // The job's own cards (lib/jobFees.js fee, the install steps, on site, the grid file, the portfolio). In their
@@ -991,7 +1087,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
   const c = {
     consDefault,
     lang, tr, p, pRef, update, fmt, nf, num, yrs, E, q, initial, team, catalog, canEditTechnical,
-    clientRef, pickAddress, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
+    clientRef, pickAddress, typeAddress, optFigs, clientKind, setClientKind, pvgisDown, makingOffer, feedEur: feed.feedOverride, openDesigner: () => setSiteDesignerOpen(true), changeMarket, changeOfferCurrency, curHint, offerCur, workspaceCurrency,
     designRoof: () => setSiteDesignerOpen("auto"), setLineModel, setInverterQty, setPanelQty,
     prosumerWarn, prosumerLimitKw,
     consEff, mkt, isMD, isUA, buyback, sweepBase, applyInverterChoice, fetchPVGIS, pvgisBusy, mainPlane, oversize, suggestKw, eurKwh,
@@ -1036,10 +1132,11 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
               </span>
               <span className={"chip static " + p.status}>{tr("st_" + p.status)}</span>
               <span className={"qb-saved s-" + saved} role="status">
-                {saved === "saving" ? tr("saving") : saved === "error" ? tr("save_failed") : saved === "device" ? tr("saved_device") : saved === "db" ? tr("save_needs_ua_db") : tr("saved")}
-                {saved === "error" && (
-                  <button className="btn sm danger" style={{ marginLeft: 8 }} onClick={() => { setSaved("saving"); persist(p); }}>{tr("retry")}</button>
+                {saved === "saving" ? tr("saving") : saved === "error" ? tr("save_failed") : saved === "device" ? tr("saved_device") : saved === "db" ? tr("save_needs_ua_db") : saved === "signin" ? st("save_signin", lang) : tr("saved")}
+                {(saved === "error" || saved === "signin") && (
+                  <button className="btn sm danger" style={{ marginLeft: 8 }} onClick={() => { saver.current.push(pRef.current); saver.current.flush(); }}>{tr("retry")}</button>
                 )}
+                {saved === "signin" && <a className="btn sm ghost" style={{ marginLeft: 6 }} href="/login" target="_blank" rel="noopener">{st("signin", lang)}</a>}
               </span>
             </div>
             <p className="qb-sub">
@@ -1071,7 +1168,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
             )}
             <button type="button" className="btn ghost qb-prev" onClick={openPreview} title={ovt("btn_preview_t", lang)}><Qi d="eye" />{ovt("btn_preview", lang)}</button>
             {/* hidden on the Offer step, which has its own, and on a phone, where sending comes last, after the steps */}
-            <button type="button" className={"btn amber qb-go" + (step === "oferta" ? " is-here" : "")} onClick={makeProposal}><Qi d="link" w={2.2} />{st("send", lang)}</button>
+            <button type="button" className={"btn amber qb-go" + (step === "oferta" ? " is-here" : "")} onClick={makeProposal} disabled={makingOffer} aria-busy={makingOffer}><Qi d="link" w={2.2} />{st("send", lang)}</button>
             <MoreMenu text={st("more", lang)} label={tr("more_actions")} items={[
               { label: tplSaved ? tr("tpl_saved") : tr("tpl_save"), onClick: openTemplate },
               { label: tr("dl_pdf"), onClick: downloadPdf },
@@ -1104,6 +1201,20 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         </div>
       )}
 
+      {/* a price the app itself filled in before the tariff changed: the saving on this quote is measured against it */}
+      {newTariff && (
+        <div className="qs-mm" role="status">
+          <div>
+            <b>{st("np_h", lang)}</b>
+            <p>{st("np_p", lang, { a: dec(newTariff.oldMdl, 2, lang), b: dec(newTariff.newMdl, 2, lang) })}</p>
+          </div>
+          <div className="qs-mm-acts">
+            <button type="button" className="btn amber sm" onClick={() => update({ price: newTariff.price })}>{st("np_use", lang, { b: dec(newTariff.newMdl, 2, lang) })}</button>
+            <button type="button" className="btn ghost sm" onClick={() => setOldPriceKept(true)}>{st("np_keep", lang)}</button>
+          </div>
+        </div>
+      )}
+
       {/* a signed job has two pages, the quote and the job itself: the switch stays pinned */}
       {viewTabs && <div className="qb-pin has-switch">{viewTabs}</div>}
 
@@ -1120,7 +1231,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         <SummaryPanel lang={lang} yearsWord={tr("yrs")} fmt={fmt} num={num} nf={nf} yrs={yrs} q={q}
           kwp={Number(p.kw) || 0} panels={fromPanels && mainPanel ? { count: pp.count, watt: mainPanel.watt } : null}
           batt={!!p.batt} battKwh={Number(p.battKwh) || 0} consEff={consEff} coverage={coverage}
-          perW={costPerW > 0 ? perW(costPerW) : ""} grants={grants} materials={materials} margin={margin} marginPct={marginPct}
+          perW={costPerW > 0 ? perW(costPerW) : ""} grants={grants} materials={materials} margin={margin} marginPct={marginPct} marginVat={mg.vatPct} marginLabour={mg.labour}
           yieldFromPvgis={!!p.yieldOverride} onAddCosts={toCosts} empty={noSystem} onChoose={() => goStep("sistem")} />
       </div>
 
@@ -1153,7 +1264,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           onApply={applySiteDesignLayout} applying={siteDesignApplying} autoStart={siteDesignerOpen === "auto"}
           projectInputs={p} onComputeQuote={computeSiteDesignQuote} money={fmt}
           // the roof plan PDF reads what is saved: the last edit goes now, not after the autosave's pause
-          onFlush={async () => { clearTimeout(timer.current); await persist(pRef.current); }}
+          onFlush={async () => { await saver.current.flush(); }}
           onClose={() => setSiteDesignerOpen(false)} />
       )}
 
@@ -1241,6 +1352,14 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h4>{tr("prop_title")}</h4>
             <p className="sub">{tr("prop_desc", { client: p.client || tr("your_client") })}</p>
+            {/* the link shows the version sent before the last changes: said first, with the way to send the new one */}
+            {offerOld && (
+              <div className="warn-card" role="alert" style={{ marginBottom: 10 }}>
+                <p style={{ margin: 0 }}>{st("old_offer", lang, { list: offerOld.changes.map((ch) => changeText(ch, lang, nf)).join(", ") })}</p>
+                <button type="button" className="btn amber sm" style={{ marginTop: 8 }} disabled={refreshing} onClick={refreshProposal}>{refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}</button>
+                {refreshMsg && !refreshMsg.ok && <p style={{ margin: "8px 0 0" }}>{refreshMsg.text}</p>}
+              </div>
+            )}
             {equipNote && <p className="warn-card" role="status" style={{ marginBottom: 10 }}>{tr("equip_autofilled")}</p>}
             <div className="link-row">
               <code>{propUrl}</code>
@@ -1256,12 +1375,12 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
                 the first "Generate" click, which createProposal() itself will
                 never pick up. Server refuses once the client has accepted; the
                 status check here just avoids showing a button that would fail. */}
-            {p.status !== "won" && (
+            {p.status !== "won" && !offerOld && (
               <div className="prop-refresh-row">
                 <button className="btn sm ghost" disabled={refreshing} onClick={refreshProposal}>
                   {refreshing ? tr("prop_refreshing") : ovt("upd_btn", lang)}
                 </button>
-                {refreshMsg && <span className={"email-msg " + (refreshMsg.ok ? "ok" : "bad")} style={{ margin: 0 }}>{refreshMsg.text}</span>}
+                {!offerOld && refreshMsg && <span className={"email-msg " + (refreshMsg.ok ? "ok" : "bad")} style={{ margin: 0 }}>{refreshMsg.text}</span>}
               </div>
             )}
             {/* Where Moldovan clients actually read messages: Viber first, then
@@ -1291,7 +1410,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
 
             <ShareCard lang={lang} companyName={companyName} companyLogo={companyLogo}
               client={p.client || tr("your_client")}
-              systemLabel={`${nf(p.kw, 1)} kW${p.batt ? " + " + nf(p.battKwh || 10, Number.isInteger(+(p.battKwh || 10)) ? 0 : 1) + " kWh" : ""}`}
+              systemLabel={`${nf(p.kw, 1)} kW${p.batt && Number(p.battKwh) > 0 ? " + " + nf(Number(p.battKwh) || 0, Number.isInteger(Number(p.battKwh) || 0) ? 0 : 1) + " kWh" : ""}`}
               bands={[
                 { label: tr("pessimistic"), years: yrs(q.p.payback) + " " + tr("yrs") },
                 { label: tr("expected"), years: yrs(q.e.payback) + " " + tr("yrs") },

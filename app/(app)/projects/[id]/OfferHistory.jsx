@@ -5,7 +5,7 @@
 // Before add-proposal-versions.sql it says the history is not kept, never that it is.
 import { useEffect, useState } from "react";
 import { offerHistory } from "../../../../lib/offerPreviewActions.js";
-import { ovt } from "../../../../lib/offerVersionText.js";
+import { ovt, changeText } from "../../../../lib/offerVersionText.js";
 import { numFor } from "../../../../lib/money.js";
 
 const LOCS = { en: "en-GB", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" };
@@ -16,9 +16,7 @@ export default function OfferHistory({ projectId, lang, tick = 0 }) {
   if (!d || d.error || !d.code) return null;
   const nf = numFor(lang);
   const day = (iso) => new Date(iso).toLocaleDateString(LOCS[lang] || "ro-RO", { day: "numeric", month: "short", year: "numeric" });
-  const change = (c) => (c.k === "kw" || c.k === "batt" || c.k === "cons")
-    ? ovt("ch_" + c.k, lang, { a: nf(c.from ?? 0, c.k === "cons" ? 0 : 1), b: nf(c.to ?? 0, c.k === "cons" ? 0 : 1) })
-    : ovt("ch_" + c.k, lang);
+  const change = (c) => changeText(c, lang, nf);
 
   return (
     <div className="oh">
