@@ -1,21 +1,21 @@
 "use client";
-// app/(app)/catalog/SupplierCatalogBrowser.jsx — the Sunny-Design-style
-// equipment browser. A real, searchable, multi-supplier database (real brands,
-// real electrical specs, real stock/lead-time per distributor) — pick one and
-// it lands in YOUR OWN catalog in a click, through the exact same addProduct()
-// the manual "+ Add product" form uses. Nothing here bypasses or duplicates
-// that path; it just fills the form in for you from a real source instead of
-// memory.
+// app/(app)/catalog/SupplierCatalogBrowser.jsx — the equipment library: a
+// searchable list of real models (lib/supplierCatalog.js) — pick one and it
+// lands in YOUR OWN catalog in a click, through the exact same addProduct()
+// the manual "+ Add product" form uses.
 //
-// Rebuilt as a filter-sidebar + grid (category, brand, power/capacity range,
-// price range, in-stock-only), a per-product detail modal, and a 2-3-way
-// compare mode — the filtering/sizing/comparison logic itself lives in
-// lib/catalogFilters.js and lib/catalogCompare.js so it's unit-tested and
-// shared with nothing duplicating it.
+// The data also names two made-up distributors with made-up stock and delivery
+// times. They were shown here as "120 in stock, next day", so an installer
+// could plan an order on them (2026-12-28). Until a real supplier's feed is
+// connected, only the model, its data and an estimated price are shown.
+//
+// Filters: category, brand, power/capacity range, price range; a per-product
+// detail modal and a 2-3-way compare mode — the logic lives in
+// lib/catalogFilters.js and lib/catalogCompare.js.
 import { useMemo, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { addProduct } from "../../../lib/actions.js";
-import { ALL_SUPPLIER_PRODUCTS, SUPPLIERS, findSupplier } from "../../../lib/supplierCatalog.js";
+import { ALL_SUPPLIER_PRODUCTS } from "../../../lib/supplierCatalog.js";
 import { brandsFor, sizeRangeFor, priceRangeFor, filterProducts } from "../../../lib/catalogFilters.js";
 import { t } from "../../../lib/i18n.js";
 import ProductCard from "./ProductCard.jsx";
@@ -47,15 +47,14 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
     const k = searchParams.get("kind");
     return KINDS.includes(k) ? k : "all";
   });
-  const [supplier, setSupplier] = useState("all");
   const [q, setQ] = useState("");
   const [brands, setBrands] = useState(() => new Set());
   const [sizeMin, setSizeMin] = useState(null); // null = "not touched yet", falls back to the full bound
   const [sizeMax, setSizeMax] = useState(null);
   const [priceMin, setPriceMin] = useState(null);
   const [priceMax, setPriceMax] = useState(null);
-  const [inStockOnly, setInStockOnly] = useState(false);
   const [pending, start] = useTransition();
+  const [failed, setFailed] = useState(false);
   const [added, setAdded] = useState(() => new Set());
   const [detailProduct, setDetailProduct] = useState(() => {
     const id = searchParams.get("detail");
@@ -68,14 +67,13 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   // always shows regardless of this flag.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Rows for the current category + supplier only — this is what brand
+  // Rows for the current category only — this is what brand
   // options and the range-slider bounds are drawn from, so a stray filter
   // (e.g. a brand only sold as an inverter) can't hide itself once you switch
   // category.
   const kindRows = useMemo(
-    () => ALL_SUPPLIER_PRODUCTS.filter((p) => kind === "all" || p.kind === kind)
-      .filter((p) => supplier === "all" || p.supplierId === supplier),
-    [kind, supplier],
+    () => ALL_SUPPLIER_PRODUCTS.filter((p) => kind === "all" || p.kind === kind),
+    [kind],
   );
   const brandOptions = useMemo(() => brandsFor(kindRows), [kindRows]);
   const sizeBounds = useMemo(() => (kind === "all" || kind === "mounting" ? null : sizeRangeFor(kindRows)), [kindRows, kind]);
@@ -87,11 +85,10 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   const effPriceMax = priceMax ?? priceBounds?.max ?? 0;
 
   const rows = useMemo(() => filterProducts(ALL_SUPPLIER_PRODUCTS, {
-    kind, supplier, q, brands: Array.from(brands),
+    kind, supplier: "all", q, brands: Array.from(brands),
     minSize: sizeBounds ? effSizeMin : null, maxSize: sizeBounds ? effSizeMax : null,
     minPrice: priceBounds ? effPriceMin : null, maxPrice: priceBounds ? effPriceMax : null,
-    inStockOnly,
-  }), [kind, supplier, q, brands, sizeBounds, effSizeMin, effSizeMax, priceBounds, effPriceMin, effPriceMax, inStockOnly]);
+  }), [kind, q, brands, sizeBounds, effSizeMin, effSizeMax, priceBounds, effPriceMin, effPriceMax]);
 
   const compareEnabled = kind !== "all";
   const compareItems = useMemo(
@@ -125,13 +122,13 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
   }
 
   function clearFilters() {
-    setSupplier("all"); setQ(""); setBrands(new Set());
+    setQ(""); setBrands(new Set());
     setSizeMin(null); setSizeMax(null); setPriceMin(null); setPriceMax(null);
-    setInStockOnly(false);
   }
 
   function addOne(p) {
     if (added.has(p.id) || pending) return;
+    setFailed(false);
     start(() =>
       addProduct({
         kind: p.kind, brand: p.brand, model: p.model, spec: p.specString,
@@ -139,7 +136,8 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
         track_stock: false, stock: "",
       }).then((row) => {
         if (row) { onAdded(row); setAdded((s) => new Set([...s, p.id])); }
-      })
+        else setFailed(true);
+      }).catch(() => setFailed(true))
     );
   }
 
@@ -151,6 +149,7 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
         <button className="btn ghost" onClick={onClose}>{t("cat_cancel", lang)}</button>
       </div>
       <p className="cat-sub">{t("cat_sup_sub", lang)}</p>
+      {failed && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
 
       <div className="supbrowser-toptabs">
         <button type="button" className={"supbrowser-toptab" + (tab === "browse" ? " on" : "")} onClick={() => setTab("browse")}>
@@ -188,14 +187,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
           </div>
 
           <input className="input supbrowser-search" placeholder={t("cat_sup_search", lang)} value={q} onChange={(e) => setQ(e.target.value)} />
-
-          <div className="supbrowser-sb-group">
-            <h3>{t("cat_sup_instock_only", lang)}</h3>
-            <label className="supbrowser-check">
-              <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} />
-              {t("cat_sup_instock_only", lang)}
-            </label>
-          </div>
 
           <div className="supbrowser-sb-group">
             <h3>{t("cat_sup_brand", lang)}</h3>
@@ -261,17 +252,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
             </div>
           )}
 
-          <div className="supbrowser-sb-group">
-            <h3>{t("cat_sup_allsup", lang)}</h3>
-            {SUPPLIERS.map((s) => (
-              <button key={s.id} type="button" className={"cat-sup-card" + (supplier === s.id ? " on" : "")}
-                onClick={() => setSupplier((v) => (v === s.id ? "all" : s.id))}>
-                <b>{s.name}</b>
-                <span>{s.location}</span>
-                <em>{s.note[lang] || s.note.en}</em>
-              </button>
-            ))}
-          </div>
         </aside>
 
         <div className="supbrowser-main">
@@ -284,7 +264,6 @@ export default function SupplierCatalogBrowser({ lang, onAdded, onClose }) {
             {rows.map((p) => (
               <ProductCard
                 key={p.id} p={p} lang={lang}
-                supplierName={findSupplier(p.supplierId).name}
                 isAdded={added.has(p.id)} addPending={pending} onAdd={addOne}
                 onOpenDetail={setDetailProduct}
                 compareEnabled={compareEnabled} isCompared={compareSet.has(p.id)}

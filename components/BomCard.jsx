@@ -21,7 +21,7 @@ import { useMemo, useState } from "react";
 import NumInput from "./NumInput.jsx";
 import {
   ALL_SUPPLIER_PRODUCTS, recommendInverter, recommendBattery, recommendPanel,
-  findMount, findSupplier, DEFAULT_IDS, autoBom,
+  findMount, DEFAULT_IDS, autoBom,
 } from "../lib/supplierCatalog.js";
 import { bomTotal, kindLabel, localSpec } from "../lib/quoteAnalysis.js";
 
@@ -71,8 +71,8 @@ export default function BomCard({
   const supplierRows = useMemo(() => ALL_SUPPLIER_PRODUCTS.map((p) => ({
     key: "sup-" + p.id, kind: p.kind, brand: p.brand, model: p.model, spec: p.specString,
     unit_price: Number(p.price ?? p.eurPerKw) || 0,
-    meta: `${findSupplier(p.supplierId).name}, ${p.stock > 0 ? `${p.stock} ${t3(lang, "în stoc", "in stock", "в наличии", "у наявності")}` : t3(lang, "comandă", "order", "заказ", "замовлення")}`,
-  })), [lang]);
+    meta: "",
+  })), []);
 
   const pool = picking === "own" ? ownRows : supplierRows;
   const needle = q.trim().toLowerCase();
@@ -96,7 +96,7 @@ export default function BomCard({
       <div className="bom-head">
         <h3 style={{ margin: 0, flex: 1 }}>{title || t3(lang, "Echipament & deviz", "Equipment & bill of materials", "Оборудование и смета", "Обладнання та специфікація")}</h3>
         {bom.length > 0 && (
-          <button type="button" className="btn ghost sm" onClick={() => onChange([])}>
+          <button type="button" className="btn ghost sm" onClick={() => { if (bom.length < 2 || window.confirm(t3(lang, "Ștergi toate rândurile din deviz?", "Remove every line of the bill of materials?", "Удалить все строки сметы?", "Видалити всі рядки специфікації?"))) onChange([]); }}>
             {t3(lang, "golește", "clear", "очистить", "очистити")}
           </button>
         )}
@@ -147,14 +147,13 @@ export default function BomCard({
 
       <div className="bom-acts">
         <button type="button" className="btn ghost sm" onClick={() => { setPicking(picking === "supplier" ? null : "supplier"); setQ(""); }}>
-          {t3(lang, "+ din catalogul furnizorilor", "+ from the supplier catalog", "+ из каталога поставщиков", "+ з каталогу постачальників")}
+          {t3(lang, "+ din biblioteca de echipamente", "+ from the equipment library", "+ из библиотеки оборудования", "+ з бібліотеки обладнання")}
         </button>
-        <button type="button" className="btn ghost sm" disabled={ownRows.length === 0}
-          onClick={() => { setPicking(picking === "own" ? null : "own"); setQ(""); }}>
-          {ownRows.length
-            ? t3(lang, `+ din catalogul meu (${ownRows.length})`, `+ from my catalog (${ownRows.length})`, `+ из моего каталога (${ownRows.length})`, `+ з мого каталогу (${ownRows.length})`)
-            : t3(lang, "catalogul meu e gol", "my catalog is empty", "мой каталог пуст", "мій каталог порожній")}
-        </button>
+        {ownRows.length > 0 && (
+          <button type="button" className="btn ghost sm" onClick={() => { setPicking(picking === "own" ? null : "own"); setQ(""); }}>
+            {t3(lang, `+ din catalogul meu (${ownRows.length})`, `+ from my catalog (${ownRows.length})`, `+ из моего каталога (${ownRows.length})`, `+ з мого каталогу (${ownRows.length})`)}
+          </button>
+        )}
         {/* labour, transport and paperwork: a cost of the job, so the margin is real; the client's offer never lists it */}
         {!bom.some((l) => l.kind === "labour") && (
           <button type="button" className="btn ghost sm"

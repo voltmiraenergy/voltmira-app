@@ -71,6 +71,7 @@ const CSS = `
 .cat-form-img{display:flex;gap:12px;align-items:flex-end;margin-top:10px}
 .cat-form-img .field{flex:1;margin:0}
 .cat-form .field{margin:0}
+.cat-err{color:#B4472F;font-size:13px;font-weight:600;margin:12px 0 0}
 .cat-prev{width:52px;height:52px;border-radius:6px;flex:none;object-fit:cover;border:1px solid var(--line);
   background:var(--paper-2);display:grid;place-items:center;color:var(--muted)}
 .cat-group-h{font-size:12px;letter-spacing:0;color:var(--muted);
@@ -208,7 +209,7 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
   const [items, setItems] = useState(initial);
   // ?browse=1 opens the supplier browser straight away — a one-hop deep link
   // (see /demo?next=/catalog?browse=1) instead of "land on /catalog, then
-  // click Catalog furnizori yourself".
+  // open the equipment library yourself".
   const [browsing, setBrowsing] = useState(() => searchParams.get("browse") === "1");
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -220,10 +221,12 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
   const [query, setQuery] = useState("");
   const [reorder, setReorder] = useState(false);
   const [pending, start] = useTransition();
+  const [err, setErr] = useState("");   // where a save failed: add | edit | list
 
   // EUR, grouped the way the installer reads numbers ("€73.760" in Romanian).
   const fmtLoc = { en: "en-IE", ro: "ro-RO", ru: "ru-RU", uk: "uk-UA" }[lang] || "en-IE";
-  const fmt = (n) => "€" + (Math.round(Number(n) || 0)).toLocaleString(fmtLoc);
+  // cents only when there are some: a clamp at 1.85 euro read "€2"
+  const fmt = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return "€" + v.toLocaleString(fmtLoc, Number.isInteger(v) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
   // Margin between what you pay and what you list it at. Null when either side
   // is unset — a product with no purchase price yet must not claim 100% margin.
@@ -235,10 +238,12 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
 
   function saveNew() {
     if (!form.brand.trim() && !form.model.trim()) return;
+    setErr("");
     start(() => addProduct(form).then(row => {
-      if (row) setItems(l => [...l, row]);
+      if (!row) throw new Error("not_saved");
+      setItems(l => [...l, row]);
       setForm(EMPTY); setAdding(false);
-    }));
+    }).catch(() => setErr("add")));
   }
   function startEdit(p) {
     setEditId(p.id);
@@ -247,17 +252,24 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
       image_url: p.image_url || "", track_stock: !!p.track_stock, stock: p.stock ?? "" });
   }
   function saveEdit() {
+    setErr("");
     start(() => updateProduct(editId, editForm).then(() => {
       setItems(l => l.map(x => x.id === editId ? { ...x, ...editForm,
         unit_price: Number(editForm.unit_price) || 0,
         cost_price: Number(editForm.cost_price) || 0,
         track_stock: !!editForm.track_stock, stock: Math.max(0, Math.round(Number(editForm.stock) || 0)) } : x));
       setEditId(null);
-    }));
+    }).catch(() => setErr("edit")));
   }
-  function remove(id) { setItems(l => l.filter(x => x.id !== id)); start(() => deleteProduct(id)); }
+  // asked first, and gone from the page only once it is gone from the catalog
+  function remove(p) {
+    if (!window.confirm(t("cat_del_ask", lang, { n: [p.brand, p.model].filter(Boolean).join(" ") || t("cat_untitled", lang) }))) return;
+    setErr("");
+    start(() => deleteProduct(p.id).then((r) => { if (!r?.ok) throw new Error("not_deleted"); setItems(l => l.filter(x => x.id !== p.id)); }).catch(() => setErr("list")));
+  }
   function loadStarter() {
-    start(() => seedStarterCatalog().then(rows => { if (rows?.length) setItems(l => [...l, ...rows]); }));
+    setErr("");
+    start(() => seedStarterCatalog().then(rows => { if (rows?.length) setItems(l => [...l, ...rows]); }).catch(() => setErr("list")));
   }
 
   // Shared form fields as a CALLED function (not a <Component/>) so the inputs
@@ -276,10 +288,10 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
         <div className="field"><label>{t("cat_field_spec", lang)}</label>
           <input className="input" value={v.spec} maxLength={60} placeholder={SPEC_HINT[v.kind] || ""} onChange={e => set({ ...v, spec: e.target.value })} /></div>
         <div className="field"><label>{t("cat_field_cost", lang)}</label>
-          <input className="input" type="number" min="0" step="1" value={v.cost_price} placeholder="0"
+          <input className="input" type="number" min="0" step="0.01" inputMode="decimal" value={v.cost_price} placeholder="0"
             onChange={e => set({ ...v, cost_price: e.target.value })} /></div>
         <div className="field"><label>{t("cat_field_price", lang)}</label>
-          <input className="input" type="number" min="0" step="1" value={v.unit_price} placeholder="0"
+          <input className="input" type="number" min="0" step="0.01" inputMode="decimal" value={v.unit_price} placeholder="0"
             onChange={e => set({ ...v, unit_price: e.target.value })} /></div>
         {marginPct(v) != null && (
           <div className="field fmargin">
@@ -376,6 +388,8 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
           is not, and leaves the rest to the customs broker. */}
       {market === "UA" && <p className="cx-duty">{t("cat_ua_duty", lang)}</p>}
 
+      {err === "list" && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
+
       {hasItems && (
         <dl className="cx-strip">
           <div><dt>{t("cx_products", lang)}</dt><dd>{items.length}</dd><dd className="cx-sub">{t("cx_kinds", lang, { n: KINDS.filter((k) => items.some((p) => p.kind === k)).length })}</dd></div>
@@ -429,6 +443,7 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
       {adding && (
         <section className="card" style={{ marginBottom: 16, borderColor: "var(--green)" }}>
           {fields(form, setForm)}
+          {err === "add" && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             <button className="btn primary" disabled={pending} onClick={saveNew}>{t("cat_save", lang)}</button>
             <button className="btn ghost" disabled={pending} onClick={() => setAdding(false)}>{t("cat_cancel", lang)}</button>
@@ -471,6 +486,7 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
                 {group.some(p => p.id === editId) && (
                   <section className="card" style={{ marginBottom: 12, borderColor: "var(--green)" }}>
                     {fields(editForm, setEditForm)}
+                    {err === "edit" && <p className="cat-err" role="alert">{t("cat_err", lang)}</p>}
                     <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
                       <button className="btn primary" disabled={pending} onClick={saveEdit}>{t("cat_save", lang)}</button>
                       <button className="btn ghost" disabled={pending} onClick={() => setEditId(null)}>{t("cat_cancel", lang)}</button>
@@ -509,7 +525,7 @@ export default function CatalogManager({ initial, lang, market = "MD", committed
                           <div className="cat-acts">
                             <button className="cat-iconbtn" onClick={(e) => { e.stopPropagation(); startEdit(p); }} disabled={pending}
                               aria-label={t("cat_edit", lang)} title={t("cat_edit", lang)}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
-                            <button className="cat-iconbtn" onClick={(e) => { e.stopPropagation(); remove(p.id); }} disabled={pending}
+                            <button className="cat-iconbtn" onClick={(e) => { e.stopPropagation(); remove(p); }} disabled={pending}
                               aria-label={t("cat_delete", lang)} title={t("cat_delete", lang)}><Ic d="trash" size={13} /></button>
                           </div>
                         </div>
