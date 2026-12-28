@@ -51,7 +51,7 @@ export default function ActionRow({ actions = [], labels, small = false }) {
       try {
         const r = await runAction(a);
         if (r.go) { router.push(r.go); return; }
-        if (r.copied) setMsg({ ok: true, text: `${labels.copied}: ${r.copied}` });
+        if (r.copied) setMsg({ ok: true, text: r.old && labels.oldOffer ? labels.oldOffer : `${labels.copied}: ${r.copied}` });
         router.refresh();
       } catch {
         setMsg({ ok: false, text: labels.failed });

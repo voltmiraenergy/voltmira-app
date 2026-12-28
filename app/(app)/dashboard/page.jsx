@@ -292,7 +292,7 @@ export default async function Dashboard() {
     ? { line: wt("pp_lender_line", lang, { n: pipe.lender.packable.n, v: fmt.compact(pipe.lender.packable.value) }), cta: wt("pp_lender_cta", lang) }
     : null;
   const actLabels = {
-    copied: wt("rl_copied", lang), failed: wt("rl_failed", lang), invPick: wt("rl_inv_pick", lang), invFull: wt("rl_inv_full", lang),
+    copied: wt("rl_copied", lang), oldOffer: t("old_offer_row", lang), failed: wt("rl_failed", lang), invPick: wt("rl_inv_pick", lang), invFull: wt("rl_inv_full", lang),
     gcal: t("dx_gcal", lang), wonQ: t("dx_won_q", lang), wonP: t("dx_won_p", lang), wonYes: t("dx_won_yes", lang), wonNo: t("dx_won_no", lang),
   };
 

@@ -44,7 +44,7 @@ const LANG_NAME = { ro: "Română", en: "English", ru: "Русский" };
 
 // The language menu: the flag and code of the page's language; open, the three languages, each a link to this page in it.
 // Escape, a click outside or tabbing out closes it.
-function LangMenu({ lang, label, dev }) {
+function LangMenu({ lang, label, dev, mode }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   useEffect(() => {
@@ -66,7 +66,7 @@ function LangMenu({ lang, label, dev }) {
       <ul className="lng-menu" id="lngMenu" hidden={!open}>
         {LOGIN_LANGS.map((l) => (
           <li key={l}>
-            <a href={`/login?lang=${l}${dev ? "&for=developer" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
+            <a href={`/login?lang=${l}${dev ? "&for=developer" : ""}${mode === "signup" && !dev ? "&mode=signup" : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined}
               onClick={() => rememberLang(l)}>{FLAGS[l]}<span>{LANG_NAME[l]}</span></a>
           </li>
         ))}
@@ -86,8 +86,9 @@ async function keepSignedIn() {
   } catch { /* the sign-in itself worked; the renewal tries again in the app */ }
 }
 
-export default function LoginForm({ lang, c, error = "", dev = false }) {
-  const [mode, setMode] = useState(dev ? "signup" : "signin"); // signin | signup
+export default function LoginForm({ lang, c, error = "", dev = false, start = "signin", leftDemo = false }) {
+  // ?mode=signup (the homepage's "Create an account") opens on the second tab
+  const [mode, setMode] = useState(dev || start === "signup" ? "signup" : "signin"); // signin | signup
   const dest = dev ? "/portfolios/start" : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -109,6 +110,14 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
     toastTimer.current = setTimeout(() => setMsg(""), toastMs(text));
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Came here from inside the demo: end the demo's session in this browser, so the new account or the real sign-in is not taken back to it
+  useEffect(() => {
+    if (!leftDemo) return undefined;
+    sb.auth.signOut().catch(() => { /* the session may already be gone */ });
+    const id = setTimeout(() => toast(M.demo_left), 0);
+    return () => clearTimeout(id);
+  }, [leftDemo, sb, M, toast]);
 
   // Back from a Google round trip that didn't complete (/auth/callback sends ?error=auth).
   // (in a callback, after the first paint, so the notice slides in rather than being set during the effect)
@@ -283,7 +292,7 @@ export default function LoginForm({ lang, c, error = "", dev = false }) {
           </a>
           <div className="fp-bar-r">
             <a className="fp-back" href={SITE_PATH[lang]}>{c.back}</a>
-            <LangMenu lang={lang} label={c.lang} dev={dev} />
+            <LangMenu lang={lang} label={c.lang} dev={dev} mode={mode} />
             <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={c.theme} title={c.theme}>
               <svg className="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />

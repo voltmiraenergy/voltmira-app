@@ -4,7 +4,7 @@
 // editor; the rest (edit, visit, contacted, archive, delete) sit in a "more" menu
 // and just re-triage the lead. Used on /leads and on the
 // dashboard's Incoming leads card; styled by the shared .dx-btn (app/(app)/dx.css).
-import { useTransition } from "react";
+import { useSafeAction } from "../../../components/useSafeAction.js";
 import { useRouter } from "next/navigation";
 import { setLeadStatus, deleteLead, createProjectFromLead } from "../../../lib/actions.js";
 import { t } from "../../../lib/i18n.js";
@@ -13,14 +13,14 @@ import MoreMenu from "../../../components/MoreMenu.jsx";
 
 export default function LeadActions({ id, status, projectId, lang, onEdit, onVisit, editing = false, fromEstimate = false, moreFirst = false }) {
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const { run, pending, error } = useSafeAction(lang);
 
-  const set = (s) => start(() => setLeadStatus(id, s));
+  const set = (s) => run(() => setLeadStatus(id, s));
   const convert = () =>
-    start(() => createProjectFromLead(id).then((pid) => pid && router.push(`/projects/${pid}`)));
+    run(() => createProjectFromLead(id).then((pid) => pid && router.push(`/projects/${pid}`)));
   const remove = () => {
     if (!confirm(t("lead_delete_confirm", lang))) return;
-    start(() => deleteLead(id));
+    run(() => deleteLead(id));
   };
 
   // One clear main button (make or open the quote); everything else in the "more" menu (components/MoreMenu.jsx).
@@ -48,6 +48,7 @@ export default function LeadActions({ id, status, projectId, lang, onEdit, onVis
         <button type="button" className="dx-btn primary" disabled={pending} onClick={convert}>{fromEstimate ? qft("from_estimate", lang) : t("lead_make_quote", lang)}</button>
       )}
       {!moreFirst && menu}
+      {error && <span className="act-err" role="alert">{error}</span>}
     </div>
   );
 }

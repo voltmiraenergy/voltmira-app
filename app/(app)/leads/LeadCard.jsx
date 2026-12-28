@@ -19,7 +19,8 @@
 //
 // A booked site visit shows under the contact line, with one tap to put it in
 // the phone's calendar and one to confirm it to the client on Viber/WhatsApp.
-import { useState, useRef, useEffect, useTransition } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useSafeAction } from "../../../components/useSafeAction.js";
 import { emptyName } from "../../../lib/emptyValue.js";
 import Link from "next/link";
 import { updateLead, setLeadChannel } from "../../../lib/actions.js";
@@ -83,7 +84,7 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   const [address, setAddress] = useState(lead.address || "");
   const [note, setNote] = useState(lead.note || "");
   const [visit, setVisit] = useState(toLocalInput(lead.visit_at));
-  const [pending, start] = useTransition();
+  const { run, pending, error } = useSafeAction(lang);
   // Relative times are computed after mount so the server and first client
   // render agree (they would drift by the seconds in between).
   const [mounted, setMounted] = useState(false);
@@ -96,7 +97,7 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   const status = lead.status || "new";
   const ch = leadChannel(lead);
   const src = SOURCE_ICON[lead.source] ? lead.source : "manual";
-  const setChannel = (v) => start(() => setLeadChannel(lead.id, v));
+  const setChannel = (v) => run(() => setLeadChannel(lead.id, v));
   const wa = waNumber(lead.phone);
   const wait = status === "new" && mounted ? waitedFor(lead.created_at, locale) : null;
   const waitTier = wait ? (wait.h >= 72 ? " bad" : wait.h >= 24 ? " warn" : "") : "";
@@ -143,7 +144,8 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   function bookVisit() { focusVisit.current = true; open(); }
   function save() {
     const visit_at = visit ? new Date(visit).toISOString() : null;
-    start(() => updateLead(lead.id, { name, phone, email, address, note, visit_at }).then(() => setEditing(false)));
+    // the form closes only once it is saved; until then what was typed stays in it
+    run(() => updateLead(lead.id, { name, phone, email, address, note, visit_at }).then(() => setEditing(false)));
   }
   function cancel() { setEditing(false); }
 
@@ -160,6 +162,7 @@ export default function LeadCard({ lead, lang, company = "", market = "MD" }) {
   // them as icons, and the main button last.
   return (
     <article className={`lead-card ld-card s-${status}${editing ? " editing" : ""}${lead.hot ? " hot" : ""}`}>
+      {error && <p className="act-err" role="alert">{error}</p>}
       <div className="ld-top">
         <Avatar name={lead.name || "?"} size={44} />
         <div className="ld-main">
