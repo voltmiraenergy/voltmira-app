@@ -37,8 +37,8 @@ function Table({ rows, lang }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${r.plantId}-${r.item}-${r.step || ""}-${i}`} className={r.overdue ? "dd-late" : ""}>
-              <td><b>{r.plantName || "-"}</b>{r.portfolioName ? <small>{r.portfolioName}</small> : null}</td>
-              <td>{itemName(r, lang)}<small>{plt("ps_" + r.status, lang)}</small></td>
+              <td><Link className="dd-name" href={r.projectId ? `/projects/${r.projectId}#workflow` : `/portfolios/${r.portfolioId}#plants`}><b>{r.plantName || "-"}</b></Link>{r.portfolioName ? <small>{r.portfolioName}</small> : null}</td>
+              <td>{itemName(r, lang)}<small className="dd-m">{fmtDate(r.due, loc, { day: "numeric", month: "short", year: "numeric" })}, <b className="dd-when">{whenText(r.days, lang)}</b></small><small>{plt("ps_" + r.status, lang)}</small></td>
               <td>{r.by}</td>
               <td>{r.ref}</td>
               <td className="r nw">{fmtDate(r.due, loc, { day: "numeric", month: "short", year: "numeric" })}</td>

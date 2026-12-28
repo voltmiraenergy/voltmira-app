@@ -764,6 +764,15 @@ html[data-theme="dark"] .app .pf-su-seg em { color: #0B120E; }
 
 /* permits and deadlines across plants */
 .app .dd-t td small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+.app .dd-t td small.dd-m { display: none; }
+.app .dd-name { color: inherit; text-decoration: none; }
+.app .dd-name:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  /* the due day is what this page is for: on a phone it stands under the item, and the owner and reference stay in the file */
+  .app .dd-t :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) { display: none; }
+  .app .dd-t td small.dd-m { display: block; }
+  .app .pf-scroll > .dd-t { min-width: 0; }
+}
 .app .dd-t tr.dd-late td { background: color-mix(in srgb, var(--pf-bad) 6%, transparent); }
 .app .dd-t tr.dd-late .dd-when { color: var(--pf-bad); font-weight: 700; }
 .app .dd-t .btn.ghost { border-style: solid; border-width: 1px; }

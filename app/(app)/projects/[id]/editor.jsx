@@ -1037,8 +1037,13 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
     setFollow(true); setMmAnswered(true);
     if (cur?.known && cur.kwp > 0) update({ kw: cur.kwp });
   };
-  const keepTyped = () => setMmAnswered(true);
-  const mismatch = !mmAnswered && !follow && pp?.known && pp.kwp > 0 && !powerAgrees(p.kw, pp);
+  // the answer "keep" holds for these two figures, on this device: the question used to come back at every opening of the quote
+  const mmKey = `voltmira_kw_kept_${initial.id}`, mmPair = `${Number(p.kw)}|${pp?.kwp ?? 0}`;
+  const [mmKept, setMmKept] = useState("");
+  useEffect(() => { try { setMmKept(localStorage.getItem(mmKey) || ""); } catch { /* asked again */ } }, [mmKey]);
+  const keepTyped = () => { setMmAnswered(true); setMmKept(mmPair); try { localStorage.setItem(mmKey, mmPair); } catch { /* asked again next time */ } };
+  // never on a signed job: its power is what the client signed
+  const mismatch = p.status !== "won" && !mmAnswered && mmKept !== mmPair && !follow && pp?.known && pp.kwp > 0 && !powerAgrees(p.kw, pp);
   const mainPanel = pp?.lines?.length ? pp.lines.reduce((a, b) => (b.qty * b.watt > a.qty * a.watt ? b : a), pp.lines[0]) : null;
 
   // what each step needs before it counts as filled: its number turns green (no tick)

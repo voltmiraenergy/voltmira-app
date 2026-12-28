@@ -72,8 +72,10 @@ export function PaybackChart({ q, lang, fmt, names, yearsWord }) {
   const L = Math.min(112, Math.max(40, Math.round(Math.max(...ticks.map((v) => tickText(v).length)) * 6.6) + 12));
   const R = narrow ? 14 : Math.min(128, Math.round(Math.max(...CASES.map(([, c]) => names[c].length)) * 7.2) + 26);
   const H = narrow ? 230 : 280, T = 14, B = 30;
-  const X = (i) => L + (i / years) * (W - L - R);
-  const YL = (v) => T + (1 - (v - lo) / ((up - lo) || 1)) * (H - T - B);
+  // to a tenth of a pixel: the server and the browser can differ in the last digit of a power (Math.pow), and React then finds the page changed
+  const px = (v) => Math.round(v * 10) / 10;
+  const X = (i) => px(L + (i / years) * (W - L - R));
+  const YL = (v) => px(T + (1 - (v - lo) / ((up - lo) || 1)) * (H - T - B));
   const Y = (eur) => YL(local(eur));
   const path = (arr) => arr.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
   const xt = [];
