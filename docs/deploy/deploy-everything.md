@@ -88,6 +88,7 @@ Values are never written here. Only names.
 **Switches: leave them off in production for now.**
 - `OFFER_READ`: the offer reader is not proven on real offers yet.
 - `CNED_DATA`: needs CNED's written OK.
+- `GRID_QUEUE`: Moldelectrica's site states no terms for reusing its lists; decide first (launch-sheet.md).
 - `OFFER_FINANCING` and `OFFER_SUPPORT`.
 - `PACK_PAYWALL` and `JOB_FEES`: everything is free.
 

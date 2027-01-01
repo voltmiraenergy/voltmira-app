@@ -26,11 +26,15 @@ import { num as fnum, dscr, pct } from "../../lib/portfolioFormat.js";
 import NumInput from "../NumInput.jsx";
 import { raionName } from "../../lib/mdRaions.js";
 import { mdDayKey } from "../../lib/tz.js";
+import { gt } from "../../lib/gridToolsText.js";
+import { QUEUE_KM_DEFAULT } from "../../lib/gridQueue.js";
+import GridQueue from "./GridQueue.jsx";
+import GridLetter from "./GridLetter.jsx";
 
 const GridMap = dynamic(() => import("./GridMap.jsx"), { ssr: false, loading: () => <div className="gr-map" /> });
 const today = () => mdDayKey(Date.now());
 
-export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin, scenario, groups = null, onRaw }) {
+export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin, scenario, groups = null, company = "", onRaw }) {
   const [busy, setBusy] = useState(null);           // null | "grid" | "cross"
   const [err, setErr] = useState(null);
   const [drawing, setDrawing] = useState(false);
@@ -92,6 +96,29 @@ export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin
       .catch(() => {});
     return () => { gone = true; };
   }, [hasSite, pl.lat, pl.lon]);
+  // who already holds an approval or waits for one round the site and at the substation chosen
+  // (Moldelectrica's lists); 404 while GRID_QUEUE is off, and not saved with the plant either
+  const [queue, setQueue] = useState(null);
+  const [queueKm, setQueueKm] = useState(QUEUE_KM_DEFAULT);
+  // only a substation the user chose, by its own name: a line has two ends, and a guess is not a choice
+  const point = g?.choice && chosen?.kind === "sub" ? chosen.name || "" : "";
+  useEffect(() => {
+    if (!hasSite || pl.lat == null || pl.lon == null) return;
+    let gone = false;
+    fetch(`/api/grid-queue?lat=${pl.lat}&lon=${pl.lon}&km=${queueKm}&point=${encodeURIComponent(point)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (!gone) setQueue(j?.queue ? j : null); })
+      .catch(() => { if (!gone) setQueue(null); });
+    return () => { gone = true; };
+  }, [hasSite, pl.lat, pl.lon, queueKm, point]);
+  const dots = useMemo(() => (queue?.queue?.rows || []).filter((r) => r.state !== "lapsed").map((r) => ({ key: r.state + r.no, lat: r.lat, lon: r.lon, waiting: r.state === "waiting",
+    label: `${r.place}, ${r.tech.map((x) => gt("q_t_" + x, lang)).join(", ")}, ${fnum(r.mw, lang, 1)} MW, ${gt("q_no", lang, { no: r.no })}` })), [queue, lang]);
+  const tools = hasSite && (
+    <>
+      <GridQueue id={id} lang={lang} data={queue} km={queueKm} onKm={setQueueKm} pointName={point} />
+      <GridLetter id={id} lang={lang} pl={pl} company={company} queue={queue?.at || null} />
+    </>
+  );
   const mw = (kw) => fnum(kw / 1000, lang, kw >= 10000 ? 0 : 1);
   const auto = useRef(false);
   useEffect(() => {
@@ -189,6 +216,9 @@ export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin
                 <small className="pf-hint">{plt("cx_area_note", lang, { date: area.dataTo })}</small>
               </div>
             )}
+
+            {/* ---- who is ahead at the grid, and the letter that asks the operator what is left */}
+            {tools}
 
             {/* ---- the route to the chosen point */}
             {chosenOpt && (
@@ -339,12 +369,16 @@ export default function GridPanel({ id, lang = "en", raw, hasSite, money, E, fin
             </div>
             <GridMap site={{ lat: pl.lat, lon: pl.lon }} substations={g.substations} lines={g.lines} paths={drift.grid == null ? g.paths : []}
               chosen={chosen} route={route} drawing={drawing} onRoute={setRoute} base={base} frameKey={frameKey}
-              label={plt("grid_map", lang)} nameOf={nameOf} />
+              label={plt("grid_map", lang)} nameOf={nameOf} queue={dots} />
             {full && drawing && <small className="gr-full-hint">{plt("rt_hint", lang)}</small>}
-            <p className="gr-legend">{GRID_CLASSES.map((c) => <span key={c}><i className={"gr-k gr-k-" + c} />{clsName(c)}</span>)}</p>
+            <p className="gr-legend">{GRID_CLASSES.map((c) => <span key={c}><i className={"gr-k gr-k-" + c} />{clsName(c)}</span>)}
+              {dots.some((d) => !d.waiting) && <span><i className="gq-dot" />{gt("q_leg_ok", lang)}</span>}
+              {dots.some((d) => d.waiting) && <span><i className="gq-dot wait" />{gt("q_leg_wait", lang)}</span>}</p>
           </div>
         </div>
       )}
+      {/* no grid point found or looked up yet: the queue and the letter still have what they need */}
+      {!(g && rows.length > 0) && tools && <div className="gr-main">{tools}</div>}
       {g && <p className="pf-hint">{plt("grid_caveat", lang)} {g.osmAsOf ? plt("grid_credit_copy", lang, { date: g.osmAsOf }) : plt("grid_credit", lang, { date: g.fetched })}</p>}
     </section>
   );

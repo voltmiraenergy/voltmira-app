@@ -23,6 +23,7 @@ Last checked: 2026-12-20. Updated 2026-12-23: the Catalog is on by default, `NEX
 
 | Switch | Live today | When it is off, installers and their clients see |
 |---|---|---|
+| `GRID_QUEUE` | Not set (new, 2027-01-01) | No list of approved and waiting projects in a plant's grid section, and no count of them in the letter to the operator. Without the switch it shows in Vercel's previews and on the laptop, never on the live site. The data is Moldelectrica's two public lists, without applicants' names; its site states no terms for reuse, so ask Moldelectrica or decide before turning it on |
 | `OFFER_FINANCING` | Check in Vercel | No bank loan section on the client's offer, its PDF or the loan route; the monthly loan payment is 0 |
 | `OFFER_SUPPORT` | Check in Vercel | No support programme section on the client's offer |
 | `ESTIMATE_PAGE` | Check in Vercel | No public estimate page for the installer |
@@ -68,6 +69,7 @@ The user: "turn everything on", on the laptop now and without the CNED map. On t
 | `MY_GOOGLE` | `on` | Only after Google sign-in is set up in the homeowners' Supabase project; on the laptop the stand-in plays Google |
 | `OFFER_READ`, `BILL_READ` | `on` | Only with `ANTHROPIC_API_KEY` and the shared limiter (Upstash); `OFFER_READ` also needs a passed accuracy check. `mock` works only outside production |
 | `CNED_DATA` | off | Until CNED agrees in writing |
+| `GRID_QUEUE` | nothing, or `on` once you decide | Nothing means off on the live site. Before turning it on run `npm run grid-queue`, then again about once a month: the lists are a copy kept in the code (`lib/data/mdGridQueue.js`), and a copy older than 75 days says so on the page |
 | `JOB_FEES`, `PACK_PAYWALL` | off | Everything is free |
 | `QSIGN_MOCK`, `EFACTURA_SIMULATION` | off | Simulations; on the laptop `dev:all` writes them as `off`, because local Studio uses the live database |
 | `FUNNEL_COUNT` | off | Locked until the privacy page covers the counts |

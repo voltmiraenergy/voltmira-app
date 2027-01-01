@@ -30,8 +30,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * @param {(pts:number[][]) => void} p.onRoute
  * @param {"sat"|"plain"} p.base
  * @param {number} p.frameKey       change it to frame the map again
+ * @param {{key:string,lat:number,lon:number,waiting:boolean,label:string}[]} p.queue  projects approved (filled) or waiting (ring) round the site
  */
-export default function GridMap({ site, substations = [], lines = [], paths = [], chosen = null, route = null, drawing = false, onRoute, base = "plain", label, nameOf = (x) => x.name || "", frameKey = 0 }) {
+export default function GridMap({ site, substations = [], lines = [], paths = [], chosen = null, route = null, drawing = false, onRoute, base = "plain", label, nameOf = (x) => x.name || "", frameKey = 0, queue = [] }) {
   const el = useRef(null);
   const st = useRef({ map: null, L: null, layer: null, edit: null, tiles: [] });
   const live = useRef({ route, chosen, site, onRoute, drawing });
@@ -61,7 +62,7 @@ export default function GridMap({ site, substations = [], lines = [], paths = []
       if (typeof ResizeObserver !== "undefined") { sizer = new ResizeObserver(() => map.invalidateSize()); sizer.observe(el.current); }
       s.base = base;
       drawTiles(s, base);
-      draw(s, { site, substations, lines, paths, chosen, route, drawing, nameOf }, live);
+      draw(s, { site, substations, lines, paths, chosen, route, drawing, nameOf, queue }, live);
       frame(s, { site, substations, chosen, route });
     })();
     return () => {
@@ -75,9 +76,9 @@ export default function GridMap({ site, substations = [], lines = [], paths = []
 
   useEffect(() => { const s = st.current; s.base = base; drawTiles(s, base); }, [base]);
 
-  const drawKey = JSON.stringify([site, substations.map((x) => x.id), lines.map((x) => x.id), paths.length, chosen?.key, route, drawing]);
+  const drawKey = JSON.stringify([site, substations.map((x) => x.id), lines.map((x) => x.id), paths.length, chosen?.key, route, drawing, queue.map((x) => [x.key, x.label])]);
   useEffect(() => {
-    draw(st.current, { site, substations, lines, paths, chosen, route, drawing, nameOf }, live);
+    draw(st.current, { site, substations, lines, paths, chosen, route, drawing, nameOf, queue }, live);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawKey]);
 
@@ -104,7 +105,7 @@ function drawTiles(s, base) {
   s.tiles.forEach((t) => t.bringToBack());
 }
 
-function draw(s, { site, substations, lines, paths, chosen, route, drawing, nameOf }, live) {
+function draw(s, { site, substations, lines, paths, chosen, route, drawing, nameOf, queue = [] }, live) {
   const { map, L } = s;
   if (!map || !L || !site) return;
   s.layer?.remove();
@@ -113,6 +114,11 @@ function draw(s, { site, substations, lines, paths, chosen, route, drawing, name
     L.polyline(p.path, { color: CLASS_COLOR[p.cls] || "#5B6A62", weight: p.cls === "35" ? 2 : 3, opacity: 0.9, interactive: false }).addTo(g);
   }
   if (!paths.length) for (const l of lines) if (l.near) L.circleMarker([l.near.lat, l.near.lon], { radius: 3, color: CLASS_COLOR[l.cls], fillColor: CLASS_COLOR[l.cls], fillOpacity: 1, weight: 1, interactive: false }).addTo(g);
+  // who is ahead: a filled dot holds an approval, a ring waits for one; under the substations
+  for (const x of queue) {
+    const m = L.circleMarker([x.lat, x.lon], { radius: 6, color: x.waiting ? "#7A3FF2" : "#fff", weight: x.waiting ? 2.5 : 1.5, fillColor: x.waiting ? "#fff" : "#7A3FF2", fillOpacity: x.waiting ? 0.6 : 0.95, bubblingMouseEvents: true });
+    m.bindTooltip(esc(x.label), { direction: "auto", offset: [0, -6], className: "pk-dot-label" }).addTo(g);
+  }
   for (const sub of substations) {
     const isChosen = chosen && chosen.kind === "sub" && chosen.id === sub.id;
     const icon = L.divIcon({ className: "gr-sq-wrap", html: `<span class="gr-sq${isChosen ? " on" : ""}" style="background:${CLASS_COLOR[sub.cls]}"></span>`, iconSize: [14, 14], iconAnchor: [7, 7] });

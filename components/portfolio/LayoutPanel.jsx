@@ -13,6 +13,7 @@ import { layoutFor } from "../../lib/plantLayout.js";
 import { plt } from "../../lib/plantText.js";
 import { num as fnum } from "../../lib/portfolioFormat.js";
 import SiteLayoutPlan from "./SiteLayoutPlan.jsx";
+import LayoutFiles from "./LayoutFiles.jsx";
 import { rotorDiameterM, keepoutRadiusM } from "../../lib/windLayout.js";
 
 const PlantDesigner = dynamic(() => import("./PlantDesigner.jsx"), { ssr: false });
@@ -51,6 +52,7 @@ export default function LayoutPanel({ lang = "en", pl, onSave }) {
           )}
           {s && s.short && <p className="pf-warn" role="alert">{plt("ly_short", lang, { ha: f(s.plotHa), fit: f(s.mwpFit, 2), need: f(s.mwpNeed, 2) })}</p>}
           {lay.result && lay.result.tables.length > 0 && <div className="ly-preview"><SiteLayoutPlan pl={pl} lang={lang} heading={false} /></div>}
+          {lay.result && (lay.result.tables.length > 0 || lay.result.turbines.length > 0) && <LayoutFiles pl={pl} lang={lang} />}
         </>
       )}
       {/* at the top of the app, so no card or animation around it can hold it in place: it covers the whole screen */}

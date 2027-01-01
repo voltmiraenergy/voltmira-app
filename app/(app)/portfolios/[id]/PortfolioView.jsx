@@ -547,7 +547,7 @@ export default function PortfolioView({ portfolio, quotes, E, lang, schemeLimitK
             <section id="plants" className="pf-sec" aria-label={plt("sec_h", lang)}>
               <div className="pl-sec-h"><h2>{plt("sec_h", lang)}</h2><p>{plt("sec_p", lang)}</p></div>
               <PlantsPanel plants={plants} onChange={setPlants} lang={lang} E={E} fin={fin} scenario={p.scenario} money={money}
-                target={sizing.p50Dscr} todayKey={mdDayKey(Date.now())} results={plantResults} portfolioId={portfolio.id} companyId={portfolio.company_id} saving={saved === "saving"}
+                target={sizing.p50Dscr} todayKey={mdDayKey(Date.now())} results={plantResults} portfolioId={portfolio.id} companyId={portfolio.company_id} company={company} saving={saved === "saving"}
                 sites={located.map((a) => ({ id: a.id, name: a.name, lat: a.lat, lon: a.lon }))} />
             </section>
           )}

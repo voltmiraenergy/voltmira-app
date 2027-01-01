@@ -39,6 +39,8 @@ import { SiteClimateTable } from "./TechnicalAnnex.jsx";
 import LayoutPanel from "./LayoutPanel.jsx";
 import SitePicker from "./SitePicker.jsx";
 import GridPanel from "./GridPanel.jsx";
+import PowerCheck from "./PowerCheck.jsx";
+import { plantPowerCheck } from "../../lib/powerCheck.js";
 import { siteDrift } from "../../lib/sitePick.js";
 import { useDealRoom } from "./useDealRoom.js";
 import ItemFiles from "./ItemFiles.jsx";
@@ -61,7 +63,7 @@ function Field({ id, label, value, onChange, step = "any", min, max, type = "num
   );
 }
 
-function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target, todayKey, result, portfolioId, companyId, saving, sites = [], groups = null }) {
+function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target, todayKey, result, portfolioId, companyId, saving, sites = [], groups = null, company = "" }) {
   const pl = normalizePlant(raw);
   const [busy, setBusy] = useState(null);
   // the deal room: documents and questions per checklist item, and the bank links
@@ -486,9 +488,12 @@ function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target,
 
       {/* ---- the grid around the site, and the connection */}
       <div className="pl-anchor" id={`pl-${id}-grid`}>
-        <GridPanel id={id} lang={lang} raw={raw} hasSite={hasSite} money={money} E={E} fin={fin} scenario={scenario} groups={groups}
+        <GridPanel id={id} lang={lang} raw={raw} hasSite={hasSite} money={money} E={E} fin={fin} scenario={scenario} groups={groups} company={company}
           onRaw={(fn) => { const { raw: r, onChange: ch } = live.current; ch(fn(r)); }} />
       </div>
+
+      {/* ---- whether the approval, the drawing and the figures state one power */}
+      <PowerCheck lang={lang} check={plantPowerCheck(pl)} />
 
       {/* ---- permits, EVO-ready */}
       <section className="pl-permits pl-anchor" id={`pl-${id}-permits`} aria-label={plt("permits_h", lang)}>
@@ -592,7 +597,7 @@ function Plant({ raw, onChange, onRemove, lang, E, fin, scenario, money, target,
   );
 }
 
-export default function PlantsPanel({ plants = [], onChange, lang = "en", E, fin, scenario, money, target = 1.3, todayKey, results = {}, portfolioId = "", companyId = "", saving = false, sites = [] }) {
+export default function PlantsPanel({ plants = [], onChange, lang = "en", E, fin, scenario, money, target = 1.3, todayKey, results = {}, portfolioId = "", companyId = "", saving = false, sites = [], company = "" }) {
   const list = Array.isArray(plants) ? plants : [];
   const put = (i, next) => onChange(list.map((x, j) => (j === i ? next : x)));
   // plants of this portfolio that connect at the same point (lib/gridOptions.js)
@@ -617,7 +622,7 @@ export default function PlantsPanel({ plants = [], onChange, lang = "en", E, fin
     <div className="pl-list">
       {list.map((raw, i) => (
         <Plant key={raw.id || i} raw={raw} lang={lang} E={E} fin={fin} scenario={scenario} money={money} target={target} todayKey={todayKey}
-          result={results[raw.id] || null} portfolioId={portfolioId} companyId={companyId} saving={saving} sites={sites} groups={groups}
+          result={results[raw.id] || null} portfolioId={portfolioId} companyId={companyId} saving={saving} sites={sites} groups={groups} company={company}
           onChange={(next) => put(i, next)} onRemove={() => onChange(list.filter((_, j) => j !== i))} />
       ))}
       {adding ? (

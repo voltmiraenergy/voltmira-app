@@ -850,3 +850,26 @@ html[data-theme="dark"] .app .pf-su-seg em { color: #0B120E; }
 .app .ly-open-tx b { color: var(--ink); }
 .app .ly-open.done { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); background: color-mix(in srgb, var(--green) 6%, var(--paper)); box-shadow: none; }
 .app .ly-open.done .ly-open-ic { background: var(--green); color: var(--on-green); }
+
+/* the queue at the grid, the letter to the operator, the power in each place, and the plan's files */
+.app .gq-h { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.app .gq-h h5 { margin: 0; }
+.app .gq, .app .gl { min-width: 0; }
+.app .gq-t .nw { white-space: nowrap; }
+.app .gq-t th, .app .gq-t td { padding: 8px 6px; font-size: 12.5px; }
+.app .gq-t tr.gq-waiting td { background: var(--amber-tint); }
+.app .gq-t tr.gq-lapsed td { color: var(--muted); }
+.app .gq a { color: var(--green); }
+.app .gq > .btn { align-self: flex-start; }
+.app .gq-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: #7A3FF2; border: 2.5px solid #7A3FF2; }
+.app .gq-dot.wait { background: none; }
+.app .gl { gap: 8px; }
+.app .gl-set { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: flex-end; }
+.app .gl-set .field { flex: 1 1 220px; margin: 0; }
+.app .gl-t { width: 100%; min-height: 420px; resize: vertical; font-family: inherit; font-size: 13.5px; line-height: 1.55; }
+.app .gl > .btn { align-self: flex-start; }
+.app .pc { display: flex; flex-direction: column; gap: 8px; }
+.app .pc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.app .pc-t { max-width: 620px; }
+.app .ly-files { display: flex; flex-direction: column; gap: 6px; }
+.app .ly-files h5 { margin: 6px 0 0; font-size: 13px; }

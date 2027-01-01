@@ -22,12 +22,14 @@ import { stagesOfStep } from "../../../../lib/jobSteps.js";
 import { mdDayKey } from "../../../../lib/tz.js";
 import GridDetails from "./GridDetails.jsx";
 import GridSubmit from "./GridSubmit.jsx";
+import GridPower from "./GridPower.jsx";
 
 /**
  * step: the job's step it is shown in (lib/jobSteps.js): "permit" with the papers for the operator, "grid" with the meter and
  * the supplier's contract only. onProgress: the steps changed here; onDetails: the applicant's details saved here; onAnnex: opens the technical annex.
+ * power: what the offer and the roof drawing state (lib/powerCheck.js quotePowerCheck), set beside the operator's approval.
  */
-export default function GridFile({ projectId, address, initial, lang, market = "MD", client = {}, submission = null, step = "permit", main = false, onProgress, onDetails, onAnnex }) {
+export default function GridFile({ projectId, address, initial, lang, market = "MD", client = {}, submission = null, step = "permit", main = false, onProgress, onDetails, onAnnex, power = null }) {
   const [file, setFile] = useState(() => ({ operator: null, stages: {}, ...(initial || {}) }));
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -124,6 +126,10 @@ export default function GridFile({ projectId, address, initial, lang, market = "
           {t("gf_chase", lang, { dur: dur(status.waitingDays), stage: t("gf_stage_" + status.next, lang), op: opShort })}
         </p>
       )}
+
+      {/* whether the offer, the roof drawing and the operator's approval state one power */}
+      {papers && power && <GridPower id={projectId} lang={lang} power={power} approvedKw={file.approvedKw ?? null} pending={pending}
+        onSave={(kw) => save({ approvedKw: kw }, { ...file, approvedKw: kw })} />}
 
       <ol className="gf-steps">
         {shown.map((s, i) => {

@@ -1017,7 +1017,8 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
       address={[p.address, p.title].filter(Boolean).join(", ")} initial={jobProg.gridFile} lang={lang} onProgress={setRailProg} onDetails={setGridDetails}
       onAnnex={() => { setLegalTab("annex"); setLegalDocsOpen(true); }}
       client={{ client_name: p.client || "", client_email: p.clientEmail || "", address: p.address || "", client_kind: initial.client_kind || null }}
-      submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }} />
+      submission={{ ...gridSub, installedKw: productionPower({ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh }).kw }}
+      power={{ kw: p.kw, bom: p.bom, batt: p.batt, batt_kwh: p.battKwh, sides: p.siteDesign?.sides || null }} />
   ) : null;
   const sitePart = (part) => (
     <SiteRecord key={part} part={part} projectId={initial.id} companyId={initial.company_id} lang={lang} me={meName}
