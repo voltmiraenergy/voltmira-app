@@ -267,7 +267,7 @@ export const RO = {
   v8_js_ev_tariff_l: "Tarif",
   v8_js_ev_tariff_v: "{scheme}: economiile valorează {retail} {cur} pe kWh, iar surplusul trimis în rețea este cumpărat cu {export} {cur} pe kWh.",
   v8_js_scheme_md: "Net billing",
-  v8_js_scheme_ro: "Net metering 1:1",
+  v8_js_scheme_ro: "Compensare lunară la prețul energiei",
   v8_js_ev_cost_l: "Cost",
   v8_js_ev_cost_v: "{eur} EUR pe kW instalat. O ipoteză de planificare, nu o ofertă de piață. Verifică mai jos o ofertă reală.",
   v8_js_ev_self_v: "Estimarea presupune că {pct} % din energia solară este folosită în casă, iar restul trimis în rețea. Cele trei scenarii nu schimbă această pondere, iar programul tău zilnic poate diferi, deci și amortizarea.",

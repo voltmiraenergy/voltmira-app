@@ -172,7 +172,7 @@ test("end-to-end: PVGIS yield flows into the engine as yieldOverride", async () 
     yieldOverride: yieldPerKwp, monthlyYieldShape: monthlyShape,
   }, E, "expc");
   assert.equal(r.prod0, 6 * 1287); // real Bucharest yield, not the 1100 default
-  assert.ok(r.payback > 4 && r.payback < 6);
+  assert.ok(r.payback > 7 && r.payback < 9, String(r.payback));   // under Romania's rules of 2027 (engine/romania.test.js)
 });
 
 test("keeps the site's year-to-year variability, the database and years, and the losses PVGIS reports", async () => {

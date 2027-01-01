@@ -18,6 +18,7 @@
 // The running header and the page numbers live in the @page margin boxes. Every figure comes from offerFigures.js, shared
 // with the web offer; nothing here calculates a new financial result. Rendered instead of the web offer when ?print=1.
 import { t } from "../../../lib/i18n.js";
+import { marketKey } from "../../../lib/roScheme.js";
 import { pt } from "../../../lib/payText.js";
 import { CashflowSVG, MonthlySVG, CHART } from "./charts.jsx";
 import { ppt, yearsN, kwhUnit } from "./text.js";
@@ -657,7 +658,7 @@ export default function PrintSheet({ code = "", draft = false, company, inputs, 
           <p className="q-asl">
             {[
               [p("as_price_now"), fmt.perKwh(priceY)],
-              [tr("as_export_scheme"), t("market_" + (inputs.market || "RO").toLowerCase(), lang)],
+              [tr("as_export_scheme"), t(marketKey(inputs.market, E), lang)],
               ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: nf(E.mdDayRateMdl, 2), n: nf(E.mdNightRateMdl, 2) })]] : []),
               [tr("as_yield_exp"), tr("as_yield_v", { n: nf(yieldUsed, 0) })],
               [p("pv_opex"), p("q4_pyr", { n: nf(Number(E.opexPct) || 0, 1) })],

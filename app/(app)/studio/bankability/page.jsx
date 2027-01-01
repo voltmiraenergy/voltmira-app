@@ -138,7 +138,7 @@ export default function BankabilityPreview() {
   const schemeLabel = project.market === "MD"
     ? d("Moldova, net billing", "Moldova, facturare netă")
     : project.market === "UA" ? d("Ukraine, green tariff", "Ucraina, tarif verde")
-    : d("Romania, net metering 1:1", "România, contorizare netă 1:1");
+    : d("Romania, monthly credit at the energy price", "România, compensare lunară la prețul energiei");
 
   // Storage life: the maker's rated cycles at a solar duty (~330 full cycles a year). 6,000 cycles are 18 years, not the "comfortably
   // 25 years" this document told a lender for every LiFePO₄ battery: a pack that ends before the horizon is replaced in the cashflow.

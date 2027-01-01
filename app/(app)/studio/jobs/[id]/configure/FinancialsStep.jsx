@@ -73,7 +73,7 @@ export default function FinancialsStep({ job, patch, derived, lang }) {
           <p className="ws-sec-note">{t({
             MD: { en: "Net billing: the surplus is bought at the operator's monthly price.", ro: "Facturare netă: surplusul se cumpără la prețul lunar al operatorului.", ru: "Нетто-биллинг: излишек покупают по месячной цене оператора.", uk: "Нетбілінг: надлишок купують за місячною ціною оператора." },
             UA: { en: "Green tariff until the end of 2029, for homes up to 30 kW.", ro: "Tarif verde până la sfârșitul lui 2029, pentru locuințe până la 30 kW.", ru: "Зелёный тариф до конца 2029 года, для домов до 30 кВт.", uk: "Зелений тариф до кінця 2029 року, для домівок до 30 кВт." },
-            RO: { en: "Net metering: the surplus is credited one for one.", ro: "Compensare cantitativă: surplusul se scade unu la unu.", ru: "Нетто-учёт: излишек засчитывается один к одному.", uk: "Нетметеринг: надлишок зараховується один до одного." },
+            RO: { en: "Exports are credited each month at the energy price, without network and taxes, until the end of 2030.", ro: "Energia trimisă în rețea se compensează lunar la prețul energiei, fără rețea și taxe, până la sfârșitul lui 2030.", ru: "Отданную энергию засчитывают каждый месяц по цене энергии, без сети и налогов, до конца 2030 года.", uk: "Віддану енергію зараховують щомісяця за ціною енергії, без мережі й податків, до кінця 2030 року." },
           }[job.market] || {})}</p>
         </div>
         <div className="ws-sec">

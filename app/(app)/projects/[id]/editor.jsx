@@ -1305,7 +1305,7 @@ export default function Editor({ initial, engineSettings: E, prosumerLimitKw, la
         <div className="qs-mm" role="status">
           <div>
             <b>{st("np_h", lang)}</b>
-            <p>{st("np_p", lang, { a: dec(newTariff.oldMdl, 2, lang), b: dec(newTariff.newMdl, 2, lang) })}</p>
+            <p>{st(p.market !== "RO" ? "np_p" : "np_p_ro", lang, { a: dec(newTariff.oldMdl, 2, lang), b: dec(newTariff.newMdl, 2, lang) })}</p>
           </div>
           <div className="qs-mm-acts">
             <button type="button" className="btn ghost sm" onClick={() => update({ price: newTariff.price })}>{st("np_use", lang, { b: dec(newTariff.newMdl, 2, lang) })}</button>

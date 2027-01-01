@@ -38,6 +38,7 @@ import AcceptLink from "./AcceptLink.jsx";
 import StickyCta from "./StickyCta.jsx";
 import HtmlLang from "../../../lib/HtmlLang.jsx";
 import { t, normLang } from "../../../lib/i18n.js";
+import { marketKey } from "../../../lib/roScheme.js";
 import { ct } from "../../../lib/cnedText.js";
 import { raionName } from "../../../lib/mdRaions.js";
 import { gridTimingVars } from "../../../lib/gridTiming.js";
@@ -583,7 +584,7 @@ export default async function OfferView({ data, code, searchParams = {}, preview
               <p className="po-asl">
                 {[
                   [p("as_price_now"), fmt.perKwh(priceY)],
-                  [tr("as_export_scheme"), t("market_" + (inputs.market || "RO").toLowerCase(), lang)],
+                  [tr("as_export_scheme"), t(marketKey(inputs.market, E), lang)],
                   ...(inputs.tariffMode === "differentiated" ? [[tr("as_md_tariff"), tr("as_md_tariff_v", { d: nf(E.mdDayRateMdl, 2), n: nf(E.mdNightRateMdl, 2) })]] : []),
                   [tr("as_yield_exp"), tr("as_yield_v", { n: nf(yieldUsed, 0) })],
                   [p("pv_opex"), p("q4_pyr", { n: nf(Number(E.opexPct) || 0, 1) })],

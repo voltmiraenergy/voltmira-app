@@ -606,6 +606,15 @@ export default function Settings() {
             {numField("eMdNight", t("e_md_night_rate", lang), eng.mdNightRateMdl, 0.01, "MDL/kWh", setEng("mdNightRateMdl"), ENGINE_BOUNDS.mdNightRateMdl)}
           </div>
         </Card>
+        <Card title={t("st_grp_ro_tariff", lang)} desc={t("st_ro_tariff_note", lang)}>
+          <div className="set-grid">
+            {numField("eRoExport", t("e_ro_export", lang), eng.roExportRon, 0.01, "RON/kWh", setEng("roExportRon"), ENGINE_BOUNDS.roExportRon)}
+            {numField("eRoRegulated", t("e_ro_regulated", lang), eng.roRegulatedRon, 0.01, "RON/kWh", setEng("roRegulatedRon"), ENGINE_BOUNDS.roRegulatedRon)}
+            {numField("eRoSupply", t("e_ro_supply", lang), eng.roSupplyRon, 0.01, "RON/kWh", setEng("roSupplyRon"), ENGINE_BOUNDS.roSupplyRon)}
+            {numField("eRoVat", t("e_ro_vat", lang), eng.roVatPct, 1, "%", setEng("roVatPct"), ENGINE_BOUNDS.roVatPct)}
+            {numField("eRoAfter", t("e_ro_after", lang), eng.roAfterRon, 0.01, "RON/kWh", setEng("roAfterRon"), ENGINE_BOUNDS.roAfterRon)}
+          </div>
+        </Card>
         <Card title={t("st_grp_limits", lang)}>
           <div className="set-grid">
             {numField("eProsumer", t("prosumer_limit", lang), co.prosumer_limit_kw, 0.1, "kW", setCoNum("prosumer_limit_kw"), [0, 1000])}

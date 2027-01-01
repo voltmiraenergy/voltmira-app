@@ -15,6 +15,8 @@ import {
 const E = defaultEngineSettings();
 // the first method (offers sent before 2026-12-28): its hand calculations below must keep holding, those offers still use it
 const E1 = legacyEngineSettings();
+// an offer frozen between 2026-12-28 and the Romanian rules of January 2027: today's method, the old 1:1 credit
+const E_RO_OLD = { ...E, roRule: 1 };
 
 const BASE = {
   kw: 6, price: 0.21, cons: 5000,
@@ -44,7 +46,7 @@ test("base case: cost, production, year-1 savings match hand calculation", () =>
 });
 
 test("base case: payback lands between 5 and 6 years (savings grow with 3% inflation)", () => {
-  const r = simulate(BASE, E, "expc");
+  const r = simulate(BASE, E_RO_OLD, "expc");
   assert.ok(r.payback > 5 && r.payback < 6, `payback=${r.payback}`);
 });
 
@@ -76,18 +78,18 @@ test("battery: default 10 kWh adds capacity × €/kWh to cost, and lifts self-c
 /* ------------------------------------------------------------------ *
  * Markets: MD net-billing must value exports far lower than RO 1:1.
  * ------------------------------------------------------------------ */
-test("markets: year-1 savings RO 1:1 > MD net-billing for identical system", () => {
-  // At the same price, RO's 1:1 net metering credits exports at retail while
+test("markets: year-1 savings under RO's old 1:1 > MD net-billing for identical system", () => {
+  // At the same price, RO's old 1:1 net metering credited exports at retail while
   // MD's net billing pays the low feed rate — so RO must save more.
-  const ro = simulate({ ...BASE, market: "RO" }, E, "expc").year1;
+  const ro = simulate({ ...BASE, market: "RO" }, E_RO_OLD, "expc").year1;
   const md = simulate({ ...BASE, market: "MD" }, E, "expc").year1;
   assert.ok(ro > md, `RO ${ro} vs MD ${md}`);
 });
 
-test("markets: RO 1:1 credit is capped at what the household imports", () => {
+test("markets: RO's old 1:1 credit is capped at what the household imports", () => {
   // Oversized system: 15kW → solar0 = 16500, selfK small share, exports huge.
   // Credit cannot exceed imports (cons - selfK), rest paid at 0.036.
-  const r = simulate({ ...BASE, kw: 15 }, E, "expc");
+  const r = simulate({ ...BASE, kw: 15 }, E_RO_OLD, "expc");
   // Hand: solar0=16500, baseSelf=max(.2, (5000/16500)*.55)=0.2 (floor)
   // selfK=3300, expK=13200, imports=1700, credited=1700, residual=11500
   // val = 3300*.21 + 1700*.21 + 11500*.036 = 693+357+414 = 1464
@@ -106,7 +108,7 @@ test("MD differentiated tariff: self-consumption values at the day rate, not the
   assert.ok(Math.abs(diff.year1 - expectedYear1) < 0.01, `year1=${diff.year1} expected=${expectedYear1}`);
 });
 
-test("MD differentiated tariff is a no-op outside MD (RO's 1:1 credit isn't in scope)", () => {
+test("MD differentiated tariff is a no-op outside MD", () => {
   const flatRo = simulate({ ...BASE, market: "RO" }, E, "expc").year1;
   const diffRo = simulate({ ...BASE, market: "RO", tariffMode: "differentiated" }, E, "expc").year1;
   assert.equal(flatRo, diffRo);

@@ -31,8 +31,20 @@ import { DAYS, ROUND_TRIP, USABLE_OF_NOMINAL, monthFlows } from "./flows.js";
 // exports — the price bottoms out in spring, exactly when surplus peaks — that
 // is 2.51 lei/kWh ≈ €0.127, which is what ships here. Pass `feedOverride` to
 // price a specific contract instead.
-// RO stays 1:1 net metering. All values are editable per company in Settings.
+// All values are editable per company in Settings.
 //
+// RO: Romanian prosumers (read 2027-01-01; Law 160/2026, Monitorul Oficial 603 of 2026-07-23, amending art. 73^1 of Law
+// 123/2012; ANRE Order 67/2026, Monitorul Oficial 946 of 2026-11-13, whose methodology suppliers had to run from 2026-12-31).
+//   - Up to 200 kW: each month's exported energy is settled in money at the price of ACTIVE ENERGY in the client's supply
+//     contract, without the supply component, imbalance costs, VAT, network tariffs, green certificates, cogeneration or
+//     excise (art. 73^1 (3) c; methodology art. 13-14). The part that matches the month's imports and the surplus above
+//     it get the same price, so the year's exports x that price is the whole credit. Nothing carries over in kWh.
+//   - What the home buys keeps its full price, network, taxes and VAT included. So a kWh used at home is worth far more
+//     than one sent out, and a battery now earns something.
+//   - Granted until 31 December 2030 (art. 73^1 (9)); after that the energy is sold at the month's weighted average price
+//     of the day-ahead market (`roAfterRon`, an assumption). Above 200 kW that price applies from the first year.
+//   - Until 2027-01-01 this engine credited exports 1:1 at the full retail price for 25 years. An offer sent then keeps
+//     that (roRule absent or 1): see RO_RULE.
 // UA: Ukrainian households on the "green tariff" (checked 2026-09-29).
 //   - Consumption and export are netted over each calendar month. A month's net
 //     surplus is bought at the green tariff: 613.31 kop/kWh excl. VAT for
@@ -54,9 +66,9 @@ import { DAYS, ROUND_TRIP, USABLE_OF_NOMINAL, monthFlows } from "./flows.js";
 //   - EUR values here are at the static rate; the UAH figures sit in engine
 //     settings (uaFitUah, uaFeedAfterUah) and convert at the live NBU rate.
 export const MARKETS = {
-  MD: { name: "Moldova", scheme: "Net billing",      feed: 0.127, oneToOne: false, defaultPrice: 0.2313, subsidyKey: "subsidyAmountMdl", subsidyFx: "MDL", prosumer: true },
-  RO: { name: "Romania", scheme: "Net metering 1:1", feed: 0.036, oneToOne: true,  defaultPrice: 0.21, subsidyKey: "subsidyAmountRon", subsidyFx: "RON", prosumer: true },
-  UA: { name: "Ukraine", scheme: "Green tariff",     feed: 0.1203, oneToOne: false, defaultPrice: 0.0847, subsidyKey: null, subsidyFx: "UAH", prosumer: false,
+  MD: { name: "Moldova", scheme: "Net billing",      feed: 0.127, defaultPrice: 0.2313, subsidyKey: "subsidyAmountMdl", subsidyFx: "MDL", prosumer: true },
+  RO: { name: "Romania", scheme: "Monthly credit at the energy price", feed: 0.0795, defaultPrice: 0.2535, subsidyKey: "subsidyAmountRon", subsidyFx: "RON", prosumer: true },
+  UA: { name: "Ukraine", scheme: "Green tariff",     feed: 0.1203, defaultPrice: 0.0847, subsidyKey: null, subsidyFx: "UAH", prosumer: false,
         monthlyNet: true, fitEnds: 2030, feedAfter: 0.049, maxKw: 30 },
 };
 
@@ -73,6 +85,42 @@ export const FX = { EUR: 1, RON: 4.97, MDL: 19.8, UAH: 51.0 };
  *                  battery can store only that month's surplus and deliver only what the house still needs, with its losses
  */
 export const SELF_MODEL = 2;
+
+/**
+ * How a Romanian home's exports are valued. Frozen in every offer (snapshot.engine.roRule):
+ *   1 (or absent)  1:1 at the retail price up to the year's imports, for the whole horizon (every offer sent before 2027-01-01)
+ *   2              Law 160/2026 and ANRE Order 67/2026, as described above MARKETS
+ */
+export const RO_RULE = 2;
+/** Monthly compensation is granted until 31 December 2030, to installations of at most 200 kW per consumption place. */
+export const RO_CREDIT_ENDS = 2031, RO_CREDIT_MAX_KW = 200;
+/** What the old 1:1 rule paid for a surplus above the year's imports (EUR/kWh). Only offers frozen with that rule read it. */
+const RO_OLD_SURPLUS = 0.036;
+/**
+ * The price (lei/kWh, VAT included) a new Romanian quote starts with: Hidroelectrica's Hidrofix price for a prosumer, 0.515 of
+ * active energy, plus the regulated part below, plus 21 % VAT. The cheapest widely sold household contract, so the saving is not
+ * flattered: the universal service prices of January 2027 run from about 1.4 to 2.25. The installer types the client's own.
+ */
+export const RO_RETAIL_RON = 1.26;
+
+/** Whether exports are credited 1:1 at the retail price: only a Romanian offer frozen before the 2027 rules. */
+export const creditsAtRetail = (market, E) => market === "RO" && !(Number(E?.roRule) >= 2);
+
+/**
+ * What a Romanian home's exported kWh is worth, EUR/kWh at the first year's prices: `credit` while the monthly compensation lasts,
+ * `after` once it ends. The credit is the price typed in Settings when there is one (the contract's price for injected energy);
+ * otherwise it is read out of the client's own bill price: take off VAT, the regulated part and the supply component.
+ * @param {number} price  the client's final price per kWh, EUR, VAT included
+ */
+export function romanianExport(price, E) {
+  const D = defaultEngineSettings();
+  const of = (k) => { const v = E?.[k]; return v == null || v === "" || !Number.isFinite(Number(v)) ? D[k] : Math.max(0, Number(v)); };
+  const live = Number(E?.fx?.RON), fx = live > 0 ? live : FX.RON;
+  const retail = Math.max(0, Number(price) || 0) * fx;
+  const typed = of("roExportRon");
+  const energy = typed > 0 ? typed : retail / (1 + of("roVatPct") / 100) - of("roRegulatedRon") - of("roSupplyRon");
+  return { credit: Math.min(Math.max(0, energy), retail) / fx, after: of("roAfterRon") / fx, typed: typed > 0 };
+}
 
 /**
  * The share of each month's use that falls while the panels produce, per scenario band (method 2). VoltMira's planning
@@ -111,6 +159,21 @@ export function defaultEngineSettings() {
     // assumed for surplus once the green tariff ends in 2030.
     uaFitUah: 6.1331,
     uaFeedAfterUah: 2.5,
+    // Romania (market RO), lei/kWh without VAT, read 2027-01-01. What a bill adds to the energy itself, used to read the
+    // energy price out of the client's final price (romanianExport):
+    //   roRegulatedRon  the Electrica (DEER) network area in January 2027: low-voltage distribution 0.3813, transport 0.0402 + 0.0042,
+    //                   system service 0.0110, green certificates 0.0740, cogeneration 0.0122 (ANRE Order 72/2026), excise 0.0077.
+    //                   The other areas: Retele Electrice Romania 0.507, Oltenia 0.514, Delgaz Grid 0.569.
+    //   roSupplyRon     the supplier's own component, which the law keeps out of the credit: 0.12 at Hidroelectrica (0.515 - 0.395)
+    //   roExportRon     the contract's price for injected energy, when the installer knows it; 0 = read it from the bill price
+    //   roAfterRon      from 2031, the day-ahead market's monthly average: an ASSUMPTION, nobody knows it. Set near the cheapest credit paid
+    //                   today and below every monthly average of November 2025 to November 2026 (0.51 to 1.37).
+    roRule: RO_RULE,
+    roVatPct: 21,
+    roRegulatedRon: 0.53,
+    roSupplyRon: 0.12,
+    roExportRon: 0,
+    roAfterRon: 0.4,
     bands: {
       pess: { ym: 0.92, degr: 0.8, infl: 0 },
       expc: { ym: 1.00, degr: 0.5, infl: 3 },
@@ -125,7 +188,7 @@ export function defaultEngineSettings() {
  * what the client was shown. Never edit these values.
  */
 export function legacyEngineSettings() {
-  const { selfModel: _m, useShares: _u, ...rest } = defaultEngineSettings();
+  const { selfModel: _m, useShares: _u, roRule: _r, roVatPct: _v, roRegulatedRon: _g, roSupplyRon: _s, roExportRon: _x, roAfterRon: _a, ...rest } = defaultEngineSettings();
   return {
     ...rest,
     costPerKw: 1050, batteryCost: 4200, batteryCostPerKwh: 500, baseYield: 1100, opexPct: 0.5, horizon: 25,
@@ -162,9 +225,10 @@ export function effectiveConsumption(p) {
  *   clientKind?     — 'household' (default) | 'sme' | 'company': how much of the use falls
  *                     in daylight (E.useShares, method 2 only).
  *   startYear?      — when the system starts producing, as a fractional year
- *                     (2026.75 = October 2026). Only UA uses it: the green tariff
- *                     stops on 1 January 2030, so it decides how many years of
- *                     the horizon still earn it. Freeze it with the proposal.
+ *                     (2026.75 = October 2026). UA and RO use it: the green tariff
+ *                     stops on 1 January 2030 and Romania's monthly credit on
+ *                     1 January 2031, so it decides how many years of the
+ *                     horizon still earn them. Freeze it with the proposal.
  * @param {object} E engine settings (defaultEngineSettings shape)
  * @param {'pess'|'expc'|'opti'} bandKey
  */
@@ -285,10 +349,9 @@ export function simulate(p, E, bandKey) {
   // of having solar — it's shown to the client for transparency, not modeled
   // as a saving. Exported surplus is unaffected either way: it's valued at
   // the operator's real buy-back price (feed/feedOverride), never at retail.
-  // RO's 1:1 net-metering credit isn't in scope — differentiated pricing
-  // only applies to MD's net-billing scheme.
+  // Differentiated pricing only applies to MD's net-billing scheme.
   let selfPriceBase = price;
-  if (p.market === "MD" && p.tariffMode === "differentiated" && !mkt.oneToOne) {
+  if (p.market === "MD" && p.tariffMode === "differentiated") {
     const liveMdl = Number(E.fx && E.fx.MDL);
     const fxMdl = liveMdl > 0 ? liveMdl : FX.MDL;
     const dayRateMdl = Number(E.mdDayRateMdl) || 0;
@@ -304,6 +367,12 @@ export function simulate(p, E, bandKey) {
   // A missing start date only happens for a UA quote built before this field
   // existed; October 2026 is when the first of those were made.
   const startYear = Number(p.startYear) > 0 ? Number(p.startYear) : 2026.75;
+
+  // Romania: the old 1:1 credit for an offer frozen with it, else the monthly credit at the energy price.
+  const oneToOne = creditsAtRetail(p.market, E);
+  const ro = p.market === "RO" && !oneToOne ? romanianExport(price, E) : null;
+  if (oneToOne && !(Number(p.feedOverride) > 0)) feed = RO_OLD_SURPLUS;
+  if (ro && Number(p.feedOverride) > 0) ro.credit = Number(p.feedOverride);   // a specific contract
 
   // Method 2: each month on its own (engine/flows.js). `k` is the year's production against the first year's.
   const v2 = Number(E.selfModel) >= 2;
@@ -343,7 +412,14 @@ export function simulate(p, E, bandKey) {
     // the surplus, at one price or (method 2, when the operator publishes them) at each month's own
     const feedV = fy && feedByMonth ? fy.feedValue : expK * feed;
     let val, billY;
-    if (mkt.oneToOne) {
+    if (ro) {
+      // the credit is a part of the same contract's price, so it moves with it; the market price after 2030 stays flat, as elsewhere.
+      // A year that straddles the end of 2030 is split by the share of it that is still inside.
+      const creditShare = kw <= RO_CREDIT_MAX_KW ? Math.max(0, Math.min(1, RO_CREDIT_ENDS - (startYear + y - 1))) : 0;
+      const creditY = ro.credit * Math.pow(1 + b.infl / 100, y - 1);
+      billY = selfK * priceY;
+      val = billY + expK * (creditShare * creditY + (1 - creditShare) * ro.after);
+    } else if (oneToOne) {
       const imports = Math.max(0, cons - selfK);
       const credited = Math.min(expK, imports);
       val = selfK * priceY + credited * priceY + (expK - credited) * feed;

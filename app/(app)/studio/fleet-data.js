@@ -23,7 +23,7 @@ export function p50Row(job) {
 
 // What one kWh of this system's output is worth to the client, in EUR:
 // self-consumed energy at the retail price, the rest at the export price
-// (Moldova's net billing) or credited 1:1 (Romania's net metering).
+// (Moldova's net billing) or at the energy price (Romania's monthly credit).
 export const valuePerKwh = (job) => kwhValue(job, workspace());
 
 // Clients think in their own money: MDL in Moldova, RON in Romania, UAH in Ukraine.

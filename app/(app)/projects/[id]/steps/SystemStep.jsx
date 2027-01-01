@@ -21,7 +21,7 @@ import UaPanel from "../../../../../components/UaPanel.jsx";
 import { batterySweep } from "../../../../../lib/quoteAnalysis.js";
 import { dec } from "../../../../../lib/decimals.js";
 import { kwUnit, kwhUnit } from "../../../../p/[code]/text.js";
-import { FX } from "@voltmira/engine";
+import { FX, creditsAtRetail, romanianExport } from "@voltmira/engine";
 import { Qi } from "./shared.jsx";
 import { st } from "./text.js";
 
@@ -39,6 +39,10 @@ export default function SystemStep({ c }) {
   // the battery that pays best for this client: the same sweep the curve below draws (lib/quoteAnalysis.js)
   const sweep = useMemo(() => batterySweep(sweepBase, E, battKwh), [sweepBase, E, battKwh]);
   const showApply = sweep.paysOff && (!p.batt || Math.abs(battKwh - sweep.knee) >= 0.25);
+  // Romania: what a kWh sent out is credited at, read from the price on this quote, and what a kWh kept for the evening earns over it (lei)
+  const roPrices = p.market === "RO" && !creditsAtRetail("RO", E) ? romanianExport(p.price, E) : null;
+  const fxRon = Number(E?.fx?.RON) > 0 ? Number(E.fx.RON) : FX.RON;
+  const roSpread = roPrices ? { retailMdl: (Number(p.price) || 0) * fxRon, buybackMdl: roPrices.credit * fxRon, spreadMdl: ((Number(p.price) || 0) - roPrices.credit) * fxRon } : null;
   const battCost = battKwh * (Number(E.batteryCostPerKwh) || 500);
   // with panels on two lines a step by one would have to guess which: there the list below says how many of each
   const oneLine = canEditTechnical && pp?.lines?.length === 1;
@@ -128,7 +132,7 @@ export default function SystemStep({ c }) {
         <EditorGroup id="q-batt-why" title={st("batt_why", lang)} summary={st("batt_why_s", lang)} used={false}>
           {/* the curve and its figures only: the one "Apply" is the line above */}
           <BatterySizingPanel lang={lang} base={sweepBase} E={E} battKwh={battKwh} className="qs-sub"
-            money={fmt} spread={isMD ? buyback.spread : null} netMetering={mkt.oneToOne} />
+            money={fmt} spread={isMD ? buyback.spread : roSpread} netMetering={creditsAtRetail(p.market, E)} />
         </EditorGroup></>}
       </section>
 
@@ -159,7 +163,7 @@ export default function SystemStep({ c }) {
         {/* installer-side only: an array far larger than the home's use earns the export price on most of what it makes */}
         {oversize > 1.8 && (
           <div className="warn-card" style={{ marginTop: 12 }}>
-            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(feedEur || mkt.feed), pr: eurKwh(Number(p.price) || 0) })}
+            {tr("oversize_warn", { x: oversize < 10 ? dec(oversize, 1, lang) : Math.round(oversize), p: Math.round((1 - q.e.self) * 100), fe: eurKwh(feedEur || (roPrices ? roPrices.credit : mkt.feed)), pr: eurKwh(Number(p.price) || 0) })}
             {suggestKw > 0 ? " " + tr("oversize_hint", { kw: dec(suggestKw, 1, lang) }) : ""}
           </div>
         )}

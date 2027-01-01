@@ -13,7 +13,7 @@ import { moneyFormatter, numFor } from "../../../lib/money.js";
 import { t } from "../../../lib/i18n.js";
 import { isPlaceholderTitle } from "../../../lib/quoteTitle.js";
 import { fmtDate } from "../../../lib/tz.js";
-import { SOLAR_SEASON, effectiveConsumption } from "@voltmira/engine";
+import { SOLAR_SEASON, effectiveConsumption, creditsAtRetail } from "@voltmira/engine";
 import { designCheck, registerMatch } from "../../../lib/designCheck.js";
 import { kindLabel, localSpec } from "../../../lib/quoteAnalysis.js";
 import { termsFor, warrantyTable, inverterFacts, productOf } from "../../../lib/offerTerms.js";
@@ -117,7 +117,9 @@ export function offerFigures({ code = "", company = {}, inputs = {}, quote: q, l
   // the engine's split of the expected case (bill reduction, export payments, upkeep); absent from an older response
   const parts = q.parts && q.parts.year1 && q.parts.total ? q.parts : null;
   const isMD = inputs.market === "MD";
-  const expPrice = parts && isMD && inputs.tariffMode !== "differentiated" && expKwh > 0 && parts.year1.export > 0 ? fmt.perKwh(parts.year1.export / expKwh) : null;
+  // where the first year's exports have one price of their own to show: Moldova, and Romania under the rules of 2027
+  const pricedExport = (isMD && inputs.tariffMode !== "differentiated") || (inputs.market === "RO" && !creditsAtRetail("RO", E));
+  const expPrice = parts && pricedExport && expKwh > 0 && parts.year1.export > 0 ? fmt.perKwh(parts.year1.export / expKwh) : null;
 
   // ---- the three scenarios: what changes, and what each gives (first-year savings = the first year's cash position
   // minus the investment's, both from the engine's own rows)
